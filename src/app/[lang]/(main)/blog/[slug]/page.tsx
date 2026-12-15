@@ -5,7 +5,7 @@ import { getAllPostSlugs, getPostBySlug } from "@/lib/blog";
 import { hasLocale, type Locale } from "../../../dictionaries";
 import { MDXContent } from "@/components/MDXContent";
 import { JsonLd } from "@/components/JsonLd";
-import { lastModifiedOf } from "@/lib/lastmod";
+import { postModified } from "@/lib/lastmod";
 import { BASE, buildAlternates, DEFAULT_OG_IMAGES } from "@/lib/seo";
 
 interface Props {
@@ -62,20 +62,14 @@ export default async function BlogPostPage({ params }: Props) {
   const post = getPostBySlug(slug, lang);
   if (!post) notFound();
 
-  // A post can carry an original date later than its last file change; never report it as
-  // modified before it was published.
-  const changed = lastModifiedOf(`/${lang}/blog/${slug}`);
-  const modified = changed && changed > post.date ? changed : post.date;
-
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
     description: post.description,
     datePublished: new Date(post.date).toISOString(),
-    dateModified: new Date(modified).toISOString(),
+    dateModified: new Date(postModified(lang, slug, post.date)).toISOString(),
     inLanguage: lang,
-    image: `${BASE}${DEFAULT_OG_IMAGES[0].url}`,
     author: {
       "@type": "Person",
       name: "Yoojin Nam",

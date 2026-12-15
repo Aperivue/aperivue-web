@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getAllPostSlugs, getPostBySlug } from "@/lib/blog";
 import { getAllLectureSlugs } from "@/lib/lectures";
-import { lastModifiedOf } from "@/lib/lastmod";
+import { lastModifiedOf, postModified } from "@/lib/lastmod";
+import { DATE_MODIFIED } from "@/lib/rads/registry";
 import skillsEn from "@/content/data/skills.en.json";
 
 const BASE_URL = "https://aperivue.com";
@@ -40,7 +41,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     for (const page of staticPages) {
       entries.push({
         url: `${BASE_URL}/${locale}${page.path}`,
-        lastModified: lastModifiedOf(`/${locale}${page.path}`),
+        // The calculators state their own content date in their JSON-LD; the two must agree.
+        lastModified: page.path.startsWith("/rads")
+          ? DATE_MODIFIED
+          : lastModifiedOf(`/${locale}${page.path}`),
         changeFrequency: page.changeFrequency,
         priority: page.priority,
         alternates: {
@@ -54,7 +58,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     for (const slug of postSlugs) {
       entries.push({
         url: `${BASE_URL}/${locale}/blog/${slug}`,
-        lastModified: lastModifiedOf(`/${locale}/blog/${slug}`) ?? getPostBySlug(slug, locale)?.date,
+        lastModified: postModified(locale, slug, getPostBySlug(slug, locale)?.date ?? "1970-01-01"),
         changeFrequency: "monthly",
         priority: 0.7,
         alternates: {

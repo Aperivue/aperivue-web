@@ -7,3 +7,13 @@ const DATES = lastmod as Record<string, string>;
  * `path` starts with the locale: "/en/blog/some-post". Regenerate with `npm run lastmod:refresh`.
  */
 export const lastModifiedOf = (path: string): string | undefined => DATES[path];
+
+/**
+ * Modification date of a post, never earlier than its publication date: a post can carry an
+ * original date later than its last file change. Unquoted YAML dates arrive as Date objects.
+ */
+export function postModified(lang: string, slug: string, published: string | Date): string {
+  const day = new Date(published).toISOString().slice(0, 10);
+  const changed = lastModifiedOf(`/${lang}/blog/${slug}`);
+  return changed && changed > day ? changed : day;
+}

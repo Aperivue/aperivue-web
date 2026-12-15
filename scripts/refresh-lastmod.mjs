@@ -7,6 +7,7 @@
  * at build time; the dates are computed here, from a full clone, and committed.
  *
  * Run `npm run lastmod:refresh` after editing a page, post, lecture or skill entry.
+ * RADS calculators are not here: they keep their own content date in src/lib/rads/registry.ts.
  * A page without an entry is listed without a lastmod (posts fall back to their own date).
  */
 import { execFileSync } from "node:child_process";
@@ -108,6 +109,8 @@ for (const lang of ["en", "ko"]) {
     set(
       `/skills/${name}`,
       valueDate(skillsFile, (d) => d.skills?.find((s) => s.name === name)),
+      // install command and related links are in the shared template
+      fileDate(`${MAIN}/skills/[slug]/page.tsx`),
     );
   }
 
@@ -124,11 +127,12 @@ for (const lang of ["en", "ko"]) {
     valueDate(skillsFile, (d) => d),
   );
   for (const page of ["", "/install", "/first-pipeline", "/skills", "/customize", "/faq"]) {
-    set(`/skills/guide${page}`, fileDate(`${MAIN}/skills/guide${page}/content.${lang}.tsx`));
-  }
-  set("/rads", fileDate(`${APP}/rads/page.tsx`));
-  for (const tool of ["tirads", "lungrads", "birads", "lirads", "pirads", "orads"]) {
-    set(`/rads/${tool}`, fileDate(`${APP}/rads/${tool}/page.tsx`));
+    set(
+      `/skills/guide${page}`,
+      fileDate(`${MAIN}/skills/guide${page}/content.${lang}.tsx`),
+      // the guide's front page shows the number of skills
+      page === "" ? valueDate(skillsFile, (d) => d.skills?.length) : undefined,
+    );
   }
 }
 

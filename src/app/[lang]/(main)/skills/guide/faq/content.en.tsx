@@ -3,11 +3,11 @@ import Link from "next/link";
 const faqs = [
   {
     q: "Do I need a Claude subscription?",
-    a: "Yes. Claude Code requires a Claude Pro ($20/month) or Max ($100/month) subscription. It cannot be used with a free account. Pro is sufficient for most research tasks, but Max provides more stability for large datasets or lengthy manuscript work.",
+    a: "Usually, yes. With a claude.ai account you need a paid plan (Pro or higher); a free account is not enough. Claude Code can also run on an Anthropic Console (API) account, which is billed by usage. MedSci Skills itself is free, and it also runs in Codex, Cursor and GitHub Copilot, which have their own plans.",
   },
   {
     q: "Is my data safe from leakage?",
-    a: "Claude Code does not use conversation data for model training (per Anthropic's policy). However, data is transmitted to Anthropic's servers for processing. Always de-identify sensitive patient data before use. Compliance with IRB regulations remains the researcher's responsibility.",
+    a: "Whatever the assistant reads is sent to its provider's servers for processing. On Claude's individual plans (Free, Pro, Max, Ultra), your conversations can be used to train models when the model-improvement setting is on, so check your privacy settings. By default, Team, Enterprise and API accounts are not used for training. Always de-identify patient data before use. Compliance with IRB regulations remains the researcher's responsibility.",
   },
   {
     q: "Can I use prompts in languages other than English?",
