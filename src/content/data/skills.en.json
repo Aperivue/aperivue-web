@@ -4,67 +4,63 @@
       "name": "orchestrate",
       "title": "Orchestrator",
       "category": "project_workflow",
-      "description": "Single entry point for the full bundle. Classifies your request and routes to the right skill — or chains multiple skills end-to-end via Full Pipeline Mode.",
+      "description": "Describe your research goal in plain words. It works out which skills fit, plans the order and runs them in turn, asking you at the key decisions.",
       "features": [
-        "Automatic intent classification",
-        "End-to-end pipeline: skills chain automatically",
-        "Project context detection"
-      ],
-      "isNew": true
+        "Plain-language requests",
+        "Runs several skills in a row",
+        "Uses what is already in your project folder"
+      ]
     },
     {
       "name": "setup-medsci",
       "title": "Setup Diagnostics",
       "category": "presentation_tooling",
-      "description": "Read-only setup diagnostics for MedSci Skills. Checks local Python/R/Node/Claude Code and MCP availability, then points users to the right onboarding guide without installing or changing anything.",
+      "description": "Checks whether Python, R, Node, Git, Zotero and the other tools are ready, and links the guide for anything missing. It installs nothing.",
       "features": [
         "Read-only environment check",
         "Python/R/Node/Claude Code readiness report",
         "Links missing components to setup docs"
-      ],
-      "isNew": true
+      ]
     },
     {
       "name": "search-lit",
       "title": "Literature Search",
       "category": "literature_references",
-      "description": "PubMed + Semantic Scholar + bioRxiv search with anti-hallucination citation verification. Token-efficient error handling.",
+      "description": "Finds papers in PubMed, Semantic Scholar and bioRxiv/medRxiv, checks each record through an API and exports BibTeX. Records it could not verify are marked for you to check.",
       "features": [
-        "Every reference verified via API",
-        "BibTeX export with verified / verified_by / verified_on fields",
-        "No fabricated citations"
+        "Verification status recorded for each reference",
+        "BibTeX export",
+        "Auditing an existing list is a separate skill, verify-refs"
       ]
     },
     {
       "name": "verify-refs",
       "title": "Reference Audit",
       "category": "literature_references",
-      "description": "Pre-submission reference audit for .md / .docx / .bib / .tsv inputs. Extracts references, verifies DOI/PMID via CrossRef + PubMed, and writes qc/reference_audit.json as the sole source of truth. Blocks fabricated references before submission. Gate 5 PMID/DOI duplicate detection.",
+      "description": "Checks whether the references in your manuscript are real. Each one is looked up in public indexes and marked OK, mismatched, unverified or fabricated. You fix what it finds; it never edits your references.",
       "features": [
-        "DOI + PMID verification via CrossRef & PubMed",
-        "Writes only qc/reference_audit.json; never edits your references or .bib",
-        "PostToolUse hook auto-runs on manuscript saves (auto / warn / enforce modes)",
-        "Duplicate detection (PMID/DOI)"
-      ],
-      "isNew": true
+        "Looks up DOI and PMID in CrossRef and PubMed, with OpenAlex as another source",
+        "Reads .md, .docx, .bib, .txt and .tsv",
+        "Finds duplicate references",
+        "Report only; never edits your references"
+      ]
     },
     {
       "name": "fulltext-retrieval",
       "title": "Full-Text Retrieval",
       "category": "literature_references",
-      "description": "Batch open-access PDF downloader. Unpaywall → PMC → OpenAlex → CrossRef pipeline. OA-only — no paywall bypass.",
+      "description": "Downloads open-access PDFs for a list of DOIs and lists the papers it could not get, so you can find them yourself. It can also convert PDFs to Markdown.",
       "features": [
         "DOI list or TSV input",
         "PDF validation built-in",
         "Manual-needed list for paywalled papers"
-      ],
-      "isNew": true
+      ]
     },
     {
       "name": "check-reporting",
       "title": "Reporting Guidelines",
       "category": "review_compliance",
-      "description": "Manuscript compliance audit against reporting guidelines and risk-of-bias tools with item-by-item assessment and section boundary checks.",
+      "description": "Audits your manuscript item by item against a reporting guideline or risk-of-bias tool, marks each item present, partial, missing or not applicable, and suggests fixes.",
       "features": [
         "STROBE, STARD, STARD-AI, PRISMA, CONSORT, TRIPOD+AI, CARE, MI-CLEAR-LLM",
         "QUADAS-3, QUADAS-2, RoB 2, ROBINS-I, PROBAST, NOS",
@@ -75,7 +71,7 @@
       "name": "design-study",
       "title": "Study Design",
       "category": "data_study_design",
-      "description": "Identifies analysis unit, cohort logic, data leakage risks, and validation strategy.",
+      "description": "Reviews a study design before you write: the unit of analysis, cohort logic, data leakage, the comparator and how the result will be validated.",
       "features": [
         "Leakage risk detection",
         "Comparator design review",
@@ -86,7 +82,7 @@
       "name": "analyze-stats",
       "title": "Statistical Analysis",
       "category": "analysis_figures",
-      "description": "Reproducible Python/R code for 22 analysis types including regression, propensity score, and repeated measures. Calibration mandatory for prediction models.",
+      "description": "Plans and runs your statistical analysis with reproducible Python or R code: Table 1, diagnostic accuracy, regression, survival, propensity scores, survey data and more.",
       "features": [
         "Regression (logistic/linear), propensity score (PSM/IPTW), repeated measures (GEE/mixed)",
         "DTA, survival, demographics, agreement",
@@ -97,7 +93,7 @@
       "name": "make-figures",
       "title": "Publication Figures",
       "category": "analysis_figures",
-      "description": "Journal-spec figures and visual abstracts: ROC curves, forest plots, flow diagrams, Kaplan-Meier, and more.",
+      "description": "Makes the figures a paper needs: ROC curves, forest and Kaplan-Meier plots, CONSORT, STARD and PRISMA flow diagrams, and visual abstracts. It checks the journal's AI-image policy first.",
       "features": [
         "300 DPI, colorblind-safe",
         "PRISMA / CONSORT / STARD flows",
@@ -108,7 +104,7 @@
       "name": "grant-builder",
       "title": "Grant Proposals",
       "category": "submission_journals",
-      "description": "Structures significance, innovation, approach, milestones, and consortium roles.",
+      "description": "Helps draft a grant proposal for a radiology or medical AI project: significance, innovation, approach, milestones and who does what. Includes a Korean government industry-academia format.",
       "features": [
         "Korean government grant mode (three-attachment format)",
         "Specific aims page",
@@ -119,7 +115,7 @@
       "name": "intake-project",
       "title": "Project Intake",
       "category": "project_workflow",
-      "description": "Classifies new research projects, summarizes state, and recommends next steps.",
+      "description": "Reads a new or inherited project folder and tells you what kind of study it is, where it stands, what is missing and what to do next.",
       "features": [
         "Project type classification",
         "Missing input detection",
@@ -130,7 +126,7 @@
       "name": "present-paper",
       "title": "Paper Presentations",
       "category": "presentation_tooling",
-      "description": "Academic presentation prep: paper analysis, speaker scripts, slide note injection, Q&A.",
+      "description": "Prepares an academic talk: reads the paper, writes a speaker script for your audience, builds slides with notes and drafts likely questions.",
       "features": [
         "Audience-adapted scripts",
         "PPTX note injection utility",
@@ -141,7 +137,7 @@
       "name": "publish-skill",
       "title": "Skill Publishing",
       "category": "presentation_tooling",
-      "description": "Convert personal Claude Code skills into distributable, open-source-ready packages.",
+      "description": "Turns a skill you made for yourself into one you can share: it looks for personal details, checks licences and walks you through packaging.",
       "features": [
         "Automated PII audit",
         "License compatibility check",
@@ -152,409 +148,375 @@
       "name": "meta-analysis",
       "title": "Meta-Analysis",
       "category": "analysis_figures",
-      "description": "Full 10-phase systematic review and meta-analysis pipeline. DTA (bivariate/HSROC) and intervention MA with PRISMA-DTA compliance. Dual-extractor + cohort overlap detection.",
+      "description": "Takes a systematic review from protocol to manuscript: search, screening, extraction, risk of bias, pooling, forest plots and PRISMA reporting. Handles intervention and diagnostic accuracy reviews.",
       "features": [
-        "Protocol to manuscript pipeline",
-        "Bivariate & HSROC models",
-        "PRISMA-DTA compliant",
-        "Dual-extractor SR-MA",
-        "Cohort overlap detection"
+        "From protocol to manuscript",
+        "Bivariate and HSROC models for diagnostic accuracy",
+        "PRISMA and PRISMA-DTA reporting",
+        "Finds overlapping cohorts"
       ]
     },
     {
       "name": "write-paper",
       "title": "Manuscript Writing",
       "category": "writing_manuscript",
-      "description": "Full 8-phase IMRAD pipeline from outline to submission-ready manuscript with built-in critic-fixer loops and section boundary enforcement.",
+      "description": "Drafts a medical research paper section by section, from outline to a full draft for you to revise. Covers original articles, AI validation studies, case reports and more.",
       "features": [
-        "Anti-interpretation guardrails in Results",
-        "Interactive Discussion with anchor papers",
-        "AI writing pattern detection"
-      ],
-      "isNew": true
+        "Keeps interpretation out of Results",
+        "Discussion built around key papers",
+        "Flags AI-sounding wording"
+      ]
     },
     {
       "name": "self-review",
       "title": "Self-Review",
       "category": "review_compliance",
-      "description": "Pre-submission check across 12 categories with research-type branching (AI, observational, educational, meta-analysis, case report, surgical).",
+      "description": "Reads your manuscript the way a reviewer would and returns likely Major and Minor comments with fixes, including number and citation checks.",
       "features": [
-        "Major / Minor severity classification",
-        "Calibration mandatory for prediction models",
-        "R0 numbering for /revise pipeline"
-      ],
-      "isNew": true
+        "Major and Minor comments",
+        "Adapts to the study type",
+        "Comments can be numbered to compare with the real reviews later"
+      ]
     },
     {
       "name": "revise",
       "title": "Revision Response",
       "category": "writing_manuscript",
-      "description": "Parses reviewer decision letters, classifies comments as MAJOR/MINOR/REBUTTAL, and generates point-by-point responses.",
+      "description": "Organises reviewer comments, drafts a point-by-point response with the matching manuscript changes, and writes the cover letter.",
       "features": [
         "Structured response templates",
         "Change log with page/line refs",
         "Cover letter generation"
-      ],
-      "isNew": true
+      ]
     },
     {
       "name": "manage-project",
       "title": "Project Management",
       "category": "project_workflow",
-      "description": "Scaffold research projects, track writing progress, generate submission checklists and backwards timelines.",
+      "description": "Sets up a manuscript project, tracks how far each part has come, and makes submission checklists and timelines that count back from your deadline.",
       "features": [
-        "Project scaffolding with --zotero-collection auto-create (pyzotero)",
-        "Phase progress tracking",
-        "Pre-submission checklist"
-      ],
-      "isNew": true
+        "Standard project folders",
+        "Progress by writing stage",
+        "Checklist before submission"
+      ]
     },
     {
       "name": "sync-submission",
       "title": "Submission Sync",
       "category": "submission_journals",
-      "description": "SSOT-to-submission drift audit and journal package helper. Treats submission/{journal}/ as derived output, records source hashes in .journal_meta.json, and blocks freezing drifted packages.",
+      "description": "Keeps the files you submit in step with your main manuscript. It warns when a journal copy is out of date and freezes the package you choose.",
       "features": [
-        "SHA-256 source-hash drift detection",
-        "Per-journal build / audit / freeze commands",
-        "Blocks submission when SSOT has diverged"
-      ],
-      "isNew": true
+        "Detects when the journal copy differs from your manuscript",
+        "Build, audit and freeze for each journal",
+        "Will not freeze an out-of-date package"
+      ]
     },
     {
       "name": "calc-sample-size",
       "title": "Sample Size Calculator",
       "category": "data_study_design",
-      "description": "Interactive sample size calculator with decision-tree guided test selection. Covers 17 designs including Cox regression EPV.",
+      "description": "Works out how many patients or cases you need. It asks about your design, picks the right method, and returns code and a justification paragraph for the IRB.",
       "features": [
         "DTA, t-test, ANOVA, chi-square, McNemar, survival",
         "Logistic regression & Cox EPV (Peduzzi rule)",
         "IRB-ready justification text"
-      ],
-      "isNew": true
+      ]
     },
     {
       "name": "clean-data",
       "title": "Data Cleaning",
       "category": "data_study_design",
-      "description": "Standardize, validate, and transform raw research datasets. Handles missing data, outlier detection, and variable recoding.",
+      "description": "Profiles a clinical dataset for missing values, outliers, duplicates and wrong types, then writes cleaning code for you to run. You approve each step, and the original file stays as it is.",
       "features": [
         "Missing data summary & imputation",
         "Outlier detection (IQR, Z-score)",
         "Codebook generation"
-      ],
-      "isNew": true
+      ]
     },
     {
       "name": "find-journal",
       "title": "Journal Finder",
       "category": "submission_journals",
-      "description": "Match your manuscript to target journals by scope, impact factor, turnaround time, and open-access policy.",
+      "description": "Suggests where to submit. It matches your abstract with journal profiles and ranks the options by fit, with each journal's AI policy and a fallback order if you are rejected.",
       "features": [
-        "Scope & audience matching",
-        "Acceptance-readiness pre-flight and reject-fallback cascade",
-        "OA fee & turnaround estimates"
-      ],
-      "isNew": true
+        "Scope and readership match",
+        "Readiness check before you submit",
+        "Impact factors and fees may be out of date; check the journal's site"
+      ]
     },
     {
       "name": "write-protocol",
       "title": "Protocol Writing",
       "category": "writing_manuscript",
-      "description": "Draft an IRB or ethics research protocol: Background, Study Design, Sample Size, and Statistical Plan in full prose, with institution-specific sections left as TODO skeletons.",
+      "description": "Drafts a research protocol for the IRB: background, design, sample size and statistical plan in full prose. Parts only your institution can answer are left marked.",
       "features": [
         "Four core sections written in full prose",
         "Institution-specific sections marked TODO, never invented",
         "Hands the institution's Word form to /fill-protocol"
-      ],
-      "isNew": true
+      ]
     },
     {
       "name": "add-journal",
       "title": "Add Journal Profile",
       "category": "submission_journals",
-      "description": "Add new journal profiles to the database. Extracts metadata from author guidelines and generates dual profiles (write-paper + find-journal) with quality gates.",
+      "description": "Adds a profile for a journal that is not covered yet. It reads the author guidelines and records word limits, structure, reference style and AI policy for the other skills to use.",
       "features": [
         "Author guideline extraction",
         "Dual profile generation",
         "Batch mode for multiple journals"
-      ],
-      "isNew": true
+      ]
     },
     {
       "name": "deidentify",
       "title": "De-identification",
       "category": "data_study_design",
-      "description": "De-identify clinical research data before LLM-assisted analysis. Standalone Python CLI with 11 country locale packs. No LLM involved.",
+      "description": "Finds and masks patient identifiers before any AI sees the data. It runs on your own computer with no network or AI calls and covers 12 countries' formats. It can miss some, so review the result yourself.",
       "features": [
-        "PHI detection via regex + heuristics",
-        "Interactive terminal review",
-        "Date shifting & pseudonymization"
-      ],
-      "isNew": true
+        "Rule-based detection, no AI",
+        "You review each finding in the terminal",
+        "Shifts dates and replaces names with codes"
+      ]
     },
     {
       "name": "find-cohort-gap",
       "title": "Cohort Gap Finder",
       "category": "project_workflow",
-      "description": "Research gap finder for longitudinal cohort databases. 6-phase pipeline (cohort intake → PI profiling → intersection matrix → literature saturation scan → 6-Pattern scoring → feasibility gate) that outputs ranked topic proposals with comparison tables and one-pagers.",
+      "description": "Looks for research questions your cohort can answer. It compares your data and expertise with the published literature and ranks topics with the evidence for each gap.",
       "features": [
-        "Works with any cohort: NHIS, UK Biobank, institutional EMR, health checkup registries",
-        "6-Pattern gap scoring with feasibility gate",
-        "Ranked proposals with one-pager output"
-      ],
-      "isNew": true
+        "Works with NHIS, UK Biobank, hospital records and registries",
+        "Drops topics your data cannot answer",
+        "One-page summary for each shortlisted topic"
+      ]
     },
     {
       "name": "replicate-study",
       "title": "Study Replication",
       "category": "analysis_figures",
-      "description": "Replicate an existing cohort study on a different database. Extracts methodology from a source paper, maps variables via harmonization table, generates analysis code, and produces a replication difference report.",
+      "description": "Repeats a published cohort study on a different database. It extracts the methods, maps the variables, writes the analysis code and reports every point where it had to differ.",
       "features": [
-        "5-phase workflow: source analysis → variable mapping → code generation → difference report → verification",
-        "Built-in KNHANES/NHANES harmonization table",
-        "Validated on Joo 2026 cross-national replication"
-      ],
-      "isNew": true
+        "Variable mapping table",
+        "KNHANES and NHANES definitions included",
+        "Report of every difference from the original"
+      ]
     },
     {
       "name": "cross-national",
       "title": "Cross-National Comparison",
       "category": "analysis_figures",
-      "description": "End-to-end cross-national comparison study using parallel survey data. Variable harmonization, parallel weighted analysis (no data pooling), and country-stratified comparison tables.",
+      "description": "Compares the same association across national health surveys from Korea, the US and China. Each country is analysed separately by its own survey design, and the data are never pooled.",
       "features": [
-        "KNHANES + NHANES + CHNS variable coding references",
-        "Country-specific survey design with no data pooling",
-        "Supports 2-country and 3-country designs"
-      ],
-      "isNew": true
+        "KNHANES, NHANES and CHNS coding references",
+        "Each country keeps its own survey design",
+        "Two- and three-country designs"
+      ]
     },
     {
       "name": "batch-cohort",
       "title": "Batch Cohort Analysis",
       "category": "analysis_figures",
-      "description": "Generate N analysis scripts from one validated template × multiple exposure/outcome combinations. The \"80-person team\" pattern: same method, swap variables only.",
+      "description": "Repeats one validated analysis over many exposure and outcome pairs. The method stays fixed and only the variables change. The summary is for finding hypotheses, not for confirming them.",
       "features": [
-        "Self-adjustment prevention & EPV checks",
-        "Bonferroni correction & summary heatmaps",
-        "Validated on KNHANES and on cross-national combinations"
-      ],
-      "isNew": true
+        "Avoids adjusting a variable for itself",
+        "Checks that there are enough events",
+        "Corrects for multiple comparisons"
+      ]
     },
     {
       "name": "fill-protocol",
       "title": "Protocol Form Filler",
       "category": "submission_journals",
-      "description": "Fill Korean IRB and institutional Word form templates (.doc/.docx) while preserving original layout, cell structure, and formatting. Extracts content from your protocol draft and maps it to labeled form cells.",
+      "description": "Fills in your institution's Word form (IRB protocol, ethics application, grant template) while keeping its tables, fonts and layout.",
       "features": [
-        "Preserves original form structure — no layout breakage",
-        "Cell label matching for Korean IRB forms",
-        "LibreOffice converts a legacy .doc template to .docx"
-      ],
-      "isNew": true
+        "Starts from your institution's own form and saves a new file",
+        "Matches Korean IRB form labels",
+        "Converts old .doc forms with LibreOffice"
+      ]
     },
     {
       "name": "fill-icmje-coi",
       "title": "ICMJE COI Batch Fill",
       "category": "submission_journals",
-      "description": "Batch-fill ICMJE Conflict of Interest Disclosure forms (.docx) for co-authors from a pre-filled seed document. Replaces date, author name, and manuscript title while keeping the 13-item disclosure block and checkbox states intact.",
+      "description": "Prepares ICMJE conflict-of-interest forms with date, name and title filled in and every item set to None. They suit only authors with nothing to disclose, and each author must check their own.",
       "features": [
-        "Ships with a PII-free synthetic seed (safe to redistribute)",
-        "Literal XML replacement inside Word Content Controls (SDTs)",
-        "Post-run verification: 14 ☒, 13 \"None\", zero placeholder leakage"
-      ],
-      "isNew": true
+        "One form per author",
+        "Every item starts as None",
+        "Checks that no placeholder is left"
+      ]
     },
     {
       "name": "humanize",
       "title": "AI Pattern Remover",
       "category": "writing_manuscript",
-      "description": "Detect and remove AI writing patterns from academic manuscripts. Scans for 27 patterns — significance inflation, AI vocabulary, copula avoidance — and rewrites flagged passages while preserving technical accuracy.",
+      "description": "Finds wording that reads as AI-written, asks which kinds to fix, and rewrites only those passages. Numbers and technical meaning stay unchanged.",
       "features": [
-        "27-pattern detection with per-instance flagging",
-        "Density target: <2.0 AI instances per 1,000 words",
-        "Rewrites preserve all numbers, p-values, and clinical terms"
-      ],
-      "isNew": true
+        "Looks for 27 patterns",
+        "Shows each passage it would change",
+        "Numbers and clinical terms stay as they are"
+      ]
     },
     {
       "name": "author-strategy",
       "title": "Author Strategy",
       "category": "project_workflow",
-      "description": "PubMed author profile analysis. Fetches publication history via E-utilities, classifies study types (GBD, SR/MA, NHIS, AI/ML, etc.), generates 7 visualizations, and produces a strategy report with replication opportunities.",
+      "description": "Charts a researcher's PubMed record: study types, author position and change over time, with a short strategy report.",
       "features": [
-        "E-utilities batch fetch with deduplication",
-        "Study type classifier: GBD, SR/MA, NHIS, AI/ML, cross-national, case series",
-        "Replication opportunity scoring with co-author gap analysis"
-      ],
-      "isNew": true
+        "Uses PubMed records only",
+        "Sorts papers by study type",
+        "Shows trends over time"
+      ]
     },
     {
       "name": "peer-review",
       "title": "Peer Review Drafter",
       "category": "review_compliance",
-      "description": "Structured peer review drafting for medical imaging journals. Systematic manuscript analysis, journal-specific formatting (RYAI, INSI, EURE, AJR, KJR), length targets (700–1,000 words by default), and pre-submission QC checklist. Phase 2A SR-MA probe extension (P1–P19).",
+      "description": "Helps you review someone else's manuscript for a journal, with a structured draft for you to check and edit. Confirm first that the journal allows AI use on confidential manuscripts.",
       "features": [
-        "Major / Minor / Reject recommendation with rationale",
-        "Journal-specific format presets for 5 radiology journals",
-        "Pre-submission QC: word count, tone, ethical red flags",
-        "SR-MA Phase 2A (P1–P19)"
-      ],
-      "isNew": true
+        "Major and Minor comments with reasons",
+        "Follows the journal's format",
+        "Extra checks for systematic reviews"
+      ]
     },
     {
       "name": "ma-scout",
       "title": "MA Topic Scout",
       "category": "project_workflow",
-      "description": "Meta-analysis topic discovery and feasibility assessment. Two modes: Professor-first (profile → pillar analysis → MA gaps) or Topic-first (question → landscape scan → co-author matching). Multi-source validation with realistic k estimation.",
+      "description": "Finds meta-analysis topics before you commit. Start from a professor's publications or a clinical question, and get a ranked list with feasibility notes.",
       "features": [
-        "Professor-first and Topic-first dual modes",
-        "Multi-source validation: PubMed, PROSPERO, bioRxiv",
-        "Realistic k estimation with 15–30% registration discount"
-      ],
-      "isNew": true
+        "Start from a person or a question",
+        "Checks PubMed for published reviews and PROSPERO for registered ones",
+        "Realistic estimate of how many studies exist"
+      ]
     },
     {
       "name": "lit-sync",
       "title": "Literature Sync",
       "category": "literature_references",
-      "description": "Sync research references from .bib files to Zotero library + Obsidian literature notes. Concept extraction from 10+ accumulated notes with cross-cutting theme discovery. Works after /search-lit or standalone.",
+      "description": "Adds references to Zotero from a .bib file, a DOI or PMID list or a folder of PDFs, without duplicates, and keeps your manuscript's reference file up to date.",
       "features": [
-        "Zotero import via Better BibTeX key matching",
-        "Obsidian literature note generation with wikilinks",
-        "Cross-cutting concept extraction from 10+ notes"
-      ],
-      "isNew": true
+        "Reuses papers already in your library",
+        "Files papers into the project's collection",
+        "Sets up automatic export of the reference file, after asking you",
+        "Notes are made by obsidian-paper-vault"
+      ]
     },
     {
       "name": "obsidian-paper-vault",
       "title": "Obsidian Paper Vault",
       "category": "literature_references",
-      "description": "Turns a folder of research PDFs into Obsidian literature notes, one per paper, plus cross-linked concept notes. Existing notes are never overwritten.",
+      "description": "Turns papers into Obsidian notes: one note per paper, with suggestions for concept notes that link papers together. Existing notes are never overwritten.",
       "features": [
         "One templated literature note per PDF",
         "Cross-linked atomic concept notes synthesized across papers",
         "Numbers, authors, and dates transcribed from the PDF text; existing notes never overwritten"
-      ],
-      "isNew": true
+      ]
     },
     {
       "name": "academic-aio",
       "title": "Academic AI Search Optimization",
       "category": "writing_manuscript",
-      "description": "Visibility checklist for medical AI papers against AI search engines (Perplexity, ChatGPT web, Elicit, Consensus, SciSpace) and RAG literature tools. Integrates TRIPOD+AI, CLAIM, STARD-AI, TRIPOD-LLM, DECIDE-AI with generative-engine-optimization (GEO) principles.",
+      "description": "Helps AI search tools find and cite your paper. It checks the title, abstract, key points, keywords and repository page, and shows what passes and what does not.",
       "features": [
         "Covers title, abstract, Key Points, Plain-Language Summary, preprints, README, CITATION.cff, Zenodo, Hugging Face cards",
         "Defends against LLM citation fabrication",
         "Visible PASS / PARTIAL / FAIL checklist — never applies silent edits"
-      ],
-      "isNew": true
+      ]
     },
     {
       "name": "manage-refs",
       "title": "Reference Lifecycle",
       "category": "literature_references",
-      "description": "Citekey ↔ .bib validation, journal-CSL pandoc rendering, manuscript ↔ rendered DOCX cross-reference QC, [N] ↔ [@key] marker conversion, and native Zotero CWYW field-code injection for co-author Word workflows. Sole writer of manuscript_final.docx and qc/xref_audit.json. Hybrid 3-phase strategy (pandoc draft → CWYW transition → Zotero CWYW for circulation/revision/submission).",
+      "description": "Handles citations in your manuscript: checks citation keys, formats the reference list in the journal's style, and prepares a Word file with live Zotero citations.",
       "features": [
-        "check_citation_keys.py + check_xref.py --strict as the submission gate",
-        "Bundled journal CSLs: ER, Radiology, AJR, CVIR, KJR, Vancouver — cascade-rejection re-render in seconds",
-        "Native CSL-JSON CWYW injection (handles webpage / report / non-journal item types correctly)"
-      ],
-      "isNew": true
+        "Finds citations with no matching reference, and the reverse",
+        "Journal citation styles included",
+        "Checks table and figure references against the Word file"
+      ]
     },
     {
       "name": "render-pdf-doc",
       "title": "Korean Academic PDF",
       "category": "presentation_tooling",
-      "description": "Render non-bibliography academic markdown (proposal, briefing handout, anchor doc, IRB cover, reference table) to publication-quality PDF via pandoc + xelatex. Boundary opposite of manage-refs — non-bib, layout-focused.",
+      "description": "Turns a Markdown document such as a proposal, handout or cover letter into a clean PDF, with Korean fonts and well-fitted tables.",
       "features": [
-        "CJK font fallback: Apple SD Gothic Neo (macOS), Noto Sans CJK KR (Linux)",
-        "Content-proportional pipe-table column widths — first column shrinks to fit, data columns share the remainder",
-        "Frontmatter redact_internal flag for circulation PDFs (no version numbers / changelog / PI attribution leakage)"
-      ],
-      "isNew": true
+        "Korean, Chinese and Japanese fonts",
+        "Column widths fitted to the content",
+        "Keeps internal version notes out of shared copies"
+      ]
     },
     {
       "name": "contribute",
       "title": "Contribute Back",
       "category": "presentation_tooling",
-      "description": "Offer your local changes back to the project — a journal profile you added, a checklist item you fixed, a skill you adapted to your department — as a pull request or an issue, without ever typing a git command.",
+      "description": "Sends a change you made back to the project, or reports a bug, without typing git commands. It scans for patient data and sends nothing until you confirm.",
       "features": [
         "Diffs your copy against the installed version",
         "Scans for patient data and identifiers before anything leaves",
         "Shows you every line and sends nothing until you confirm"
-      ],
-      "isNew": true
+      ]
     },
     {
       "name": "define-variables",
       "title": "Variable Operationalization",
       "category": "data_study_design",
-      "description": "Literature-grounded variable operationalization for observational research. Turns a data dictionary plus research question into a citation-backed table of exposure / outcome / covariate definitions, cutoffs, and DB-variable mappings. Tier 0 dictionary-first rule prevents ad-hoc phenotype definitions that invite reviewer rejection.",
+      "description": "Defines your exposures, outcomes and covariates from the data dictionary and published sources. Each definition and cutoff carries a citation, or is marked as your own choice to confirm.",
       "features": [
-        "Dictionary-first Tier 0 enforcement (verbatim citation of codebook entries)",
-        "Bridges /search-lit output into /write-protocol Methods",
-        "Per-variable citation provenance (source / row / verbatim mapping)"
-      ],
-      "isNew": true
+        "Reads your data dictionary first",
+        "Choices without a standard source are marked",
+        "Output feeds the protocol and Methods"
+      ]
     },
     {
       "name": "design-ai-benchmarking",
       "title": "AI Benchmark Design",
       "category": "data_study_design",
-      "description": "Design and validity review for studies benchmarking AI systems against a human-expert panel. Covers arm definitions, multi-dimensional rubrics with calibration probes, reviewer panels, inter-rater targets, and LLM-as-judge vs human adjudication.",
+      "description": "Plans a study that compares AI systems with human experts: what is compared, how it is scored, who reviews and how much reviewers should agree.",
       "features": [
         "AI-vs-expert evaluation design",
         "Calibration probes & inter-rater targets",
         "LLM-as-judge vs human adjudication"
-      ],
-      "isNew": true
+      ]
     },
     {
       "name": "generate-codebook",
       "title": "Codebook Generator",
       "category": "data_study_design",
-      "description": "Generate a citable data dictionary / codebook from a tabular dataset (CSV, Excel, Parquet, Stata, SAS). Profiles every variable — role, type, level frequencies, range, missingness — and flags coded variables with unknown meanings as [NEEDS DICTIONARY] rather than guessing.",
+      "description": "Builds a data dictionary from your dataset. It describes every variable and marks codes it cannot explain instead of guessing.",
       "features": [
         "Per-variable profiling → codebook.md + .json",
         "Flags unknown codes, never guesses",
         "Feeds /define-variables (dictionary-first)"
-      ],
-      "isNew": true
+      ]
     },
     {
       "name": "version-dataset",
       "title": "Dataset Versioning",
       "category": "data_study_design",
-      "description": "Dataset version control for reproducibility. Builds a deterministic content-hash manifest (file SHA-256 + schema + per-column value hashes), verifies later copies to detect drift, and diffs two manifests — proof an analysis ran on the intended data.",
+      "description": "Records a fingerprint of your dataset, so that you can later check whether a file still matches it and see what changed.",
       "features": [
-        "Content-hash manifest (SHA-256 + schema)",
-        "Drift detection: schema / rows / values",
-        "Reproducibility-lock datasets & demos"
-      ],
-      "isNew": true
+        "Detects changed columns, values and row counts",
+        "Compares two versions",
+        "Works offline"
+      ]
     },
     {
       "category": "writing_manuscript",
-      "description": "Scaffold and draft a literature review — narrative (SANRA), scoping (PRISMA-ScR + JBI), or systematic (PRISMA 2020). Builds a 7-part skeleton with a required scope and non-overlap block, then hands off to self-review, check-reporting, and verify-refs.",
+      "description": "Builds the outline and starter tables for a narrative, scoping or systematic review article, with its scope stated against existing reviews. It does not invent citations.",
       "features": [
         "Narrative / scoping / systematic modes",
         "Required scope and non-overlap framing",
         "Never invents citations — verify-refs handoff"
       ],
-      "isNew": true,
       "name": "review-paper",
       "title": "Literature Review Scaffold"
     },
     {
       "category": "writing_manuscript",
-      "description": "Academic English consistency linting plus non-native (ESL) clarity polish. A deterministic linter flags abbreviation, US/UK spelling, en-dash range, P/p case, hyphenation, number-style, and unit-spacing issues; a gated pass then fixes wording without touching numbers, citations, or scientific meaning.",
+      "description": "Copy-edits academic English for consistency and clarity: abbreviations, spelling, hyphens, number style and units. It leaves your numbers and citations alone.",
       "features": [
         "8-family deterministic consistency report",
         "Style-only — never alters numbers or citations",
         "Distinct from humanize (AI-tell removal)"
       ],
-      "isNew": true,
       "name": "polish-language",
       "title": "Consistency Linter & ESL Polish"
     },
@@ -562,7 +524,7 @@
       "name": "model-selection",
       "title": "Model Selection",
       "category": "model_engineering",
-      "description": "Paper-grounded architecture choice for medical imaging, then a check of the actual repo or checkpoint: licence, version pin, weight provenance and benchmark overlap.",
+      "description": "Helps choose a model for a medical-imaging study, then checks the actual code or weights for licence, version, origin and overlap with your test data.",
       "features": [
         "Task → architecture decision tree, each archetype tied to its source paper",
         "Licence, intended use, and pretrained-weight provenance on the record",
@@ -575,19 +537,18 @@
       "name": "model-scaffold",
       "title": "Model Scaffold",
       "category": "model_engineering",
-      "description": "Generate a reproducible, runnable PyTorch training repo for a medical-imaging task — segmentation, classification, detection, synthesis, self-supervised pretraining, or fine-tuning a pretrained backbone — with a patient-level seed-locked split, train/evaluate scripts, and a Methods stub. Integrates MONAI / nnU-Net, never reimplements them.",
+      "description": "Creates a PyTorch training project you can run for a medical-imaging task, with patients kept apart between training and test sets.",
       "features": [
         "Six task templates, leakage-safe by construction",
         "Auditable patient-level seed-locked split",
         "Training-hygiene AST gate + network-free build test"
-      ],
-      "isNew": true
+      ]
     },
     {
       "name": "model-assessment",
       "title": "Model Assessment",
       "category": "model_engineering",
-      "description": "Validation design, task-correct held-out metrics (Dice + HD95, AUROC + AUPRC, FROC, calibration), uncertainty/OOD and explainability for trained imaging models, each with a gate.",
+      "description": "Evaluates a trained imaging model: data leakage, the right metrics for the task, calibration, uncertainty and explanation maps.",
       "features": [
         "Split-leakage gate proves patient disjointness",
         "Task-correct metrics with bootstrap CIs, computed only from executed code",
@@ -600,31 +561,29 @@
       "name": "model-card",
       "title": "Model Card & Datasheet",
       "category": "model_engineering",
-      "description": "Generate the documentation an engineer-built model must carry — a Model Card (Mitchell et al. 2019), a Datasheet for its dataset (Gebru et al. 2021), and a METRIC data-quality pass — filled only from user-supplied facts, then verify every required section is present with a completeness gate.",
+      "description": "Writes the documentation for a trained model and its dataset, using only the facts you supply, and checks that no required section is empty.",
       "features": [
         "Model Card + Datasheet templates",
         "Facts in, never fabricated; gate checks completeness",
         "METRIC-informed data-quality pass"
-      ],
-      "isNew": true
+      ]
     },
     {
       "name": "mllm-eval",
       "title": "LLM/MLLM Evaluation",
       "category": "model_engineering",
-      "description": "Model-agnostic evaluation harness for an LLM or MLLM on a clinical task — report generation, visual question answering, clinical text extraction — covering the adjudicated reference, clinical-efficacy metrics (RadGraph-F1 / CheXbert-F1), faithfulness, contamination, prompt sensitivity, and a reader study.",
+      "description": "Plans or audits how a language model is evaluated on a clinical task such as report generation or text extraction, including made-up content and training-data overlap.",
       "features": [
         "Clinical-efficacy metrics beyond BLEU/ROUGE",
         "Contamination + prompt-sensitivity checks",
         "Reader study + MLLM reviewer probe"
-      ],
-      "isNew": true
+      ]
     },
     {
       "name": "imaging-data",
       "title": "Imaging Data Profiling & Preprocessing",
       "category": "model_engineering",
-      "description": "Profiles a DICOM/NIfTI dataset (spacing, orientation, intensity, labels) against the plan, then designs and audits preprocessing and augmentation for leakage.",
+      "description": "Checks an imaging dataset before training: spacing, orientation, intensity and labels. Then it plans preprocessing that does not leak test data. The profiler reads NIfTI files.",
       "features": [
         "Catches a \"test set\" that carries no ground truth",
         "Flags label/image grid mismatch and stray label indices",
@@ -637,13 +596,12 @@
       "name": "radiomics-ml",
       "title": "Radiomics ML",
       "category": "model_engineering",
-      "description": "Produce or audit a radiomics / tabular clinical-ML study — features to a classical learner to a clinical outcome — with a nested-CV, feature-stability, and calibration gate. No GPU.",
+      "description": "Builds or audits a prediction model from radiomics or clinical variables, with proper cross-validation, stable features and calibration. Clinical claims still need external validation. No GPU needed.",
       "features": [
         "Nested cross-validation (tuning never on reported folds)",
         "Feature-stability (ICC) filtering + calibration",
         "LASSO / SVM / random forest / XGBoost, learner-agnostic"
-      ],
-      "isNew": true
+      ]
     }
   ],
   "pipelineSteps": [
