@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { trackEvent } from "@/lib/analytics";
 
-const VIDEO_ID = "MclQ_RIofpE";
+const VIDEO_ID = "yzVMHbDrjsI";
 
 /* Minimal YouTube IFrame API typings (we only use what we need). */
 interface YTPlayer {
@@ -113,7 +113,7 @@ export function IntroVideo({ location = "skills" }: { location?: string }) {
           ref={iframeRef}
           className="absolute inset-0 h-full w-full"
           src={`https://www.youtube-nocookie.com/embed/${VIDEO_ID}?enablejsapi=1&rel=0&modestbranding=1`}
-          title="MedSci Skills — 2-minute intro"
+          title="MedSci Skills: 1-minute intro"
           loading="lazy"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           referrerPolicy="strict-origin-when-cross-origin"
