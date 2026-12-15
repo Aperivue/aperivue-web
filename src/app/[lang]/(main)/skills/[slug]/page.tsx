@@ -80,7 +80,8 @@ cp -r medsci-skills/skills/${skill.name} ~/.claude/skills/`;
     name: skill.title,
     description: skill.description,
     codeRepository: `${GITHUB_URL}/tree/main/skills/${skill.name}`,
-    programmingLanguage: "Claude Code Skill",
+    programmingLanguage: ["Markdown", "Python"],
+    runtimePlatform: ["Claude Code", "Codex", "Cursor", "GitHub Copilot"],
     license: "https://opensource.org/licenses/MIT",
     url: ogUrl(lang, `/skills/${skill.name}`),
     isAccessibleForFree: true,
@@ -153,6 +154,12 @@ cp -r medsci-skills/skills/${skill.name} ~/.claude/skills/`;
             <code className="text-foreground/80">{installCmd}</code>
           </pre>
         </div>
+        <Link
+          href={`/${lang}/skills/guide/install`}
+          className="mt-3 inline-block text-sm font-medium text-primary hover:underline"
+        >
+          {t.detailInstallOther} &rarr;
+        </Link>
       </section>
 
       {/* Links */}

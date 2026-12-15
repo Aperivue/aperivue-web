@@ -13,7 +13,7 @@ export async function generateMetadata({
   return {
     title: lang === "ko" ? "도구" : "Tools",
     description:
-      "Aperivue tools — RADS calculators for structured radiology reporting and medsci-skills, open-source research skills for Claude Code.",
+      "Aperivue tools — RADS calculators for structured radiology reporting and medsci-skills, open-source medical research skills for Claude Code, Codex, Cursor and GitHub Copilot.",
     alternates: buildAlternates(lang, "/products"),
   };
 }
@@ -55,8 +55,8 @@ function toolsFor(lang: Locale): Tool[] {
     {
       name: "medsci-skills",
       description: ko
-        ? `Claude Code용 오픈소스 의학 연구 스킬 ${SKILL_COUNT}개. 문헌 검색, 통계, 그림, 원고 작성, 보고 지침 점검, 투고 준비를 다룹니다. Codex, Cursor, GitHub Copilot에서도 동작합니다. MIT 라이선스.`
-        : `${SKILL_COUNT} open-source medical research skills for Claude Code, covering literature search, statistics, figures, manuscript writing, reporting-guideline checks and submission. Also runs in Codex, Cursor and GitHub Copilot. MIT licence.`,
+        ? `의학 연구를 돕는 오픈소스 스킬 ${SKILL_COUNT}개. 문헌 검색, 통계, 그림, 원고 작성부터 투고 준비까지 다루고, 스크립트가 숫자를 다시 계산하고 참고문헌을 조회합니다. Claude Code, Codex, Cursor, GitHub Copilot에서 동작합니다. MIT 라이선스.`
+        : `${SKILL_COUNT} open-source skills for medical research, from literature search, statistics and figures to writing and preparing a submission. Scripts recompute numbers and look up references. Works in Claude Code, Codex, Cursor and GitHub Copilot. MIT licence.`,
       links: [
         { label: ko ? "스킬 목록" : "Skill catalog", href: "/skills" },
         { label: ko ? "설치·사용 가이드" : "Install and usage guide", href: "/skills/guide" },
