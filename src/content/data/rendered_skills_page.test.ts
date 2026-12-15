@@ -67,6 +67,19 @@ describe.skipIf(built.length === 0)("rendered skills page (built HTML)", () => {
       );
     });
 
+    it(`${lang}: every FAQ item in the JSON-LD is visible on the page`, () => {
+      // The page once carried FAQPage markup for questions no visitor could see.
+      const html = readFileSync(path, "utf8");
+      const faq = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+        .map((m) => JSON.parse(m[1]))
+        .find((d) => d["@type"] === "FAQPage");
+      expect(faq.mainEntity.length).toBeGreaterThan(0);
+      for (const item of faq.mainEntity) {
+        expect(text).toContain(item.name);
+        expect(text).toContain(item.acceptedAnswer.text);
+      }
+    });
+
     it(`${lang}: asks for the contributions only a domain expert can make`, () => {
       // The open asks are journal profiles, citation styles, de-identification locales —
       // domain gaps, not code gaps. They lived only on the GitHub issue tab, i.e. in front

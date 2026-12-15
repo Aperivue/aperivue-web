@@ -17,3 +17,4 @@ Aperivue (아페리뷰) 회사 웹사이트 + 블로그. Next.js on Vercel.
 - Posts go in `src/content/blog/` as a pair: `{slug}.en.mdx` and `{slug}.ko.mdx`
 - Frontmatter: title, description, date, tags
 - Sorted by date descending
+- After editing a page, post, lecture or skill entry, run `npm run lastmod:refresh` and commit `src/content/data/lastmod.json` (sitemap `lastmod` and post `dateModified` read it)

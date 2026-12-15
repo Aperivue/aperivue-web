@@ -3,11 +3,11 @@ import Link from "next/link";
 const faqs = [
   {
     q: "Claude 구독이 반드시 필요한가요?",
-    a: "네. Claude Code는 Claude Pro ($20/월) 또는 Max ($100/월) 구독이 필요합니다. 무료 계정으로는 사용할 수 없습니다. 대부분의 연구 작업은 Pro로 충분하지만, 큰 데이터셋이나 긴 논문 작업은 Max가 안정적입니다.",
+    a: "대부분 필요합니다. claude.ai 계정으로 쓰려면 유료 요금제(Pro 이상)가 있어야 하고, 무료 계정으로는 사용할 수 없습니다. 사용량만큼 내는 Anthropic Console(API) 계정으로도 Claude Code를 쓸 수 있습니다. MedSci Skills 자체는 무료이며, 별도 요금제가 있는 Codex, Cursor, GitHub Copilot에서도 동작합니다.",
   },
   {
     q: "내 데이터가 외부로 유출되지는 않나요?",
-    a: "Claude Code는 대화 내용을 모델 학습에 사용하지 않습니다 (Anthropic 정책). 다만 데이터는 Anthropic 서버로 전송되어 처리됩니다. 민감한 환자 데이터는 반드시 익명화(de-identification)한 후 사용하세요. IRB 규정을 따르는 것은 연구자의 책임입니다.",
+    a: "로컬 모델을 쓰는 경우가 아니라면, AI 도구가 읽은 내용은 처리를 위해 제공사 서버로 전송됩니다. Claude 개인 요금제(Free, Pro, Max, Ultra)는 모델 개선 설정이 켜져 있으면 대화가 모델 학습에 쓰일 수 있으니 개인정보 설정을 확인하세요. Team, Enterprise, API 계정은 기본적으로 학습에 쓰이지 않습니다. 환자 데이터는 반드시 비식별화한 뒤 사용하세요. IRB 규정을 지키는 것은 연구자의 책임입니다.",
   },
   {
     q: "한국어로 프롬프트를 입력해도 되나요?",
