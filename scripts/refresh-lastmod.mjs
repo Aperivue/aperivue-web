@@ -130,8 +130,8 @@ for (const lang of ["en", "ko"]) {
     set(
       `/skills/guide${page}`,
       fileDate(`${MAIN}/skills/guide${page}/content.${lang}.tsx`),
-      // the guide's front page shows the number of skills
-      page === "" ? valueDate(skillsFile, (d) => d.skills?.length) : undefined,
+      // these two pages show the number of skills
+      page === "" || page === "/install" ? valueDate(skillsFile, (d) => d.skills?.length) : undefined,
     );
   }
 }

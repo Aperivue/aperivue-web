@@ -386,7 +386,7 @@ gh skill install Aperivue/medsci-skills --all --pin v6.0.0 --agent claude-code -
           <div>
             <dt className="font-medium">Claude Code Desktop won&apos;t launch</dt>
             <dd className="mt-1 text-foreground/60">
-              Make sure your Anthropic account has an active subscription (Pro or Max).
+              Make sure your Anthropic account has an active paid subscription (Pro or higher).
               Claude Code is not available on free accounts.
             </dd>
           </div>

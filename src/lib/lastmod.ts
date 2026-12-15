@@ -13,7 +13,8 @@ export const lastModifiedOf = (path: string): string | undefined => DATES[path];
  * original date later than its last file change. Unquoted YAML dates arrive as Date objects.
  */
 export function postModified(lang: string, slug: string, published: string | Date): string {
-  const day = new Date(published).toISOString().slice(0, 10);
+  const full = new Date(published).toISOString();
+  const day = full.slice(0, 10);
   const changed = lastModifiedOf(`/${lang}/blog/${slug}`);
-  return changed && changed > day ? changed : day;
+  return changed && changed > day ? changed : full;
 }

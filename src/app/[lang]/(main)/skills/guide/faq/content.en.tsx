@@ -7,7 +7,7 @@ const faqs = [
   },
   {
     q: "Is my data safe from leakage?",
-    a: "Whatever the assistant reads is sent to its provider's servers for processing. On Claude's individual plans (Free, Pro, Max, Ultra), your conversations can be used to train models when the model-improvement setting is on, so check your privacy settings. By default, Team, Enterprise and API accounts are not used for training. Always de-identify patient data before use. Compliance with IRB regulations remains the researcher's responsibility.",
+    a: "Unless you run a local model, whatever the assistant reads is sent to its provider's servers for processing. On Claude's individual plans (Free, Pro, Max, Ultra), your conversations can be used to train models when the model-improvement setting is on, so check your privacy settings. By default, Team, Enterprise and API accounts are not used for training. Always de-identify patient data before use. Compliance with IRB regulations remains the researcher's responsibility.",
   },
   {
     q: "Can I use prompts in languages other than English?",

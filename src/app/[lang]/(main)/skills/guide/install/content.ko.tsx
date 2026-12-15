@@ -377,7 +377,7 @@ gh skill install Aperivue/medsci-skills --all --pin v6.0.0 --agent claude-code -
           <div>
             <dt className="font-medium">Claude Code Desktop이 실행되지 않아요</dt>
             <dd className="mt-1 text-foreground/60">
-              Anthropic 계정에 활성 구독(Pro 또는 Max)이 있는지 확인하세요. 무료 계정으로는 Claude Code를 사용할 수 없습니다.
+              Anthropic 계정에 활성 유료 구독(Pro 이상)이 있는지 확인하세요. 무료 계정으로는 Claude Code를 사용할 수 없습니다.
             </dd>
           </div>
           <div>

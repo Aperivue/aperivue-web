@@ -165,7 +165,7 @@
       },
       {
         "q": "Can it verify references?",
-        "a": "Yes. The verify-refs skill looks each reference up in PubMed or CrossRef, with OpenAlex as a fallback, and marks it OK, mismatched, unverified or fabricated. It reports problems and does not edit your references."
+        "a": "Yes. The verify-refs skill looks each reference up in public indexes (PubMed, CrossRef, OpenAlex, depending on its identifiers) and marks it OK, mismatched, unverified or fabricated. It reports problems and does not edit your references."
       },
       {
         "q": "Can it find numbers that do not add up?",
@@ -214,7 +214,7 @@
     "whyItems": [
       {
         "title": "Reference checks",
-        "body": "Each reference is looked up in PubMed or CrossRef, with OpenAlex as a fallback, and marked OK, mismatched, unverified or fabricated."
+        "body": "Each reference is looked up in public indexes (PubMed, CrossRef, OpenAlex) and marked OK, mismatched, unverified or fabricated."
       },
       {
         "title": "{guidelines} reporting guidelines and risk-of-bias tools",
