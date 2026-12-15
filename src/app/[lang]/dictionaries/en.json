@@ -48,7 +48,7 @@
   "skills": {
     "badge": "Open Source",
     "title": "Medical Research Skills for Claude Code, Codex, Cursor, and Copilot",
-    "description": "{count} skills covering the full research lifecycle — from literature search to manuscript revision. Built by physicians, battle-tested on real publications. MIT licensed.",
+    "description": "{count} skills covering the full research lifecycle — from literature search to manuscript revision — with scripts that recompute the numbers and look up the references. Built by a physician-researcher. MIT licensed.",
     "viewGithub": "View on GitHub",
     "installNow": "Install Now",
     "koGuide": "Guide",
@@ -139,7 +139,92 @@
       }
     ],
     "contribFooter": "New to GitHub? The contributing guide has a 5-minute first-pull-request walkthrough.",
-    "contribCta": "See the open issues"
+    "contribCta": "See the open issues",
+    "faqTitle": "Frequently asked questions",
+    "faqMore": "More questions: subscriptions, data, Windows, updates",
+    "faqItems": [
+      {
+        "q": "What is MedSci Skills?",
+        "a": "An open-source set of {count} Agent Skills for clinical research. It covers literature search, study design, statistics, figures, reporting-guideline checks, reference auditing, manuscript drafting and response to reviewers, and adds deterministic checks that recompute or cross-check what a manuscript states."
+      },
+      {
+        "q": "Who is it for?",
+        "a": "Physician-researchers, biomedical investigators and research teams writing clinical, diagnostic-accuracy, observational, or systematic-review and meta-analysis manuscripts. The bundled reporting guidelines and journal profiles are deepest in radiology and medical AI."
+      },
+      {
+        "q": "Does it write the paper for me?",
+        "a": "No. It drafts and checks, and you decide. It does not replace authors, statisticians, reviewers, an IRB or journal requirements, and every output needs review by a qualified researcher."
+      },
+      {
+        "q": "Is it a clinical or diagnostic tool?",
+        "a": "No. It supports manuscript and research work only. It is not clinical decision support and has not been clinically validated."
+      },
+      {
+        "q": "Can it check my manuscript against STROBE, PRISMA, STARD or CONSORT?",
+        "a": "Yes. The check-reporting skill covers {guidelines} reporting guidelines and risk-of-bias tools, including STROBE, CONSORT, STARD, PRISMA and TRIPOD+AI. It marks each item as present, partial or missing. It is a working audit, not the checklist you upload to the journal."
+      },
+      {
+        "q": "Can it verify references?",
+        "a": "Yes. The verify-refs skill looks each reference up in PubMed, CrossRef and OpenAlex and marks it OK, mismatched, unverified or fabricated. It reports problems and does not edit your references."
+      },
+      {
+        "q": "Can it find numbers that do not add up?",
+        "a": "It can find many of them. {detectors} deterministic detectors recompute or cross-check specific things, such as exclusion counts, table percentages and incidence rates. A clean run means those checks found nothing, not that the manuscript is correct."
+      },
+      {
+        "q": "How is it different from a general AI writing assistant?",
+        "a": "A general assistant drafts prose. MedSci Skills adds reporting-guideline audits, reference lookups, numerical consistency checks, journal profiles, and ICMJE and IRB form support, so problems surface before a reviewer sees the manuscript."
+      },
+      {
+        "q": "Do I need to know how to code?",
+        "a": "No. You describe the task in plain language, and there is an installer that needs no terminal. The guide on this site goes step by step."
+      },
+      {
+        "q": "What does it cost?",
+        "a": "MedSci Skills is free under the MIT license; some bundled guideline material carries its own terms. The AI assistant you run it in, such as Claude Code, may need a paid plan."
+      },
+      {
+        "q": "How do I cite it?",
+        "a": "Cite the Zenodo DOI 10.5281/zenodo.20155321 with the version you used. The design is described in the preprint arXiv:2606.09500."
+      }
+    ],
+    "catchTitle": "What a check catches",
+    "catchDesc": "Made-up manuscript text with planted errors, and what the scripts returned (v6.7.0, shortened).",
+    "catchItems": [
+      {
+        "input": "“Of 4,252 eligible participants, 583 were excluded for missing covariates, leaving 3,667.”",
+        "output": "Major: 4,252 − 583 = 3,669, but the text states 3,667"
+      },
+      {
+        "input": "“148 events occurred during 21,480 person-years (incidence rate 8.6 per 1,000 person-years).”",
+        "output": "Major: the rate does not recompute; it is 6.89 per 1,000"
+      },
+      {
+        "input": "A real 1988 paper on comparing ROC curves, listed under the wrong authors",
+        "output": "MISMATCH: first author cited as Hanley, source says DeLong"
+      },
+      {
+        "input": "A plausible Radiology reference that does not exist",
+        "output": "FABRICATED: the DOI is in no registry"
+      }
+    ],
+    "catchNote": "The first two come from self-review, the last two from verify-refs. A clean run means these checks found nothing, not that the manuscript is correct.",
+    "pipelineMore": "+ {more} more skills across the full lifecycle — browse them all below.",
+    "whyTitle": "Why these skills?",
+    "whyItems": [
+      {
+        "title": "Reference checks",
+        "body": "References are looked up in PubMed, CrossRef and OpenAlex, and each one is marked OK, mismatched, unverified or fabricated."
+      },
+      {
+        "title": "{guidelines} reporting guidelines and risk-of-bias tools",
+        "body": "STROBE, STARD, CONSORT, PRISMA, TRIPOD+AI, CLAIM, CARE, SPIRIT, QUADAS and more, each audited item by item against a bundled checklist."
+      },
+      {
+        "title": "Figures and reproducible code",
+        "body": "300 DPI figures, colorblind-safe palettes and reproducible Python or R code, for you to check before you submit."
+      }
+    ]
   },
   "products": {
     "title": "Tools",

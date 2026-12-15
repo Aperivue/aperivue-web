@@ -60,7 +60,7 @@ export async function generateMetadata({
     alternates: buildAlternates(lang, "/skills"),
     openGraph: {
       title: "Medical Research Skills for Claude Code, Codex, Cursor & Copilot",
-      description: `${SKILL_COUNT} open-source skills for the full medical research lifecycle. Built by physicians, tested on real publications.`,
+      description: `${SKILL_COUNT} open-source skills for the full medical research lifecycle. Built by a physician-researcher.`,
       url: ogUrl(lang, "/skills"),
       images: DEFAULT_OG_IMAGES,
     },
@@ -85,53 +85,43 @@ export default async function SkillsPage({
   const skills = data.skills;
   const pipelineSteps = data.pipelineSteps;
 
+  const faqItems = (t.faqItems as { q: string; a: string }[]).map(({ q, a }) => ({
+    q: fillCounts(q),
+    a: fillCounts(a),
+  }));
+
   const softwareJsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: "MedSci Skills",
     applicationCategory: "DeveloperApplication",
-    operatingSystem: "Claude Code (macOS, Windows, Linux)",
-    description: `${SKILL_COUNT} open-source Claude Code skills for the full medical research lifecycle — literature search, statistics, figures, reporting guidelines, and manuscript writing.`,
+    operatingSystem: "macOS, Windows, Linux",
+    softwareRequirements:
+      "Claude Code, Codex, Cursor or GitHub Copilot; Node 18+ and Python 3.9+ for the npx installer",
+    description: `${SKILL_COUNT} open-source Agent Skills for clinical research: literature and references, study design, statistics, figures, reporting-guideline checks, manuscript drafting and submission.`,
     url: ogUrl(lang, "/skills"),
+    inLanguage: lang,
+    installUrl: "https://www.npmjs.com/package/medsci-skills",
+    sameAs: [GITHUB_URL, "https://doi.org/10.5281/zenodo.20155321"],
+    citation: "https://arxiv.org/abs/2606.09500",
     license: "https://opensource.org/licenses/MIT",
     isAccessibleForFree: true,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    author: {
-      "@type": "Organization",
-      name: "Aperivue",
-      url: "https://aperivue.com",
-    },
+    author: { "@type": "Person", name: "Yoojin Nam", url: ogUrl(lang, "/about") },
+    publisher: { "@type": "Organization", name: "Aperivue", url: "https://aperivue.com" },
   };
 
+  // Built from the same array the FAQ section renders: markup for text a visitor cannot see
+  // is against Google's structured-data rules, and this page used to do exactly that.
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: [
-      {
-        "@type": "Question",
-        name: "What are MedSci Skills?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `${SKILL_COUNT} open-source Claude Code skills covering the full medical research lifecycle, from literature search and statistics to figures, reporting-guideline audits, and manuscript writing.`,
-        },
-      },
-      {
-        "@type": "Question",
-        name: "Do I need to know how to code?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "No. With the Claude Code Desktop app you copy the skills folder once and run pipelines in plain language. A step-by-step guide is provided for clinician researchers.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "How many skills are included, and what does it cost?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `${SKILL_COUNT} skills are included. They are open source under the MIT license and free to use.`,
-        },
-      },
-    ],
+    inLanguage: lang,
+    mainEntity: faqItems.map(({ q, a }) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a },
+    })),
   };
 
   return (
@@ -173,6 +163,21 @@ export default async function SkillsPage({
         </div>
       </section>
 
+      {/* What a check catches: real script output on synthetic input */}
+      <section id="example" className="mx-auto mt-16 max-w-4xl">
+        <h2 className="text-xl font-bold">{t.catchTitle}</h2>
+        <p className="mt-2 text-sm leading-relaxed text-foreground/70">{t.catchDesc}</p>
+        <dl className="mt-6 divide-y divide-border rounded-2xl border border-border bg-surface">
+          {(t.catchItems as { input: string; output: string }[]).map(({ input, output }) => (
+            <div key={input} className="grid gap-2 p-5 md:grid-cols-2 md:gap-6">
+              <dt className="text-sm leading-relaxed text-foreground/80">{input}</dt>
+              <dd className="text-sm font-medium leading-relaxed text-accent-text">{output}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-4 text-sm leading-relaxed text-foreground/60">{t.catchNote}</p>
+      </section>
+
       {/* Intro video */}
       <section className="mt-16">
         <h2 className="text-center text-lg font-semibold text-foreground/80">
@@ -205,8 +210,7 @@ export default async function SkillsPage({
           ))}
         </div>
         <p className="mt-3 text-center text-xs text-foreground/60">
-          + {SKILL_COUNT - pipelineSteps.length} more skills across the full
-          lifecycle &mdash; browse them all below.
+          {t.pipelineMore.replace("{more}", String(SKILL_COUNT - pipelineSteps.length))}
         </p>
       </section>
 
@@ -329,36 +333,14 @@ export default async function SkillsPage({
 
       {/* Key Features */}
       <section className="mt-16 rounded-2xl border border-border bg-muted p-8">
-        <h2 className="text-lg font-bold">Why These Skills?</h2>
+        <h2 className="text-lg font-bold">{t.whyTitle}</h2>
         <div className="mt-6 grid gap-6 md:grid-cols-3">
-          <div>
-            <h3 className="font-semibold text-primary">
-              Anti-Hallucination Citations
-            </h3>
-            <p className="mt-2 text-sm text-foreground/60">
-              Every reference verified against PubMed, Semantic Scholar, or
-              CrossRef APIs. No citation is ever generated from memory alone.
-            </p>
-          </div>
-          <div>
-            <h3 className="font-semibold text-primary">
-              {GUIDELINE_COUNT} Reporting Guidelines &amp; Risk-of-Bias Tools
-            </h3>
-            <p className="mt-2 text-sm text-foreground/60">
-              STROBE, STARD, CONSORT, PRISMA, TRIPOD+AI, CLAIM, CARE, SPIRIT,
-              QUADAS and more, each audited item by item against a bundled
-              checklist.
-            </p>
-          </div>
-          <div>
-            <h3 className="font-semibold text-primary">
-              Publication-Ready Output
-            </h3>
-            <p className="mt-2 text-sm text-foreground/60">
-              300 DPI figures, colorblind-safe palettes, reproducible
-              Python/R code. Ready for journal submission.
-            </p>
-          </div>
+          {(t.whyItems as { title: string; body: string }[]).map(({ title, body }) => (
+            <div key={title}>
+              <h3 className="font-semibold text-primary">{fillCounts(title)}</h3>
+              <p className="mt-2 text-sm text-foreground/60">{body}</p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -425,6 +407,27 @@ cp -r medsci-skills/skills/check-reporting ~/.claude/skills/`}
             "Requires Claude Code Desktop or CLI" long after the installer gained
             three more hosts, and no gate could see it. */}
         <p className="mt-4 text-xs text-foreground/60">{t.requires}</p>
+      </section>
+
+      {/* FAQ — the same items feed the FAQPage JSON-LD above */}
+      <section id="faq" className="mt-16">
+        <h2 className="text-xl font-bold">{t.faqTitle}</h2>
+        <dl className="mt-6 grid gap-x-10 gap-y-8 md:grid-cols-2">
+          {faqItems.map(({ q, a }) => (
+            <div key={q}>
+              <dt className="font-semibold">{q}</dt>
+              <dd className="mt-2 text-sm leading-relaxed text-foreground/70">{a}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-6 text-sm">
+          <a
+            href={`/${lang}/skills/guide/faq`}
+            className="font-semibold text-primary hover:underline"
+          >
+            {t.faqMore} &rarr;
+          </a>
+        </p>
       </section>
 
       {/* Contribute — the open asks are DOMAIN gaps, and this page is where the domain

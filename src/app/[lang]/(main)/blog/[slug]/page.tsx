@@ -4,7 +4,9 @@ import type { Metadata } from "next";
 import { getAllPostSlugs, getPostBySlug } from "@/lib/blog";
 import { hasLocale, type Locale } from "../../../dictionaries";
 import { MDXContent } from "@/components/MDXContent";
-import { buildAlternates, DEFAULT_OG_IMAGES } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+import { lastModifiedOf } from "@/lib/lastmod";
+import { BASE, buildAlternates, DEFAULT_OG_IMAGES } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ lang: string; slug: string }>;
@@ -60,17 +62,24 @@ export default async function BlogPostPage({ params }: Props) {
   const post = getPostBySlug(slug, lang);
   if (!post) notFound();
 
+  // A post can carry an original date later than its last file change; never report it as
+  // modified before it was published.
+  const changed = lastModifiedOf(`/${lang}/blog/${slug}`);
+  const modified = changed && changed > post.date ? changed : post.date;
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: post.title,
     description: post.description,
     datePublished: new Date(post.date).toISOString(),
-    dateModified: new Date(post.date).toISOString(),
+    dateModified: new Date(modified).toISOString(),
+    inLanguage: lang,
+    image: `${BASE}${DEFAULT_OG_IMAGES[0].url}`,
     author: {
       "@type": "Person",
       name: "Yoojin Nam",
-      url: "https://aperivue.com/about",
+      url: `${BASE}/${lang}/about`,
     },
     publisher: {
       "@type": "Organization",
@@ -86,10 +95,7 @@ export default async function BlogPostPage({ params }: Props) {
 
   return (
     <main className="mx-auto flex max-w-3xl flex-1 flex-col px-6 py-16">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <div className="mb-10 text-sm">
         <Link
           href={`/${lang}/blog`}
