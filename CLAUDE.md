@@ -6,7 +6,9 @@ Aperivue (아페리뷰) 회사 웹사이트 + 블로그. Next.js on Vercel.
 
 ## Pages
 - `/` — Home (hero + features + CTA)
-- `/products` — Tools: RADS calculators + medsci-skills (nav label 도구 / Tools)
+- `/skills` — medsci-skills catalog and guide (nav label MedSci Skills)
+- `/rads` — RADS calculators, one page each (nav label RADS 계산기 / RADS Calculators); site header plus a calculator row
+- `/products` — removed 2026-12; redirects to the tools section of `/`
 - `/about` — Yoojin Nam profile + timeline
 - `/blog` — MDX blog listing
 - `/blog/[slug]` — Individual posts

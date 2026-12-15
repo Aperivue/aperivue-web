@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import Negotiator from "negotiator";
+import { retiredToolsPath } from "@/lib/nav";
 import { match } from "@formatjs/intl-localematcher";
 
 const locales = ["en", "ko"];
@@ -40,6 +41,15 @@ export function proxy(request: NextRequest) {
     cookieLocale && locales.includes(cookieLocale)
       ? cookieLocale
       : defaultLocale;
+
+  // One hop instead of two: the page is gone, so do not send it through /{lang}/products.
+  const retired = retiredToolsPath(pathname, locale);
+  if (retired) {
+    const url = new URL(retired, request.url);
+    url.search = request.nextUrl.search;
+    // 307, not 308: the target depends on the language cookie and must not be cached for good.
+    return NextResponse.redirect(url);
+  }
 
   request.nextUrl.pathname = `/${locale}${pathname}`;
   return NextResponse.redirect(request.nextUrl);

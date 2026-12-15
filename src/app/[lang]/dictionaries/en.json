@@ -1,6 +1,8 @@
 {
   "nav": {
-    "tools": "Tools",
+    "skills": "MedSci Skills",
+    "rads": "RADS Calculators",
+    "radsAll": "All",
     "lectures": "Lectures",
     "blog": "Blog",
     "about": "About"
@@ -226,11 +228,6 @@
         "body": "300 DPI figures, colorblind-safe palettes and reproducible Python or R code, for you to check before you submit."
       }
     ]
-  },
-  "products": {
-    "title": "Tools",
-    "description": "Two free tools for radiologists and medical researchers.",
-    "paused": "YouTube (paused):"
   },
   "lectures": {
     "title": "Lectures",

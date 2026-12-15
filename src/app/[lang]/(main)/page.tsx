@@ -128,7 +128,7 @@ export default async function Home({
       </section>
 
       {/* Tools */}
-      <section className="border-t border-border bg-muted px-6 py-24">
+      <section id="tools" className="scroll-mt-16 border-t border-border bg-muted px-6 py-24">
         <div className="mx-auto max-w-6xl">
           <h2 className="text-3xl font-semibold tracking-tight">{t.toolsTitle}</h2>
           <p className="mt-3 break-keep text-foreground/70">{t.toolsSub}</p>

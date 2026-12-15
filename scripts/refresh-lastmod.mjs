@@ -117,7 +117,6 @@ for (const lang of ["en", "ko"]) {
   set("", fileDate(`${MAIN}/page.tsx`), dict("home"));
   set("/blog", ...collections.blog);
   set("/lectures", ...collections.lectures);
-  set("/products", fileDate(`${MAIN}/products/page.tsx`), dict("products"));
   set("/about", fileDate(`${MAIN}/about/page.tsx`), dict("about"));
   set("/privacy", fileDate(`${MAIN}/privacy/page.tsx`), dict("privacy"));
   set(
