@@ -40,6 +40,12 @@ const nextConfig: NextConfig = {
         destination: "/about#contact",
         permanent: true,
       },
+      {
+        // The Tools page became two menu items; /products without a language is in proxy.ts.
+        source: "/:lang(en|ko)/products",
+        destination: "/:lang#tools",
+        permanent: true,
+      },
       ...Object.entries(RENAMED_SKILLS).map(([from, to]) => ({
         source: `/:lang(en|ko)/skills/${from}`,
         destination: `/:lang/skills/${to}`,

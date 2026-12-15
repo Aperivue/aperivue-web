@@ -1,14 +1,10 @@
 import Link from "next/link";
 import AperivueLogo from "./AperivueLogo";
+import { siteNav, type NavLabels } from "@/lib/nav";
 import { SOCIAL_LINKS, externalProps } from "@/lib/social";
 
 interface FooterDict {
-  nav: {
-    tools: string;
-    lectures: string;
-    blog: string;
-    about: string;
-  };
+  nav: NavLabels;
   footer: { tagline: string; privacy: string };
 }
 
@@ -19,12 +15,7 @@ export default function Footer({
   lang: string;
   dict: FooterDict;
 }) {
-  const siteLinks = [
-    { href: `/${lang}/products`, label: dict.nav.tools },
-    { href: `/${lang}/lectures`, label: dict.nav.lectures },
-    { href: `/${lang}/blog`, label: dict.nav.blog },
-    { href: `/${lang}/about`, label: dict.nav.about },
-  ];
+  const siteLinks = siteNav(lang, dict.nav);
 
   return (
     <footer className="mt-auto border-t border-border">

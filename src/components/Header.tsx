@@ -4,14 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import AperivueLogo from "./AperivueLogo";
+import { isCurrentSection, siteNav, type NavLabels } from "@/lib/nav";
 
 interface NavDict {
-  nav: {
-    tools: string;
-    lectures: string;
-    blog: string;
-    about: string;
-  };
+  nav: NavLabels;
 }
 
 function LocaleSwitcher({ lang }: { lang: string }) {
@@ -44,22 +40,8 @@ export default function Header({
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
 
-  const navLinks = [
-    { href: `/${lang}/products`, label: dict.nav.tools },
-    { href: `/${lang}/lectures`, label: dict.nav.lectures },
-    { href: `/${lang}/blog`, label: dict.nav.blog },
-    { href: `/${lang}/about`, label: dict.nav.about },
-  ];
-
-  // The tools item stays current on the tool pages it lists.
-  const isCurrent = (href: string) => {
-    if (href === `/${lang}/products`) {
-      return [`/${lang}/products`, `/${lang}/skills`, `/${lang}/rads`].some(
-        (p) => pathname === p || pathname.startsWith(`${p}/`)
-      );
-    }
-    return pathname === href || pathname.startsWith(`${href}/`);
-  };
+  const navLinks = siteNav(lang, dict.nav);
+  const isCurrent = (href: string) => isCurrentSection(pathname, href);
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
@@ -76,7 +58,7 @@ export default function Header({
                 <Link
                   href={link.href}
                   aria-current={isCurrent(link.href) ? "page" : undefined}
-                  className={`text-sm font-medium transition-colors hover:text-primary ${
+                  className={`whitespace-nowrap text-sm font-medium transition-colors hover:text-primary ${
                     isCurrent(link.href) ? "text-foreground" : "text-foreground/70"
                   }`}
                 >
