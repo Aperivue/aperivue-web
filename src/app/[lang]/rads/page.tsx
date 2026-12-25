@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo";
 import { LAST_REVIEWED, DATE_MODIFIED } from "@/lib/rads/registry";
 import { JsonLd } from "@/components/JsonLd";
+import RadsPageInfo from "@/components/rads/RadsPageInfo";
+import { RADS_KO_META } from "@/lib/rads/pageCopy";
 
 export async function generateMetadata({
   params,
@@ -17,6 +19,7 @@ export async function generateMetadata({
     description:
       "Free structured radiology report generators for TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, and O-RADS. Evidence-based scoring calculators with PACS-ready output.",
     alternates: buildAlternates(lang, "/rads"),
+    ...(lang === "ko" ? RADS_KO_META.index : {}),
   };
 }
 
@@ -244,7 +247,6 @@ export default async function RadsLandingPage({
     <div className="mx-auto max-w-5xl px-6 py-16">
       <JsonLd data={medicalWebPageJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
-      <JsonLd data={faqJsonLd} />
       <div className="text-center">
         <p className="text-xs font-medium uppercase tracking-widest text-accent-text">
           {t.tagline}
@@ -314,6 +316,8 @@ export default async function RadsLandingPage({
           );
         })}
       </div>
+
+      <RadsPageInfo lang={lang} faq={faqJsonLd} />
     </div>
   );
 }

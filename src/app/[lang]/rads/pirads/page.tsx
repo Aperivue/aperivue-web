@@ -6,6 +6,8 @@ import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo"
 import { RADS_BY_SLUG, radsBreadcrumbItems, LAST_REVIEWED, DATE_MODIFIED } from "@/lib/rads/registry";
 import { JsonLd } from "@/components/JsonLd";
 import CriteriaSection from "@/components/rads/CriteriaSection";
+import RadsPageInfo from "@/components/rads/RadsPageInfo";
+import { RADS_KO_META } from "@/lib/rads/pageCopy";
 
 export async function generateMetadata({
   params,
@@ -32,13 +34,14 @@ export async function generateMetadata({
       "PACS",
     ],
     alternates: buildAlternates(lang, "/rads/pirads"),
+    ...(lang === "ko" ? RADS_KO_META.pirads : {}),
   };
 }
 
 const PAGE_TEXT = {
   en: {
     badge: "Aperivue RADS",
-    title: "Prostate mpMRI Report Generator",
+    title: "PI-RADS Calculator & Prostate MRI Report Generator",
     subtitle: "Structured reporting with PI-RADS v2.1 · Zone-aware · Multi-lesion · PACS-ready output",
     disclaimer:
       "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It is not intended for clinical diagnosis or treatment decisions. It does not replace professional medical judgment. PI-RADS is a risk category; biopsy decisions are made clinically. Always correlate with clinical findings and institutional protocols.",
@@ -85,7 +88,7 @@ const PAGE_TEXT = {
   },
   ko: {
     badge: "Aperivue RADS",
-    title: "전립선 mpMRI 리포트 생성기",
+    title: "PI-RADS 계산기 · 전립선 MRI 판독문 생성기",
     subtitle: "PI-RADS v2.1 기반 구조화 리포트 · 구역별 평가 · 다중 병변 · PACS 바로 복사",
     disclaimer:
       "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 임상적 진단이나 치료 결정에 사용될 수 없으며, 전문적인 의학적 판단을 대체하지 않습니다. PI-RADS는 위험도 분류이며, 생검 결정은 임상적으로 이루어집니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
@@ -176,7 +179,6 @@ export default async function PiradsPage({
     <main className="flex-1 px-4 py-10 md:px-6 md:py-16">
       <JsonLd data={medicalWebPageJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
-      <JsonLd data={faqJsonLd} />
       <div className="mx-auto max-w-4xl">
         <div className="mb-8 text-center">
           <p className="text-xs font-medium uppercase tracking-widest text-accent-text">{t.badge}</p>
@@ -187,6 +189,8 @@ export default async function PiradsPage({
         <ProstateReportGenerator locale={locale} />
 
         <CriteriaSection content={t.criteria} />
+
+        <RadsPageInfo lang={lang} slug="pirads" faq={faqJsonLd} />
 
         <footer className="mt-10 space-y-2 rounded-xl border border-border bg-muted p-4 text-xs text-foreground/50 leading-relaxed">
           <p>
