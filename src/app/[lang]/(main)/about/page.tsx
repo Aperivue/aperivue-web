@@ -167,7 +167,7 @@ export default async function AboutPage({
             { year: "2024", text: "MI2RL, Asan Medical Center — Medical AI Research" },
             { year: "2026", text: "Aperivue founded" },
             { year: "2026", text: "Asan Medical Center — Neuroradiology Fellow" },
-            { year: "2026", text: "KCR 2026 — KSR Most-Cited KJR Paper Award" },
+            { year: "2026", text: "KCR 2026 — KSR Most-Cited KJR Article Award" },
           ].map((item) => (
             <div key={item.year + item.text} className="relative">
               <div className="absolute -left-[1.65rem] top-1 h-3 w-3 rounded-full bg-primary" />
