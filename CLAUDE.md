@@ -9,7 +9,7 @@ A cloud session sees only committed files, so the working rules live in this fil
 ## Pages
 - `/` — Home (hero + features + CTA)
 - `/skills` — medsci-skills catalog and guide (nav label MedSci Skills)
-- `/rads` — RADS calculators, one page each (nav label RADS 계산기 / RADS Calculators); site header plus a calculator row
+- `/rads` — RADS calculators, one page each (nav label RADS 계산기 / RADS Calculators); own header with the calculator row, and a result bar fixed to the bottom of each calculator
 - `/products` — removed 2026-12; redirects to the tools section of `/`
 - `/about` — Founder profile + timeline
 - `/blog` — MDX blog listing

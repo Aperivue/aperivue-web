@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Header from "@/components/Header";
-import RadsTabs from "@/components/RadsTabs";
+import RadsHeader from "@/components/RadsHeader";
 import RadsFooter from "@/components/RadsFooter";
 import { RADS_REGISTRY } from "@/lib/rads/registry";
 import { getDictionary, hasLocale, type Locale } from "../dictionaries";
@@ -31,18 +30,18 @@ export default async function RadsLayout({
   const dict = await getDictionary(lang as Locale);
 
   return (
-    <div className="overflow-x-hidden">
-      <Header lang={lang} dict={dict} />
-      <RadsTabs
+    <div className="overflow-x-clip">
+      <RadsHeader
         lang={lang}
         label={dict.nav.rads}
+        siteLabel={dict.nav.siteHome}
         tabs={[
           { slug: "", name: dict.nav.radsAll },
           ...RADS_REGISTRY.map(({ slug, name }) => ({ slug, name })),
         ]}
       />
       <main className="flex-1">{children}</main>
-      <RadsFooter />
+      <RadsFooter lang={lang} dict={dict} />
     </div>
   );
 }

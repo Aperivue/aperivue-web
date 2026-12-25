@@ -10,6 +10,8 @@ import LymphNodeSection from "./sections/LymphNodeSection";
 import OtherFindingsSection from "./sections/OtherFindingsSection";
 import ImpressionSection from "./sections/ImpressionSection";
 import ReportPreview from "./sections/ReportPreview";
+import { generateReportText } from "./report/reportTextGenerator";
+import ResultBar from "@/components/rads/ResultBar";
 
 const SYSTEMS: { id: TiradsSystem; label: string; year: string }[] = [
   { id: "acr", label: "ACR TI-RADS", year: "2017" },
@@ -18,7 +20,8 @@ const SYSTEMS: { id: TiradsSystem; label: string; year: string }[] = [
 ];
 
 function ReportContent() {
-  const { state, dispatch } = useReport();
+  const { state, dispatch, scoredNodules, activeScored } = useReport();
+  const result = activeScored.result;
 
   return (
     <div className="space-y-4">
@@ -67,6 +70,15 @@ function ReportContent() {
 
       {/* Report Preview */}
       <ReportPreview />
+      <ResultBar
+        slug="tirads"
+        state={state}
+        itemLabel={state.nodules.length > 1 ? activeScored.nodule.label : undefined}
+        category={result?.category}
+        level={result?.level}
+        advice={result ? [result.fna, result.followUp].filter(Boolean).join(". ") : undefined}
+        getReport={() => generateReportText(state, scoredNodules)}
+      />
     </div>
   );
 }

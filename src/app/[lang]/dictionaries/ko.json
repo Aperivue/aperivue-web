@@ -5,28 +5,37 @@
     "radsAll": "전체",
     "lectures": "강의",
     "blog": "블로그",
-    "about": "소개"
+    "about": "소개",
+    "siteHome": "Aperivue 홈"
   },
   "home": {
+    "eyebrow": "영상의학과 의사가 만드는 도구",
     "hero": "보이지 않는 것을",
     "heroHighlight": "열다",
-    "intro": "영상의학 판독과 의학 연구를 돕는 무료 도구. 구조화 RADS 계산기와 Claude Code·Codex·Cursor·GitHub Copilot용 연구 스킬을 영상의학과 의사가 직접 만들고 공개합니다.",
+    "intro": "판독에는 RADS 계산기, 연구에는 MedSci Skills. 가입 없이 무료로 씁니다.",
     "ctaRads": "RADS 계산기 열기",
-    "ctaSkills": "medsci-skills 보기",
-    "toolsTitle": "도구",
-    "toolsSub": "판독실과 연구실에서 바로 쓰는 도구입니다.",
-    "radsTitle": "RADS 계산기",
+    "ctaSkills": "MedSci Skills 보기",
+    "exampleTitle": "입력 예시: TI-RADS",
+    "exampleCase": "우엽 중부, 1.6 cm",
+    "examplePoints": "6점",
+    "toolsTitle": "RADS 계산기",
+    "toolsSub": "소견을 입력하면 카테고리와 권고, 구조화 판독문이 나옵니다. 교육·연구용이며 의료기기가 아닙니다.",
     "radsAll": "전체 계산기",
-    "radsDesc": "소견을 입력하면 가이드라인 점수와 권고, 구조화 판독문을 만듭니다. 교육·연구용이며 의료기기가 아닙니다.",
-    "skillsDesc": "문헌 검색, 통계, 그림, 원고 작성, 보고 지침 점검, 투고 준비까지 의학 연구 과정을 다루는 오픈소스 스킬 {count}개. Claude Code, Codex, Cursor, GitHub Copilot에서 쓸 수 있고 MIT 라이선스입니다.",
+    "skillsTitle": "연구를 돕는 MedSci Skills",
+    "skillsDesc": "문헌 검색부터 투고 준비까지 의학 연구 과정을 다루는 오픈소스 스킬 {count}개입니다. MIT 라이선스이고 Claude Code, Codex, Cursor, GitHub Copilot에서 씁니다.",
     "skillsLink": "스킬 목록 보기",
-    "factCalculators": "RADS 계산기",
-    "factSkills": "연구 스킬",
-    "factFreeValue": "무료",
-    "factFree": "가입 없이 사용",
-    "ctaTitle": "새 계산기와 스킬 소식",
-    "ctaSub": "계산기 사용법, 가이드라인 해설, 스킬 업데이트를 블로그와 GitHub에 올립니다.",
-    "readBlog": "블로그 읽기"
+    "skillsSteps": [
+      "문헌 검색",
+      "통계",
+      "그림",
+      "원고 작성",
+      "보고 지침 점검",
+      "투고 준비"
+    ],
+    "makerTitle": "만든 사람",
+    "makerText": "남유진. 서울아산병원 영상의학과 신경영상 fellow로 일하면서 진단 정확도 연구와 의료 영상 AI를 연구합니다.",
+    "makerLink": "소개와 논문 보기",
+    "postsTitle": "최근 글"
   },
   "about": {
     "title": "Aperivue를 만드는 사람",
@@ -50,7 +59,9 @@
   "footer": {
     "tagline": "보이지 않는 것을 열다.",
     "company": "회사",
-    "privacy": "개인정보처리방침"
+    "privacy": "개인정보처리방침",
+    "radsDisclaimerLabel": "면책 조항:",
+    "radsDisclaimer": "이 도구는 교육과 연구 목적으로만 제공됩니다. 의료기기가 아니며 FDA, 식품의약품안전처(MFDS)를 비롯한 어떤 규제 기관의 허가나 승인도 받지 않았습니다. 임상 진단이나 치료 결정에 쓰기 위한 것이 아니며, 전문의의 의학적 판단을 대신하지 않습니다. 항상 임상 소견과 소속 기관의 지침을 함께 확인하세요."
   },
   "skills": {
     "badge": "오픈소스",
