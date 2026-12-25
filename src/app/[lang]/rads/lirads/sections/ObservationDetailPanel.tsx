@@ -125,7 +125,7 @@ export default function ObservationDetailPanel() {
       <fieldset className="rounded-xl border border-border bg-surface p-4">
         <legend className="px-2 text-sm font-semibold">LR-M Features (probably/definitely malignant, not HCC-specific)</legend>
         <p className="mb-2 text-xs text-foreground/60">
-          Rim APHE is selected above. Any feature here assigns LR-M.
+          Rim APHE is selected above. Any targetoid feature assigns LR-M. Nontargetoid features assign LR-M only when LR-5 criteria are not met.
         </p>
         <div className="grid gap-1.5">
           {LRM_FEATURE_OPTIONS.map((feat) => (
@@ -140,8 +140,8 @@ export default function ObservationDetailPanel() {
       <fieldset className="rounded-xl border border-border bg-surface p-4">
         <legend className="px-2 text-sm font-semibold">Ancillary Features</legend>
         <p className="mb-2 text-xs text-foreground/60">
-          Favoring malignancy can upgrade by one category (never to LR-5); favoring benignity can
-          downgrade. Both present → no adjustment.
+          Favoring malignancy can upgrade by one category (never to LR-5); favoring benignity
+          downgrades by one, LR-5 included. Both present → no adjustment.
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
@@ -173,7 +173,7 @@ export default function ObservationDetailPanel() {
       ) : (
         <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-foreground/60">
           {isOverride
-            ? "Complete the inputs to categorize."
+            ? "Complete APHE, size, and washout to categorize."
             : "Select APHE and enter observation size to see the LI-RADS category."}
         </div>
       )}

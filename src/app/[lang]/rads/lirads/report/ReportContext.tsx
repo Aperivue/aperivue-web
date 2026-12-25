@@ -40,6 +40,12 @@ function emptyAncillaryMalignancy() {
     bloodProducts: false,
     hbpHypointensity: false,
     subthresholdGrowth: false,
+    tpHypointensity: false,
+    usVisibility: false,
+    nonenhancingCapsule: false,
+    noduleInNodule: false,
+    mosaicArchitecture: false,
+    fatInMass: false,
   };
 }
 
@@ -50,6 +56,8 @@ function emptyAncillaryBenign() {
     parallelsBloodPool: false,
     hbpIsoOrHyperintensity: false,
     undistortedVessels: false,
+    ironInMass: false,
+    markedT2Hyperintensity: false,
   };
 }
 

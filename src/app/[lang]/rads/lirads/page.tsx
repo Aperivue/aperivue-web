@@ -66,10 +66,11 @@ const PAGE_TEXT = {
       rules: [
         "LI-RADS v2018 applies only to patients at high risk for HCC (cirrhosis, chronic HBV, or current/prior HCC); it is not used in the general population.",
         "The diagnostic table combines the major features — nonrim APHE, nonperipheral washout, enhancing capsule, and threshold growth — with observation size to assign LR-3 through LR-5.",
-        "LR-M is assigned for targetoid or rim-APHE features that favor a malignancy other than HCC, and takes precedence over the diagnostic table.",
+        "Without APHE, an observation under 20 mm needs two additional major features for LR-4 and one of 20 mm or larger needs one; otherwise it is LR-3.",
+        "A targetoid feature, including rim APHE, assigns LR-M ahead of the diagnostic table. Nontargetoid features (infiltrative appearance, marked diffusion restriction, necrosis or severe ischemia) assign LR-M only when LR-5 criteria are not met.",
         "LR-TIV indicates definite tumor in vein (enhancing soft tissue within a vessel).",
         "LR-NC is assigned when the study cannot be categorized because of image omission or degradation.",
-        "Ancillary features can adjust the category by up to one step (up for malignancy, down for benignity) but cannot raise an observation to LR-5.",
+        "Ancillary features can adjust the category by up to one step (up for malignancy, down for benignity). They cannot raise an observation to LR-5, but features favoring benignity can lower LR-5 to LR-4.",
       ],
     },
     faq: [
@@ -117,10 +118,11 @@ const PAGE_TEXT = {
       rules: [
         "LI-RADS v2018은 HCC 고위험군 환자(간경변, 만성 HBV, 현재/과거 HCC)에게만 적용되며, 일반 인구에는 사용하지 않습니다.",
         "진단표는 major feature — nonrim APHE, nonperipheral washout, enhancing capsule, threshold growth — 와 병변 크기를 조합하여 LR-3에서 LR-5까지 부여합니다.",
-        "LR-M은 HCC 이외의 악성을 시사하는 targetoid 또는 rim-APHE 소견에 부여되며, 진단표보다 우선합니다.",
+        "APHE가 없을 때 LR-4가 되려면 20 mm 미만은 추가 major feature 두 개, 20 mm 이상은 한 개가 필요하며, 그 외에는 LR-3입니다.",
+        "Rim APHE를 포함한 targetoid 소견은 진단표보다 우선하여 LR-M이 됩니다. Nontargetoid 소견(infiltrative appearance, marked diffusion restriction, necrosis 또는 severe ischemia)은 LR-5 기준을 충족하지 않을 때만 LR-M이 됩니다.",
         "LR-TIV는 명백한 종양 정맥 침범(혈관 내 조영증강 연부조직)을 의미합니다.",
         "LR-NC는 영상 누락 또는 화질 저하로 인해 분류할 수 없을 때 부여합니다.",
-        "보조 소견(ancillary feature)은 카테고리를 한 단계까지 조정할 수 있으나(악성은 상향, 양성은 하향), LR-5로 올릴 수는 없습니다.",
+        "보조 소견(ancillary feature)은 카테고리를 한 단계까지 조정할 수 있으나(악성은 상향, 양성은 하향), LR-5로 올릴 수는 없습니다. 양성을 시사하는 소견은 LR-5를 LR-4로 낮출 수 있습니다.",
       ],
     },
     faq: [

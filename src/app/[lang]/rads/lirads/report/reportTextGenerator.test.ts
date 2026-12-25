@@ -35,6 +35,12 @@ function emptyObservation(overrides: Partial<LiradsObservation> = {}): LiradsObs
       bloodProducts: false,
       hbpHypointensity: false,
       subthresholdGrowth: false,
+      tpHypointensity: false,
+      usVisibility: false,
+      nonenhancingCapsule: false,
+      noduleInNodule: false,
+      mosaicArchitecture: false,
+      fatInMass: false,
     },
     ancillaryBenign: {
       sizeStabilityTwoYears: false,
@@ -42,6 +48,8 @@ function emptyObservation(overrides: Partial<LiradsObservation> = {}): LiradsObs
       parallelsBloodPool: false,
       hbpIsoOrHyperintensity: false,
       undistortedVessels: false,
+      ironInMass: false,
+      markedT2Hyperintensity: false,
     },
     ...overrides,
   };

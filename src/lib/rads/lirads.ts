@@ -9,6 +9,8 @@
 // (cirrhosis, chronic HBV, or current/prior HCC) using extracellular (ECA) or
 // hepatobiliary (HBA) contrast agents. Categorization follows the published
 // precedence: LR-NC > LR-TIV > LR-1/LR-2 > LR-M > diagnostic table > ancillary.
+// Nontargetoid LR-M features do not override an observation that meets LR-5.
+// Table and rules: ACR LI-RADS manual, chapter 8 (categories) and 16 (features).
 // ---------------------------------------------------------------------------
 
 export type LiradsCategory =
@@ -132,14 +134,21 @@ export interface LrmFeatures {
   necrosisOrSevereIschemia: boolean;
 }
 
+/** Nontargetoid features assign LR-M only when LR-5 criteria are not met. */
+const NONTARGETOID_LRM: (keyof LrmFeatures)[] = [
+  "infiltrative",
+  "markedDiffusionRestriction",
+  "necrosisOrSevereIschemia",
+];
+
 export const LRM_FEATURE_OPTIONS: { key: keyof LrmFeatures; label: string; desc: string }[] = [
   { key: "peripheralWashout", label: "Peripheral washout", desc: "Targetoid — peripheral washout appearance." },
   { key: "delayedCentralEnhancement", label: "Delayed central enhancement", desc: "Targetoid — progressive central enhancement." },
   { key: "targetoidRestriction", label: "Targetoid diffusion restriction", desc: "Peripheral restriction with central sparing." },
   { key: "targetoidAppearance", label: "Targetoid TP/HBP appearance", desc: "Targetoid appearance on transitional/hepatobiliary phase." },
-  { key: "infiltrative", label: "Infiltrative appearance", desc: "Nontargetoid — infiltrative mass." },
-  { key: "markedDiffusionRestriction", label: "Marked diffusion restriction", desc: "Nontargetoid — marked, non-targetoid restriction." },
-  { key: "necrosisOrSevereIschemia", label: "Necrosis / severe ischemia", desc: "Nontargetoid — marked necrosis or ischemia." },
+  { key: "infiltrative", label: "Infiltrative appearance", desc: "Nontargetoid — infiltrative mass; does not override LR-5." },
+  { key: "markedDiffusionRestriction", label: "Marked diffusion restriction", desc: "Nontargetoid — marked, non-targetoid restriction; does not override LR-5." },
+  { key: "necrosisOrSevereIschemia", label: "Necrosis / severe ischemia", desc: "Nontargetoid — marked necrosis or ischemia; does not override LR-5." },
 ];
 
 // ── Ancillary features ─────────────────────────────────────────────────────
@@ -152,6 +161,12 @@ export interface AncillaryMalignancyFeatures {
   ironSparingInSolidMass: boolean;
   bloodProducts: boolean;
   hbpHypointensity: boolean; // HBA only — favoring malignancy, NOT major washout
+  tpHypointensity: boolean; // HBA only — favoring malignancy, NOT major washout
+  usVisibility: boolean;
+  nonenhancingCapsule: boolean;
+  noduleInNodule: boolean;
+  mosaicArchitecture: boolean;
+  fatInMass: boolean;
   subthresholdGrowth: boolean;
 }
 
@@ -163,7 +178,13 @@ export const ANCILLARY_MALIGNANCY_OPTIONS: { key: keyof AncillaryMalignancyFeatu
   { key: "ironSparingInSolidMass", label: "Iron sparing in solid mass" },
   { key: "bloodProducts", label: "Blood products in mass" },
   { key: "hbpHypointensity", label: "HBP hypointensity (HBA)" },
+  { key: "tpHypointensity", label: "Transitional phase hypointensity (HBA)" },
   { key: "subthresholdGrowth", label: "Subthreshold growth" },
+  { key: "usVisibility", label: "US visibility as discrete nodule" },
+  { key: "nonenhancingCapsule", label: "Nonenhancing capsule" },
+  { key: "noduleInNodule", label: "Nodule-in-nodule" },
+  { key: "mosaicArchitecture", label: "Mosaic architecture" },
+  { key: "fatInMass", label: "Fat in mass, more than adjacent liver" },
 ];
 
 export interface AncillaryBenignFeatures {
@@ -172,6 +193,8 @@ export interface AncillaryBenignFeatures {
   parallelsBloodPool: boolean;
   hbpIsoOrHyperintensity: boolean;
   undistortedVessels: boolean;
+  ironInMass: boolean;
+  markedT2Hyperintensity: boolean;
 }
 
 export const ANCILLARY_BENIGN_OPTIONS: { key: keyof AncillaryBenignFeatures; label: string }[] = [
@@ -180,6 +203,8 @@ export const ANCILLARY_BENIGN_OPTIONS: { key: keyof AncillaryBenignFeatures; lab
   { key: "parallelsBloodPool", label: "Parallels blood pool enhancement" },
   { key: "hbpIsoOrHyperintensity", label: "HBP iso/hyperintensity (HBA)" },
   { key: "undistortedVessels", label: "Undistorted traversing vessels" },
+  { key: "ironInMass", label: "Iron in mass, more than liver" },
+  { key: "markedT2Hyperintensity", label: "Marked T2 hyperintensity" },
 ];
 
 // ── Engine input / result ──────────────────────────────────────────────────
@@ -247,9 +272,9 @@ function diagnosticTable(
 ): LiradsCategory {
   const additional = [washoutMajor, capsule, growth].filter(Boolean).length;
 
-  // No nonrim APHE (size-independent in v2018).
+  // No nonrim APHE: <20 mm needs two additional features for LR-4, ≥20 mm needs one.
   if (aphe === "none") {
-    return additional === 0 ? "LR-3" : "LR-4";
+    return additional >= (sizeMm < 20 ? 2 : 1) ? "LR-4" : "LR-3";
   }
 
   // Nonrim APHE present.
@@ -268,18 +293,19 @@ function diagnosticTable(
   return additional === 0 ? "LR-4" : "LR-5";
 }
 
-// Ancillary adjustment. Applies only to table-derived LR-3/LR-4. Malignancy AFs
-// upgrade by one category but can never reach LR-5. Benignity AFs downgrade by
-// one category (floor LR-1). Both present → no adjustment.
+// Ancillary adjustment of a table-derived LR-3/LR-4/LR-5. Malignancy AFs upgrade by
+// one category but can never reach LR-5. Benignity AFs downgrade by one category,
+// LR-5 included. Both present → no adjustment.
 function applyAncillary(
   base: LiradsCategory,
   favMalignancy: boolean,
   favBenignity: boolean,
 ): LiradsCategory {
-  if (base !== "LR-3" && base !== "LR-4") return base;
-  if (favMalignancy && favBenignity) return base;
-  if (favMalignancy) return "LR-4"; // LR-3→LR-4, LR-4→LR-4 (cap below LR-5)
-  if (favBenignity) return base === "LR-4" ? "LR-3" : "LR-2"; // down one
+  if (favMalignancy === favBenignity) return base;
+  if (favMalignancy) return base === "LR-3" ? "LR-4" : base; // LR-4 stays below LR-5
+  if (base === "LR-5") return "LR-4";
+  if (base === "LR-4") return "LR-3";
+  if (base === "LR-3") return "LR-2";
   return base;
 }
 
@@ -324,8 +350,26 @@ export function scoreLirads(input: LiradsInput): LiradsResult | null {
   }
 
   // Precedence 3 — LR-M. Rim APHE is a targetoid feature and is consumed here,
-  // so it never reaches the diagnostic table.
-  if (aphe === "rim" || anyLrm(lrm)) {
+  // so it never reaches the diagnostic table. A targetoid feature is enough on its
+  // own. Nontargetoid features count only when LR-5 criteria are not met, so with
+  // nonrim APHE the table inputs must be complete before LR-M can be assigned.
+  const targetoid =
+    aphe === "rim" ||
+    LRM_FEATURE_OPTIONS.some((o) => lrm[o.key] && !NONTARGETOID_LRM.includes(o.key));
+  if (!targetoid && anyLrm(lrm) && aphe !== "none") {
+    if (aphe === "" || sizeMm === null || (sizeMm >= 10 && washout === "")) return null;
+  }
+  const meetsLr5 =
+    aphe === "nonrim" &&
+    sizeMm !== null &&
+    diagnosticTable(
+      aphe,
+      sizeMm,
+      hasMajorWashout(washout, contrastAgent),
+      enhancingCapsule,
+      thresholdGrowth,
+    ) === "LR-5";
+  if (targetoid || (anyLrm(lrm) && !meetsLr5)) {
     const reasons: string[] = [];
     if (aphe === "rim") reasons.push("rim APHE");
     LRM_FEATURE_OPTIONS.forEach((o) => {
@@ -389,7 +433,7 @@ function buildTableRationale(
   let text = `${sizeMm} mm observation with ${major.join(", ")} → ${base} by the CT/MRI v2018 diagnostic table.`;
   if (adjusted !== base) {
     const dir = favMal && !favBen ? "upgraded" : "downgraded";
-    text += ` Ancillary features favoring ${favMal && !favBen ? "malignancy" : "benignity"} ${dir} the category to ${adjusted} (ancillary features cannot reach LR-5).`;
+    text += ` Ancillary features favoring ${favMal && !favBen ? "malignancy" : "benignity"} ${dir} the category to ${adjusted} (ancillary features cannot upgrade to LR-5).`;
   } else if (favMal && favBen) {
     text += " Ancillary features favoring both malignancy and benignity were present, so no adjustment was applied.";
   }
