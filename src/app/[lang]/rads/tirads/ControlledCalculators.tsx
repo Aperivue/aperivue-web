@@ -21,7 +21,7 @@ import { useRadsText } from "@/components/rads/useRadsText";
 
 // ── Shared UI primitives ──────────────────────────────────────────────────
 
-function RadioGroup<T extends string>({
+export function RadioGroup<T extends string>({
   name,
   options,
   value,
@@ -62,7 +62,7 @@ function RadioGroup<T extends string>({
   );
 }
 
-function CheckGroup({
+export function CheckGroup({
   options,
   values,
   onChange,
@@ -100,7 +100,7 @@ function CheckGroup({
   );
 }
 
-function Fieldset({ legend, desc, children }: { legend: string; desc?: string; children: React.ReactNode }) {
+export function Fieldset({ legend, desc, children }: { legend: string; desc?: string; children: React.ReactNode }) {
   const t = useRadsText();
   return (
     <fieldset className="rounded-xl border border-border bg-surface p-4">

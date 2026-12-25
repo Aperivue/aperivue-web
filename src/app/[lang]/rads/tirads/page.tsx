@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { hasLocale } from "../../dictionaries";
 import ThyroidReportGenerator from "./ThyroidReportGenerator";
 import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo";
@@ -31,6 +32,7 @@ export async function generateMetadata({
 
 const PAGE_TEXT = {
   en: {
+    compareLink: "Compare K-TIRADS, ACR and EU-TIRADS for one nodule",
     subtitle:
       "Structured reporting with TIRADS scoring · Multi-nodule · PACS-ready output",
     jsonLdName:
@@ -108,6 +110,7 @@ const PAGE_TEXT = {
     },
   },
   ko: {
+    compareLink: "결절 하나를 K-TIRADS·ACR·EU로 한 번에 비교하기",
     subtitle:
       "소견을 고르면 카테고리와 권고가 나옵니다 · 다중 결절 · PACS에 붙여 넣을 영문 판독문",
     jsonLdName:
@@ -264,6 +267,11 @@ export default async function TiradsPage({
           </h1>
           <p className="mt-3 text-sm text-foreground/60">
             {t.subtitle}
+          </p>
+          <p className="mt-3 text-sm">
+            <Link href={`/${lang}/rads/tirads/k-tirads`} className="font-medium text-primary hover:underline">
+              {t.compareLink} &rarr;
+            </Link>
           </p>
         </div>
         <ThyroidReportGenerator />
