@@ -88,8 +88,8 @@ export default async function Home({
   return (
     <main className="flex flex-1 flex-col">
       {/* Hero */}
-      <section className="px-6 py-16 md:py-20">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
+      <section className="py-16 md:py-20">
+        <div className="mx-auto grid max-w-6xl px-6 items-center gap-12 lg:grid-cols-2">
           <div>
             <p className="text-xs font-medium uppercase tracking-widest text-accent-text">
               {t.eyebrow}
@@ -127,8 +127,8 @@ export default async function Home({
       </section>
 
       {/* RADS calculators */}
-      <section id="tools" className="scroll-mt-16 border-t border-border bg-muted px-6 py-16">
-        <div className="mx-auto max-w-6xl">
+      <section id="tools" className="scroll-mt-16 border-t border-border bg-muted py-16">
+        <div className="mx-auto max-w-6xl px-6">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="text-3xl font-semibold tracking-tight">{t.toolsTitle}</h2>
             <Link
@@ -155,8 +155,8 @@ export default async function Home({
       </section>
 
       {/* MedSci Skills */}
-      <section className="border-t border-border bg-surface px-6 py-16">
-        <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-2 md:gap-16">
+      <section className="border-t border-border bg-surface py-16">
+        <div className="mx-auto grid max-w-6xl px-6 gap-10 md:grid-cols-2 md:gap-16">
           <div>
             <h2 className="text-3xl font-semibold tracking-tight">{t.skillsTitle}</h2>
             <p className="mt-4 break-keep leading-relaxed text-foreground/80">
@@ -180,8 +180,8 @@ export default async function Home({
       </section>
 
       {/* Maker and recent posts */}
-      <section className="border-t border-border px-6 py-16">
-        <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-2 md:gap-16">
+      <section className="border-t border-border py-16">
+        <div className="mx-auto grid max-w-6xl px-6 gap-10 md:grid-cols-2 md:gap-16">
           <div>
             <h2 className="text-xl font-semibold">{t.makerTitle}</h2>
             <p className="mt-3 break-keep leading-relaxed text-foreground/80">{t.makerText}</p>
