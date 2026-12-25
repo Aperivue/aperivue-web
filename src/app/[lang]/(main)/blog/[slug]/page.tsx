@@ -135,7 +135,7 @@ export default async function BlogPostPage({ params }: Props) {
         </header>
 
         <div className="prose prose-zinc mt-12 max-w-none dark:prose-invert">
-          <MDXContent source={post.content} />
+          <MDXContent source={post.content} lang={lang} />
         </div>
       </article>
     </main>
