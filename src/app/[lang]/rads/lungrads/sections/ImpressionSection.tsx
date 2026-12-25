@@ -37,6 +37,7 @@ export default function ImpressionSection() {
           aria-label="Impression"
           rows={5}
           value={displayText}
+          placeholder="Appears when every nodule has a category."
           onChange={(e) => dispatch({ type: "SET_IMPRESSION_OVERRIDE", value: e.target.value })}
           className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm font-mono leading-relaxed"
         />

@@ -2,7 +2,23 @@ import type { LungReportState, ScoredLungNodule } from "./types";
 import { LUNG_INDICATIONS } from "./types";
 import { LUNG_NODULE_LOCATIONS, NO_SUSPICIOUS_FEATURES, SPECIAL_CATEGORIES, scoreLungRads } from "@/lib/rads/lungrads";
 
+/**
+ * A report needs a category 0 or 1 choice, or a scored result for every nodule.
+ * Untouched inputs are not a negative study. A typed impression also counts, so
+ * that a nodule the table does not classify can still be reported.
+ */
+export function isLungReportReady(state: LungReportState, scored: ScoredLungNodule[]): boolean {
+  return (
+    state.specialCategory !== "" ||
+    (scored.length > 0 && scored.every((sn) => sn.result !== null)) ||
+    !!state.impressionOverride?.trim()
+  );
+}
+
+/** Returns an empty string until the report is ready. */
 export function generateLungReportText(state: LungReportState, scored: ScoredLungNodule[]): string {
+  if (!isLungReportReady(state, scored)) return "";
+
   const lines: string[] = [];
 
   lines.push("LOW-DOSE CHEST CT — LUNG CANCER SCREENING");
@@ -34,13 +50,9 @@ export function generateLungReportText(state: LungReportState, scored: ScoredLun
   // Nodules
   if (!state.specialCategory) {
     lines.push("Pulmonary Nodules:");
-    if (scored.length === 0) {
-      lines.push("No pulmonary nodules identified.");
-    } else {
-      scored.forEach((sn, idx) => {
-        lines.push(formatNoduleLine(sn, idx + 1));
-      });
-    }
+    scored.forEach((sn, idx) => {
+      lines.push(formatNoduleLine(sn, idx + 1));
+    });
     lines.push("");
   }
 
@@ -64,7 +76,10 @@ export function generateLungReportText(state: LungReportState, scored: ScoredLun
 
 // ── Auto-impression ───────────────────────────────────────────────────────
 
+/** Returns an empty string until every nodule is scored or a category 0 or 1 choice is made. */
 export function generateAutoImpression(state: LungReportState, scored: ScoredLungNodule[]): string {
+  if (!isLungReportReady({ ...state, impressionOverride: null }, scored)) return "";
+
   const items: string[] = [];
   let num = 1;
 
@@ -119,7 +134,7 @@ export function generateAutoImpression(state: LungReportState, scored: ScoredLun
     num++;
   }
 
-  return items.length > 0 ? items.join("\n") : "No significant findings. Continue annual screening with LDCT.";
+  return items.join("\n");
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────
