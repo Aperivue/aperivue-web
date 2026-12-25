@@ -3,6 +3,8 @@
 import {
   ACR_FEATURES,
   scoreAcrTirads,
+  isAcrSpongiform,
+  type AcrSelections,
   type AcrResult,
   type KtiradsComposition,
   type KtiradsEchogenicity,
@@ -63,7 +65,7 @@ function CheckGroup({
   values,
   onChange,
 }: {
-  options: { key: string; label: string; desc?: string }[];
+  options: { key: string; label: string; desc?: string; extra?: string }[];
   values: Record<string, boolean>;
   onChange: (key: string, val: boolean) => void;
 }) {
@@ -84,10 +86,11 @@ function CheckGroup({
             onChange={() => onChange(opt.key, !values[opt.key])}
             className="mt-0.5 accent-primary"
           />
-          <div>
+          <div className="flex-1">
             <span>{opt.label}</span>
             {opt.desc && <p className="text-xs text-foreground/60">{opt.desc}</p>}
           </div>
+          {opt.extra && <span className="text-xs text-foreground/60">{opt.extra}</span>}
         </label>
       ))}
     </div>
@@ -111,36 +114,56 @@ export function AcrCalculatorControlled({
   onSelectionChange,
   sizeCm,
 }: {
-  selections: number[];
+  selections: AcrSelections;
   onSelectionChange: (catIdx: number, optIdx: number) => void;
   sizeCm: number | null;
 }) {
-  const result: AcrResult = scoreAcrTirads(selections, sizeCm);
+  const result: AcrResult | null = scoreAcrTirads(selections, sizeCm);
 
   return (
     <div className="space-y-3">
-      {ACR_FEATURES.map((cat, catIdx) => (
-        <Fieldset key={cat.name} legend={cat.name} desc={cat.description}>
-          <RadioGroup
-            name={`acr-${catIdx}`}
-            options={cat.options.map((opt, optIdx) => ({
-              value: String(optIdx),
-              label: opt.label,
-              extra: `${opt.points}pt`,
-            }))}
-            value={String(selections[catIdx])}
-            onChange={(v) => onSelectionChange(catIdx, parseInt(v, 10))}
-          />
-        </Fieldset>
-      ))}
-      <ResultBanner
-        category={result.category}
-        level={result.level}
-        risk={result.risk}
-        fna={result.fna}
-        followUp={result.followUp}
-        extra={`${result.totalPoints} points`}
-      />
+      {ACR_FEATURES.map((cat, catIdx) => {
+        // A spongiform nodule takes no points from the other categories.
+        if (catIdx > 0 && isAcrSpongiform(selections)) return null;
+        return (
+          <Fieldset key={cat.name} legend={cat.name} desc={cat.description}>
+            {cat.multiple ? (
+              <CheckGroup
+                options={cat.options.map((opt, optIdx) => ({
+                  key: String(optIdx),
+                  label: opt.label,
+                  extra: `${opt.points}pt`,
+                }))}
+                values={Object.fromEntries(selections[catIdx].map((i) => [String(i), true]))}
+                onChange={(key) => onSelectionChange(catIdx, parseInt(key, 10))}
+              />
+            ) : (
+              <RadioGroup
+                name={`acr-${catIdx}`}
+                options={cat.options.map((opt, optIdx) => ({
+                  value: String(optIdx),
+                  label: opt.label,
+                  extra: `${opt.points}pt`,
+                }))}
+                value={selections[catIdx].length > 0 ? String(selections[catIdx][0]) : null}
+                onChange={(v) => onSelectionChange(catIdx, parseInt(v, 10))}
+              />
+            )}
+          </Fieldset>
+        );
+      })}
+      {result ? (
+        <ResultBanner
+          category={result.category}
+          level={result.level}
+          risk={result.risk}
+          fna={result.fna}
+          followUp={result.followUp}
+          extra={`${result.totalPoints} points`}
+        />
+      ) : (
+        <Placeholder text="Select a finding in every category to see results." />
+      )}
     </div>
   );
 }
@@ -218,7 +241,7 @@ export function KtiradsCalculatorControlled({
         </label>
       )}
 
-      {needsEcho && !isBenignPattern && (
+      {needsEcho && (
         <Fieldset legend="Echogenicity" desc="Relative to thyroid parenchyma and anterior neck muscles">
           <RadioGroup name="k-echo" options={K_ECHO_OPTIONS} value={echogenicity} onChange={onEchogenicityChange} />
         </Fieldset>
@@ -255,9 +278,9 @@ export function KtiradsCalculatorControlled({
 const EU_COMP_OPTIONS: { value: EutiradsComposition; label: string; desc: string }[] = [
   { value: "cystic", label: "Purely cystic", desc: "Anechoic, no solid component" },
   { value: "spongiform", label: "Spongiform", desc: "Aggregation of microcystic components" },
-  { value: "solid_iso_hyper", label: "Solid \u2014 isoechoic or hyperechoic", desc: "" },
-  { value: "mildly_hypo", label: "Solid \u2014 mildly hypoechoic", desc: "Hypoechoic relative to thyroid" },
-  { value: "markedly_hypo", label: "Solid \u2014 markedly hypoechoic", desc: "Hypoechoic relative to muscles" },
+  { value: "solid_iso_hyper", label: "Isoechoic or hyperechoic", desc: "No hypoechoic tissue" },
+  { value: "mildly_hypo", label: "Mildly hypoechoic", desc: "Hypoechoic relative to thyroid; any hypoechoic tissue counts" },
+  { value: "markedly_hypo", label: "Markedly hypoechoic (solid)", desc: "Hypoechoic relative to muscles; EU-TIRADS 5 on its own" },
 ];
 
 export function EutiradsCalculatorControlled({
@@ -281,11 +304,11 @@ export function EutiradsCalculatorControlled({
         <RadioGroup name="eu-comp" options={EU_COMP_OPTIONS} value={composition} onChange={onCompositionChange} />
       </Fieldset>
 
-      {composition === "mildly_hypo" && (
-        <Fieldset legend="High-Risk Features" desc="If present, upgrades to EU-TIRADS 5">
+      {composition !== null && composition !== "cystic" && composition !== "spongiform" && (
+        <Fieldset legend="High-Suspicion Features" desc="If present, upgrades to EU-TIRADS 5">
           <label className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-muted">
             <input type="checkbox" checked={hasHighRisk} onChange={() => onHighRiskChange(!hasHighRisk)} className="accent-primary" />
-            Any: irregular shape/margin, microcalcifications, rim calcification, or ETE
+            Any: non-oval shape (including taller-than-wide), irregular margins, or microcalcifications
           </label>
         </Fieldset>
       )}

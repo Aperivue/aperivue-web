@@ -56,6 +56,12 @@ function base(overrides: Partial<LiradsInput> = {}): LiradsInput {
       bloodProducts: false,
       hbpHypointensity: false,
       subthresholdGrowth: false,
+      tpHypointensity: false,
+      usVisibility: false,
+      nonenhancingCapsule: false,
+      noduleInNodule: false,
+      mosaicArchitecture: false,
+      fatInMass: false,
     },
     ancillaryBenign: {
       sizeStabilityTwoYears: false,
@@ -63,6 +69,8 @@ function base(overrides: Partial<LiradsInput> = {}): LiradsInput {
       parallelsBloodPool: false,
       hbpIsoOrHyperintensity: false,
       undistortedVessels: false,
+      ironInMass: false,
+      markedT2Hyperintensity: false,
     },
     ...overrides,
   };
@@ -77,13 +85,26 @@ function cat(overrides: Partial<LiradsInput>): LiradsCategory | null {
 // independent transcription of the v2018 CT/MRI table.
 
 describe("v2018 diagnostic table — golden cells", () => {
-  // No APHE (size-independent): 0 features → LR-3, ≥1 → LR-4
-  it("no APHE → LR-3 / LR-4 (size-independent)", () => {
-    expect(cat({ aphe: "none", sizeMm: 8, washout: "none" })).toBe("LR-3");
-    expect(cat({ aphe: "none", sizeMm: 15, washout: "none" })).toBe("LR-3");
-    expect(cat({ aphe: "none", sizeMm: 30, washout: "none" })).toBe("LR-3");
-    expect(cat({ aphe: "none", sizeMm: 8, washout: "pvp" })).toBe("LR-4");
-    expect(cat({ aphe: "none", sizeMm: 30, enhancingCapsule: true })).toBe("LR-4");
+  // No APHE, transcribed from the ACR LI-RADS manual, chapter 8:
+  // <20 mm: 0-1 additional features → LR-3, ≥2 → LR-4. ≥20 mm: 0 → LR-3, ≥1 → LR-4.
+  it.each([
+    // [size, washout, capsule, growth, expected]
+    [8, false, false, false, "LR-3"],
+    [8, true, false, false, "LR-3"],
+    [15, false, true, false, "LR-3"],
+    [19, false, false, true, "LR-3"],
+    [8, true, true, false, "LR-4"],
+    [19, false, true, true, "LR-4"],
+    [15, true, true, true, "LR-4"],
+    [20, false, false, false, "LR-3"],
+    [20, true, false, false, "LR-4"],
+    [30, false, true, false, "LR-4"],
+    [30, false, false, true, "LR-4"],
+    [30, true, true, true, "LR-4"],
+  ] as const)("no APHE %i mm, washout %s, capsule %s, growth %s → %s", (sizeMm, w, c, g, expected) => {
+    expect(
+      cat({ aphe: "none", sizeMm, washout: w ? "pvp" : "none", enhancingCapsule: c, thresholdGrowth: g }),
+    ).toBe(expected);
   });
 
   // Nonrim APHE, <10 mm: 0 → LR-3, ≥1 → LR-4 (never LR-5)
@@ -143,6 +164,21 @@ describe("precedence: LR-NC > LR-TIV > LR-1/2 > LR-M > table > ancillary", () =>
         lrm: { ...base().lrm, peripheralWashout: true },
       }),
     ).toBe("LR-M");
+  });
+  it.each(["infiltrative", "markedDiffusionRestriction", "necrosisOrSevereIschemia"] as const)(
+    "nontargetoid feature %s does not override LR-5, but assigns LR-M below it",
+    (key) => {
+      const lrm = { ...base().lrm, [key]: true };
+      expect(cat({ aphe: "nonrim", sizeMm: 40, washout: "pvp", lrm })).toBe("LR-5");
+      expect(cat({ aphe: "nonrim", sizeMm: 40, washout: "none", lrm })).toBe("LR-M");
+      expect(cat({ aphe: "none", sizeMm: 40, washout: "pvp", lrm })).toBe("LR-M");
+    },
+  );
+  it("nontargetoid feature with unfinished table inputs → null", () => {
+    const lrm = { ...base().lrm, infiltrative: true };
+    expect(cat({ aphe: "", lrm })).toBeNull();
+    expect(cat({ aphe: "nonrim", sizeMm: null, lrm })).toBeNull();
+    expect(cat({ aphe: "nonrim", sizeMm: 25, washout: "", lrm })).toBeNull();
   });
   it("definitely benign overrides table → LR-1", () => {
     expect(cat({ benignity: "definite", aphe: "nonrim", sizeMm: 40, washout: "pvp" })).toBe("LR-1");
@@ -216,10 +252,20 @@ describe("ancillary adjustment invariants", () => {
       }),
     ).toBe("LR-3");
   });
-  it("ancillary is not applied to LR-5 from the table", () => {
-    expect(
-      cat({ aphe: "nonrim", sizeMm: 40, washout: "pvp", ancillaryBenign: { ...base().ancillaryBenign, sizeReduction: true } }),
-    ).toBe("LR-5");
+  it("benignity AF downgrades LR-5 to LR-4; conflicting AFs leave LR-5", () => {
+    const ancillaryBenign = { ...base().ancillaryBenign, sizeReduction: true };
+    const ancillaryMalignancy = { ...base().ancillaryMalignancy, restrictedDiffusion: true };
+    expect(cat({ aphe: "nonrim", sizeMm: 40, washout: "pvp", ancillaryBenign })).toBe("LR-4");
+    expect(cat({ aphe: "nonrim", sizeMm: 40, washout: "pvp", ancillaryBenign, ancillaryMalignancy })).toBe("LR-5");
+  });
+  it.each(["usVisibility", "nonenhancingCapsule", "noduleInNodule", "mosaicArchitecture", "fatInMass", "tpHypointensity"] as const)(
+    "%s favors malignancy: LR-3 → LR-4",
+    (key) => {
+      expect(cat({ sizeMm: 12, ancillaryMalignancy: { ...base().ancillaryMalignancy, [key]: true } })).toBe("LR-4");
+    },
+  );
+  it.each(["ironInMass", "markedT2Hyperintensity"] as const)("%s favors benignity: LR-3 → LR-2", (key) => {
+    expect(cat({ sizeMm: 12, ancillaryBenign: { ...base().ancillaryBenign, [key]: true } })).toBe("LR-2");
   });
   it("ancillary is not applied to LR-M / LR-TIV / LR-NC", () => {
     expect(
@@ -280,6 +326,15 @@ function anyTrue(obj: LiradsInput["lrm"]): boolean {
   return Object.values(obj).some(Boolean);
 }
 
+function anyTargetoid(lrm: LiradsInput["lrm"]): boolean {
+  return (
+    lrm.peripheralWashout ||
+    lrm.delayedCentralEnhancement ||
+    lrm.targetoidRestriction ||
+    lrm.targetoidAppearance
+  );
+}
+
 describe("fuzz invariants (10,000 random observations)", () => {
   it("holds all structural invariants", () => {
     const rnd = mulberry32(0x1ab5);
@@ -323,6 +378,12 @@ describe("fuzz invariants (10,000 random observations)", () => {
           bloodProducts: coin(0.1),
           hbpHypointensity: coin(0.1),
           subthresholdGrowth: coin(0.1),
+          tpHypointensity: coin(0.05),
+          usVisibility: coin(0.05),
+          nonenhancingCapsule: coin(0.05),
+          noduleInNodule: coin(0.05),
+          mosaicArchitecture: coin(0.05),
+          fatInMass: coin(0.05),
         },
         ancillaryBenign: {
           sizeStabilityTwoYears: coin(0.15),
@@ -330,6 +391,8 @@ describe("fuzz invariants (10,000 random observations)", () => {
           parallelsBloodPool: coin(0.1),
           hbpIsoOrHyperintensity: coin(0.1),
           undistortedVessels: coin(0.1),
+          ironInMass: coin(0.05),
+          markedT2Hyperintensity: coin(0.05),
         },
       };
 
@@ -348,20 +411,20 @@ describe("fuzz invariants (10,000 random observations)", () => {
         expect(input.diagnosticQuality).not.toBe("nondiagnostic");
         expect(input.tumorInVein).toBe(false);
         expect(input.aphe).toBe("nonrim");
-        expect(anyTrue(input.lrm)).toBe(false);
+        expect(anyTargetoid(input.lrm)).toBe(false);
         expect(input.benignity).toBe("");
         expect(input.sizeMm).not.toBeNull();
         expect(input.sizeMm as number).toBeGreaterThanOrEqual(10);
       }
 
-      // Invariant D: rim APHE / LR-M features divert to LR-M (not the table),
+      // Invariant D: rim APHE / targetoid features divert to LR-M (not the table),
       // unless pre-empted by LR-NC, LR-TIV, or a benign diagnosis (which the
       // v2018 algorithm evaluates before LR-M).
       if (
         input.diagnosticQuality !== "nondiagnostic" &&
         !input.tumorInVein &&
         input.benignity === "" &&
-        (input.aphe === "rim" || anyTrue(input.lrm))
+        (input.aphe === "rim" || anyTargetoid(input.lrm))
       ) {
         expect(res.category).toBe("LR-M");
       }

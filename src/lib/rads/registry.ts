@@ -27,7 +27,7 @@ export type RadsEntry = {
 
 /** Shared review dates for all RADS MedicalWebPage schemas (kept in one place). */
 export const LAST_REVIEWED = "2026-06-03";
-export const DATE_MODIFIED = "2026-06-03";
+export const DATE_MODIFIED = "2026-12-25";
 
 export const RADS_REGISTRY: RadsEntry[] = [
   {
