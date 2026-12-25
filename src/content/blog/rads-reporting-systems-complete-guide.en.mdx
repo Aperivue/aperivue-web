@@ -18,7 +18,7 @@ Each organ system has its own RADS because the relevant imaging features, refere
 | System | Organ and use | Imaging | Current version | Category scale |
 | --- | --- | --- | --- | --- |
 | TI-RADS | Thyroid nodules | Ultrasound | ACR 2017, K-TIRADS 2021, EU-TIRADS 2017 | TR1–TR5 (1–5) |
-| Lung-RADS | Lung cancer screening | Low-dose CT | v2022 | 0, 1, 2, 3, 4A, 4B, 4X |
+| Lung-RADS | Lung cancer screening | Low-dose CT | v2026 | 0, 1, 2, 3, 4A, 4B, 4X |
 | BI-RADS | Breast | Mammography, US, MRI | ACR Atlas 5th ed. (2013) | 0–6 (incl. 4A/4B/4C) |
 | LI-RADS | Liver (HCC high-risk) | CT, MRI | v2018 | LR-1 to LR-5, LR-M, LR-TIV |
 | PI-RADS | Prostate | Multiparametric MRI | v2.1 (2019) | 1–5 |
@@ -34,9 +34,9 @@ Try the free [TI-RADS calculator](/rads/tirads), and for a deeper walkthrough of
 
 ## Lung-RADS — Lung Cancer Screening
 
-Lung-RADS standardizes the interpretation of low-dose CT performed for lung cancer screening. The current version, v2022, sorts each scan into categories 0, 1, 2, 3, 4A, 4B, and 4X. Category 0 means the study is incomplete or a prior comparison is needed; categories 1 and 2 carry a malignancy likelihood under roughly 1% and return the patient to annual screening; category 3 (about 1% to 2%) shortens the interval to a 6-month LDCT; category 4A (roughly 5% to 15%) prompts a 3-month LDCT or PET/CT; and categories 4B and 4X (above 15%) move toward tissue sampling and definitive workup.
+Lung-RADS standardizes the interpretation of low-dose CT performed for lung cancer screening. The current version, v2026, sorts each scan into categories 0, 1, 2, 3, 4A, 4B, and 4X. Category 0 means the study is inconclusive or a prior comparison is needed; categories 1 and 2 return the patient to annual screening; category 3 (low suspicion for malignancy) shortens the interval to a 6-month LDCT; category 4A (moderate suspicion) prompts a 3-month LDCT and/or referral for further clinical evaluation; and categories 4B (high suspicion) and 4X (very high suspicion) move from screening to diagnostic evaluation.
 
-The branching logic depends on nodule type. Solid, part-solid, and ground-glass nodules each have their own size thresholds, and for part-solid nodules it is the solid-component size — not the total size — that drives the category. Whether a nodule is new, stable, or growing shifts the threshold further, and an "S" modifier flags clinically significant findings unrelated to the screening nodule itself.
+The branching logic depends on nodule type. Solid, part-solid, and ground-glass nodules each have their own size thresholds, and for part-solid nodules both the total size and the solid-component size count. Whether a nodule is new, stable, or growing shifts the threshold further, and an "S" modifier flags clinically significant findings unrelated to the screening nodule itself.
 
 Try the free [Lung-RADS calculator](/rads/lungrads), which mirrors this branching logic and produces a screening-ready report, and for a deeper walkthrough see our [Lung-RADS guide](/blog/lungrads-calculator-guide).
 
@@ -85,7 +85,7 @@ These shared principles are also why a structured report generator helps. Applyi
 [Aperivue RADS](/rads) provides a free calculator and structured report generator for each of the six systems described here:
 
 - [TI-RADS](/rads/tirads) — thyroid (ACR, K-TIRADS, EU-TIRADS)
-- [Lung-RADS](/rads/lungrads) — lung cancer screening (v2022)
+- [Lung-RADS](/rads/lungrads) — lung cancer screening (v2026)
 - [BI-RADS](/rads/birads) — breast (ACR Atlas 5th edition)
 - [LI-RADS](/rads/lirads) — liver, CT/MRI (v2018)
 - [PI-RADS](/rads/pirads) — prostate mpMRI (v2.1)

@@ -1,13 +1,12 @@
 // ---------------------------------------------------------------------------
-// Lung-RADS v2022 scoring engine
+// Lung-RADS v2026 scoring engine
 // All logic runs client-side. Zero server calls.
-// Reference: ACR Lung-RADS v2022 Assessment Categories (release November 2022),
-// table and Notes 1-16. "Note N" in the comments below refers to that document.
+// Reference: ACR Lung-RADS v2026 (release November 2026), table and Notes 1-15.
+// "Note N" in the comments below refers to that document.
 //
-// Covered: solid, part-solid and non-solid (ground-glass) nodules by size.
-// Not covered: juxtapleural nodules, airway nodules, atypical pulmonary cysts,
-// suspected infection or inflammation (category 0), and slow-growing solid or
-// part-solid nodules (Note 8).
+// Covered: solid, part-solid and ground-glass nodules by size, and category 0.
+// Not covered: juxtapleural nodules, airway nodules, atypical pulmonary cysts
+// and suspected chronic nodular disease.
 // ---------------------------------------------------------------------------
 
 // ── Shared types ──────────────────────────────────────────────────────────
@@ -16,7 +15,7 @@ export interface LungNoduleEntry {
   id: string;
   label: string; // e.g. "Nodule 1"
   location: LungNoduleLocation;
-  sizeMm: number | null; // total mean diameter in mm (Note 4)
+  sizeMm: number | null; // total mean diameter in mm (Note 2)
   priorSizeMm: number | null; // prior exam size for growth assessment
 }
 
@@ -51,13 +50,21 @@ export const NODULE_TYPES: { value: NoduleType; label: string; desc: string }[] 
 
 // ── Scan context ─────────────────────────────────────────────────────────
 
-export type ScanType = "baseline" | "new" | "stable" | "growing";
+export type ScanType =
+  | "baseline"
+  | "new"
+  | "new_after_0"
+  | "stable"
+  | "slow_growing"
+  | "growing";
 
 export const SCAN_TYPES: { value: ScanType; label: string; desc: string }[] = [
   { value: "baseline", label: "Baseline", desc: "First LDCT scan, no prior comparison" },
   { value: "new", label: "New", desc: "Not seen on prior LDCT" },
+  { value: "new_after_0", label: "New at category 0 follow-up", desc: "First seen on the 1–3 month LDCT that follows a category 0 exam" },
   { value: "stable", label: "Stable", desc: "Stable or decreased in size at follow-up LDCT" },
-  { value: "growing", label: "Growing", desc: "Mean diameter increased by more than 1.5 mm within 12 months" },
+  { value: "slow_growing", label: "Slow-growing", desc: "Growth over multiple screening exams, never 2 mm or more within 12 months" },
+  { value: "growing", label: "Growing", desc: "Mean diameter increased by 2 mm or more within 12 months" },
 ];
 
 // ── Category 0/1 special reasons ─────────────────────────────────────────
@@ -66,6 +73,7 @@ export type SpecialCategory =
   | "" // not applicable
   | "incomplete_no_prior"
   | "incomplete_lung_not_imaged"
+  | "infectious_inflammatory"
   | "negative_no_nodule"
   | "benign_calcification"
   | "benign_fat";
@@ -74,6 +82,7 @@ export const SPECIAL_CATEGORIES: { value: SpecialCategory; label: string; catego
   { value: "", label: "None (proceed to nodule assessment)", category: "" },
   { value: "incomplete_no_prior", label: "Prior CT not available for comparison", category: "0" },
   { value: "incomplete_lung_not_imaged", label: "Lung(s) not fully imaged", category: "0" },
+  { value: "infectious_inflammatory", label: "Segmental or lobar consolidation, or solid nodule ≥ 8 mm highly suspicious for infection or inflammation", category: "0" },
   { value: "negative_no_nodule", label: "No pulmonary nodules", category: "1" },
   { value: "benign_calcification", label: "Completely calcified nodule (benign)", category: "1" },
   { value: "benign_fat", label: "Nodule with fat density (hamartoma)", category: "1" },
@@ -81,17 +90,17 @@ export const SPECIAL_CATEGORIES: { value: SpecialCategory; label: string; catego
 
 // ── Prior category (stable nodules) ──────────────────────────────────────
 
-// v2022 steps a stable or decreased nodule down from its previous category, so
-// size alone cannot classify it. A stable 4B nodule without a benign diagnosis
-// has no row in the table and is therefore not offered here.
-export type PriorCategory = "" | "2" | "3" | "4A" | "4B_benign";
+// A stable or decreased nodule steps down from its previous category (Note 6),
+// so size alone cannot classify it.
+export type PriorCategory = "" | "2" | "3" | "4A" | "4B" | "benign";
 
 export const PRIOR_CATEGORIES: { value: PriorCategory; label: string }[] = [
   { value: "", label: "Select previous category..." },
   { value: "2", label: "Category 2" },
   { value: "3", label: "Category 3, stable or decreased at 6-month CT" },
   { value: "4A", label: "Category 4A, stable or decreased at 3-month CT" },
-  { value: "4B_benign", label: "Category 4B, proven benign after workup" },
+  { value: "4B", label: "Category 4B, stable or decreased at 3-month CT, no diagnostic evaluation" },
+  { value: "benign", label: "Category 2 to 4X, proven benign after workup" },
 ];
 
 // ── Suspicious features (category 4X) ────────────────────────────────────
@@ -119,7 +128,7 @@ export const SUSPICIOUS_FEATURE_OPTIONS: { key: keyof SuspiciousFeatures; label:
   { key: "lymphadenopathy", label: "Lymphadenopathy", desc: "Suspicious mediastinal or hilar lymph nodes" },
   { key: "directInvasion", label: "Direct invasion", desc: "Chest wall, mediastinal, or vascular invasion" },
   { key: "pleuralEffusion", label: "Pleural effusion", desc: "New or increasing pleural effusion" },
-  { key: "other", label: "Other suspicious finding", desc: "e.g. frank metastatic disease, or a GGN that doubles in size in 1 year" },
+  { key: "other", label: "Other suspicious finding", desc: "e.g. overt metastatic disease, or a GGN that doubles in size within 1 year" },
 ];
 
 // ── Input and result types ───────────────────────────────────────────────
@@ -140,7 +149,7 @@ export type LungRadsCategory = "0" | "1" | "2" | "3" | "4A" | "4B" | "4X";
 export interface LungRadsResult {
   category: LungRadsCategory;
   displayCategory: string; // "Lung-RADS 2", or "Lung-RADS 2S" with the S modifier
-  level: string;         // "Incomplete", "Negative", etc.
+  level: string;         // ACR descriptor, e.g. "Low Suspicion for Malignancy"
   sModifier: boolean;
   recommendation: string;
   followUpInterval: string;
@@ -149,26 +158,27 @@ export interface LungRadsResult {
 // ── Main scoring function ────────────────────────────────────────────────
 
 export function scoreLungRads(input: LungRadsInput): LungRadsResult | null {
-  const { specialCategory, noduleType, scanType, sizeMm, solidComponentMm, priorCategory } = input;
+  const { specialCategory, noduleType, scanType, priorCategory, significantFinding } = input;
 
   if (specialCategory) {
     const spec = SPECIAL_CATEGORIES.find((s) => s.value === specialCategory);
     if (!spec) return null;
-    return makeLungRads(spec.category as "0" | "1", false, input.significantFinding);
+    return spec.category === "0"
+      ? makeLungRads("0", CATEGORY_0_MANAGEMENT[specialCategory], significantFinding)
+      : makeLungRads("1", MANAGEMENT["1"], significantFinding);
   }
 
-  if (!noduleType || !isSize(sizeMm)) return null;
+  const sizeMm = toWholeMm(input.sizeMm);
+  const solidMm = toWholeMm(input.solidComponentMm);
+  if (!noduleType || sizeMm === null) return null;
 
   let sizeCategory: SizeCategory | null;
-  let largestSolidMm = 0; // decides whether PET/CT is mentioned
   if (noduleType === "solid") {
-    largestSolidMm = sizeMm;
     sizeCategory = scoreSolid(sizeMm, scanType, priorCategory);
   } else if (noduleType === "part_solid") {
     // The solid component is part of the nodule, so it cannot be the larger of the two.
-    if (!isSize(solidComponentMm) || solidComponentMm > sizeMm) return null;
-    largestSolidMm = solidComponentMm;
-    sizeCategory = scorePartSolid(sizeMm, solidComponentMm, scanType, priorCategory);
+    if (solidMm === null || solidMm > sizeMm) return null;
+    sizeCategory = scorePartSolid(sizeMm, solidMm, scanType, priorCategory);
   } else {
     sizeCategory = scoreGroundGlass(sizeMm, scanType);
   }
@@ -176,15 +186,24 @@ export function scoreLungRads(input: LungRadsInput): LungRadsResult | null {
 
   // 4X applies to category 3 and 4 nodules only (Note 14).
   const hasSuspiciousFeature = Object.values(input.suspicious).some(Boolean);
-  const category = hasSuspiciousFeature && sizeCategory !== "2" ? "4X" : sizeCategory;
+  const isPositive = sizeCategory !== "1" && sizeCategory !== "2";
+  const category = hasSuspiciousFeature && isPositive ? "4X" : sizeCategory;
 
-  return makeLungRads(category, largestSolidMm >= 8, input.significantFinding);
+  // 4X follows the 4B management of the same nodule type.
+  const management =
+    category === "4B" || category === "4X"
+      ? management4B(noduleType, noduleType === "solid" ? sizeMm : solidMm)
+      : MANAGEMENT[category];
+  return makeLungRads(category, management, significantFinding);
 }
 
-type SizeCategory = "2" | "3" | "4A" | "4B";
+type SizeCategory = "1" | "2" | "3" | "4A" | "4B";
 
-function isSize(mm: number | null): mm is number {
-  return mm !== null && Number.isFinite(mm) && mm > 0;
+/** Diameters are reported in whole millimetres (Note 2). Null when there is no usable size. */
+export function toWholeMm(mm: number | null): number | null {
+  if (mm === null || !Number.isFinite(mm)) return null;
+  const whole = Math.round(mm);
+  return whole > 0 ? whole : null;
 }
 
 // ── Solid nodules ────────────────────────────────────────────────────────
@@ -205,6 +224,10 @@ function scoreSolid(
       if (sizeMm < 6) return "3";
       if (sizeMm < 8) return "4A";
       return "4B";
+    case "new_after_0":
+      return "2"; // any size (Note 12)
+    case "slow_growing":
+      return sizeMm < 8 ? "2" : "4B"; // Note 8
     case "growing":
       return sizeMm < 8 ? "4A" : "4B";
     case "stable":
@@ -227,11 +250,15 @@ function scorePartSolid(
       if (solidMm < 8) return "4A";
       return "4B";
     case "new":
+    case "new_after_0": // the category 0 follow-up row names solid nodules only
       // A new nodule under 6 mm in total also matches a 4A or 4B row through its
       // solid component. The table does not rank the rows. Category 3 is used
       // because the "new < 6 mm total" row could never apply otherwise.
       if (sizeMm < 6) return "3";
       return solidMm < 4 ? "4A" : "4B";
+    case "slow_growing":
+      // The table and Note 8 give a category only from a 4 mm solid component.
+      return solidMm < 4 ? null : "4B";
     case "growing":
       return solidMm < 4 ? "4A" : "4B";
     case "stable":
@@ -239,88 +266,112 @@ function scorePartSolid(
   }
 }
 
-// ── Non-solid (ground-glass) nodules ─────────────────────────────────────
+// ── Ground-glass nodules ─────────────────────────────────────────────────
 
 function scoreGroundGlass(sizeMm: number, scanType: ScanType): SizeCategory {
-  if (sizeMm < 30 || scanType === "stable") return "2";
-  // v2022 has no row for a GGN of 30 mm or more that meets the growth
-  // definition. 4A is this calculator's own choice, not a value from the table.
-  if (scanType === "growing") return "4A";
-  return "3";
+  // The table lists < 6 mm at baseline or new only. A followed nodule that is
+  // still under 6 mm has not reached a higher size category (Note 3).
+  if (sizeMm < 6) return "1";
+  if (sizeMm < 30) return "2";
+  switch (scanType) {
+    case "baseline":
+    case "new":
+    case "new_after_0":
+      return "3";
+    case "stable":
+    case "slow_growing":
+      return "2";
+    case "growing":
+      return "4B";
+  }
 }
 
-// ── Stepped management of stable nodules ─────────────────────────────────
+// ── Stepped management of stable nodules (Note 6) ────────────────────────
 
 function stepDown(priorCategory: PriorCategory): SizeCategory | null {
   switch (priorCategory) {
     case "":
       return null;
+    case "4B":
+      return "4A";
     case "4A":
       return "3";
     case "2":
     case "3":
-    case "4B_benign":
       return "2";
+    case "benign":
+      return "1";
   }
 }
 
 // ── Result text ──────────────────────────────────────────────────────────
 
+type Management = Pick<LungRadsResult, "recommendation" | "followUpInterval">;
+
+const LEVELS: Record<LungRadsCategory, string> = {
+  "0": "Inconclusive",
+  "1": "Negative",
+  "2": "Likely Benign or Indolent Behavior",
+  "3": "Low Suspicion for Malignancy",
+  "4A": "Moderate Suspicion for Malignancy",
+  "4B": "High Suspicion for Malignancy",
+  "4X": "Very High Suspicion for Malignancy",
+};
+
+const CATEGORY_0_MANAGEMENT: Record<string, Management> = {
+  incomplete_no_prior: {
+    recommendation: "Comparison to prior chest CT.",
+    followUpInterval: "Temporary until the prior CT is available.",
+  },
+  incomplete_lung_not_imaged: {
+    recommendation: "Additional lung cancer screening CT imaging needed.",
+    followUpInterval: "Requires complete lung imaging.",
+  },
+  infectious_inflammatory: {
+    recommendation: "LDCT in 1–3 months.",
+    followUpInterval: "LDCT in 1–3 months.",
+  },
+};
+
+const ANNUAL_SCREENING: Management = {
+  recommendation: "Continue annual screening with LDCT.",
+  followUpInterval: "LDCT in 12 months.",
+};
+
+const MANAGEMENT: Record<"1" | "2" | "3" | "4A", Management> = {
+  "1": ANNUAL_SCREENING,
+  "2": ANNUAL_SCREENING,
+  "3": { recommendation: "LDCT in 6 months.", followUpInterval: "LDCT in 6 months." },
+  "4A": {
+    recommendation: "LDCT in 3 months and/or referral for further clinical evaluation.",
+    followUpInterval: "LDCT in 3 months.",
+  },
+};
+
+function management4B(noduleType: NoduleType, solidMm: number | null): Management {
+  const followUpInterval = "As clinically indicated.";
+  if (noduleType === "ground_glass") {
+    return { recommendation: "Referral for further clinical evaluation.", followUpInterval };
+  }
+  const petCt = solidMm !== null && solidMm >= 8 ? "PET/CT, tissue" : "Tissue";
+  return {
+    recommendation: `${petCt} sampling, and/or referral for further clinical evaluation.`,
+    followUpInterval,
+  };
+}
+
 function makeLungRads(
   category: LungRadsCategory,
-  petCtApplies: boolean, // solid nodule or solid component of 8 mm or more
+  management: Management,
   sModifier: boolean,
 ): LungRadsResult {
   return {
     category,
     displayCategory: `Lung-RADS ${category}${sModifier ? "S" : ""}`,
+    level: LEVELS[category],
     sModifier,
-    ...resultText(category, petCtApplies),
+    ...management,
   };
-}
-
-function resultText(
-  category: LungRadsCategory,
-  petCtApplies: boolean,
-): Pick<LungRadsResult, "level" | "recommendation" | "followUpInterval"> {
-  switch (category) {
-    case "0":
-      return {
-        level: "Incomplete",
-        recommendation: "Additional imaging or comparison needed.",
-        followUpInterval: "Requires prior CT for comparison or complete lung imaging.",
-      };
-    case "1":
-    case "2":
-      return {
-        level: category === "1" ? "Negative" : "Benign",
-        recommendation: "Continue annual screening with LDCT.",
-        followUpInterval: "LDCT in 12 months.",
-      };
-    case "3":
-      return {
-        level: "Probably Benign",
-        recommendation: "LDCT in 6 months.",
-        followUpInterval: "LDCT in 6 months.",
-      };
-    case "4A":
-      return {
-        level: "Suspicious",
-        recommendation: petCtApplies
-          ? "LDCT in 3 months; PET/CT may be considered."
-          : "LDCT in 3 months.",
-        followUpInterval: "LDCT in 3 months.",
-      };
-    case "4B":
-    case "4X":
-      return {
-        level: category === "4B" ? "Very Suspicious" : "Very Suspicious, additional features",
-        recommendation: petCtApplies
-          ? "Diagnostic chest CT with or without contrast, PET/CT may be considered, tissue sampling, and/or referral for further clinical evaluation."
-          : "Diagnostic chest CT with or without contrast, tissue sampling, and/or referral for further clinical evaluation.",
-        followUpInterval: "As clinically indicated.",
-      };
-  }
 }
 
 // ── Feature description helper ───────────────────────────────────────────
@@ -341,12 +392,16 @@ export function describeLungRadsFeatures(input: LungRadsInput): string {
   const scanMap: Record<string, string> = {
     baseline: "baseline scan",
     new: "new nodule",
+    new_after_0: "new nodule at 1–3 month follow-up of category 0",
     stable: "stable",
+    slow_growing: "slow-growing",
     growing: "growing",
   };
   if (scanType) parts.push(scanMap[scanType] ?? scanType);
   if (scanType === "stable" && noduleType !== "ground_glass" && priorCategory) {
-    parts.push(`previously category ${priorCategory === "4B_benign" ? "4B, proven benign" : priorCategory}`);
+    parts.push(
+      priorCategory === "benign" ? "proven benign after workup" : `previously category ${priorCategory}`,
+    );
   }
 
   const active = SUSPICIOUS_FEATURE_OPTIONS.filter((o) => suspicious[o.key]);

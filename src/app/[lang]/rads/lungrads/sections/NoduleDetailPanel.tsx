@@ -26,7 +26,7 @@ export default function NoduleDetailPanel() {
   const result = activeScored.result;
   const showSolidComponent = n.noduleType === "part_solid";
   const showPriorCategory = n.scanType === "stable" && n.noduleType !== "ground_glass";
-  const showPriorSize = n.scanType === "growing" || n.scanType === "stable";
+  const showPriorSize = ["growing", "slow_growing", "stable"].includes(n.scanType);
 
   return (
     <div className="flex-1 space-y-3">
@@ -113,26 +113,22 @@ export default function NoduleDetailPanel() {
               ))}
             </LabeledSelect>
             <p className="mt-1 text-xs text-foreground/60">
-              v2022 steps a stable nodule down from its previous category. It has no rule for a
-              stable 4B nodule that is not proven benign.
+              A stable or decreased nodule steps down from its previous category.
             </p>
           </div>
-        )}
-        {n.noduleType !== "ground_glass" && (
-          <p className="mt-2 text-xs text-foreground/60">
-            Slow growth over several exams that never exceeds 1.5 mm in 12 months is not scored
-            here; v2022 allows category 4B for such solid and part-solid nodules.
-          </p>
         )}
       </fieldset>
 
       {/* Size inputs */}
       <div className="space-y-2">
+        <p className="text-xs text-foreground/60">
+          Mean of the long and short axes, in whole millimetres. Decimals are rounded.
+        </p>
         <div className="grid grid-cols-2 gap-3">
           <LabeledInput
             label="Total mean diameter (mm)"
             type="number"
-            step="0.1"
+            step="1"
             min="0"
             placeholder="e.g. 12"
             value={n.sizeMm}
@@ -142,7 +138,7 @@ export default function NoduleDetailPanel() {
             <LabeledInput
               label="Prior size (mm)"
               type="number"
-              step="0.1"
+              step="1"
               min="0"
               placeholder="e.g. 8"
               value={n.priorSizeMm}
@@ -154,7 +150,7 @@ export default function NoduleDetailPanel() {
           <LabeledInput
             label="Solid component mean diameter (mm)"
             type="number"
-            step="0.1"
+            step="1"
             min="0"
             placeholder="e.g. 5"
             value={n.solidComponentMm}
@@ -216,6 +212,9 @@ function pendingMessage(n: LungReportNodule): string {
     const solid = parseMm(n.solidComponentMm);
     if (solid === null) return "Enter the solid component size to see results.";
     if (solid > size) return "The solid component cannot be larger than the whole nodule.";
+    if (n.scanType === "slow_growing" && solid < 4) {
+      return "Lung-RADS v2026 gives no category for a slow-growing part-solid nodule with a solid component under 4 mm.";
+    }
   }
   return "Select the previous Lung-RADS category to see results.";
 }

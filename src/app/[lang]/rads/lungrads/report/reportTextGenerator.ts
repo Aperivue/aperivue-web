@@ -149,7 +149,7 @@ function formatSmoking(state: LungReportState): string {
 function formatNoduleLine(sn: ScoredLungNodule, num: number): string {
   const n = sn.nodule;
   const loc = locLabel(n.location);
-  const sizeStr = n.sizeMm ? `${n.sizeMm} mm` : "";
+  const sizeStr = sn.sizeMmNum ? `${sn.sizeMmNum} mm` : "";
   const where = [loc, sizeStr].filter(Boolean).join(", ");
   const header = `${num}. ${n.label}${where ? ` (${where})` : ""}:`;
 

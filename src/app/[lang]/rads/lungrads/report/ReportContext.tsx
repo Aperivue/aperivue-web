@@ -10,6 +10,7 @@ import {
 import {
   scoreLungRads,
   describeLungRadsFeatures,
+  toWholeMm,
   LUNG_NODULE_LOCATIONS,
   NO_SUSPICIOUS_FEATURES,
   type LungRadsInput,
@@ -36,8 +37,7 @@ function createLungNodule(): LungReportNodule {
 }
 
 export function parseMm(val: string): number | null {
-  const n = parseFloat(val);
-  return isNaN(n) || n <= 0 ? null : n;
+  return toWholeMm(parseFloat(val));
 }
 
 // ── Initial state ─────────────────────────────────────────────────────────

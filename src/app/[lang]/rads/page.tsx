@@ -30,7 +30,7 @@ const modulesEn = [
   {
     name: "Lung-RADS",
     description:
-      "Lung cancer screening CT report generator with Lung-RADS v2022. Solid, part-solid, and ground-glass nodule classification.",
+      "Lung cancer screening CT report generator with Lung-RADS v2026. Solid, part-solid, and ground-glass nodule classification.",
     status: "live" as const,
   },
   {
@@ -69,7 +69,7 @@ const modulesKo = [
   {
     name: "Lung-RADS",
     description:
-      "Lung-RADS v2022 기반 폐암 선별 CT 리포트 생성. 고형, 부분 고형, 간유리 결절 분류.",
+      "Lung-RADS v2026 기반 폐암 선별 CT 리포트 생성. 고형, 부분 고형, 간유리 결절 분류.",
     status: "live" as const,
   },
   {
