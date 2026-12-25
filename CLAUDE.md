@@ -56,7 +56,7 @@ npm test
 - Frontmatter: title, description, date, tags
 - Sorted by date descending
 - After editing a page, post, lecture or skill entry, run `npm run lastmod:refresh` and commit `src/content/data/lastmod.json` (sitemap `lastmod` and post `dateModified` read it)
-- Internal links carry the language of the file: `/ko/rads/tirads` in a `.ko.mdx`, `/en/rads/tirads` in a `.en.mdx`. A path without a prefix goes through the cookie redirect described under Pages and can land a Korean reader on the English page. Many older posts still use bare paths.
+- Internal links need no language prefix: `src/components/MDXContent.tsx` adds the language of the page to Markdown links in posts and lectures, so `/rads/tirads` becomes `/ko/rads/tirads` on a Korean page (rule and tests in `src/lib/localizeHref.ts`). Links that already start with `/en` or `/ko`, external links, anchors and file paths stay as written. A raw `<a>` tag in MDX is not rewritten. Link to the final page, not to a redirect without a language such as `/contact` or `/guide`: `/ko/contact` does not exist.
 - List `src/content/blog/` before proposing a post, so a topic is not written twice.
 - After the build, confirm that the new post exists in both languages: `.next/server/app/en/blog/{slug}.html` and the same file under `ko`.
 - Korean MDX: when bold wraps a quotation and a particle follows, keep the quotation marks outside the bold. Write `"**…**"라는`, not `**"…"**라는`. In the second form the closing `**` sits between punctuation and a Hangul letter, CommonMark does not treat it as a closer, and the asterisks show on the page. To check a file, compile it with the same options as `src/components/MDXContent.tsx` and confirm that no `**` survives outside code.
