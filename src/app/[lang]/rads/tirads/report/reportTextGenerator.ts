@@ -66,10 +66,14 @@ export function generateAutoImpression(state: ReportState, scored: ScoredNodule[
   let num = 1;
 
   scored.forEach((sn) => {
-    if (!sn.result) return;
     const loc = locLabel(sn.nodule.location);
     const size = sn.maxDiameter ? `${sn.maxDiameter} cm` : "";
     const where = [loc, size].filter(Boolean).join(", ");
+    if (!sn.result) {
+      items.push(`${num}. ${sn.nodule.label}${where ? ` (${where})` : ""}: Category not assigned. Complete the nodule features.`);
+      num++;
+      return;
+    }
     const cat = sn.result.category;
     const level = sn.result.level;
     const fna = sn.result.fna;
@@ -153,6 +157,8 @@ function formatNoduleLine(sn: ScoredNodule, num: number, system: string): string
   if (sn.result) {
     const r = sn.result;
     parts.push(`   ${SYSTEM_LABELS[system]}: ${r.category} (${r.level}). Malignancy risk: ${r.risk}.`);
+  } else {
+    parts.push("   Incomplete input. Select the nodule features to assign a category.");
   }
 
   return parts.join("\n");
