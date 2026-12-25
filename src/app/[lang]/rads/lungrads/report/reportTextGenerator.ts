@@ -1,8 +1,24 @@
 import type { LungReportState, ScoredLungNodule } from "./types";
 import { LUNG_INDICATIONS } from "./types";
-import { LUNG_NODULE_LOCATIONS, SPECIAL_CATEGORIES, scoreLungRads } from "@/lib/rads/lungrads";
+import { LUNG_NODULE_LOCATIONS, NO_SUSPICIOUS_FEATURES, SPECIAL_CATEGORIES, scoreLungRads } from "@/lib/rads/lungrads";
 
+/**
+ * A report needs a category 0 or 1 choice, or a scored result for every nodule.
+ * Untouched inputs are not a negative study. A typed impression also counts, so
+ * that a nodule the table does not classify can still be reported.
+ */
+export function isLungReportReady(state: LungReportState, scored: ScoredLungNodule[]): boolean {
+  return (
+    state.specialCategory !== "" ||
+    (scored.length > 0 && scored.every((sn) => sn.result !== null)) ||
+    !!state.impressionOverride?.trim()
+  );
+}
+
+/** Returns an empty string until the report is ready. */
 export function generateLungReportText(state: LungReportState, scored: ScoredLungNodule[]): string {
+  if (!isLungReportReady(state, scored)) return "";
+
   const lines: string[] = [];
 
   lines.push("LOW-DOSE CHEST CT — LUNG CANCER SCREENING");
@@ -34,13 +50,9 @@ export function generateLungReportText(state: LungReportState, scored: ScoredLun
   // Nodules
   if (!state.specialCategory) {
     lines.push("Pulmonary Nodules:");
-    if (scored.length === 0) {
-      lines.push("No pulmonary nodules identified.");
-    } else {
-      scored.forEach((sn, idx) => {
-        lines.push(formatNoduleLine(sn, idx + 1));
-      });
-    }
+    scored.forEach((sn, idx) => {
+      lines.push(formatNoduleLine(sn, idx + 1));
+    });
     lines.push("");
   }
 
@@ -64,7 +76,10 @@ export function generateLungReportText(state: LungReportState, scored: ScoredLun
 
 // ── Auto-impression ───────────────────────────────────────────────────────
 
+/** Returns an empty string until every nodule is scored or a category 0 or 1 choice is made. */
 export function generateAutoImpression(state: LungReportState, scored: ScoredLungNodule[]): string {
+  if (!isLungReportReady({ ...state, impressionOverride: null }, scored)) return "";
+
   const items: string[] = [];
   let num = 1;
 
@@ -72,9 +87,15 @@ export function generateAutoImpression(state: LungReportState, scored: ScoredLun
   if (state.specialCategory) {
     const spec = SPECIAL_CATEGORIES.find((s) => s.value === state.specialCategory);
     if (spec) {
-      const result = scoreLungRads(state.specialCategory, "", null, "baseline", null, {
-        spiculation: false, lymphadenopathy: false, directInvasion: false,
-        pleuralEffusion: false, other: false,
+      const result = scoreLungRads({
+        specialCategory: state.specialCategory,
+        noduleType: "",
+        scanType: "baseline",
+        sizeMm: null,
+        solidComponentMm: null,
+        priorCategory: "",
+        suspicious: NO_SUSPICIOUS_FEATURES,
+        significantFinding: state.significantFinding,
       });
       if (result) {
         items.push(`${num}. ${result.displayCategory} (${result.level}). ${result.recommendation}`);
@@ -84,7 +105,7 @@ export function generateAutoImpression(state: LungReportState, scored: ScoredLun
   } else {
     // Nodule impressions — sort by highest category
     const sortedScored = [...scored].sort((a, b) => {
-      const order = ["1", "2", "2S", "3", "3S", "4A", "4X", "4B"];
+      const order = ["1", "2", "3", "4A", "4B", "4X"];
       const ai = order.indexOf(a.result?.category ?? "1");
       const bi = order.indexOf(b.result?.category ?? "1");
       return bi - ai; // highest first
@@ -108,7 +129,12 @@ export function generateAutoImpression(state: LungReportState, scored: ScoredLun
     num++;
   }
 
-  return items.length > 0 ? items.join("\n") : "No significant findings. Continue annual screening with LDCT.";
+  if (state.significantFinding) {
+    items.push(`${num}. S modifier: clinically significant or potentially significant finding unrelated to lung cancer. Manage as appropriate to the specific finding.`);
+    num++;
+  }
+
+  return items.join("\n");
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────
@@ -138,7 +164,7 @@ function formatSmoking(state: LungReportState): string {
 function formatNoduleLine(sn: ScoredLungNodule, num: number): string {
   const n = sn.nodule;
   const loc = locLabel(n.location);
-  const sizeStr = n.sizeMm ? `${n.sizeMm} mm` : "";
+  const sizeStr = sn.sizeMmNum ? `${sn.sizeMmNum} mm` : "";
   const where = [loc, sizeStr].filter(Boolean).join(", ");
   const header = `${num}. ${n.label}${where ? ` (${where})` : ""}:`;
 

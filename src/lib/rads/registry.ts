@@ -61,14 +61,14 @@ export const RADS_REGISTRY: RadsEntry[] = [
     slug: "lungrads",
     name: "Lung-RADS",
     blurb:
-      "Lung cancer screening CT report generator with Lung-RADS v2022 (solid, part-solid, ground-glass nodules, S modifier).",
+      "Lung cancer screening CT report generator with Lung-RADS v2026 (solid, part-solid, ground-glass nodules, S modifier).",
     datePublished: "2026-04-06",
     citation: [
       {
         "@type": "ScholarlyArticle",
-        name: "Lung CT Screening Reporting & Data System (Lung-RADS) version 2022",
+        name: "Lung CT Screening Reporting & Data System (Lung-RADS) version 2026",
         publication: "American College of Radiology",
-        datePublished: "2022",
+        datePublished: "2026",
       },
     ],
   },
