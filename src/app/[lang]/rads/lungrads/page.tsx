@@ -4,6 +4,8 @@ import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo"
 import { RADS_BY_SLUG, radsBreadcrumbItems, LAST_REVIEWED, DATE_MODIFIED } from "@/lib/rads/registry";
 import { JsonLd } from "@/components/JsonLd";
 import CriteriaSection from "@/components/rads/CriteriaSection";
+import RadsPageInfo from "@/components/rads/RadsPageInfo";
+import { RADS_KO_META, RADS_KO_FAQ, buildFaqJsonLd } from "@/lib/rads/pageCopy";
 
 export async function generateMetadata({
   params,
@@ -21,6 +23,7 @@ export async function generateMetadata({
       "low-dose CT", "lung nodule calculator",
     ],
     alternates: buildAlternates(lang, "/rads/lungrads"),
+    ...(lang === "ko" ? RADS_KO_META.lungrads : {}),
   };
 }
 
@@ -159,14 +162,15 @@ export default async function LungRadsPage({
     <main className="flex-1 px-4 py-10 md:px-6 md:py-16">
       <JsonLd data={medicalWebPageJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
-      <JsonLd data={faqJsonLd} />
       <div className="mx-auto max-w-4xl">
         <div className="mb-8 text-center">
           <p className="text-xs font-medium uppercase tracking-widest text-accent-text">
             Aperivue RADS
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
-            Lung Cancer Screening CT Report Generator
+            {locale === "ko"
+              ? "Lung-RADS 계산기 · 폐암 검진 CT 판독문 생성기"
+              : "Lung-RADS Calculator & Lung Screening CT Report Generator"}
           </h1>
           <p className="mt-3 text-sm text-foreground/60">
             Structured reporting with Lung-RADS v2026 &middot; Multi-nodule
@@ -175,6 +179,8 @@ export default async function LungRadsPage({
         </div>
         <LungRadsReportGenerator />
         <CriteriaSection content={t.criteria} />
+        <RadsPageInfo lang={lang} slug="lungrads" faq={locale === "ko" ? buildFaqJsonLd(RADS_KO_FAQ.lungrads, "ko") : faqJsonLd} />
+
         <footer className="mt-10 space-y-2 rounded-xl border border-border bg-muted p-4 text-xs text-foreground/50 leading-relaxed">
           <p>
             <strong>Disclaimer:</strong> This tool is for educational and
