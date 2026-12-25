@@ -11,8 +11,10 @@ import ImpressionSection from "./sections/ImpressionSection";
 import ReportPreview from "./sections/ReportPreview";
 import { generateLungReportText } from "./report/reportTextGenerator";
 import ResultBar from "@/components/rads/ResultBar";
+import { useRadsText } from "@/components/rads/useRadsText";
 
 function ReportContent() {
+  const t = useRadsText();
   const { state, scoredNodules, activeScored } = useLungReport();
   const result = activeScored.result;
   const showNoduleAssessment = !state.specialCategory;
@@ -28,7 +30,7 @@ function ReportContent() {
       {/* Nodules — split panel */}
       {showNoduleAssessment && (
         <section className="rounded-xl border border-border p-4">
-          <h3 className="mb-3 text-sm font-semibold">Nodule Assessment</h3>
+          <h3 className="mb-3 text-sm font-semibold">{t("Nodule Assessment")}</h3>
           <div className="flex flex-col gap-4 md:flex-row">
             <NoduleSidebar />
             <div className="hidden w-px bg-border md:block" />
@@ -53,8 +55,8 @@ function ReportContent() {
         state={state}
         itemLabel={state.nodules.length > 1 ? activeScored.nodule.label : undefined}
         category={result?.displayCategory}
-        level={result?.level}
-        advice={result?.recommendation}
+        level={result ? t(result.level) : undefined}
+        advice={result ? t(result.recommendation) : undefined}
         getReport={() => generateLungReportText(state, scoredNodules)}
       />
     </div>

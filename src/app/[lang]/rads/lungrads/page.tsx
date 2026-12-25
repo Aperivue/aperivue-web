@@ -29,6 +29,15 @@ export async function generateMetadata({
 
 const PAGE_TEXT = {
   en: {
+    subtitle:
+      "Structured reporting with Lung-RADS v2026 · Multi-nodule · S modifier · PACS-ready output",
+    jsonLdName:
+      "Lung-RADS Calculator & Report Generator (v2026)",
+    jsonLdDescription:
+      "Free lung cancer screening CT structured report generator with Lung-RADS v2026 scoring for solid, part-solid, and ground-glass nodules.",
+    disclaimerLabel: "Disclaimer",
+    disclaimer:
+      "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It is not intended for clinical diagnosis or treatment decisions. It does not replace professional medical judgment. Always correlate with clinical findings and institutional protocols.",
     criteria: {
       heading: "Lung-RADS v2026 — assessment categories",
       caption:
@@ -61,6 +70,15 @@ const PAGE_TEXT = {
     },
   },
   ko: {
+    subtitle:
+      "Lung-RADS v2026 기준 · 다중 결절 · S modifier · PACS에 붙여 넣을 영문 판독문",
+    jsonLdName:
+      "Lung-RADS 계산기 및 폐암 검진 CT 판독문 생성기 (v2026)",
+    jsonLdDescription:
+      "고형, 부분 고형, 간유리 결절에 Lung-RADS v2026 기준을 적용하는 무료 폐암 검진 CT 구조화 판독문 생성기.",
+    disclaimerLabel: "면책 조항",
+    disclaimer:
+      "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 임상적 진단이나 치료 결정에 사용될 수 없으며, 전문적인 의학적 판단을 대체하지 않습니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
     criteria: {
       heading: "Lung-RADS v2026 — 평가 카테고리",
       caption:
@@ -103,15 +121,13 @@ export default async function LungRadsPage({
   const locale: "en" | "ko" = lang === "ko" ? "ko" : "en";
   const t = PAGE_TEXT[locale];
 
-  // English-only calculator body → inLanguage: "en"; only the url carries the locale.
   const medicalWebPageJsonLd = {
     "@context": "https://schema.org",
     "@type": "MedicalWebPage",
-    name: "Lung-RADS Calculator & Report Generator (v2026)",
-    description:
-      "Free lung cancer screening CT structured report generator with Lung-RADS v2026 scoring for solid, part-solid, and ground-glass nodules.",
+    name: t.jsonLdName,
+    description: t.jsonLdDescription,
     url: ogUrl(lang, "/rads/lungrads"),
-    inLanguage: "en",
+    inLanguage: locale,
     about: {
       "@type": "MedicalTest",
       name: "Low-dose CT lung cancer screening (Lung-RADS v2026)",
@@ -173,8 +189,7 @@ export default async function LungRadsPage({
               : "Lung-RADS Calculator & Lung Screening CT Report Generator"}
           </h1>
           <p className="mt-3 text-sm text-foreground/60">
-            Structured reporting with Lung-RADS v2026 &middot; Multi-nodule
-            &middot; S modifier &middot; PACS-ready output
+            {t.subtitle}
           </p>
         </div>
         <LungRadsReportGenerator />
@@ -183,16 +198,10 @@ export default async function LungRadsPage({
 
         <footer className="mt-10 space-y-2 rounded-xl border border-border bg-muted p-4 text-xs text-foreground/50 leading-relaxed">
           <p>
-            <strong>Disclaimer:</strong> This tool is for educational and
-            research purposes only. It is not a medical device and has not
-            been cleared or approved by the FDA, KFDA/MFDS, or any
-            regulatory authority. It is not intended for clinical diagnosis
-            or treatment decisions. It does not replace professional
-            medical judgment. Always correlate with clinical findings and
-            institutional protocols.
+            <strong>{t.disclaimerLabel}:</strong> {t.disclaimer}
           </p>
           <p>
-            <strong>Reference:</strong> ACR Lung-RADS v2026 — American College
+            <strong>{locale === "ko" ? "참고문헌" : "Reference"}:</strong> ACR Lung-RADS v2026 — American College
             of Radiology. Lung CT Screening Reporting &amp; Data System
             (Lung-RADS).
           </p>

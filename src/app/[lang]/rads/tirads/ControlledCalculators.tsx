@@ -17,6 +17,7 @@ import {
   riskBg,
   NODULE_LOCATIONS,
 } from "@/lib/rads/tirads";
+import { useRadsText } from "@/components/rads/useRadsText";
 
 // ── Shared UI primitives ──────────────────────────────────────────────────
 
@@ -31,6 +32,7 @@ function RadioGroup<T extends string>({
   value: T | null;
   onChange: (v: T) => void;
 }) {
+  const t = useRadsText();
   return (
     <div className="grid gap-1.5">
       {options.map((opt) => (
@@ -50,8 +52,8 @@ function RadioGroup<T extends string>({
             className="mt-0.5 accent-primary"
           />
           <div className="flex-1">
-            <span>{opt.label}</span>
-            {opt.desc && <p className="text-xs text-foreground/60">{opt.desc}</p>}
+            <span>{t(opt.label)}</span>
+            {opt.desc && <p className="text-xs text-foreground/60">{t(opt.desc)}</p>}
           </div>
           {opt.extra && <span className="text-xs text-foreground/60">{opt.extra}</span>}
         </label>
@@ -69,6 +71,7 @@ function CheckGroup({
   values: Record<string, boolean>;
   onChange: (key: string, val: boolean) => void;
 }) {
+  const t = useRadsText();
   return (
     <div className="grid gap-1.5">
       {options.map((opt) => (
@@ -87,8 +90,8 @@ function CheckGroup({
             className="mt-0.5 accent-primary"
           />
           <div className="flex-1">
-            <span>{opt.label}</span>
-            {opt.desc && <p className="text-xs text-foreground/60">{opt.desc}</p>}
+            <span>{t(opt.label)}</span>
+            {opt.desc && <p className="text-xs text-foreground/60">{t(opt.desc)}</p>}
           </div>
           {opt.extra && <span className="text-xs text-foreground/60">{opt.extra}</span>}
         </label>
@@ -98,10 +101,11 @@ function CheckGroup({
 }
 
 function Fieldset({ legend, desc, children }: { legend: string; desc?: string; children: React.ReactNode }) {
+  const t = useRadsText();
   return (
     <fieldset className="rounded-xl border border-border bg-surface p-4">
-      <legend className="px-2 text-sm font-semibold">{legend}</legend>
-      {desc && <p className="mb-2 text-xs text-foreground/60">{desc}</p>}
+      <legend className="px-2 text-sm font-semibold">{t(legend)}</legend>
+      {desc && <p className="mb-2 text-xs text-foreground/60">{t(desc)}</p>}
       {children}
     </fieldset>
   );
@@ -118,6 +122,7 @@ export function AcrCalculatorControlled({
   onSelectionChange: (catIdx: number, optIdx: number) => void;
   sizeCm: number | null;
 }) {
+  const t = useRadsText();
   const result: AcrResult | null = scoreAcrTirads(selections, sizeCm);
 
   return (
@@ -132,7 +137,7 @@ export function AcrCalculatorControlled({
                 options={cat.options.map((opt, optIdx) => ({
                   key: String(optIdx),
                   label: opt.label,
-                  extra: `${opt.points}pt`,
+                  extra: `${opt.points}${t("pt")}`,
                 }))}
                 values={Object.fromEntries(selections[catIdx].map((i) => [String(i), true]))}
                 onChange={(key) => onSelectionChange(catIdx, parseInt(key, 10))}
@@ -143,7 +148,7 @@ export function AcrCalculatorControlled({
                 options={cat.options.map((opt, optIdx) => ({
                   value: String(optIdx),
                   label: opt.label,
-                  extra: `${opt.points}pt`,
+                  extra: `${opt.points}${t("pt")}`,
                 }))}
                 value={selections[catIdx].length > 0 ? String(selections[catIdx][0]) : null}
                 onChange={(v) => onSelectionChange(catIdx, parseInt(v, 10))}
@@ -159,7 +164,7 @@ export function AcrCalculatorControlled({
           risk={result.risk}
           fna={result.fna}
           followUp={result.followUp}
-          extra={`${result.totalPoints} points`}
+          extra={`${result.totalPoints}${t(" points")}`}
         />
       ) : (
         <Placeholder text="Select a finding in every category to see results." />
@@ -212,6 +217,7 @@ export function KtiradsCalculatorControlled({
   onEntirelyCalcifiedChange: (v: boolean) => void;
   sizeCm: number | null;
 }) {
+  const t = useRadsText();
   const result: KtiradsResult | null = scoreKtirads(composition, echogenicity, suspicious, entirelyCalcified, sizeCm);
 
   const needsEcho = composition !== null && composition !== "cystic" && !entirelyCalcified;
@@ -235,8 +241,8 @@ export function KtiradsCalculatorControlled({
         <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-sm hover:bg-muted">
           <input type="checkbox" checked={entirelyCalcified} onChange={() => onEntirelyCalcifiedChange(!entirelyCalcified)} className="accent-primary" />
           <div>
-            <span className="font-medium">Entirely calcified nodule</span>
-            <p className="text-xs text-foreground/60">Complete posterior acoustic shadowing, no soft tissue</p>
+            <span className="font-medium">{t("Entirely calcified nodule")}</span>
+            <p className="text-xs text-foreground/60">{t("Complete posterior acoustic shadowing, no soft tissue")}</p>
           </div>
         </label>
       )}
@@ -267,7 +273,7 @@ export function KtiradsCalculatorControlled({
           extra={result.pattern}
         />
       ) : (
-        <Placeholder text="Select composition to see results." />
+        <Placeholder text={composition ? "Select echogenicity to see results." : "Select composition to see results."} />
       )}
     </div>
   );
@@ -296,6 +302,7 @@ export function EutiradsCalculatorControlled({
   onHighRiskChange: (v: boolean) => void;
   sizeCm: number | null;
 }) {
+  const t = useRadsText();
   const result: EutiradsResult | null = scoreEutirads(composition, hasHighRisk, sizeCm);
 
   return (
@@ -308,7 +315,7 @@ export function EutiradsCalculatorControlled({
         <Fieldset legend="High-Suspicion Features" desc="If present, upgrades to EU-TIRADS 5">
           <label className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-muted">
             <input type="checkbox" checked={hasHighRisk} onChange={() => onHighRiskChange(!hasHighRisk)} className="accent-primary" />
-            Any: non-oval shape (including taller-than-wide), irregular margins, or microcalcifications
+            {t("Any: non-oval shape (including taller-than-wide), irregular margins, or microcalcifications")}
           </label>
         </Fieldset>
       )}
@@ -329,32 +336,34 @@ function ResultBanner({
 }: {
   category: string; level: string; risk: string; fna: string; followUp: string; extra?: string;
 }) {
+  const t = useRadsText();
   const bg = riskBg(category);
   return (
     <div className={`rounded-xl border p-4 ${bg}`}>
       <div className="flex items-center justify-between gap-3">
         <div>
           <span className="text-lg font-bold">{category}</span>
-          <span className="ml-2 text-sm text-foreground/70">{level}</span>
-          {extra && <p className="text-xs text-foreground/50 italic">{extra}</p>}
+          <span className="ml-2 text-sm text-foreground/70">{t(level)}</span>
+          {extra && <p className="text-xs text-foreground/50 italic">{t(extra)}</p>}
         </div>
         <div className="text-right">
-          <p className="text-xs text-foreground/50">Risk</p>
+          <p className="text-xs text-foreground/50">{t("Risk")}</p>
           <p className="text-lg font-bold">{risk}</p>
         </div>
       </div>
       <div className="mt-2 border-t border-current/10 pt-2 text-sm">
-        <p><span className="font-medium">FNA:</span> {fna}</p>
-        {followUp && <p className="text-foreground/70"><span className="font-medium">Follow-up:</span> {followUp}</p>}
+        <p><span className="font-medium">{t("FNA:")}</span> {t(fna)}</p>
+        {followUp && <p className="text-foreground/70"><span className="font-medium">{t("Follow-up:")}</span> {t(followUp)}</p>}
       </div>
     </div>
   );
 }
 
 function Placeholder({ text }: { text: string }) {
+  const t = useRadsText();
   return (
     <div className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-foreground/60">
-      {text}
+      {t(text)}
     </div>
   );
 }

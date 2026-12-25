@@ -4,13 +4,15 @@ import { useReport } from "../report/ReportContext";
 import { LN_LEVELS, LN_FEATURES } from "../report/types";
 import { LabeledTextarea } from "@/components/rads/LabeledField";
 import CollapsibleSection from "./CollapsibleSection";
+import { useRadsText } from "@/components/rads/useRadsText";
 
 export default function LymphNodeSection() {
+  const t = useRadsText();
   const { state, dispatch } = useReport();
   const ln = state.lymphNodes;
 
   return (
-    <CollapsibleSection title="Cervical Lymph Nodes" defaultOpen={false}>
+    <CollapsibleSection title={t("Cervical Lymph Nodes")} defaultOpen={false}>
       <div className="space-y-3">
         <div className="flex gap-3">
           {(["normal", "abnormal"] as const).map((s) => (
@@ -20,7 +22,7 @@ export default function LymphNodeSection() {
               <input type="radio" name="ln-status" checked={ln.status === s}
                 onChange={() => dispatch({ type: "SET_LYMPH_STATUS", status: s })}
                 className="accent-primary" />
-              {s === "normal" ? "Normal" : "Abnormal / Suspicious"}
+              {s === "normal" ? t("Normal") : t("Abnormal / Suspicious")}
             </label>
           ))}
         </div>
@@ -30,13 +32,13 @@ export default function LymphNodeSection() {
             {ln.nodes.map((node) => (
               <div key={node.id} className="rounded-lg border border-border bg-surface p-3">
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="text-xs font-medium text-foreground/60">Abnormal Node</span>
+                  <span className="text-xs font-medium text-foreground/60">{t("Abnormal Node")}</span>
                   <button onClick={() => dispatch({ type: "REMOVE_ABNORMAL_LN", id: node.id })}
-                    className="text-xs text-red-700 hover:underline">Remove</button>
+                    className="text-xs text-red-700 hover:underline">{t("Remove")}</button>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label htmlFor={`ln-level-${node.id}`} className="text-xs text-foreground/50">Level</label>
+                    <label htmlFor={`ln-level-${node.id}`} className="text-xs text-foreground/50">{t("Level")}</label>
                     <select id={`ln-level-${node.id}`} value={node.level}
                       onChange={(e) => dispatch({ type: "UPDATE_ABNORMAL_LN", id: node.id, payload: { level: e.target.value } })}
                       className="w-full rounded border border-border bg-surface px-2 py-1 text-sm">
@@ -45,14 +47,14 @@ export default function LymphNodeSection() {
                     </select>
                   </div>
                   <div>
-                    <label htmlFor={`ln-size-${node.id}`} className="text-xs text-foreground/50">Short diameter (mm)</label>
+                    <label htmlFor={`ln-size-${node.id}`} className="text-xs text-foreground/50">{t("Short diameter (mm)")}</label>
                     <input id={`ln-size-${node.id}`} type="number" step="1" min="0" value={node.size}
                       onChange={(e) => dispatch({ type: "UPDATE_ABNORMAL_LN", id: node.id, payload: { size: e.target.value } })}
                       className="w-full rounded border border-border bg-surface px-2 py-1 text-sm" />
                   </div>
                 </div>
                 <div className="mt-2">
-                  <p className="text-xs text-foreground/50">Features</p>
+                  <p className="text-xs text-foreground/50">{t("Features")}</p>
                   <div className="mt-1 flex flex-wrap gap-2">
                     {LN_FEATURES.map((f) => {
                       const checked = node.features.includes(f.value);
@@ -67,14 +69,14 @@ export default function LymphNodeSection() {
                                 : [...node.features, f.value];
                               dispatch({ type: "UPDATE_ABNORMAL_LN", id: node.id, payload: { features } });
                             }} />
-                          {f.label}
+                          {t(f.label)}
                         </label>
                       );
                     })}
                   </div>
                 </div>
-                <textarea rows={1} placeholder="Additional description..."
-                  aria-label="Abnormal node additional description"
+                <textarea rows={1} placeholder={t("Additional description...")}
+                  aria-label={t("Abnormal node additional description")}
                   value={node.description}
                   onChange={(e) => dispatch({ type: "UPDATE_ABNORMAL_LN", id: node.id, payload: { description: e.target.value } })}
                   className="mt-2 w-full rounded border border-border bg-surface px-2 py-1 text-sm" />
@@ -82,13 +84,13 @@ export default function LymphNodeSection() {
             ))}
             <button onClick={() => dispatch({ type: "ADD_ABNORMAL_LN" })}
               className="rounded-lg border border-dashed border-border px-3 py-1.5 text-xs text-foreground/60 hover:bg-muted">
-              + Add Abnormal Node
+              {t("+ Add Abnormal Node")}
             </button>
           </div>
         )}
 
-        <LabeledTextarea label="Additional LN description" rows={2}
-          placeholder="e.g. Bilateral benign-appearing reactive LNs in levels II-III..."
+        <LabeledTextarea label={t("Additional LN description")} rows={2}
+          placeholder={t("e.g. Bilateral benign-appearing reactive LNs in levels II-III...")}
           value={ln.additionalDescription}
           onChange={(e) => dispatch({ type: "SET_LYMPH_DESCRIPTION", value: e.target.value })} />
       </div>

@@ -15,8 +15,10 @@ import {
   type PriorCategory,
   type ScanType,
 } from "@/lib/rads/lungrads";
+import { useRadsText } from "@/components/rads/useRadsText";
 
 export default function NoduleDetailPanel() {
+  const t = useRadsText();
   const { state, dispatch, activeNodule, activeScored } = useLungReport();
   const n = activeNodule;
 
@@ -32,19 +34,19 @@ export default function NoduleDetailPanel() {
     <div className="flex-1 space-y-3">
       {/* Label + Location */}
       <div className="grid grid-cols-2 gap-3">
-        <LabeledInput label="Label" type="text" value={n.label}
+        <LabeledInput label={t("Label")} type="text" value={n.label}
           onChange={(e) => update({ label: e.target.value })} />
-        <LabeledSelect label="Location" value={n.location}
+        <LabeledSelect label={t("Location")} value={n.location}
           onChange={(e) => update({ location: e.target.value as LungNoduleLocation })}>
           {LUNG_NODULE_LOCATIONS.map((loc) => (
-            <option key={loc.value} value={loc.value}>{loc.label}</option>
+            <option key={loc.value} value={loc.value}>{t(loc.label)}</option>
           ))}
         </LabeledSelect>
       </div>
 
       {/* Nodule Type */}
       <fieldset className="rounded-xl border border-border bg-surface p-4">
-        <legend className="px-2 text-sm font-semibold">Nodule Type</legend>
+        <legend className="px-2 text-sm font-semibold">{t("Nodule Type")}</legend>
         <div className="grid gap-1.5">
           {NODULE_TYPES.map((opt) => (
             <label
@@ -63,8 +65,8 @@ export default function NoduleDetailPanel() {
                 className="mt-0.5 accent-primary"
               />
               <div>
-                <span>{opt.label}</span>
-                <p className="text-xs text-foreground/60">{opt.desc}</p>
+                <span>{t(opt.label)}</span>
+                <p className="text-xs text-foreground/60">{t(opt.desc)}</p>
               </div>
             </label>
           ))}
@@ -73,9 +75,9 @@ export default function NoduleDetailPanel() {
 
       {/* Scan context */}
       <fieldset className="rounded-xl border border-border bg-surface p-4">
-        <legend className="px-2 text-sm font-semibold">Scan Context</legend>
+        <legend className="px-2 text-sm font-semibold">{t("Scan Context")}</legend>
         <p className="mb-2 text-xs text-foreground/60">
-          Is this nodule seen on a baseline scan, a new finding, stable, or growing?
+          {t("Is this nodule seen on a baseline scan, a new finding, stable, or growing?")}
         </p>
         <div className="grid gap-1.5">
           {SCAN_TYPES.map((opt) => (
@@ -95,8 +97,8 @@ export default function NoduleDetailPanel() {
                 className="mt-0.5 accent-primary"
               />
               <div>
-                <span>{opt.label}</span>
-                <p className="text-xs text-foreground/60">{opt.desc}</p>
+                <span>{t(opt.label)}</span>
+                <p className="text-xs text-foreground/60">{t(opt.desc)}</p>
               </div>
             </label>
           ))}
@@ -104,16 +106,16 @@ export default function NoduleDetailPanel() {
         {showPriorCategory && (
           <div className="mt-3">
             <LabeledSelect
-              label="Previous Lung-RADS category"
+              label={t("Previous Lung-RADS category")}
               value={n.priorCategory}
               onChange={(e) => update({ priorCategory: e.target.value as PriorCategory })}
             >
               {PRIOR_CATEGORIES.map((c) => (
-                <option key={c.value} value={c.value}>{c.label}</option>
+                <option key={c.value} value={c.value}>{t(c.label)}</option>
               ))}
             </LabeledSelect>
             <p className="mt-1 text-xs text-foreground/60">
-              A stable or decreased nodule steps down from its previous category.
+              {t("A stable or decreased nodule steps down from its previous category.")}
             </p>
           </div>
         )}
@@ -122,25 +124,25 @@ export default function NoduleDetailPanel() {
       {/* Size inputs */}
       <div className="space-y-2">
         <p className="text-xs text-foreground/60">
-          Mean of the long and short axes, in whole millimetres. Decimals are rounded.
+          {t("Mean of the long and short axes, in whole millimetres. Decimals are rounded.")}
         </p>
         <div className="grid grid-cols-2 gap-3">
           <LabeledInput
-            label="Total mean diameter (mm)"
+            label={t("Total mean diameter (mm)")}
             type="number"
             step="1"
             min="0"
-            placeholder="e.g. 12"
+            placeholder={t("e.g. 12")}
             value={n.sizeMm}
             onChange={(e) => update({ sizeMm: e.target.value })}
           />
           {showPriorSize && (
             <LabeledInput
-              label="Prior size (mm)"
+              label={t("Prior size (mm)")}
               type="number"
               step="1"
               min="0"
-              placeholder="e.g. 8"
+              placeholder={t("e.g. 8")}
               value={n.priorSizeMm}
               onChange={(e) => update({ priorSizeMm: e.target.value })}
             />
@@ -148,11 +150,11 @@ export default function NoduleDetailPanel() {
         </div>
         {showSolidComponent && (
           <LabeledInput
-            label="Solid component mean diameter (mm)"
+            label={t("Solid component mean diameter (mm)")}
             type="number"
             step="1"
             min="0"
-            placeholder="e.g. 5"
+            placeholder={t("e.g. 5")}
             value={n.solidComponentMm}
             onChange={(e) => update({ solidComponentMm: e.target.value })}
           />
@@ -161,9 +163,9 @@ export default function NoduleDetailPanel() {
 
       {/* Suspicious features (4X) */}
       <fieldset className="rounded-xl border border-border bg-surface p-4">
-        <legend className="px-2 text-sm font-semibold">Additional Suspicious Features (4X)</legend>
+        <legend className="px-2 text-sm font-semibold">{t("Additional Suspicious Features (4X)")}</legend>
         <p className="mb-2 text-xs text-foreground/60">
-          Any of these features turns a category 3 or 4 nodule into category 4X.
+          {t("Any of these features turns a category 3 or 4 nodule into category 4X.")}
         </p>
         <div className="grid gap-1.5">
           {SUSPICIOUS_FEATURE_OPTIONS.map((feat) => (
@@ -184,8 +186,8 @@ export default function NoduleDetailPanel() {
                 className="mt-0.5 accent-primary"
               />
               <div>
-                <span>{feat.label}</span>
-                <p className="text-xs text-foreground/60">{feat.desc}</p>
+                <span>{t(feat.label)}</span>
+                <p className="text-xs text-foreground/60">{t(feat.desc)}</p>
               </div>
             </label>
           ))}
@@ -197,7 +199,7 @@ export default function NoduleDetailPanel() {
         <ResultBanner result={result} />
       ) : (
         <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-foreground/60">
-          {pendingMessage(n)}
+          {t(pendingMessage(n))}
         </div>
       )}
     </div>
@@ -222,6 +224,7 @@ function pendingMessage(n: LungReportNodule): string {
 // ── Result banner ────────────────────────────────────────────────────────
 
 function ResultBanner({ result }: { result: NonNullable<ReturnType<typeof import("@/lib/rads/lungrads").scoreLungRads>> }) {
+  const t = useRadsText();
   const bg = lungRadsRiskBg(result.category);
 
   return (
@@ -229,17 +232,17 @@ function ResultBanner({ result }: { result: NonNullable<ReturnType<typeof import
       <div className="flex items-center justify-between gap-3">
         <div>
           <span className="text-lg font-bold">{result.displayCategory}</span>
-          <span className="ml-2 text-sm text-foreground/70">{result.level}</span>
+          <span className="ml-2 text-sm text-foreground/70">{t(result.level)}</span>
           {result.sModifier && (
             <span className="ml-2 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-700 dark:bg-red-900/30 dark:text-red-400">
-              S modifier
+              {t("S modifier")}
             </span>
           )}
         </div>
       </div>
       <div className="mt-2 border-t border-current/10 pt-2 text-sm">
-        <p><span className="font-medium">Recommendation:</span> {result.recommendation}</p>
-        <p className="text-foreground/70"><span className="font-medium">Follow-up:</span> {result.followUpInterval}</p>
+        <p><span className="font-medium">{t("Recommendation:")}</span> {t(result.recommendation)}</p>
+        <p className="text-foreground/70"><span className="font-medium">{t("Follow-up:")}</span> {t(result.followUpInterval)}</p>
       </div>
     </div>
   );
