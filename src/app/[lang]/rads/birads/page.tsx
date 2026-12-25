@@ -6,6 +6,8 @@ import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo"
 import { RADS_BY_SLUG, radsBreadcrumbItems, LAST_REVIEWED, DATE_MODIFIED } from "@/lib/rads/registry";
 import { JsonLd } from "@/components/JsonLd";
 import CriteriaSection from "@/components/rads/CriteriaSection";
+import RadsPageInfo from "@/components/rads/RadsPageInfo";
+import { RADS_KO_META } from "@/lib/rads/pageCopy";
 
 export async function generateMetadata({
   params,
@@ -36,13 +38,14 @@ export async function generateMetadata({
       "background parenchymal enhancement",
     ],
     alternates: buildAlternates(lang, "/rads/birads"),
+    ...(lang === "ko" ? RADS_KO_META.birads : {}),
   };
 }
 
 const PAGE_TEXT = {
   en: {
     badge: "Aperivue RADS",
-    title: "Breast Imaging Report Generator",
+    title: "BI-RADS Calculator & Breast Imaging Report Generator",
     subtitle:
       "Structured reporting with BI-RADS assessment · Mammography, Ultrasound & MRI · PACS-ready output",
     disclaimer:
@@ -94,7 +97,7 @@ const PAGE_TEXT = {
   },
   ko: {
     badge: "Aperivue RADS",
-    title: "유방 영상 리포트 생성기",
+    title: "BI-RADS 계산기 · 유방 영상 판독문 생성기",
     subtitle:
       "BI-RADS 평가를 포함한 구조화 리포트 · 유방촬영, 초음파 & MRI · PACS 바로 복사",
     disclaimer:
@@ -191,7 +194,6 @@ export default async function BiRadsPage({
     <main className="flex-1 px-4 py-10 md:px-6 md:py-16">
       <JsonLd data={medicalWebPageJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
-      <JsonLd data={faqJsonLd} />
       <div className="mx-auto max-w-4xl">
         <div className="mb-8 text-center">
           <p className="text-xs font-medium uppercase tracking-widest text-accent-text">
@@ -206,6 +208,8 @@ export default async function BiRadsPage({
         <BreastReportGenerator locale={locale} />
 
         <CriteriaSection content={t.criteria} />
+
+        <RadsPageInfo lang={lang} slug="birads" faq={faqJsonLd} />
 
         <footer className="mt-10 space-y-2 rounded-xl border border-border bg-muted p-4 text-xs text-foreground/50 leading-relaxed">
           <p>

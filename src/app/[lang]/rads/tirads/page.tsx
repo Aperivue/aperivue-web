@@ -5,6 +5,8 @@ import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo"
 import { RADS_BY_SLUG, radsBreadcrumbItems, LAST_REVIEWED, DATE_MODIFIED } from "@/lib/rads/registry";
 import { JsonLd } from "@/components/JsonLd";
 import CriteriaSection from "@/components/rads/CriteriaSection";
+import RadsPageInfo from "@/components/rads/RadsPageInfo";
+import { RADS_KO_META, RADS_KO_FAQ, buildFaqJsonLd } from "@/lib/rads/pageCopy";
 
 export async function generateMetadata({
   params,
@@ -23,6 +25,7 @@ export async function generateMetadata({
       "biopsy criteria", "PACS",
     ],
     alternates: buildAlternates(lang, "/rads/tirads"),
+    ...(lang === "ko" ? RADS_KO_META.tirads : {}),
   };
 }
 
@@ -234,14 +237,15 @@ export default async function TiradsPage({
     <main className="flex-1 px-4 py-10 md:px-6 md:py-16">
       <JsonLd data={medicalWebPageJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
-      <JsonLd data={faqJsonLd} />
       <div className="mx-auto max-w-4xl">
         <div className="mb-8 text-center">
           <p className="text-xs font-medium uppercase tracking-widest text-accent-text">
             Aperivue RADS
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
-            Thyroid US Report Generator
+            {locale === "ko"
+              ? "TI-RADS 계산기 · 갑상선 초음파 판독문 생성기"
+              : "TI-RADS Calculator & Thyroid US Report Generator"}
           </h1>
           <p className="mt-3 text-sm text-foreground/60">
             Structured reporting with TIRADS scoring &middot; Multi-nodule
@@ -253,6 +257,8 @@ export default async function TiradsPage({
         <CriteriaSection content={t.criteriaAcr} />
         <CriteriaSection content={t.criteriaK} />
         <CriteriaSection content={t.criteriaEu} />
+
+        <RadsPageInfo lang={lang} slug="tirads" faq={locale === "ko" ? buildFaqJsonLd(RADS_KO_FAQ.tirads, "ko") : faqJsonLd} />
 
         <footer className="mt-10 space-y-2 rounded-xl border border-border bg-muted p-4 text-xs text-foreground/50 leading-relaxed">
           <p>

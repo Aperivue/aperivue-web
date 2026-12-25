@@ -1,0 +1,68 @@
+import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
+import { SITE_AUTHOR, ogUrl } from "@/lib/seo";
+import { RADS_BY_SLUG } from "@/lib/rads/registry";
+import { guideSlug } from "@/lib/rads/pageCopy";
+
+type Faq = {
+  mainEntity: readonly { name: string; acceptedAnswer: { text: string } }[];
+};
+
+const TEXT = {
+  en: {
+    faq: "Frequently asked questions",
+    guide: (name?: string) => (name ? `Read the ${name} guide` : "Read the guide to all six RADS systems"),
+    author: "Made by Yoojin Nam, M.D., radiologist",
+  },
+  ko: {
+    faq: "자주 묻는 질문",
+    guide: (name?: string) => (name ? `${name} 사용 안내 읽기` : "여섯 가지 RADS 체계 안내 읽기"),
+    author: "제작: 영상의학과 의사 남유진",
+  },
+};
+
+/**
+ * Closing block of a RADS page: the FAQ, the guide link and the author, all visible.
+ * The FAQ is read from the JSON-LD object, so the page and its structured data cannot differ.
+ */
+export default function RadsPageInfo({ lang, slug, faq }: { lang: string; slug?: string; faq: Faq }) {
+  const t = lang === "ko" ? TEXT.ko : TEXT.en;
+  const name = slug ? RADS_BY_SLUG[slug].name : undefined;
+
+  const webAppJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: name ? `Aperivue ${name} Calculator` : "Aperivue RADS",
+    url: ogUrl(lang, slug ? `/rads/${slug}` : "/rads"),
+    applicationCategory: "MedicalApplication",
+    operatingSystem: "Any",
+    browserRequirements: "Requires JavaScript",
+    isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    author: SITE_AUTHOR,
+  };
+
+  return (
+    <section className="mt-10 rounded-xl border border-border p-5">
+      <JsonLd data={faq} />
+      <JsonLd data={webAppJsonLd} />
+      <h2 className="text-lg font-semibold tracking-tight">{t.faq}</h2>
+      <dl className="mt-4 space-y-4">
+        {faq.mainEntity.map((item) => (
+          <div key={item.name}>
+            <dt className="text-sm font-semibold">{item.name}</dt>
+            <dd className="mt-1 text-sm leading-relaxed text-foreground/70">{item.acceptedAnswer.text}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-4 text-sm">
+        <Link href={`/${lang}/blog/${guideSlug(slug)}`} className="font-medium text-primary hover:underline">
+          {t.guide(name)}
+        </Link>
+        <Link href={`/${lang}/about`} className="text-foreground/70 hover:text-primary hover:underline">
+          {t.author}
+        </Link>
+      </div>
+    </section>
+  );
+}

@@ -160,7 +160,7 @@ export default async function LectureDetailPage({ params }: Props) {
         )}
 
         <div className="prose prose-zinc mt-10 max-w-none dark:prose-invert">
-          <MDXContent source={lecture.content} />
+          <MDXContent source={lecture.content} lang={lang} />
         </div>
 
         {lecture.photos && lecture.photos.length > 1 && (
