@@ -40,7 +40,12 @@
     "contactSub": "Have questions or want to collaborate? Reach out below.",
     "recognition": "Recognition",
     "awardTitle": "KSR Most-Cited KJR Paper Award",
-    "awardDetail": "Korean Society of Radiology academic award, presented at KCR 2026 on September 12, 2026, for \"Multimodal Large Language Models in Medical Imaging: Current State and Future Directions\" (Korean Journal of Radiology, 2025). Received jointly with co-first author Dong Yeong Kim."
+    "awardDetail": "Korean Society of Radiology academic award, presented at KCR 2026 on September 12, 2026, for \"Multimodal Large Language Models in Medical Imaging: Current State and Future Directions\" (Korean Journal of Radiology, 2025). Received jointly with co-first author Dong Yeong Kim.",
+    "publications": "Selected Publications",
+    "firstAuthor": "First author",
+    "coFirstAuthor": "Co-first author",
+    "press": "Press coverage (in Korean)",
+    "scholar": "All publications on Google Scholar"
   },
   "footer": {
     "tagline": "Opening what cannot be seen.",
