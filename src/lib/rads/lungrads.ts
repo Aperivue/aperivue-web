@@ -1,7 +1,13 @@
 // ---------------------------------------------------------------------------
 // Lung-RADS v2022 scoring engine
 // All logic runs client-side. Zero server calls.
-// Reference: ACR Lung-RADS v2022 Assessment Categories
+// Reference: ACR Lung-RADS v2022 Assessment Categories (release November 2022),
+// table and Notes 1-16. "Note N" in the comments below refers to that document.
+//
+// Covered: solid, part-solid and non-solid (ground-glass) nodules by size.
+// Not covered: juxtapleural nodules, airway nodules, atypical pulmonary cysts,
+// suspected infection or inflammation (category 0), and slow-growing solid or
+// part-solid nodules (Note 8).
 // ---------------------------------------------------------------------------
 
 // ── Shared types ──────────────────────────────────────────────────────────
@@ -10,7 +16,7 @@ export interface LungNoduleEntry {
   id: string;
   label: string; // e.g. "Nodule 1"
   location: LungNoduleLocation;
-  sizeMm: number | null; // longest diameter in mm (solid) or solid component size
+  sizeMm: number | null; // total mean diameter in mm (Note 4)
   priorSizeMm: number | null; // prior exam size for growth assessment
 }
 
@@ -50,8 +56,8 @@ export type ScanType = "baseline" | "new" | "stable" | "growing";
 export const SCAN_TYPES: { value: ScanType; label: string; desc: string }[] = [
   { value: "baseline", label: "Baseline", desc: "First LDCT scan, no prior comparison" },
   { value: "new", label: "New", desc: "Not seen on prior LDCT" },
-  { value: "stable", label: "Stable", desc: "Unchanged compared to prior LDCT" },
-  { value: "growing", label: "Growing", desc: "Increased in size compared to prior LDCT" },
+  { value: "stable", label: "Stable", desc: "Stable or decreased in size at follow-up LDCT" },
+  { value: "growing", label: "Growing", desc: "Mean diameter increased by more than 1.5 mm within 12 months" },
 ];
 
 // ── Category 0/1 special reasons ─────────────────────────────────────────
@@ -73,9 +79,26 @@ export const SPECIAL_CATEGORIES: { value: SpecialCategory; label: string; catego
   { value: "benign_fat", label: "Nodule with fat density (hamartoma)", category: "1" },
 ];
 
-// ── S modifier features ──────────────────────────────────────────────────
+// ── Prior category (stable nodules) ──────────────────────────────────────
 
-export interface SModifierFeatures {
+// v2022 steps a stable or decreased nodule down from its previous category, so
+// size alone cannot classify it. A stable 4B nodule without a benign diagnosis
+// has no row in the table and is therefore not offered here.
+export type PriorCategory = "" | "2" | "3" | "4A" | "4B_benign";
+
+export const PRIOR_CATEGORIES: { value: PriorCategory; label: string }[] = [
+  { value: "", label: "Select previous category..." },
+  { value: "2", label: "Category 2" },
+  { value: "3", label: "Category 3, stable or decreased at 6-month CT" },
+  { value: "4A", label: "Category 4A, stable or decreased at 3-month CT" },
+  { value: "4B_benign", label: "Category 4B, proven benign after workup" },
+];
+
+// ── Suspicious features (category 4X) ────────────────────────────────────
+
+// Note 14: features that raise the suspicion of lung cancer turn a category 3
+// or 4 nodule into 4X. They are unrelated to the S modifier (Note 15).
+export interface SuspiciousFeatures {
   spiculation: boolean;
   lymphadenopathy: boolean;
   directInvasion: boolean;
@@ -83,19 +106,40 @@ export interface SModifierFeatures {
   other: boolean;
 }
 
-export const S_MODIFIER_OPTIONS: { key: keyof SModifierFeatures; label: string; desc: string }[] = [
+export const NO_SUSPICIOUS_FEATURES: SuspiciousFeatures = {
+  spiculation: false,
+  lymphadenopathy: false,
+  directInvasion: false,
+  pleuralEffusion: false,
+  other: false,
+};
+
+export const SUSPICIOUS_FEATURE_OPTIONS: { key: keyof SuspiciousFeatures; label: string; desc: string }[] = [
   { key: "spiculation", label: "Spiculation", desc: "Irregular or spiculated margins" },
   { key: "lymphadenopathy", label: "Lymphadenopathy", desc: "Suspicious mediastinal or hilar lymph nodes" },
   { key: "directInvasion", label: "Direct invasion", desc: "Chest wall, mediastinal, or vascular invasion" },
   { key: "pleuralEffusion", label: "Pleural effusion", desc: "New or increasing pleural effusion" },
-  { key: "other", label: "Other suspicious finding", desc: "Any additional finding suggesting malignancy" },
+  { key: "other", label: "Other suspicious finding", desc: "e.g. frank metastatic disease, or a GGN that doubles in size in 1 year" },
 ];
 
-// ── Result type ──────────────────────────────────────────────────────────
+// ── Input and result types ───────────────────────────────────────────────
+
+export interface LungRadsInput {
+  specialCategory: SpecialCategory;
+  noduleType: NoduleType;
+  scanType: ScanType;
+  sizeMm: number | null; // total mean diameter
+  solidComponentMm: number | null; // part-solid only: mean diameter of the solid component
+  priorCategory: PriorCategory; // stable solid and part-solid nodules only
+  suspicious: SuspiciousFeatures;
+  significantFinding: boolean; // S modifier: significant finding unrelated to lung cancer
+}
+
+export type LungRadsCategory = "0" | "1" | "2" | "3" | "4A" | "4B" | "4X";
 
 export interface LungRadsResult {
-  category: string;      // "0", "1", "2", "3", "4A", "4B", "4X"
-  displayCategory: string; // "Lung-RADS 0", etc.
+  category: LungRadsCategory;
+  displayCategory: string; // "Lung-RADS 2", or "Lung-RADS 2S" with the S modifier
   level: string;         // "Incomplete", "Negative", etc.
   sModifier: boolean;
   recommendation: string;
@@ -104,360 +148,185 @@ export interface LungRadsResult {
 
 // ── Main scoring function ────────────────────────────────────────────────
 
-export function scoreLungRads(
-  specialCategory: SpecialCategory,
-  noduleType: NoduleType,
-  sizeMm: number | null,
-  scanType: ScanType,
-  solidComponentMm: number | null, // for part-solid: solid component size
-  sModifier: SModifierFeatures,
-): LungRadsResult | null {
-  // Check for special categories first (Cat 0 or Cat 1)
+export function scoreLungRads(input: LungRadsInput): LungRadsResult | null {
+  const { specialCategory, noduleType, scanType, sizeMm, solidComponentMm, priorCategory } = input;
+
   if (specialCategory) {
     const spec = SPECIAL_CATEGORIES.find((s) => s.value === specialCategory);
     if (!spec) return null;
-    if (spec.category === "0") {
-      return makeLungRads("0", "Incomplete", false,
-        "Additional imaging or comparison needed.",
-        "Requires prior CT for comparison or complete lung imaging.");
-    }
-    return makeLungRads("1", "Negative", false,
-      "Continue annual screening with LDCT.",
-      "LDCT in 12 months.");
+    return makeLungRads(spec.category as "0" | "1", false, input.significantFinding);
   }
 
-  // Need nodule type to proceed
-  if (!noduleType) return null;
+  if (!noduleType || !isSize(sizeMm)) return null;
 
-  const hasSModifier = Object.values(sModifier).some(Boolean);
-
-  // Score based on nodule type
-  let result: LungRadsResult | null = null;
-
+  let sizeCategory: SizeCategory | null;
+  let largestSolidMm = 0; // decides whether PET/CT is mentioned
   if (noduleType === "solid") {
-    result = scoreSolid(sizeMm, scanType, hasSModifier);
+    largestSolidMm = sizeMm;
+    sizeCategory = scoreSolid(sizeMm, scanType, priorCategory);
   } else if (noduleType === "part_solid") {
-    result = scorePartSolid(sizeMm, solidComponentMm, scanType, hasSModifier);
-  } else if (noduleType === "ground_glass") {
-    result = scoreGroundGlass(sizeMm, scanType, hasSModifier);
+    // The solid component is part of the nodule, so it cannot be the larger of the two.
+    if (!isSize(solidComponentMm) || solidComponentMm > sizeMm) return null;
+    largestSolidMm = solidComponentMm;
+    sizeCategory = scorePartSolid(sizeMm, solidComponentMm, scanType, priorCategory);
+  } else {
+    sizeCategory = scoreGroundGlass(sizeMm, scanType);
   }
+  if (sizeCategory === null) return null;
 
-  return result;
+  // 4X applies to category 3 and 4 nodules only (Note 14).
+  const hasSuspiciousFeature = Object.values(input.suspicious).some(Boolean);
+  const category = hasSuspiciousFeature && sizeCategory !== "2" ? "4X" : sizeCategory;
+
+  return makeLungRads(category, largestSolidMm >= 8, input.significantFinding);
 }
 
-// ── Solid nodule scoring ─────────────────────────────────────────────────
+type SizeCategory = "2" | "3" | "4A" | "4B";
+
+function isSize(mm: number | null): mm is number {
+  return mm !== null && Number.isFinite(mm) && mm > 0;
+}
+
+// ── Solid nodules ────────────────────────────────────────────────────────
 
 function scoreSolid(
-  sizeMm: number | null,
+  sizeMm: number,
   scanType: ScanType,
-  hasSModifier: boolean,
-): LungRadsResult | null {
-  if (sizeMm === null) return null;
-
-  // Growing nodules have their own thresholds
-  if (scanType === "growing") {
-    if (sizeMm >= 8) {
-      return makeLungRads(
-        hasSModifier ? "4X" : "4B",
-        hasSModifier ? "Suspicious — additional features" : "Very Suspicious",
-        hasSModifier,
-        hasSModifier
-          ? "Tissue sampling and/or PET/CT. Additional workup as indicated."
-          : "Tissue sampling, PET/CT, or both.",
-        "As clinically indicated.",
-      );
-    }
-    // >=6mm growing → 4A
-    if (sizeMm >= 6) {
-      return makeLungRads(
-        hasSModifier ? "4X" : "4A",
-        hasSModifier ? "Suspicious — additional features" : "Suspicious",
-        hasSModifier,
-        hasSModifier
-          ? "LDCT in 3 months, PET/CT may be used. Additional workup as indicated."
-          : "LDCT in 3 months, PET/CT may be used.",
-        "LDCT in 3 months.",
-      );
-    }
-    // <6mm growing → still 3
-    return makeLungRads(
-      hasSModifier ? "3S" : "3",
-      hasSModifier ? "Probably Benign — additional features" : "Probably Benign",
-      hasSModifier,
-      "LDCT in 6 months.",
-      "LDCT in 6 months.",
-    );
+  priorCategory: PriorCategory,
+): SizeCategory | null {
+  switch (scanType) {
+    case "baseline":
+      if (sizeMm < 6) return "2";
+      if (sizeMm < 8) return "3";
+      if (sizeMm < 15) return "4A";
+      return "4B";
+    case "new":
+      if (sizeMm < 4) return "2";
+      if (sizeMm < 6) return "3";
+      if (sizeMm < 8) return "4A";
+      return "4B";
+    case "growing":
+      return sizeMm < 8 ? "4A" : "4B";
+    case "stable":
+      return stepDown(priorCategory);
   }
-
-  // Stable nodules
-  if (scanType === "stable") {
-    // Stable >=12 months and >=6mm → Cat 2
-    if (sizeMm >= 6) {
-      return makeLungRads(
-        hasSModifier ? "2S" : "2",
-        hasSModifier ? "Benign Appearance — additional features" : "Benign Appearance",
-        hasSModifier,
-        "Continue annual screening with LDCT.",
-        "LDCT in 12 months.",
-      );
-    }
-    // <6mm stable → Cat 1 (too small to characterize, benign)
-    return makeLungRads(
-      "1", "Negative", false,
-      "Continue annual screening with LDCT.",
-      "LDCT in 12 months.",
-    );
-  }
-
-  // Baseline or New
-  if (sizeMm < 6) {
-    return makeLungRads(
-      "1", "Negative", false,
-      "Continue annual screening with LDCT.",
-      "LDCT in 12 months.",
-    );
-  }
-  if (sizeMm < 8) {
-    return makeLungRads(
-      hasSModifier ? "3S" : "3",
-      hasSModifier ? "Probably Benign — additional features" : "Probably Benign",
-      hasSModifier,
-      "LDCT in 6 months.",
-      "LDCT in 6 months.",
-    );
-  }
-  if (sizeMm < 15) {
-    return makeLungRads(
-      hasSModifier ? "4X" : "4A",
-      hasSModifier ? "Suspicious — additional features" : "Suspicious",
-      hasSModifier,
-      hasSModifier
-        ? "LDCT in 3 months, PET/CT may be used. Additional workup as indicated."
-        : "LDCT in 3 months, PET/CT may be used.",
-      "LDCT in 3 months.",
-    );
-  }
-  // >=15mm
-  return makeLungRads(
-    hasSModifier ? "4X" : "4B",
-    hasSModifier ? "Suspicious — additional features" : "Very Suspicious",
-    hasSModifier,
-    hasSModifier
-      ? "Tissue sampling and/or PET/CT. Additional workup as indicated."
-      : "Tissue sampling, PET/CT, or both.",
-    "As clinically indicated.",
-  );
 }
 
-// ── Part-solid nodule scoring ────────────────────────────────────────────
+// ── Part-solid nodules ───────────────────────────────────────────────────
 
 function scorePartSolid(
-  sizeMm: number | null,
-  solidComponentMm: number | null,
+  sizeMm: number,
+  solidMm: number,
   scanType: ScanType,
-  hasSModifier: boolean,
-): LungRadsResult | null {
-  // For part-solid, we need the solid component size to be meaningful
-  const solidSize = solidComponentMm ?? 0;
-
-  // Stable: resolved GGN component → Cat 2
-  if (scanType === "stable") {
-    return makeLungRads(
-      hasSModifier ? "2S" : "2",
-      hasSModifier ? "Benign Appearance — additional features" : "Benign Appearance",
-      hasSModifier,
-      "Continue annual screening with LDCT.",
-      "LDCT in 12 months.",
-    );
+  priorCategory: PriorCategory,
+): SizeCategory | null {
+  switch (scanType) {
+    case "baseline":
+      if (sizeMm < 6) return "2";
+      if (solidMm < 6) return "3";
+      if (solidMm < 8) return "4A";
+      return "4B";
+    case "new":
+      // A new nodule under 6 mm in total also matches a 4A or 4B row through its
+      // solid component. The table does not rank the rows. Category 3 is used
+      // because the "new < 6 mm total" row could never apply otherwise.
+      if (sizeMm < 6) return "3";
+      return solidMm < 4 ? "4A" : "4B";
+    case "growing":
+      return solidMm < 4 ? "4A" : "4B";
+    case "stable":
+      return stepDown(priorCategory);
   }
-
-  // Growing solid component
-  if (scanType === "growing") {
-    if (solidSize >= 4) {
-      return makeLungRads(
-        hasSModifier ? "4X" : "4B",
-        hasSModifier ? "Suspicious — additional features" : "Very Suspicious",
-        hasSModifier,
-        hasSModifier
-          ? "Tissue sampling and/or PET/CT. Additional workup as indicated."
-          : "Tissue sampling, PET/CT, or both.",
-        "As clinically indicated.",
-      );
-    }
-    // Growing but solid <4mm
-    return makeLungRads(
-      hasSModifier ? "4X" : "4A",
-      hasSModifier ? "Suspicious — additional features" : "Suspicious",
-      hasSModifier,
-      hasSModifier
-        ? "LDCT in 3 months, PET/CT may be used. Additional workup as indicated."
-        : "LDCT in 3 months, PET/CT may be used.",
-      "LDCT in 3 months.",
-    );
-  }
-
-  // Baseline or New
-  if (solidSize >= 6) {
-    return makeLungRads(
-      hasSModifier ? "4X" : "4B",
-      hasSModifier ? "Suspicious — additional features" : "Very Suspicious",
-      hasSModifier,
-      hasSModifier
-        ? "Tissue sampling and/or PET/CT. Additional workup as indicated."
-        : "Tissue sampling, PET/CT, or both.",
-      "As clinically indicated.",
-    );
-  }
-  if (solidSize >= 4) {
-    return makeLungRads(
-      hasSModifier ? "4X" : "4A",
-      hasSModifier ? "Suspicious — additional features" : "Suspicious",
-      hasSModifier,
-      hasSModifier
-        ? "LDCT in 3 months, PET/CT may be used. Additional workup as indicated."
-        : "LDCT in 3 months, PET/CT may be used.",
-      "LDCT in 3 months.",
-    );
-  }
-  // New with solid component <4mm
-  if (scanType === "new" && solidSize > 0 && solidSize < 4) {
-    return makeLungRads(
-      hasSModifier ? "3S" : "3",
-      hasSModifier ? "Probably Benign — additional features" : "Probably Benign",
-      hasSModifier,
-      "LDCT in 6 months.",
-      "LDCT in 6 months.",
-    );
-  }
-  // Baseline with solid <4mm → assess by total nodule size
-  if (sizeMm === null) return null;
-  if (sizeMm >= 6) {
-    return makeLungRads(
-      hasSModifier ? "3S" : "3",
-      hasSModifier ? "Probably Benign — additional features" : "Probably Benign",
-      hasSModifier,
-      "LDCT in 6 months.",
-      "LDCT in 6 months.",
-    );
-  }
-  return makeLungRads(
-    "2", "Benign Appearance", false,
-    "Continue annual screening with LDCT.",
-    "LDCT in 12 months.",
-  );
 }
 
-// ── Ground-glass nodule scoring ──────────────────────────────────────────
+// ── Non-solid (ground-glass) nodules ─────────────────────────────────────
 
-function scoreGroundGlass(
-  sizeMm: number | null,
-  scanType: ScanType,
-  hasSModifier: boolean,
-): LungRadsResult | null {
-  if (sizeMm === null) return null;
-
-  // Stable >=12 months and <30mm → Cat 2
-  if (scanType === "stable") {
-    if (sizeMm < 30) {
-      return makeLungRads(
-        hasSModifier ? "2S" : "2",
-        hasSModifier ? "Benign Appearance — additional features" : "Benign Appearance",
-        hasSModifier,
-        "Continue annual screening with LDCT.",
-        "LDCT in 12 months.",
-      );
-    }
-    // Stable >=30mm → Cat 2 still (stable is key)
-    return makeLungRads(
-      hasSModifier ? "2S" : "2",
-      hasSModifier ? "Benign Appearance — additional features" : "Benign Appearance",
-      hasSModifier,
-      "Continue annual screening with LDCT.",
-      "LDCT in 12 months.",
-    );
-  }
-
-  // Growing GGN >=30mm → 4A
-  if (scanType === "growing") {
-    if (sizeMm >= 30) {
-      return makeLungRads(
-        hasSModifier ? "4X" : "4A",
-        hasSModifier ? "Suspicious — additional features" : "Suspicious",
-        hasSModifier,
-        hasSModifier
-          ? "LDCT in 3 months, PET/CT may be used. Additional workup as indicated."
-          : "LDCT in 3 months, PET/CT may be used.",
-        "LDCT in 3 months.",
-      );
-    }
-    // Growing <30mm → 3
-    return makeLungRads(
-      hasSModifier ? "3S" : "3",
-      hasSModifier ? "Probably Benign — additional features" : "Probably Benign",
-      hasSModifier,
-      "LDCT in 6 months.",
-      "LDCT in 6 months.",
-    );
-  }
-
-  // Baseline or New
-  if (sizeMm >= 30) {
-    return makeLungRads(
-      hasSModifier ? "3S" : "3",
-      hasSModifier ? "Probably Benign — additional features" : "Probably Benign",
-      hasSModifier,
-      "LDCT in 6 months.",
-      "LDCT in 6 months.",
-    );
-  }
-  // New <30mm → Cat 3
-  if (scanType === "new") {
-    return makeLungRads(
-      hasSModifier ? "3S" : "3",
-      hasSModifier ? "Probably Benign — additional features" : "Probably Benign",
-      hasSModifier,
-      "LDCT in 6 months.",
-      "LDCT in 6 months.",
-    );
-  }
-  // Baseline <30mm → Cat 2
-  return makeLungRads(
-    hasSModifier ? "2S" : "2",
-    hasSModifier ? "Benign Appearance — additional features" : "Benign Appearance",
-    hasSModifier,
-    "Continue annual screening with LDCT.",
-    "LDCT in 12 months.",
-  );
+function scoreGroundGlass(sizeMm: number, scanType: ScanType): SizeCategory {
+  if (sizeMm < 30 || scanType === "stable") return "2";
+  // v2022 has no row for a GGN of 30 mm or more that meets the growth
+  // definition. 4A is this calculator's own choice, not a value from the table.
+  if (scanType === "growing") return "4A";
+  return "3";
 }
 
-// ── Helper ───────────────────────────────────────────────────────────────
+// ── Stepped management of stable nodules ─────────────────────────────────
+
+function stepDown(priorCategory: PriorCategory): SizeCategory | null {
+  switch (priorCategory) {
+    case "":
+      return null;
+    case "4A":
+      return "3";
+    case "2":
+    case "3":
+    case "4B_benign":
+      return "2";
+  }
+}
+
+// ── Result text ──────────────────────────────────────────────────────────
 
 function makeLungRads(
-  category: string,
-  level: string,
+  category: LungRadsCategory,
+  petCtApplies: boolean, // solid nodule or solid component of 8 mm or more
   sModifier: boolean,
-  recommendation: string,
-  followUpInterval: string,
 ): LungRadsResult {
   return {
     category,
-    displayCategory: `Lung-RADS ${category}`,
-    level,
+    displayCategory: `Lung-RADS ${category}${sModifier ? "S" : ""}`,
     sModifier,
-    recommendation,
-    followUpInterval,
+    ...resultText(category, petCtApplies),
   };
+}
+
+function resultText(
+  category: LungRadsCategory,
+  petCtApplies: boolean,
+): Pick<LungRadsResult, "level" | "recommendation" | "followUpInterval"> {
+  switch (category) {
+    case "0":
+      return {
+        level: "Incomplete",
+        recommendation: "Additional imaging or comparison needed.",
+        followUpInterval: "Requires prior CT for comparison or complete lung imaging.",
+      };
+    case "1":
+    case "2":
+      return {
+        level: category === "1" ? "Negative" : "Benign",
+        recommendation: "Continue annual screening with LDCT.",
+        followUpInterval: "LDCT in 12 months.",
+      };
+    case "3":
+      return {
+        level: "Probably Benign",
+        recommendation: "LDCT in 6 months.",
+        followUpInterval: "LDCT in 6 months.",
+      };
+    case "4A":
+      return {
+        level: "Suspicious",
+        recommendation: petCtApplies
+          ? "LDCT in 3 months; PET/CT may be considered."
+          : "LDCT in 3 months.",
+        followUpInterval: "LDCT in 3 months.",
+      };
+    case "4B":
+    case "4X":
+      return {
+        level: category === "4B" ? "Very Suspicious" : "Very Suspicious, additional features",
+        recommendation: petCtApplies
+          ? "Diagnostic chest CT with or without contrast, PET/CT may be considered, tissue sampling, and/or referral for further clinical evaluation."
+          : "Diagnostic chest CT with or without contrast, tissue sampling, and/or referral for further clinical evaluation.",
+        followUpInterval: "As clinically indicated.",
+      };
+  }
 }
 
 // ── Feature description helper ───────────────────────────────────────────
 
-export function describeLungRadsFeatures(
-  noduleType: NoduleType,
-  sizeMm: number | null,
-  scanType: ScanType,
-  solidComponentMm: number | null,
-  sFeatures: SModifierFeatures,
-): string {
+export function describeLungRadsFeatures(input: LungRadsInput): string {
+  const { noduleType, sizeMm, scanType, solidComponentMm, priorCategory, suspicious } = input;
   const parts: string[] = [];
   const typeMap: Record<string, string> = {
     solid: "Solid nodule",
@@ -476,10 +345,13 @@ export function describeLungRadsFeatures(
     growing: "growing",
   };
   if (scanType) parts.push(scanMap[scanType] ?? scanType);
+  if (scanType === "stable" && noduleType !== "ground_glass" && priorCategory) {
+    parts.push(`previously category ${priorCategory === "4B_benign" ? "4B, proven benign" : priorCategory}`);
+  }
 
-  const activeS = S_MODIFIER_OPTIONS.filter((o) => sFeatures[o.key]);
-  if (activeS.length > 0) {
-    parts.push("S modifier: " + activeS.map((o) => o.label.toLowerCase()).join(", "));
+  const active = SUSPICIOUS_FEATURE_OPTIONS.filter((o) => suspicious[o.key]);
+  if (active.length > 0) {
+    parts.push("suspicious features: " + active.map((o) => o.label.toLowerCase()).join(", "));
   }
 
   return parts.join(", ");
@@ -488,19 +360,17 @@ export function describeLungRadsFeatures(
 // ── Risk color helpers (reuse tirads pattern) ────────────────────────────
 
 export function lungRadsRiskBg(category: string): string {
-  // Strip "S" suffix for color matching
-  const clean = category.replace(/S$/, "");
-  if (clean === "0")
+  if (category === "0")
     return "bg-gray-50 border-gray-200 dark:bg-gray-950/30 dark:border-gray-800";
-  if (clean === "1")
+  if (category === "1")
     return "bg-green-50 border-green-200 dark:bg-green-950/30 dark:border-green-800";
-  if (clean === "2")
+  if (category === "2")
     return "bg-green-50 border-green-200 dark:bg-green-950/30 dark:border-green-800";
-  if (clean === "3")
+  if (category === "3")
     return "bg-yellow-50 border-yellow-200 dark:bg-yellow-950/30 dark:border-yellow-800";
-  if (clean === "4A")
+  if (category === "4A")
     return "bg-orange-50 border-orange-200 dark:bg-orange-950/30 dark:border-orange-800";
-  if (clean === "4B" || clean === "4X")
+  if (category === "4B" || category === "4X")
     return "bg-red-50 border-red-200 dark:bg-red-950/30 dark:border-red-800";
   return "bg-gray-50 border-gray-200 dark:bg-gray-950/30 dark:border-gray-800";
 }

@@ -1,6 +1,6 @@
 import type { LungReportState, ScoredLungNodule } from "./types";
 import { LUNG_INDICATIONS } from "./types";
-import { LUNG_NODULE_LOCATIONS, SPECIAL_CATEGORIES, scoreLungRads } from "@/lib/rads/lungrads";
+import { LUNG_NODULE_LOCATIONS, NO_SUSPICIOUS_FEATURES, SPECIAL_CATEGORIES, scoreLungRads } from "@/lib/rads/lungrads";
 
 export function generateLungReportText(state: LungReportState, scored: ScoredLungNodule[]): string {
   const lines: string[] = [];
@@ -72,9 +72,15 @@ export function generateAutoImpression(state: LungReportState, scored: ScoredLun
   if (state.specialCategory) {
     const spec = SPECIAL_CATEGORIES.find((s) => s.value === state.specialCategory);
     if (spec) {
-      const result = scoreLungRads(state.specialCategory, "", null, "baseline", null, {
-        spiculation: false, lymphadenopathy: false, directInvasion: false,
-        pleuralEffusion: false, other: false,
+      const result = scoreLungRads({
+        specialCategory: state.specialCategory,
+        noduleType: "",
+        scanType: "baseline",
+        sizeMm: null,
+        solidComponentMm: null,
+        priorCategory: "",
+        suspicious: NO_SUSPICIOUS_FEATURES,
+        significantFinding: state.significantFinding,
       });
       if (result) {
         items.push(`${num}. ${result.displayCategory} (${result.level}). ${result.recommendation}`);
@@ -84,7 +90,7 @@ export function generateAutoImpression(state: LungReportState, scored: ScoredLun
   } else {
     // Nodule impressions — sort by highest category
     const sortedScored = [...scored].sort((a, b) => {
-      const order = ["1", "2", "2S", "3", "3S", "4A", "4X", "4B"];
+      const order = ["1", "2", "3", "4A", "4B", "4X"];
       const ai = order.indexOf(a.result?.category ?? "1");
       const bi = order.indexOf(b.result?.category ?? "1");
       return bi - ai; // highest first
@@ -105,6 +111,11 @@ export function generateAutoImpression(state: LungReportState, scored: ScoredLun
 
   if (state.mediastinum.lymphadenopathy) {
     items.push(`${num}. Mediastinal/hilar lymphadenopathy. Correlate clinically.`);
+    num++;
+  }
+
+  if (state.significantFinding) {
+    items.push(`${num}. S modifier: clinically significant or potentially significant finding unrelated to lung cancer. Manage as appropriate to the specific finding.`);
     num++;
   }
 
