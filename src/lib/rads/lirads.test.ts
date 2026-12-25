@@ -276,7 +276,7 @@ function mulberry32(seed: number) {
   };
 }
 
-function anyTrue(obj: Record<string, boolean>): boolean {
+function anyTrue(obj: LiradsInput["lrm"]): boolean {
   return Object.values(obj).some(Boolean);
 }
 
@@ -377,7 +377,6 @@ describe("fuzz invariants (10,000 random observations)", () => {
         input.sizeMm < 20 &&
         input.diagnosticQuality !== "nondiagnostic" &&
         !input.tumorInVein &&
-        input.aphe !== "rim" &&
         !anyTrue(input.lrm) &&
         input.benignity === ""
       ) {

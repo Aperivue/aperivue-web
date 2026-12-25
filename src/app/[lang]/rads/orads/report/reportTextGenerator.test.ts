@@ -91,7 +91,7 @@ describe("O-RADS report text", () => {
     const s = state({ lesions: [benign, malignant], activeLesionId: "1" });
     const imp = generateAutoImpression(s, scoreAll(s));
     // Lesion 2 (O-RADS 5) should sort first and be tagged.
-    expect(imp).toMatch(/Lesion 2.*drives management.*O-RADS 5/s);
+    expect(imp).toMatch(/Lesion 2[\s\S]*drives management[\s\S]*O-RADS 5/);
   });
 
   it("empty lesions yield a graceful impression", () => {
