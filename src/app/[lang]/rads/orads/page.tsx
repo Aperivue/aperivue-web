@@ -6,6 +6,8 @@ import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo"
 import { RADS_BY_SLUG, radsBreadcrumbItems, LAST_REVIEWED, DATE_MODIFIED } from "@/lib/rads/registry";
 import { JsonLd } from "@/components/JsonLd";
 import CriteriaSection from "@/components/rads/CriteriaSection";
+import RadsPageInfo from "@/components/rads/RadsPageInfo";
+import { RADS_KO_META } from "@/lib/rads/pageCopy";
 
 export async function generateMetadata({
   params,
@@ -34,13 +36,14 @@ export async function generateMetadata({
       "PACS",
     ],
     alternates: buildAlternates(lang, "/rads/orads"),
+    ...(lang === "ko" ? RADS_KO_META.orads : {}),
   };
 }
 
 const PAGE_TEXT = {
   en: {
     badge: "Aperivue RADS",
-    title: "Ovarian-Adnexal Report Generator",
+    title: "O-RADS Calculator & Ovarian-Adnexal Report Generator",
     subtitle: "Structured reporting with O-RADS US v2022 & MRI 2022 · Multi-lesion · PACS-ready output",
     disclaimer:
       "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It is not intended for clinical diagnosis or treatment decisions. It does not replace professional medical judgment. O-RADS is a risk-stratification category; management is individualized and may be modified by clinical risk factors, symptoms, and professional judgement. Always correlate with clinical findings and institutional protocols.",
@@ -67,7 +70,7 @@ const PAGE_TEXT = {
         "Lesion type (physiologic, cystic [uni-, bi-, multilocular], or solid) and the presence of any solid component protruding ≥3 mm are the primary branch points.",
         "Color score (1–4) grades vascularity and modifies the category for multilocular cysts and lesions with solid tissue.",
         "A unilocular cyst with a solid component and ≥4 papillary projections is O-RADS 5; fewer projections (or a non-papillary solid component) is O-RADS 4.",
-        "A smooth solid lesion with a low color score is typically O-RADS 3–4; an irregular contour or color score 3–4 raises the category.",
+        "A smooth solid lesion is O-RADS 3 with color score 1. With color score 2–3 it is O-RADS 3 if it shadows and O-RADS 4 if it does not. Color score 4 or an irregular outer contour is O-RADS 5.",
         "Ascites and/or peritoneal nodules not otherwise explained are O-RADS 5.",
       ],
     },
@@ -79,7 +82,7 @@ const PAGE_TEXT = {
       categories: [
         { category: "O-RADS MRI 0", risk: "Incomplete", management: "Repeat or complete the MRI evaluation." },
         { category: "O-RADS MRI 1", risk: "Normal ovaries", management: "No adnexal lesion; no follow-up." },
-        { category: "O-RADS MRI 2", risk: "Almost certainly benign (PPV ≈0.5%)", management: "Usually none." },
+        { category: "O-RADS MRI 2", risk: "Almost certainly benign (PPV <0.5%)", management: "Usually none." },
         { category: "O-RADS MRI 3", risk: "Low risk (PPV ~5%)", management: "Management individualized by clinical context." },
         { category: "O-RADS MRI 4", risk: "Intermediate risk (PPV ~50%)", management: "Gynecologic specialist evaluation." },
         { category: "O-RADS MRI 5", risk: "High risk (PPV ~90%)", management: "Gynecologic oncology referral." },
@@ -89,7 +92,7 @@ const PAGE_TEXT = {
         "The presence and dynamic enhancement of solid tissue drive the score.",
         "Lesions without enhancing solid tissue (simple or benign-type fluid, fat, or fibrous tissue) fall in O-RADS MRI 1–3.",
         "Solid tissue that is homogeneously dark on T2 and on high-b-value DWI (fibrous) is O-RADS MRI 2 (benign).",
-        "Enhancing solid tissue is scored by its dynamic contrast-enhanced time-intensity curve: a low-risk curve is O-RADS 4 and a high-risk curve is O-RADS 5; without DCE, enhancement relative to the myometrium at 30–40 s is used.",
+        "Enhancing solid tissue is scored by its dynamic contrast-enhanced time-intensity curve: a low-risk curve is O-RADS MRI 3, an intermediate-risk curve is O-RADS MRI 4, and a high-risk curve is O-RADS MRI 5. Without DCE, enhancement at 30–40 s at or below the myometrium is O-RADS MRI 4, and above it is O-RADS MRI 5.",
         "Peritoneal, mesenteric, or omental nodularity or irregular thickening is O-RADS MRI 5.",
       ],
     },
@@ -110,7 +113,7 @@ const PAGE_TEXT = {
   },
   ko: {
     badge: "Aperivue RADS",
-    title: "난소-부속기 리포트 생성기",
+    title: "O-RADS 계산기 · 난소-부속기 판독문 생성기",
     subtitle: "O-RADS US v2022 & MRI 2022 기반 구조화 리포트 · 다중 병변 · PACS 바로 복사",
     disclaimer:
       "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 임상적 진단이나 치료 결정에 사용될 수 없으며, 전문적인 의학적 판단을 대체하지 않습니다. O-RADS는 위험도 분류이며, 관리는 임상 위험 인자, 증상, 전문적 판단에 따라 개별화됩니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
@@ -137,7 +140,7 @@ const PAGE_TEXT = {
         "병변 유형(생리적, 낭성[단방·이방·다방], 고형)과 ≥3 mm 돌출하는 고형 성분의 유무가 1차 분기점입니다.",
         "Color score(1–4)는 혈류를 등급화하며 다방성 낭종 및 고형 조직을 가진 병변의 카테고리를 조정합니다.",
         "고형 성분과 ≥4개의 papillary projection을 가진 단방성 낭종은 O-RADS 5이며, 그보다 적거나 비유두상 고형 성분이면 O-RADS 4입니다.",
-        "Color score가 낮은 매끈한 고형 병변은 대개 O-RADS 3–4이며, 불규칙한 윤곽이나 color score 3–4는 카테고리를 높입니다.",
+        "매끈한 고형 병변은 color score 1이면 O-RADS 3입니다. Color score 2–3이면 음향 음영(shadowing)이 있을 때 O-RADS 3, 없을 때 O-RADS 4입니다. Color score 4이거나 윤곽이 불규칙하면 O-RADS 5입니다.",
         "달리 설명되지 않는 복수 및/또는 복막 결절은 O-RADS 5입니다.",
       ],
     },
@@ -149,7 +152,7 @@ const PAGE_TEXT = {
       categories: [
         { category: "O-RADS MRI 0", risk: "불완전", management: "MRI 평가를 재시행하거나 완료합니다." },
         { category: "O-RADS MRI 1", risk: "정상 난소", management: "부속기 병변 없음; 추적 불필요." },
-        { category: "O-RADS MRI 2", risk: "거의 확실히 양성 (PPV ≈0.5%)", management: "대개 불필요." },
+        { category: "O-RADS MRI 2", risk: "거의 확실히 양성 (PPV <0.5%)", management: "대개 불필요." },
         { category: "O-RADS MRI 3", risk: "저위험 (PPV 약 5%)", management: "임상 상황에 따라 개별화." },
         { category: "O-RADS MRI 4", risk: "중간 위험 (PPV 약 50%)", management: "부인과 전문의 평가." },
         { category: "O-RADS MRI 5", risk: "고위험 (PPV 약 90%)", management: "부인과 종양 전문의 의뢰." },
@@ -159,7 +162,7 @@ const PAGE_TEXT = {
         "고형 조직의 존재와 동적 조영증강이 점수를 결정합니다.",
         "조영증강되는 고형 조직이 없는 병변(단순·양성형 액체, 지방, 섬유 조직)은 O-RADS MRI 1–3에 해당합니다.",
         "T2와 고 b-value DWI에서 모두 균일하게 어두운 고형 조직(섬유성)은 O-RADS MRI 2(양성)입니다.",
-        "조영증강되는 고형 조직은 동적조영증강 time-intensity curve로 점수화합니다: 저위험 곡선은 O-RADS 4, 고위험 곡선은 O-RADS 5이며, DCE가 없으면 30–40초에서 자궁근층 대비 조영증강 정도를 사용합니다.",
+        "조영증강되는 고형 조직은 동적조영증강 time-intensity curve로 점수화합니다: 저위험 곡선은 O-RADS MRI 3, 중간위험 곡선은 O-RADS MRI 4, 고위험 곡선은 O-RADS MRI 5입니다. DCE가 없으면 30–40초에서 자궁근층 이하로 조영증강되면 O-RADS MRI 4, 자궁근층보다 강하면 O-RADS MRI 5입니다.",
         "복막·장간막·대망의 결절성 또는 불규칙 비후는 O-RADS MRI 5입니다.",
       ],
     },
@@ -225,7 +228,6 @@ export default async function OradsPage({
     <main className="flex-1 px-4 py-10 md:px-6 md:py-16">
       <JsonLd data={medicalWebPageJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
-      <JsonLd data={faqJsonLd} />
       <div className="mx-auto max-w-4xl">
         <div className="mb-8 text-center">
           <p className="text-xs font-medium uppercase tracking-widest text-accent-text">{t.badge}</p>
@@ -237,6 +239,8 @@ export default async function OradsPage({
 
         <CriteriaSection content={t.criteriaUs} />
         <CriteriaSection content={t.criteriaMri} />
+
+        <RadsPageInfo lang={lang} slug="orads" faq={faqJsonLd} />
 
         <footer className="mt-10 space-y-2 rounded-xl border border-border bg-muted p-4 text-xs text-foreground/50 leading-relaxed">
           <p>

@@ -49,14 +49,14 @@ export const PROSTATE_LEVELS: { value: ProstateLevel; label: string }[] = [
 export const T2W_PZ_SCORES: { value: number; label: string }[] = [
   { value: 1, label: "1 — Uniform hyperintense (normal)" },
   { value: 2, label: "2 — Linear/wedge hypointense or diffuse mild hypointensity" },
-  { value: 3, label: "3 — Heterogeneous or rounded moderate hypointensity" },
+  { value: 3, label: "3 — Heterogeneous or non-circumscribed, rounded, moderate hypointensity" },
   { value: 4, label: "4 — Circumscribed hypointense <1.5 cm, confined to prostate" },
   { value: 5, label: "5 — Same as 4 but ≥1.5 cm or definite extraprostatic extension" },
 ];
 
 export const T2W_TZ_SCORES: { value: number; label: string }[] = [
-  { value: 1, label: "1 — Normal/round complete capsule (\"organized chaos\")" },
-  { value: 2, label: "2 — Mostly encapsulated nodule or homogeneous mild hypointensity" },
+  { value: 1, label: "1 — Normal TZ (rare) or round, completely encapsulated nodule" },
+  { value: 2, label: "2 — Mostly encapsulated nodule, homogeneous circumscribed nodule without capsule, or homogeneous mildly hypointense area between nodules" },
   { value: 3, label: "3 — Heterogeneous signal, obscured margins" },
   { value: 4, label: "4 — Lenticular/non-circumscribed hypointense <1.5 cm" },
   { value: 5, label: "5 — Same as 4 but ≥1.5 cm or definite extraprostatic extension" },
@@ -64,8 +64,8 @@ export const T2W_TZ_SCORES: { value: number; label: string }[] = [
 
 export const DWI_SCORES: { value: number; label: string }[] = [
   { value: 1, label: "1 — No abnormality on ADC and high-b DWI" },
-  { value: 2, label: "2 — Indistinct hypointense on ADC" },
-  { value: 3, label: "3 — Focal mild/moderate ADC low and isointense/mild high-b" },
+  { value: 2, label: "2 — Linear/wedge-shaped hypointensity on ADC and/or hyperintensity on high-b DWI" },
+  { value: 3, label: "3 — Focal ADC low and/or high-b hyperintensity; may be marked on one, not both" },
   { value: 4, label: "4 — Focal marked ADC low and marked high-b, <1.5 cm" },
   { value: 5, label: "5 — Same as 4 but ≥1.5 cm or definite extraprostatic extension" },
 ];

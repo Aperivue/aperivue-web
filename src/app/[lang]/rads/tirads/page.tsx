@@ -5,6 +5,8 @@ import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo"
 import { RADS_BY_SLUG, radsBreadcrumbItems, LAST_REVIEWED, DATE_MODIFIED } from "@/lib/rads/registry";
 import { JsonLd } from "@/components/JsonLd";
 import CriteriaSection from "@/components/rads/CriteriaSection";
+import RadsPageInfo from "@/components/rads/RadsPageInfo";
+import { RADS_KO_META, RADS_KO_FAQ, buildFaqJsonLd } from "@/lib/rads/pageCopy";
 
 export async function generateMetadata({
   params,
@@ -23,6 +25,7 @@ export async function generateMetadata({
       "biopsy criteria", "PACS",
     ],
     alternates: buildAlternates(lang, "/rads/tirads"),
+    ...(lang === "ko" ? RADS_KO_META.tirads : {}),
   };
 }
 
@@ -34,17 +37,18 @@ const PAGE_TEXT = {
         "Malignancy risk and size-based management by ACR TI-RADS category, mirroring this calculator's own scoring engine. Thresholds reflect the FNA / follow-up size cut-offs the calculator applies.",
       columnLabels: { category: "Category", risk: "Malignancy risk", management: "Size-based management" },
       categories: [
-        { category: "ACR TR1 (Benign)", risk: "<2%", management: "No FNA; no follow-up needed." },
-        { category: "ACR TR2 (Not Suspicious)", risk: "~2%", management: "No FNA; no follow-up needed." },
+        { category: "ACR TR1 (Benign)", risk: "≤2%", management: "No FNA; no follow-up needed." },
+        { category: "ACR TR2 (Not Suspicious)", risk: "≤2%", management: "No FNA; no follow-up needed." },
         { category: "ACR TR3 (Mildly Suspicious)", risk: "~5%", management: "FNA if ≥ 2.5 cm; follow-up if ≥ 1.5 cm." },
         { category: "ACR TR4 (Moderately Suspicious)", risk: "5–20%", management: "FNA if ≥ 1.5 cm; follow-up if ≥ 1.0 cm." },
-        { category: "ACR TR5 (Highly Suspicious)", risk: ">20%", management: "FNA if ≥ 1.0 cm; follow-up if ≥ 0.5 cm." },
+        { category: "ACR TR5 (Highly Suspicious)", risk: "≥20%", management: "FNA if ≥ 1.0 cm; follow-up if ≥ 0.5 cm." },
       ],
       rulesHeading: "Key decision rules (ACR TI-RADS)",
       rules: [
         "Points are summed across five feature categories: composition, echogenicity, shape, margin, and echogenic foci.",
-        "Composition (0–2), echogenicity (0–3), shape (wider-than-tall 0, taller-than-wide 3), and margin (0–3) each contribute, plus the single most suspicious echogenic-foci finding (0–3).",
-        "Total points map to a category: 0 = TR1, 1–2 = TR2, 3 = TR3, 4–6 = TR4, and ≥ 7 = TR5.",
+        "Composition (0–2), echogenicity (0–3), shape (wider-than-tall 0, taller-than-wide 3), and margin (0–3) each contribute one value. Echogenic foci are different: every finding that applies is selected and its points are added (macrocalcifications 1, peripheral calcifications 2, punctate echogenic foci 3).",
+        "A spongiform nodule scores 0 points in total; no points are added from the other categories.",
+        "Total points map to a category: 0 = TR1, 2 = TR2, 3 = TR3, 4–6 = TR4, and ≥ 7 = TR5.",
         "FNA versus follow-up is then decided by nodule size within the category, using the size thresholds in the table above.",
         "Higher categories carry both higher malignancy risk and lower size thresholds for biopsy.",
       ],
@@ -65,8 +69,8 @@ const PAGE_TEXT = {
       rules: [
         "Composition and echogenicity first define the base pattern; pure cysts and iso-/hyperechoic spongiform nodules are K-TIRADS 2 (benign).",
         "Three suspicious US features are assessed: punctate echogenic foci, nonparallel orientation (taller-than-wide), and irregular margin.",
-        "A solid hypoechoic nodule with any suspicious feature is K-TIRADS 5; a solid hypoechoic nodule without any suspicious feature is K-TIRADS 4.",
-        "A partially cystic or iso-/hyperechoic nodule is K-TIRADS 4 if any suspicious feature is present, otherwise K-TIRADS 3.",
+        "A solid hypoechoic nodule with any suspicious feature is K-TIRADS 5; a solid hypoechoic nodule without any suspicious feature is K-TIRADS 4. Solid means no obvious cystic component.",
+        "A partially cystic (predominantly solid or predominantly cystic) or iso-/hyperechoic nodule is K-TIRADS 4 if any suspicious feature is present, otherwise K-TIRADS 3. This holds for a hypoechoic partially cystic nodule too.",
         "An entirely calcified nodule is classified as K-TIRADS 4.",
         "Within each category, FNA versus follow-up is decided by nodule size using the thresholds in the table above.",
       ],
@@ -77,20 +81,20 @@ const PAGE_TEXT = {
         "Malignancy risk and size-based management by EU-TIRADS category (Russ et al., Eur Thyroid J 2017), mirroring this calculator's own scoring engine.",
       columnLabels: { category: "Category", risk: "Malignancy risk", management: "Size-based management" },
       categories: [
-        { category: "EU-TIRADS 1 (Benign)", risk: "<1%", management: "No FNA; no follow-up needed." },
-        { category: "EU-TIRADS 2 (Not Suspicious)", risk: "0–3%", management: "No FNA; no follow-up needed." },
-        { category: "EU-TIRADS 3 (Low Risk)", risk: "2–4%", management: "FNA if ≥ 2.0 cm; follow-up if ≥ 1.0 cm." },
-        { category: "EU-TIRADS 4 (Intermediate Risk)", risk: "6–17%", management: "FNA if ≥ 1.5 cm; follow-up if ≥ 1.0 cm." },
-        { category: "EU-TIRADS 5 (High Risk)", risk: ">26%", management: "FNA if ≥ 1.0 cm; consider FNA if < 1.0 cm with suspicious features." },
+        { category: "EU-TIRADS 1 (Normal)", risk: "No nodule", management: "Not applicable." },
+        { category: "EU-TIRADS 2 (Benign)", risk: "~0%", management: "FNA not indicated, except for treatment or relief of compression." },
+        { category: "EU-TIRADS 3 (Low Risk)", risk: "2–4%", management: "FNA if > 2.0 cm." },
+        { category: "EU-TIRADS 4 (Intermediate Risk)", risk: "6–17%", management: "FNA if > 1.5 cm." },
+        { category: "EU-TIRADS 5 (High Risk)", risk: "26–87%", management: "FNA if > 1.0 cm; if ≤ 1.0 cm, active surveillance or FNA." },
       ],
       rulesHeading: "Key decision rules (EU-TIRADS)",
       rules: [
-        "Category is driven by composition and echogenicity, with a single high-risk modifier.",
-        "A purely cystic nodule is EU-TIRADS 1, and a spongiform nodule is EU-TIRADS 2 (no/very low risk).",
-        "A solid, isoechoic or hyperechoic nodule with no high-risk features is EU-TIRADS 3 (low risk).",
-        "A solid, mildly hypoechoic nodule with no high-risk features is EU-TIRADS 4 (intermediate risk).",
-        "A markedly hypoechoic nodule, or a mildly hypoechoic nodule with high-risk features, is EU-TIRADS 5 (high risk).",
-        "Within each category, FNA versus follow-up is decided by nodule size using the thresholds in the table above.",
+        "Category is driven by composition, echogenicity, and four high-suspicion features: non-oval shape, irregular margins, microcalcifications, and marked hypoechogenicity.",
+        "A pure cyst and an entirely spongiform nodule are EU-TIRADS 2 (benign). EU-TIRADS 1 is a normal gland without a nodule, so the calculator never assigns it.",
+        "An isoechoic or hyperechoic nodule with no high-suspicion feature is EU-TIRADS 3 (low risk).",
+        "A mildly hypoechoic nodule with no high-suspicion feature is EU-TIRADS 4 (intermediate risk). Any hypoechoic tissue in a heterogeneous nodule counts.",
+        "A nodule with at least one high-suspicion feature is EU-TIRADS 5 (high risk), whatever its echogenicity.",
+        "Within each category, FNA is decided by nodule size using the thresholds in the table above. The guideline gives no ultrasound follow-up interval for nodules that do not undergo FNA.",
       ],
     },
   },
@@ -101,17 +105,18 @@ const PAGE_TEXT = {
         "ACR TI-RADS 카테고리별 악성 위험도 및 크기 기반 관리로, 본 계산기의 채점 엔진과 동일합니다. 임계값은 계산기가 적용하는 FNA / 추적 크기 기준을 반영합니다.",
       columnLabels: { category: "카테고리", risk: "악성 위험도", management: "크기 기반 관리" },
       categories: [
-        { category: "ACR TR1 (Benign)", risk: "<2%", management: "FNA 불필요; 추적 불필요." },
-        { category: "ACR TR2 (Not Suspicious)", risk: "~2%", management: "FNA 불필요; 추적 불필요." },
+        { category: "ACR TR1 (Benign)", risk: "≤2%", management: "FNA 불필요; 추적 불필요." },
+        { category: "ACR TR2 (Not Suspicious)", risk: "≤2%", management: "FNA 불필요; 추적 불필요." },
         { category: "ACR TR3 (Mildly Suspicious)", risk: "~5%", management: "≥ 2.5 cm이면 FNA; ≥ 1.5 cm이면 추적." },
         { category: "ACR TR4 (Moderately Suspicious)", risk: "5–20%", management: "≥ 1.5 cm이면 FNA; ≥ 1.0 cm이면 추적." },
-        { category: "ACR TR5 (Highly Suspicious)", risk: ">20%", management: "≥ 1.0 cm이면 FNA; ≥ 0.5 cm이면 추적." },
+        { category: "ACR TR5 (Highly Suspicious)", risk: "≥20%", management: "≥ 1.0 cm이면 FNA; ≥ 0.5 cm이면 추적." },
       ],
       rulesHeading: "핵심 결정 규칙 (ACR TI-RADS)",
       rules: [
         "다섯 가지 feature 카테고리(composition, echogenicity, shape, margin, echogenic foci)의 점수를 합산합니다.",
-        "Composition(0–2), echogenicity(0–3), shape(wider-than-tall 0, taller-than-wide 3), margin(0–3)이 각각 기여하며, 가장 의심스러운 echogenic foci 소견 한 가지(0–3)를 더합니다.",
-        "총점이 카테고리로 매핑됩니다: 0 = TR1, 1–2 = TR2, 3 = TR3, 4–6 = TR4, ≥ 7 = TR5.",
+        "Composition(0–2), echogenicity(0–3), shape(wider-than-tall 0, taller-than-wide 3), margin(0–3)은 각각 한 값씩 기여합니다. Echogenic foci는 해당하는 소견을 모두 선택해 점수를 더합니다(macrocalcification 1점, peripheral calcification 2점, punctate echogenic foci 3점).",
+        "Spongiform 결절은 총점이 0점이며, 다른 카테고리의 점수를 더하지 않습니다.",
+        "총점이 카테고리로 매핑됩니다: 0 = TR1, 2 = TR2, 3 = TR3, 4–6 = TR4, ≥ 7 = TR5.",
         "이후 FNA 대 추적 여부는 카테고리 내에서 결절 크기로 결정하며, 위 표의 크기 임계값을 사용합니다.",
         "카테고리가 높을수록 악성 위험도가 높고 생검을 위한 크기 임계값이 낮아집니다.",
       ],
@@ -132,8 +137,8 @@ const PAGE_TEXT = {
       rules: [
         "Composition과 echogenicity가 먼저 기본 패턴을 정의하며, 순수 낭종과 iso-/hyperechoic spongiform 결절은 K-TIRADS 2(양성)입니다.",
         "세 가지 의심 US feature를 평가합니다: punctate echogenic foci, nonparallel orientation(taller-than-wide), irregular margin.",
-        "Solid hypoechoic 결절이 의심 feature를 하나라도 가지면 K-TIRADS 5이며, 의심 feature가 없으면 K-TIRADS 4입니다.",
-        "Partially cystic 또는 iso-/hyperechoic 결절은 의심 feature가 있으면 K-TIRADS 4, 없으면 K-TIRADS 3입니다.",
+        "Solid hypoechoic 결절이 의심 feature를 하나라도 가지면 K-TIRADS 5이며, 의심 feature가 없으면 K-TIRADS 4입니다. Solid는 뚜렷한 낭성 부분이 없는 결절을 뜻합니다.",
+        "Partially cystic(predominantly solid 또는 predominantly cystic) 또는 iso-/hyperechoic 결절은 의심 feature가 있으면 K-TIRADS 4, 없으면 K-TIRADS 3입니다. Hypoechoic인 partially cystic 결절도 같습니다.",
         "전체가 석회화된(entirely calcified) 결절은 K-TIRADS 4로 분류합니다.",
         "각 카테고리 내에서 FNA 대 추적 여부는 위 표의 임계값을 사용하여 결절 크기로 결정합니다.",
       ],
@@ -144,20 +149,20 @@ const PAGE_TEXT = {
         "EU-TIRADS 카테고리별 악성 위험도 및 크기 기반 관리(Russ et al., Eur Thyroid J 2017)로, 본 계산기의 채점 엔진과 동일합니다.",
       columnLabels: { category: "카테고리", risk: "악성 위험도", management: "크기 기반 관리" },
       categories: [
-        { category: "EU-TIRADS 1 (Benign)", risk: "<1%", management: "FNA 불필요; 추적 불필요." },
-        { category: "EU-TIRADS 2 (Not Suspicious)", risk: "0–3%", management: "FNA 불필요; 추적 불필요." },
-        { category: "EU-TIRADS 3 (Low Risk)", risk: "2–4%", management: "≥ 2.0 cm이면 FNA; ≥ 1.0 cm이면 추적." },
-        { category: "EU-TIRADS 4 (Intermediate Risk)", risk: "6–17%", management: "≥ 1.5 cm이면 FNA; ≥ 1.0 cm이면 추적." },
-        { category: "EU-TIRADS 5 (High Risk)", risk: ">26%", management: "≥ 1.0 cm이면 FNA; < 1.0 cm이라도 의심 feature가 있으면 FNA 고려." },
+        { category: "EU-TIRADS 1 (Normal)", risk: "결절 없음", management: "해당 없음." },
+        { category: "EU-TIRADS 2 (Benign)", risk: "약 0%", management: "치료 목적이나 압박 증상 완화가 아니면 FNA 적응증 아님." },
+        { category: "EU-TIRADS 3 (Low Risk)", risk: "2–4%", management: "> 2.0 cm이면 FNA." },
+        { category: "EU-TIRADS 4 (Intermediate Risk)", risk: "6–17%", management: "> 1.5 cm이면 FNA." },
+        { category: "EU-TIRADS 5 (High Risk)", risk: "26–87%", management: "> 1.0 cm이면 FNA; ≤ 1.0 cm이면 active surveillance 또는 FNA." },
       ],
       rulesHeading: "핵심 결정 규칙 (EU-TIRADS)",
       rules: [
-        "카테고리는 composition과 echogenicity로 결정되며, 단일 high-risk modifier가 적용됩니다.",
-        "순수 낭종은 EU-TIRADS 1, spongiform 결절은 EU-TIRADS 2(위험도 없음/매우 낮음)입니다.",
-        "High-risk feature가 없는 solid isoechoic 또는 hyperechoic 결절은 EU-TIRADS 3(저위험)입니다.",
-        "High-risk feature가 없는 solid mildly hypoechoic 결절은 EU-TIRADS 4(중간 위험)입니다.",
-        "Markedly hypoechoic 결절, 또는 high-risk feature를 동반한 mildly hypoechoic 결절은 EU-TIRADS 5(고위험)입니다.",
-        "각 카테고리 내에서 FNA 대 추적 여부는 위 표의 임계값을 사용하여 결절 크기로 결정합니다.",
+        "카테고리는 composition, echogenicity와 네 가지 high-suspicion feature(non-oval shape, irregular margin, microcalcification, marked hypoechogenicity)로 결정됩니다.",
+        "순수 낭종과 전체가 spongiform인 결절은 EU-TIRADS 2(양성)입니다. EU-TIRADS 1은 결절이 없는 정상 갑상선이므로 계산기가 부여하지 않습니다.",
+        "High-suspicion feature가 없는 isoechoic 또는 hyperechoic 결절은 EU-TIRADS 3(저위험)입니다.",
+        "High-suspicion feature가 없는 mildly hypoechoic 결절은 EU-TIRADS 4(중간 위험)입니다. 불균질한 결절에 hypoechoic 조직이 조금이라도 있으면 여기에 해당합니다.",
+        "High-suspicion feature가 하나라도 있으면 echogenicity와 관계없이 EU-TIRADS 5(고위험)입니다.",
+        "각 카테고리 내에서 FNA 여부는 위 표의 임계값을 사용하여 결절 크기로 결정합니다. 가이드라인은 FNA를 하지 않는 결절의 초음파 추적 간격을 정하지 않았습니다.",
       ],
     },
   },
@@ -232,14 +237,15 @@ export default async function TiradsPage({
     <main className="flex-1 px-4 py-10 md:px-6 md:py-16">
       <JsonLd data={medicalWebPageJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
-      <JsonLd data={faqJsonLd} />
       <div className="mx-auto max-w-4xl">
         <div className="mb-8 text-center">
           <p className="text-xs font-medium uppercase tracking-widest text-accent-text">
             Aperivue RADS
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
-            Thyroid US Report Generator
+            {locale === "ko"
+              ? "TI-RADS 계산기 · 갑상선 초음파 판독문 생성기"
+              : "TI-RADS Calculator & Thyroid US Report Generator"}
           </h1>
           <p className="mt-3 text-sm text-foreground/60">
             Structured reporting with TIRADS scoring &middot; Multi-nodule
@@ -251,6 +257,8 @@ export default async function TiradsPage({
         <CriteriaSection content={t.criteriaAcr} />
         <CriteriaSection content={t.criteriaK} />
         <CriteriaSection content={t.criteriaEu} />
+
+        <RadsPageInfo lang={lang} slug="tirads" faq={locale === "ko" ? buildFaqJsonLd(RADS_KO_FAQ.tirads, "ko") : faqJsonLd} />
 
         <footer className="mt-10 space-y-2 rounded-xl border border-border bg-muted p-4 text-xs text-foreground/50 leading-relaxed">
           <p>

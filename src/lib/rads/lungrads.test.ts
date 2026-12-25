@@ -1,0 +1,280 @@
+import { describe, it, expect } from "vitest";
+import {
+  scoreLungRads,
+  describeLungRadsFeatures,
+  NO_SUSPICIOUS_FEATURES,
+  type LungRadsInput,
+  type NoduleType,
+  type PriorCategory,
+  type ScanType,
+} from "./lungrads";
+
+// ---------------------------------------------------------------------------
+// Golden cases copied by hand from the table and notes of the ACR document
+// "Lung-RADS v2026" (release November 2026), not from the engine.
+// Does NOT replace radiologist reconciliation against that document.
+// ---------------------------------------------------------------------------
+
+function base(overrides: Partial<LungRadsInput> = {}): LungRadsInput {
+  return {
+    specialCategory: "",
+    noduleType: "solid",
+    scanType: "baseline",
+    sizeMm: 10,
+    solidComponentMm: null,
+    priorCategory: "",
+    suspicious: NO_SUSPICIOUS_FEATURES,
+    significantFinding: false,
+    ...overrides,
+  };
+}
+
+const cat = (overrides: Partial<LungRadsInput>) => scoreLungRads(base(overrides))?.category ?? null;
+
+const spiculated = { ...NO_SUSPICIOUS_FEATURES, spiculation: true };
+
+describe("solid nodule", () => {
+  it.each([
+    // < 6 mm at baseline: 2; >= 6 to < 8: 3; >= 8 to < 15: 4A; >= 15: 4B
+    ["baseline", 3, "2"],
+    ["baseline", 5, "2"],
+    ["baseline", 6, "3"],
+    ["baseline", 7, "3"],
+    ["baseline", 8, "4A"],
+    ["baseline", 14, "4A"],
+    ["baseline", 15, "4B"],
+    // New < 4 mm: 2; 4 to < 6: 3; 6 to < 8: 4A; >= 8: 4B
+    ["new", 3, "2"],
+    ["new", 4, "3"],
+    ["new", 5, "3"],
+    ["new", 6, "4A"],
+    ["new", 7, "4A"],
+    ["new", 8, "4B"],
+    // New, any size, at 1-3 month follow-up CT from prior Lung-RADS 0: 2
+    ["new_after_0", 3, "2"],
+    ["new_after_0", 20, "2"],
+    // Slow-growing < 8 mm: 2; >= 8: 4B
+    ["slow_growing", 7, "2"],
+    ["slow_growing", 8, "4B"],
+    // Growing < 8 mm: 4A; >= 8: 4B
+    ["growing", 4, "4A"],
+    ["growing", 7, "4A"],
+    ["growing", 8, "4B"],
+  ] as [ScanType, number, string][])("%s %d mm is category %s", (scanType, sizeMm, expected) => {
+    expect(cat({ noduleType: "solid", scanType, sizeMm })).toBe(expected);
+  });
+});
+
+describe("part-solid nodule", () => {
+  it.each([
+    // Baseline: < 6 mm total: 2; >= 6 total with solid < 6: 3; solid >= 6 to < 8: 4A; solid >= 8: 4B
+    ["baseline", 5, 2, "2"],
+    ["baseline", 5, 5, "2"],
+    ["baseline", 6, 3, "3"],
+    ["baseline", 12, 5, "3"],
+    ["baseline", 12, 6, "4A"],
+    ["baseline", 12, 7, "4A"],
+    ["baseline", 12, 8, "4B"],
+    // New < 6 mm total: 3; new or growing solid component < 4 mm: 4A; >= 4 mm: 4B
+    ["new", 10, 3, "4A"],
+    ["new", 10, 4, "4B"],
+    ["growing", 10, 3, "4A"],
+    ["growing", 10, 4, "4B"],
+    // Slow-growing solid component >= 4 mm: 4B
+    ["slow_growing", 10, 4, "4B"],
+  ] as [ScanType, number, number, string][])(
+    "%s %d mm with a %d mm solid component is category %s",
+    (scanType, sizeMm, solidComponentMm, expected) => {
+      expect(cat({ noduleType: "part_solid", scanType, sizeMm, solidComponentMm })).toBe(expected);
+    },
+  );
+
+  // Reading, not table text: these inputs match two rows (category 3 by total
+  // size, 4A or 4B by solid component) and the table does not rank them.
+  it.each([[5, 2], [5, 4]])("new %d mm with a %d mm solid component is read as category 3", (sizeMm, solidComponentMm) => {
+    expect(cat({ noduleType: "part_solid", scanType: "new", sizeMm, solidComponentMm })).toBe("3");
+  });
+});
+
+describe("ground-glass nodule", () => {
+  it.each([
+    // < 6 mm at baseline or new: 1
+    ["baseline", 5, "1"],
+    ["new", 5, "1"],
+    // >= 6 to < 30 mm at baseline, new, decreased, stable, slow-growing or growing: 2
+    ["baseline", 6, "2"],
+    ["baseline", 29, "2"],
+    ["new", 29, "2"],
+    ["stable", 29, "2"],
+    ["slow_growing", 29, "2"],
+    ["growing", 29, "2"],
+    // >= 30 mm stable or slow-growing: 2; at baseline or new: 3; growing: 4B
+    ["stable", 30, "2"],
+    ["slow_growing", 30, "2"],
+    ["baseline", 30, "3"],
+    ["new", 30, "3"],
+    ["growing", 30, "4B"],
+  ] as [ScanType, number, string][])("%s %d mm is category %s", (scanType, sizeMm, expected) => {
+    expect(cat({ noduleType: "ground_glass", scanType, sizeMm })).toBe(expected);
+  });
+
+  // Reading, not table text: the table lists < 6 mm at baseline or new only.
+  it("a followed nodule still under 6 mm stays category 1", () => {
+    for (const scanType of ["stable", "slow_growing", "growing"] as const) {
+      expect(cat({ noduleType: "ground_glass", scanType, sizeMm: 5 })).toBe("1");
+    }
+  });
+});
+
+describe("stable nodule: stepped management (Note 6)", () => {
+  it.each([
+    ["4B", "4A"], // 4B stable or decreased at 3-month CT without diagnostic evaluation
+    ["4A", "3"], // 4A stable or decreased at 3-month CT
+    ["3", "2"], // 3 stable or decreased at 6-month CT
+    ["2", "2"],
+    ["benign", "1"], // category 2 to 4X proven benign after diagnostic workup
+  ] as [PriorCategory, string][])("previous category %s becomes %s", (priorCategory, expected) => {
+    expect(cat({ scanType: "stable", priorCategory })).toBe(expected);
+    expect(cat({ noduleType: "part_solid", solidComponentMm: 6, scanType: "stable", priorCategory })).toBe(expected);
+  });
+});
+
+describe("whole-millimetre diameters (Note 2)", () => {
+  it("rounds before applying the thresholds", () => {
+    expect(cat({ sizeMm: 5.4 })).toBe("2");
+    expect(cat({ sizeMm: 5.5 })).toBe("3");
+    expect(cat({ noduleType: "part_solid", sizeMm: 12, solidComponentMm: 7.6 })).toBe("4B");
+  });
+});
+
+describe("category 4X (Note 14)", () => {
+  it("applies to categories 3, 4A and 4B", () => {
+    for (const sizeMm of [7, 10, 20]) expect(cat({ sizeMm, suspicious: spiculated })).toBe("4X");
+  });
+  it("does not apply to categories 1 and 2", () => {
+    expect(cat({ sizeMm: 5, suspicious: spiculated })).toBe("2");
+    expect(cat({ noduleType: "ground_glass", sizeMm: 5, suspicious: spiculated })).toBe("1");
+  });
+  it("shares the 4B management", () => {
+    const of = (o: Partial<LungRadsInput>) => scoreLungRads(base(o))?.recommendation;
+    expect(of({ sizeMm: 10, suspicious: spiculated })).toBe(of({ sizeMm: 15 }));
+  });
+});
+
+describe("S modifier (Note 15)", () => {
+  it("is added to categories 0 to 4 without changing them", () => {
+    const shown = (o: Partial<LungRadsInput>) =>
+      scoreLungRads(base({ significantFinding: true, ...o }))?.displayCategory;
+    expect(shown({ specialCategory: "incomplete_no_prior" })).toBe("Lung-RADS 0S");
+    expect(shown({ specialCategory: "negative_no_nodule" })).toBe("Lung-RADS 1S");
+    expect(shown({ sizeMm: 5 })).toBe("Lung-RADS 2S");
+    expect(shown({ sizeMm: 7 })).toBe("Lung-RADS 3S");
+    expect(shown({ sizeMm: 10 })).toBe("Lung-RADS 4AS");
+  });
+  it("is not triggered by features suspicious for lung cancer", () => {
+    expect(scoreLungRads(base({ suspicious: spiculated }))?.sModifier).toBe(false);
+  });
+});
+
+describe("management", () => {
+  const rec = (o: Partial<LungRadsInput>) => scoreLungRads(base(o))?.recommendation ?? "";
+  it("follows the category 0 rows", () => {
+    expect(rec({ specialCategory: "incomplete_no_prior" })).toMatch(/prior chest CT/);
+    expect(rec({ specialCategory: "incomplete_lung_not_imaged" })).toMatch(/Additional/);
+    expect(rec({ specialCategory: "infectious_inflammatory" })).toBe("LDCT in 1–3 months.");
+  });
+  it("never mentions PET/CT for 4A", () => {
+    expect(rec({ sizeMm: 10 })).toBe("LDCT in 3 months and/or referral for further clinical evaluation.");
+  });
+  it("mentions PET/CT for 4B from a solid nodule or solid component of 8 mm", () => {
+    expect(rec({ sizeMm: 15 })).toMatch(/PET\/CT/);
+    expect(rec({ noduleType: "part_solid", sizeMm: 12, solidComponentMm: 8 })).toMatch(/PET\/CT/);
+    expect(rec({ noduleType: "part_solid", sizeMm: 12, solidComponentMm: 4, scanType: "new" })).not.toMatch(/PET\/CT/);
+  });
+  it("refers a growing GGN of 30 mm for clinical evaluation only", () => {
+    expect(rec({ noduleType: "ground_glass", sizeMm: 30, scanType: "growing" })).toBe(
+      "Referral for further clinical evaluation.",
+    );
+  });
+  it("follows the table intervals for categories 1 to 3", () => {
+    const interval = (o: Partial<LungRadsInput>) => scoreLungRads(base(o))?.followUpInterval;
+    expect(interval({ specialCategory: "benign_fat" })).toBe("LDCT in 12 months.");
+    expect(interval({ sizeMm: 5 })).toBe("LDCT in 12 months.");
+    expect(interval({ sizeMm: 7 })).toBe("LDCT in 6 months.");
+  });
+});
+
+describe("incomplete, impossible or undefined input returns null", () => {
+  it.each([
+    ["no nodule type", { noduleType: "" }],
+    ["no size", { sizeMm: null }],
+    ["zero size", { sizeMm: 0 }],
+    ["part-solid without solid component", { noduleType: "part_solid" }],
+    ["part-solid without total size", { noduleType: "part_solid", sizeMm: null, solidComponentMm: 9 }],
+    ["solid component larger than the nodule", { noduleType: "part_solid", sizeMm: 8, solidComponentMm: 9 }],
+    ["stable solid without previous category", { scanType: "stable" }],
+    ["stable part-solid without previous category", { noduleType: "part_solid", solidComponentMm: 4, scanType: "stable" }],
+    ["slow-growing part-solid with solid component < 4 mm (no row)", { noduleType: "part_solid", solidComponentMm: 3, scanType: "slow_growing" }],
+  ] as [string, Partial<LungRadsInput>][])("%s", (_name, overrides) => {
+    expect(scoreLungRads(base(overrides))).toBeNull();
+  });
+});
+
+describe("feature description", () => {
+  it("does not call suspicious features an S modifier", () => {
+    const text = describeLungRadsFeatures(base({ suspicious: spiculated }));
+    expect(text).toContain("suspicious features: spiculation");
+    expect(text).not.toContain("S modifier");
+  });
+});
+
+describe("fuzz", () => {
+  it("holds the invariants over 10,000 random inputs", () => {
+    let seed = 20261101;
+    const rand = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 2 ** 32;
+    };
+    const pick = <T,>(xs: readonly T[]): T => xs[Math.floor(rand() * xs.length)];
+    const mm = (max: number) => (rand() < 0.1 ? null : Math.round(rand() * max * 10) / 10);
+    const rank = ["1", "2", "3", "4A", "4B"];
+
+    for (let i = 0; i < 10_000; i++) {
+      const input = base({
+        noduleType: pick<NoduleType>(["", "solid", "part_solid", "ground_glass"]),
+        scanType: pick<ScanType>(["baseline", "new", "new_after_0", "stable", "slow_growing", "growing"]),
+        sizeMm: mm(40),
+        solidComponentMm: mm(20),
+        priorCategory: pick<PriorCategory>(["", "2", "3", "4A", "4B", "benign"]),
+        suspicious: { ...NO_SUSPICIOUS_FEATURES, other: rand() < 0.3 },
+        significantFinding: rand() < 0.3,
+      });
+      const { noduleType, scanType, priorCategory } = input;
+      const sizeMm = Math.round(input.sizeMm ?? 0);
+      const solid = Math.round(input.solidComponentMm ?? 0);
+      const partSolidOk = noduleType !== "part_solid" || (solid > 0 && solid <= sizeMm && !(scanType === "slow_growing" && solid < 4));
+      const priorOk = scanType !== "stable" || noduleType === "ground_glass" || priorCategory !== "";
+      const complete = noduleType !== "" && sizeMm > 0 && partSolidOk && priorOk;
+
+      const result = scoreLungRads(input);
+      expect(result !== null, JSON.stringify(input)).toBe(complete);
+      if (!result) continue;
+
+      const plain = scoreLungRads({ ...input, suspicious: NO_SUSPICIOUS_FEATURES })!;
+      expect(rank).toContain(plain.category);
+      expect(result.category).toBe(
+        input.suspicious.other && !["1", "2"].includes(plain.category) ? "4X" : plain.category,
+      );
+      expect(result.displayCategory.endsWith("S")).toBe(input.significantFinding);
+      expect(result.recommendation).not.toBe("");
+
+      // A larger nodule never scores lower, all else being equal.
+      const larger = scoreLungRads({
+        ...input,
+        sizeMm: sizeMm + 5,
+        suspicious: NO_SUSPICIOUS_FEATURES,
+      })!;
+      expect(rank.indexOf(larger.category)).toBeGreaterThanOrEqual(rank.indexOf(plain.category));
+    }
+  });
+});

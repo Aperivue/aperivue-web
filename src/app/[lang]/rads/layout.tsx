@@ -1,8 +1,22 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import RadsHeader from "@/components/RadsHeader";
 import RadsFooter from "@/components/RadsFooter";
 import { RADS_REGISTRY } from "@/lib/rads/registry";
 import { getDictionary, hasLocale, type Locale } from "../dictionaries";
+
+/** Makes the calculators installable as their own app. See manifest.webmanifest/route.ts. */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang } = await params;
+  return {
+    manifest: `/${lang}/rads/manifest.webmanifest`,
+    appleWebApp: { capable: true, title: "Aperivue RADS" },
+  };
+}
 
 export default async function RadsLayout({
   children,

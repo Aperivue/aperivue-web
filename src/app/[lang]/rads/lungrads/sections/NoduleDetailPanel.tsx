@@ -1,15 +1,18 @@
 "use client";
 
 import { useLungReport, parseMm } from "../report/ReportContext";
+import type { LungReportNodule } from "../report/types";
 import { LabeledInput, LabeledSelect } from "@/components/rads/LabeledField";
 import {
   LUNG_NODULE_LOCATIONS,
   NODULE_TYPES,
   SCAN_TYPES,
-  S_MODIFIER_OPTIONS,
+  PRIOR_CATEGORIES,
+  SUSPICIOUS_FEATURE_OPTIONS,
   lungRadsRiskBg,
   type LungNoduleLocation,
   type NoduleType,
+  type PriorCategory,
   type ScanType,
 } from "@/lib/rads/lungrads";
 
@@ -22,7 +25,8 @@ export default function NoduleDetailPanel() {
 
   const result = activeScored.result;
   const showSolidComponent = n.noduleType === "part_solid";
-  const showPriorSize = n.scanType === "growing" || n.scanType === "stable";
+  const showPriorCategory = n.scanType === "stable" && n.noduleType !== "ground_glass";
+  const showPriorSize = ["growing", "slow_growing", "stable"].includes(n.scanType);
 
   return (
     <div className="flex-1 space-y-3">
@@ -97,13 +101,32 @@ export default function NoduleDetailPanel() {
             </label>
           ))}
         </div>
+        {showPriorCategory && (
+          <div className="mt-3">
+            <LabeledSelect
+              label="Previous Lung-RADS category"
+              value={n.priorCategory}
+              onChange={(e) => update({ priorCategory: e.target.value as PriorCategory })}
+            >
+              {PRIOR_CATEGORIES.map((c) => (
+                <option key={c.value} value={c.value}>{c.label}</option>
+              ))}
+            </LabeledSelect>
+            <p className="mt-1 text-xs text-foreground/60">
+              A stable or decreased nodule steps down from its previous category.
+            </p>
+          </div>
+        )}
       </fieldset>
 
       {/* Size inputs */}
       <div className="space-y-2">
+        <p className="text-xs text-foreground/60">
+          Mean of the long and short axes, in whole millimetres. Decimals are rounded.
+        </p>
         <div className="grid grid-cols-2 gap-3">
           <LabeledInput
-            label={n.noduleType === "ground_glass" ? "Nodule size (mm)" : "Longest diameter (mm)"}
+            label="Total mean diameter (mm)"
             type="number"
             step="1"
             min="0"
@@ -125,7 +148,7 @@ export default function NoduleDetailPanel() {
         </div>
         {showSolidComponent && (
           <LabeledInput
-            label="Solid component size (mm)"
+            label="Solid component mean diameter (mm)"
             type="number"
             step="1"
             min="0"
@@ -136,27 +159,27 @@ export default function NoduleDetailPanel() {
         )}
       </div>
 
-      {/* S Modifier */}
+      {/* Suspicious features (4X) */}
       <fieldset className="rounded-xl border border-border bg-surface p-4">
-        <legend className="px-2 text-sm font-semibold">S Modifier — Additional Suspicious Features</legend>
+        <legend className="px-2 text-sm font-semibold">Additional Suspicious Features (4X)</legend>
         <p className="mb-2 text-xs text-foreground/60">
-          Select any additional features that warrant upgrading to a category with the S modifier or 4X.
+          Any of these features turns a category 3 or 4 nodule into category 4X.
         </p>
         <div className="grid gap-1.5">
-          {S_MODIFIER_OPTIONS.map((feat) => (
+          {SUSPICIOUS_FEATURE_OPTIONS.map((feat) => (
             <label
               key={feat.key}
               className={`flex cursor-pointer items-start gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
-                n.sModifier[feat.key]
+                n.suspicious[feat.key]
                   ? "bg-primary/10 text-foreground font-medium"
                   : "hover:bg-muted text-foreground/70"
               }`}
             >
               <input
                 type="checkbox"
-                checked={n.sModifier[feat.key]}
+                checked={n.suspicious[feat.key]}
                 onChange={() =>
-                  update({ sModifier: { ...n.sModifier, [feat.key]: !n.sModifier[feat.key] } })
+                  update({ suspicious: { ...n.suspicious, [feat.key]: !n.suspicious[feat.key] } })
                 }
                 className="mt-0.5 accent-primary"
               />
@@ -174,11 +197,26 @@ export default function NoduleDetailPanel() {
         <ResultBanner result={result} />
       ) : (
         <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-foreground/60">
-          {n.noduleType ? "Enter nodule size to see results." : "Select nodule type to begin."}
+          {pendingMessage(n)}
         </div>
       )}
     </div>
   );
+}
+
+function pendingMessage(n: LungReportNodule): string {
+  if (!n.noduleType) return "Select nodule type to begin.";
+  const size = parseMm(n.sizeMm);
+  if (size === null) return "Enter nodule size to see results.";
+  if (n.noduleType === "part_solid") {
+    const solid = parseMm(n.solidComponentMm);
+    if (solid === null) return "Enter the solid component size to see results.";
+    if (solid > size) return "The solid component cannot be larger than the whole nodule.";
+    if (n.scanType === "slow_growing" && solid < 4) {
+      return "Lung-RADS v2026 gives no category for a slow-growing part-solid nodule with a solid component under 4 mm.";
+    }
+  }
+  return "Select the previous Lung-RADS category to see results.";
 }
 
 // ── Result banner ────────────────────────────────────────────────────────

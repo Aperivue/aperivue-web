@@ -3,7 +3,8 @@ import type {
   NoduleType,
   ScanType,
   SpecialCategory,
-  SModifierFeatures,
+  PriorCategory,
+  SuspiciousFeatures,
   LungRadsResult,
 } from "@/lib/rads/lungrads";
 
@@ -30,6 +31,7 @@ export interface LungReportState {
   };
 
   otherFindings: string;
+  significantFinding: boolean; // exam-level S modifier
   impressionOverride: string | null;
 }
 
@@ -39,10 +41,11 @@ export interface LungReportNodule {
   location: LungNoduleLocation;
   noduleType: NoduleType;
   scanType: ScanType;
-  sizeMm: string;          // total nodule size in mm
+  priorCategory: PriorCategory; // for stable solid and part-solid nodules
+  sizeMm: string;          // total mean diameter in mm
   priorSizeMm: string;     // prior size for comparison
   solidComponentMm: string; // for part-solid
-  sModifier: SModifierFeatures;
+  suspicious: SuspiciousFeatures;
 }
 
 // ── Scored result for a nodule ────────────────────────────────────────────
@@ -66,6 +69,7 @@ export type LungReportAction =
   | { type: "UPDATE_NODULE"; id: string; payload: Partial<LungReportNodule> }
   | { type: "SET_MEDIASTINUM"; payload: Partial<LungReportState["mediastinum"]> }
   | { type: "SET_OTHER_FINDINGS"; value: string }
+  | { type: "SET_SIGNIFICANT_FINDING"; value: boolean }
   | { type: "SET_IMPRESSION_OVERRIDE"; value: string | null };
 
 // ── Constants ─────────────────────────────────────────────────────────────

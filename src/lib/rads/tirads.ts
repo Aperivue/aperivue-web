@@ -1,7 +1,10 @@
 // ---------------------------------------------------------------------------
 // TIRADS scoring engine — ACR TI-RADS, 2021 K-TIRADS, EU-TIRADS
 // All logic runs client-side. Zero server calls.
-// Reference: Ha et al. Korean J Radiol 2021;22(12):2094-2123
+// References:
+//   ACR TI-RADS: Tessler FN, et al. J Am Coll Radiol 2017;14(5):587-595.
+//   K-TIRADS:    Ha EJ, et al. Korean J Radiol 2021;22(12):2094-2123.
+//   EU-TIRADS:   Russ G, et al. Eur Thyroid J 2017;6(5):225-237.
 // ---------------------------------------------------------------------------
 
 export type TiradsSystem = "acr" | "ktirads" | "eutirads";
@@ -48,13 +51,15 @@ export interface AcrFeatureOption {
 export interface AcrFeatureCategory {
   name: string;
   description: string;
+  /** Echogenic foci: every finding that applies is selected and its points are added. */
+  multiple?: boolean;
   options: AcrFeatureOption[];
 }
 
 export const ACR_FEATURES: AcrFeatureCategory[] = [
   {
     name: "Composition",
-    description: "Internal content of the nodule",
+    description: "If calcification hides the composition, choose solid.",
     options: [
       { label: "Cystic or almost completely cystic", points: 0 },
       { label: "Spongiform", points: 0 },
@@ -64,7 +69,7 @@ export const ACR_FEATURES: AcrFeatureCategory[] = [
   },
   {
     name: "Echogenicity",
-    description: "Relative to thyroid parenchyma",
+    description: "Relative to thyroid parenchyma. For a mixed nodule, rate the solid part. If calcification hides it, choose isoechoic.",
     options: [
       { label: "Anechoic", points: 0 },
       { label: "Hyperechoic or isoechoic", points: 1 },
@@ -82,7 +87,7 @@ export const ACR_FEATURES: AcrFeatureCategory[] = [
   },
   {
     name: "Margin",
-    description: "Nodule border characteristics",
+    description: "If the margin cannot be determined, choose ill-defined.",
     options: [
       { label: "Smooth", points: 0 },
       { label: "Ill-defined", points: 0 },
@@ -92,7 +97,8 @@ export const ACR_FEATURES: AcrFeatureCategory[] = [
   },
   {
     name: "Echogenic Foci",
-    description: "Select the most suspicious finding",
+    description: "Select all that apply. Points are added.",
+    multiple: true,
     options: [
       { label: "None or large comet-tail artifacts", points: 0 },
       { label: "Macrocalcifications", points: 1 },
@@ -111,17 +117,59 @@ export interface AcrResult {
   followUp: string;
 }
 
-export function scoreAcrTirads(selections: number[], sizeCm: number | null): AcrResult {
-  const total = selections.reduce(
-    (sum, optIdx, catIdx) => sum + ACR_FEATURES[catIdx].options[optIdx].points,
-    0,
-  );
+/**
+ * One entry per ACR_FEATURES category, holding the selected option indexes.
+ * An empty entry means "not selected". Only echogenic foci may hold more than one.
+ */
+export type AcrSelections = number[][];
 
-  if (total === 0) return makeAcr(total, "TR1", "Benign", "<2%", sizeCm, "TR1");
-  if (total <= 2) return makeAcr(total, "TR2", "Not Suspicious", "~2%", sizeCm, "TR2");
+export function emptyAcrSelections(): AcrSelections {
+  return ACR_FEATURES.map(() => []);
+}
+
+const ACR_SPONGIFORM = 1; // index in the composition options
+
+/** Spongiform nodules take no points from the other categories (Tessler 2017, chart). */
+export function isAcrSpongiform(selections: AcrSelections): boolean {
+  return selections[0]?.[0] === ACR_SPONGIFORM;
+}
+
+/** Next selection after an option is clicked. "None" and the scoring foci exclude each other. */
+export function toggleAcrOption(
+  selections: AcrSelections,
+  catIdx: number,
+  optIdx: number,
+): AcrSelections {
+  const next = selections.map((s) => [...s]);
+  if (!ACR_FEATURES[catIdx].multiple) {
+    next[catIdx] = [optIdx];
+  } else if (next[catIdx].includes(optIdx)) {
+    next[catIdx] = next[catIdx].filter((i) => i !== optIdx);
+  } else if (optIdx === 0) {
+    next[catIdx] = [0];
+  } else {
+    next[catIdx] = [...next[catIdx].filter((i) => i !== 0), optIdx].sort((a, b) => a - b);
+  }
+  return next;
+}
+
+/** Returns null while any category that counts is not selected. */
+export function scoreAcrTirads(selections: AcrSelections, sizeCm: number | null): AcrResult | null {
+  let total = 0;
+  if (!isAcrSpongiform(selections)) {
+    if (ACR_FEATURES.some((_, i) => !selections[i]?.length)) return null;
+    ACR_FEATURES.forEach((cat, i) => {
+      for (const optIdx of new Set(selections[i])) total += cat.options[optIdx].points;
+    });
+  }
+
+  if (total === 0) return makeAcr(total, "TR1", "Benign", "≤2%", sizeCm, "TR1");
+  // The chart lists TR2 as 2 points. A total of 1 needs a mixed nodule rated anechoic,
+  // which the paper rules out (the solid part is rated, for at least 1 more point).
+  if (total <= 2) return makeAcr(total, "TR2", "Not Suspicious", "≤2%", sizeCm, "TR2");
   if (total === 3) return makeAcr(total, "TR3", "Mildly Suspicious", "~5%", sizeCm, "TR3");
   if (total <= 6) return makeAcr(total, "TR4", "Moderately Suspicious", "5–20%", sizeCm, "TR4");
-  return makeAcr(total, "TR5", "Highly Suspicious", ">20%", sizeCm, "TR5");
+  return makeAcr(total, "TR5", "Highly Suspicious", "≥20%", sizeCm, "TR5");
 }
 
 function makeAcr(
@@ -218,6 +266,13 @@ export function scoreKtirads(
   ].filter(Boolean).length;
   const hasSusp = suspCount > 0;
 
+  // --- Entirely calcified nodule → K-TIRADS 4 ---
+  if (entirelyCalcified) {
+    return makeKtirads("K-TIRADS 4", "Intermediate Suspicion", "10–40%",
+      "Entirely calcified nodule",
+      ktSizeRec("4", sizeCm));
+  }
+
   // --- K-TIRADS 1: No nodule (not scored, just informational) ---
 
   // --- K-TIRADS 2: Benign ---
@@ -236,23 +291,19 @@ export function scoreKtirads(
       ktSizeRec("2", sizeCm));
   }
 
-  // --- Entirely calcified nodule → K-TIRADS 4 ---
-  if (entirelyCalcified) {
-    return makeKtirads("K-TIRADS 4", "Intermediate Suspicion", "10–40%",
-      "Entirely calcified nodule",
-      ktSizeRec("4", sizeCm));
-  }
-
   // Need echogenicity for remaining categories
   if (!echogenicity) return null;
 
-  // Determine if "solid hypoechoic" path vs "partially cystic or iso-/hyperechoic" path
-  const isSolidLike = composition === "solid" || composition === "predominantly_solid";
+  // "Solid hypoechoic" path vs "partially cystic or iso-/hyperechoic" path. Solid means no
+  // obvious cystic component (Table 1), so a predominantly solid nodule is partially cystic:
+  // Fig. 1 and Fig. 3C show hypoechoic examples in K-TIRADS 3 and 4, not 4 and 5.
+  const isSolid = composition === "solid";
   const isHypoechoic = echogenicity === "marked_hypo" || echogenicity === "mild_hypo";
-  const isSolidHypo = isSolidLike && isHypoechoic;
+  const isSolidHypo = isSolid && isHypoechoic;
   const isPartiallyCysticOrIsoHyper =
+    composition === "predominantly_solid" ||
     composition === "predominantly_cystic" ||
-    (isSolidLike && !isHypoechoic);
+    (isSolid && !isHypoechoic);
 
   // --- K-TIRADS 5: High suspicion ---
   // Solid hypoechoic + any of the 3 suspicious features
@@ -337,7 +388,10 @@ function ktSizeRec(cat: string, sizeCm: number | null): { fna: string; followUp:
   // cat === "5"
   if (sizeCm > 1.0) return { fna: "FNA recommended", followUp: "" };
   if (sizeCm > 0.5) {
-    return { fna: "FNA may be considered for small high-suspicion nodules", followUp: "Especially with high-risk features (ETE, attachment to trachea/RLN, suspicious LN)." };
+    return {
+      fna: "FNA recommended with high-risk features (attached to the trachea, or posteromedial along the recurrent laryngeal nerve); otherwise may be considered in adults",
+      followUp: "If FNA is not done, US every 6 months for 1\u20132 years, then yearly.",
+    };
   }
   return { fna: "Not routinely indicated", followUp: "US follow-up every 6 months for 1\u20132 years." };
 }
@@ -359,6 +413,9 @@ export interface EutiradsResult {
   followUp: string;
 }
 
+// EU-TIRADS 1 is a normal gland without a nodule, so a nodule never scores 1.
+// hasHighRisk: non-oval shape, irregular margins or microcalcifications.
+// Marked hypoechogenicity is the fourth high-suspicion feature.
 export function scoreEutirads(
   composition: EutiradsComposition | null,
   hasHighRisk: boolean,
@@ -366,16 +423,13 @@ export function scoreEutirads(
 ): EutiradsResult | null {
   if (!composition) return null;
 
-  if (composition === "cystic")
-    return makeEu("EU-TIRADS 1", "Benign", "<1%", euSizeRec("1", sizeCm));
-  if (composition === "spongiform")
-    return makeEu("EU-TIRADS 2", "Not Suspicious", "0–3%", euSizeRec("2", sizeCm));
-  if (composition === "solid_iso_hyper")
-    return makeEu("EU-TIRADS 3", "Low Risk", "2–4%", euSizeRec("3", sizeCm));
-  if (composition === "mildly_hypo" && !hasHighRisk)
+  if (composition === "cystic" || composition === "spongiform")
+    return makeEu("EU-TIRADS 2", "Benign", "~0%", euSizeRec("2", sizeCm));
+  if (composition === "markedly_hypo" || hasHighRisk)
+    return makeEu("EU-TIRADS 5", "High Risk", "26–87%", euSizeRec("5", sizeCm));
+  if (composition === "mildly_hypo")
     return makeEu("EU-TIRADS 4", "Intermediate Risk", "6–17%", euSizeRec("4", sizeCm));
-  // Markedly hypoechoic OR mildly hypo + high-risk
-  return makeEu("EU-TIRADS 5", "High Risk", ">26%", euSizeRec("5", sizeCm));
+  return makeEu("EU-TIRADS 3", "Low Risk", "2–4%", euSizeRec("3", sizeCm));
 }
 
 function makeEu(
@@ -387,38 +441,31 @@ function makeEu(
   return { category, level, risk, ...rec };
 }
 
+// The guideline sets FNA sizes but no US follow-up interval for nodules without FNA.
 function euSizeRec(cat: string, sizeCm: number | null): { fna: string; followUp: string } {
+  if (cat === "2") {
+    return { fna: "Not indicated, except for treatment or relief of compression", followUp: "" };
+  }
+  const small5 = "Active surveillance if there is no abnormal lymph node and the patient accepts regular US; FNA is the alternative.";
+  const cutoff = cat === "3" ? 2.0 : cat === "4" ? 1.5 : 1.0;
   if (sizeCm === null) {
-    const t: Record<string, { fna: string; followUp: string }> = {
-      "1": { fna: "No FNA", followUp: "No follow-up needed." },
-      "2": { fna: "No FNA", followUp: "No follow-up needed." },
-      "3": { fna: "FNA if \u2265 2.0 cm", followUp: "Follow-up if \u2265 1.0 cm." },
-      "4": { fna: "FNA if \u2265 1.5 cm", followUp: "Follow-up if \u2265 1.0 cm." },
-      "5": { fna: "FNA if \u2265 1.0 cm", followUp: "Consider FNA if < 1.0 cm with suspicious features." },
+    return {
+      fna: `FNA if > ${cutoff.toFixed(1)} cm`,
+      followUp: cat === "5" ? `If \u2264 1.0 cm: ${small5}` : "",
     };
-    return t[cat] ?? { fna: "", followUp: "" };
   }
-  if (cat === "1" || cat === "2") return { fna: "No FNA", followUp: "No follow-up needed." };
-  if (cat === "3") {
-    if (sizeCm >= 2.0) return { fna: "FNA recommended", followUp: "" };
-    if (sizeCm >= 1.0) return { fna: "Not indicated at this size", followUp: "Follow-up US recommended." };
-    return { fna: "Not indicated", followUp: "No follow-up needed at this size." };
-  }
-  if (cat === "4") {
-    if (sizeCm >= 1.5) return { fna: "FNA recommended", followUp: "" };
-    if (sizeCm >= 1.0) return { fna: "Not indicated at this size", followUp: "Follow-up US recommended." };
-    return { fna: "Not indicated", followUp: "No follow-up needed at this size." };
-  }
-  // cat === "5"
-  if (sizeCm >= 1.0) return { fna: "FNA recommended", followUp: "" };
-  if (sizeCm > 0) return { fna: "Consider FNA", followUp: "Especially with suspicious features." };
-  return { fna: "Not indicated", followUp: "" };
+  if (sizeCm > cutoff) return { fna: "FNA recommended", followUp: "" };
+  if (cat === "5") return { fna: "Active surveillance or FNA", followUp: small5 };
+  return { fna: "Not usually indicated at this size", followUp: "" };
 }
 
 // ── Feature description helpers (for report text generation) ──────────────
 
-export function describeAcrFeatures(selections: number[]): string {
-  return ACR_FEATURES.map((cat, i) => cat.options[selections[i]].label).join(", ");
+export function describeAcrFeatures(selections: AcrSelections): string {
+  if (isAcrSpongiform(selections)) return ACR_FEATURES[0].options[ACR_SPONGIFORM].label;
+  return ACR_FEATURES.flatMap((cat, i) =>
+    (selections[i] ?? []).map((optIdx) => cat.options[optIdx].label),
+  ).join(", ");
 }
 
 export function describeKtiradsFeatures(
@@ -457,13 +504,14 @@ export function describeEutiradsFeatures(
   const compMap: Record<string, string> = {
     cystic: "Purely cystic",
     spongiform: "Spongiform",
-    solid_iso_hyper: "Solid, isoechoic/hyperechoic",
-    mildly_hypo: "Solid, mildly hypoechoic",
+    solid_iso_hyper: "Isoechoic/hyperechoic",
+    mildly_hypo: "Mildly hypoechoic",
     markedly_hypo: "Solid, markedly hypoechoic",
   };
   const parts: string[] = [];
   if (composition) parts.push(compMap[composition] ?? composition);
-  if (hasHighRisk) parts.push("with high-risk features");
+  if (hasHighRisk && composition !== "cystic" && composition !== "spongiform")
+    parts.push("with high-suspicion feature(s)");
   return parts.join(", ");
 }
 

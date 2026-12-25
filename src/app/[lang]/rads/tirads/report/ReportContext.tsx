@@ -8,7 +8,7 @@ import {
   type ScoredNodule,
 } from "./types";
 import {
-  ACR_FEATURES,
+  emptyAcrSelections,
   scoreAcrTirads,
   scoreKtirads,
   scoreEutirads,
@@ -29,7 +29,7 @@ function createNodule(): ReportNodule {
     label: `Nodule ${id}`,
     location: "",
     sizeL: "", sizeW: "", sizeH: "",
-    acrSelections: ACR_FEATURES.map(() => 0),
+    acrSelections: emptyAcrSelections(),
     ktiradsComposition: null,
     ktiradsEchogenicity: null,
     ktiradsSuspicious: { punctateEchogenicFoci: false, nonparallelOrientation: false, irregularMargin: false },

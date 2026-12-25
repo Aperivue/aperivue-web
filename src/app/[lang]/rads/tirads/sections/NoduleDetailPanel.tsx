@@ -2,7 +2,7 @@
 
 import { useReport, maxDiameter } from "../report/ReportContext";
 import { LabeledInput, LabeledSelect } from "@/components/rads/LabeledField";
-import { NODULE_LOCATIONS, type NoduleLocation, type KtiradsComposition, type KtiradsEchogenicity, type EutiradsComposition } from "@/lib/rads/tirads";
+import { NODULE_LOCATIONS, toggleAcrOption, type NoduleLocation, type KtiradsComposition, type KtiradsEchogenicity, type EutiradsComposition } from "@/lib/rads/tirads";
 import {
   AcrCalculatorControlled,
   KtiradsCalculatorControlled,
@@ -56,11 +56,9 @@ export default function NoduleDetailPanel() {
       {state.system === "acr" && (
         <AcrCalculatorControlled
           selections={n.acrSelections}
-          onSelectionChange={(catIdx, optIdx) => {
-            const next = [...n.acrSelections];
-            next[catIdx] = optIdx;
-            update({ acrSelections: next });
-          }}
+          onSelectionChange={(catIdx, optIdx) =>
+            update({ acrSelections: toggleAcrOption(n.acrSelections, catIdx, optIdx) })
+          }
           sizeCm={md}
         />
       )}

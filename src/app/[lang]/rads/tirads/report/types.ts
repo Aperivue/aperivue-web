@@ -6,6 +6,7 @@ import type {
   KtiradsSuspiciousFeatures,
   EutiradsComposition,
   AcrResult,
+  AcrSelections,
   KtiradsResult,
   EutiradsResult,
 } from "@/lib/rads/tirads";
@@ -58,7 +59,7 @@ export interface ReportNodule {
   sizeW: string;
   sizeH: string;
   // ACR
-  acrSelections: number[];
+  acrSelections: AcrSelections;
   // K-TIRADS
   ktiradsComposition: KtiradsComposition | null;
   ktiradsEchogenicity: KtiradsEchogenicity | null;

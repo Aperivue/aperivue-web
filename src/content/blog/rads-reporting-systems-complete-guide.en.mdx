@@ -18,7 +18,7 @@ Each organ system has its own RADS because the relevant imaging features, refere
 | System | Organ and use | Imaging | Current version | Category scale |
 | --- | --- | --- | --- | --- |
 | TI-RADS | Thyroid nodules | Ultrasound | ACR 2017, K-TIRADS 2021, EU-TIRADS 2017 | TR1–TR5 (1–5) |
-| Lung-RADS | Lung cancer screening | Low-dose CT | v2022 | 0, 1, 2, 3, 4A, 4B, 4X |
+| Lung-RADS | Lung cancer screening | Low-dose CT | v2026 | 0, 1, 2, 3, 4A, 4B, 4X |
 | BI-RADS | Breast | Mammography, US, MRI | ACR Atlas 5th ed. (2013) | 0–6 (incl. 4A/4B/4C) |
 | LI-RADS | Liver (HCC high-risk) | CT, MRI | v2018 | LR-1 to LR-5, LR-M, LR-TIV |
 | PI-RADS | Prostate | Multiparametric MRI | v2.1 (2019) | 1–5 |
@@ -34,15 +34,15 @@ Try the free [TI-RADS calculator](/rads/tirads), and for a deeper walkthrough of
 
 ## Lung-RADS — Lung Cancer Screening
 
-Lung-RADS standardizes the interpretation of low-dose CT performed for lung cancer screening. The current version, v2022, sorts each scan into categories 0, 1, 2, 3, 4A, 4B, and 4X. Category 0 means the study is incomplete or a prior comparison is needed; categories 1 and 2 carry a malignancy likelihood under roughly 1% and return the patient to annual screening; category 3 (about 1% to 2%) shortens the interval to a 6-month LDCT; category 4A (roughly 5% to 15%) prompts a 3-month LDCT or PET/CT; and categories 4B and 4X (above 15%) move toward tissue sampling and definitive workup.
+Lung-RADS standardizes the interpretation of low-dose CT performed for lung cancer screening. The current version, v2026, sorts each scan into categories 0, 1, 2, 3, 4A, 4B, and 4X. Category 0 means the study is inconclusive or a prior comparison is needed; categories 1 and 2 return the patient to annual screening; category 3 (low suspicion for malignancy) shortens the interval to a 6-month LDCT; category 4A (moderate suspicion) prompts a 3-month LDCT and/or referral for further clinical evaluation; and categories 4B (high suspicion) and 4X (very high suspicion) move from screening to diagnostic evaluation.
 
-The branching logic depends on nodule type. Solid, part-solid, and ground-glass nodules each have their own size thresholds, and for part-solid nodules it is the solid-component size — not the total size — that drives the category. Whether a nodule is new, stable, or growing shifts the threshold further, and an "S" modifier flags clinically significant findings unrelated to the screening nodule itself.
+The branching logic depends on nodule type. Solid, part-solid, and ground-glass nodules each have their own size thresholds, and for part-solid nodules both the total size and the solid-component size count. Whether a nodule is new, stable, or growing shifts the threshold further, and an "S" modifier flags clinically significant findings unrelated to the screening nodule itself.
 
 Try the free [Lung-RADS calculator](/rads/lungrads), which mirrors this branching logic and produces a screening-ready report, and for a deeper walkthrough see our [Lung-RADS guide](/blog/lungrads-calculator-guide).
 
 ## BI-RADS — Breast Imaging
 
-BI-RADS (Breast Imaging Reporting and Data System), now in its fifth edition, is the oldest and most established RADS, applied across mammography, ultrasound, and breast MRI with a single shared assessment scale. The categories run from 0 (incomplete — additional imaging or prior studies needed) through 1 and 2 (essentially 0% malignancy, routine screening), 3 (greater than 0% but no more than 2%, short-interval follow-up), and the 4 subcategories — 4A (more than 2% to 10%), 4B (more than 10% to 50%), and 4C (more than 50% to under 95%) — all of which warrant tissue sampling. Category 5 carries a 95% or higher malignancy risk, and category 6 denotes biopsy-proven cancer.
+BI-RADS (Breast Imaging Reporting and Data System), described here in its fifth edition (ACR released v2025 in December 2025), is the oldest and most established RADS, applied across mammography, ultrasound, and breast MRI with a single shared assessment scale. The categories run from 0 (incomplete — additional imaging or prior studies needed) through 1 and 2 (essentially 0% malignancy, routine screening), 3 (greater than 0% but no more than 2%, short-interval follow-up), and the 4 subcategories — 4A (more than 2% to 10%), 4B (more than 10% to 50%), and 4C (more than 50% to under 95%) — all of which warrant tissue sampling. Category 5 carries a 95% or higher malignancy risk, and category 6 denotes biopsy-proven cancer.
 
 Unlike the point-based ACR TI-RADS, BI-RADS is fundamentally a lexicon paired with an assessment framework: the radiologist selects standardized descriptors and then assigns an integrated category. Its precise probability bands are what make breast imaging follow-up so reproducible across institutions.
 
@@ -66,7 +66,7 @@ Try the free [PI-RADS calculator](/rads/pirads), which follows the v2.1 zone-awa
 
 ## O-RADS — Ovarian and Adnexal Lesions
 
-O-RADS (Ovarian-Adnexal Reporting and Data System) is the newest of the six and, like TI-RADS, comes in two flavors that share a 0-to-5 scale but rest on different evidence. O-RADS US v2022 scores lesions from their sonographic lexicon — lesion type, solid components, papillary projections, and a color score for vascularity — with malignancy risk rising from essentially 0% at category 1, under 1% at category 2, 1% to under 10% at category 3, 10% to under 50% at category 4, and 50% or higher at category 5. O-RADS MRI 2022 instead centers on enhancing solid tissue and its dynamic contrast-enhanced time-intensity curve, with approximate positive predictive values of about 0.5% at score 2, 5% at score 3, 50% at score 4, and 90% at score 5.
+O-RADS (Ovarian-Adnexal Reporting and Data System) is the newest of the six and, like TI-RADS, comes in two flavors that share a 0-to-5 scale but rest on different evidence. O-RADS US v2022 scores lesions from their sonographic lexicon — lesion type, solid components, papillary projections, and a color score for vascularity — with malignancy risk rising from essentially 0% at category 1, under 1% at category 2, 1% to under 10% at category 3, 10% to under 50% at category 4, and 50% or higher at category 5. O-RADS MRI 2022 instead centers on enhancing solid tissue and its dynamic contrast-enhanced time-intensity curve, with approximate positive predictive values of under 0.5% at score 2, 5% at score 3, 50% at score 4, and 90% at score 5.
 
 Because the two systems answer different clinical questions — ultrasound for initial characterization, MRI for problem-solving indeterminate lesions — a calculator that handles both is particularly useful.
 
@@ -85,7 +85,7 @@ These shared principles are also why a structured report generator helps. Applyi
 [Aperivue RADS](/rads) provides a free calculator and structured report generator for each of the six systems described here:
 
 - [TI-RADS](/rads/tirads) — thyroid (ACR, K-TIRADS, EU-TIRADS)
-- [Lung-RADS](/rads/lungrads) — lung cancer screening (v2022)
+- [Lung-RADS](/rads/lungrads) — lung cancer screening (v2026)
 - [BI-RADS](/rads/birads) — breast (ACR Atlas 5th edition)
 - [LI-RADS](/rads/lirads) — liver, CT/MRI (v2018)
 - [PI-RADS](/rads/pirads) — prostate mpMRI (v2.1)

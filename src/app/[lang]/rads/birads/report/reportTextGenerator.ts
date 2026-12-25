@@ -115,13 +115,7 @@ export function generateAutoImpression(state: BiRadsReportState): string {
   }
 
   if (items.length === 0) {
-    const defaultCat =
-      state.modality === "mammo"
-        ? "Mammography: BI-RADS 1. Negative."
-        : state.modality === "mri"
-          ? "Breast MRI: BI-RADS 1. Negative."
-          : "Breast US: BI-RADS 1. Negative.";
-    return defaultCat;
+    return "No BI-RADS category selected. Select a category to complete the impression.";
   }
 
   return items.join("\n");
