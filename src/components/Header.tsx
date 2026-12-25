@@ -10,7 +10,7 @@ interface NavDict {
   nav: NavLabels;
 }
 
-function LocaleSwitcher({ lang }: { lang: string }) {
+export function LocaleSwitcher({ lang }: { lang: string }) {
   const pathname = usePathname();
   const otherLang = lang === "ko" ? "en" : "ko";
   const otherPath = pathname.replace(`/${lang}`, `/${otherLang}`);

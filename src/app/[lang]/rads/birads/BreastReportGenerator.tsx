@@ -3,11 +3,13 @@
 import { useId } from "react";
 import { BiRadsReportProvider, useBiRadsReport } from "./report/ReportContext";
 import type { BiRadsModality } from "@/lib/rads/birads";
-import { BREAST_COMPOSITIONS, MRI_BPE_OPTIONS } from "@/lib/rads/birads";
+import { BREAST_COMPOSITIONS, MRI_BPE_OPTIONS, getCategoryInfo } from "@/lib/rads/birads";
 import { BIRADS_INDICATIONS } from "./report/types";
 import LesionSidebar from "./sections/LesionSidebar";
 import LesionDetailPanel from "./sections/LesionDetailPanel";
 import BiRadsReportPreview from "./sections/ReportPreview";
+import { generateBiRadsReportText } from "./report/reportTextGenerator";
+import ResultBar from "@/components/rads/ResultBar";
 
 const MODALITIES: { id: BiRadsModality; label: string; desc: string }[] = [
   { id: "mammo", label: "Mammography", desc: "2D / tomosynthesis" },
@@ -45,7 +47,10 @@ const UI_TEXT = {
 // ── Main inner component ──────────────────────────────────────────────────
 
 function ReportContent({ locale }: { locale: "en" | "ko" }) {
-  const { state, dispatch } = useBiRadsReport();
+  const { state, dispatch, activeLesion } = useBiRadsReport();
+  const category = activeLesion.selectedCategory
+    ? getCategoryInfo(activeLesion.selectedCategory)
+    : null;
   const t = UI_TEXT[locale];
   const indicationId = useId();
   const comparisonId = useId();
@@ -216,6 +221,15 @@ function ReportContent({ locale }: { locale: "en" | "ko" }) {
 
       {/* Report Preview */}
       <BiRadsReportPreview />
+      <ResultBar
+        slug="birads"
+        state={state}
+        itemLabel={state.lesions.length > 1 ? activeLesion.label : undefined}
+        category={category?.label}
+        level={category?.level}
+        advice={category?.management}
+        getReport={() => generateBiRadsReportText(state)}
+      />
     </div>
   );
 }

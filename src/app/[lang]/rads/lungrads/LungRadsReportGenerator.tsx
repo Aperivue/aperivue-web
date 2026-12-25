@@ -9,9 +9,12 @@ import MediastinumSection from "./sections/MediastinumSection";
 import OtherFindingsSection from "./sections/OtherFindingsSection";
 import ImpressionSection from "./sections/ImpressionSection";
 import ReportPreview from "./sections/ReportPreview";
+import { generateLungReportText } from "./report/reportTextGenerator";
+import ResultBar from "@/components/rads/ResultBar";
 
 function ReportContent() {
-  const { state } = useLungReport();
+  const { state, scoredNodules, activeScored } = useLungReport();
+  const result = activeScored.result;
   const showNoduleAssessment = !state.specialCategory;
 
   return (
@@ -45,6 +48,15 @@ function ReportContent() {
 
       {/* Report Preview */}
       <ReportPreview />
+      <ResultBar
+        slug="lungrads"
+        state={state}
+        itemLabel={state.nodules.length > 1 ? activeScored.nodule.label : undefined}
+        category={result?.displayCategory}
+        level={result?.level}
+        advice={result?.recommendation}
+        getReport={() => generateLungReportText(state, scoredNodules)}
+      />
     </div>
   );
 }

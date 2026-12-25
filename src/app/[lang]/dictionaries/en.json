@@ -5,28 +5,37 @@
     "radsAll": "All",
     "lectures": "Lectures",
     "blog": "Blog",
-    "about": "About"
+    "about": "About",
+    "siteHome": "Aperivue home"
   },
   "home": {
+    "eyebrow": "Tools built by a radiologist",
     "hero": "Opening what",
     "heroHighlight": "cannot be seen",
-    "intro": "Free tools for radiology reporting and medical research: structured RADS calculators and research skills for Claude Code, Codex, Cursor and GitHub Copilot, built and published by a radiology physician.",
+    "intro": "RADS calculators for reporting, MedSci Skills for research. Free to use, no sign-up.",
     "ctaRads": "Open the RADS calculators",
-    "ctaSkills": "See medsci-skills",
-    "toolsTitle": "Tools",
-    "toolsSub": "Ready to use in the reading room and the research lab.",
-    "radsTitle": "RADS calculators",
+    "ctaSkills": "See MedSci Skills",
+    "exampleTitle": "Example: TI-RADS",
+    "exampleCase": "Right lobe, mid, 1.6 cm",
+    "examplePoints": "6 points",
+    "toolsTitle": "RADS calculators",
+    "toolsSub": "Enter the findings and get the category, the recommendation and a structured report. For education and research; not a medical device.",
     "radsAll": "All calculators",
-    "radsDesc": "Enter the findings and get the guideline score, the recommendation and a structured report. For education and research; not a medical device.",
-    "skillsDesc": "{count} open-source skills covering medical research: literature search, statistics, figures, manuscript writing, reporting-guideline checks and submission prep. Works in Claude Code, Codex, Cursor and GitHub Copilot. MIT licence.",
+    "skillsTitle": "MedSci Skills for research",
+    "skillsDesc": "{count} open-source skills for medical research, from literature search to submission. Works in Claude Code, Codex, Cursor and GitHub Copilot. MIT licence.",
     "skillsLink": "Browse the skills",
-    "factCalculators": "RADS calculators",
-    "factSkills": "Research skills",
-    "factFreeValue": "Free",
-    "factFree": "No sign-up",
-    "ctaTitle": "New calculators and skills",
-    "ctaSub": "Calculator how-tos, guideline explainers and skill updates go to the blog and GitHub.",
-    "readBlog": "Read the blog"
+    "skillsSteps": [
+      "Literature search",
+      "Statistics",
+      "Figures",
+      "Manuscript writing",
+      "Reporting-guideline checks",
+      "Submission prep"
+    ],
+    "makerTitle": "Who makes this",
+    "makerText": "Yoojin Nam, M.D. Neuroradiology fellow at Asan Medical Center, working on diagnostic accuracy studies and medical imaging AI.",
+    "makerLink": "About and publications",
+    "postsTitle": "Recent posts"
   },
   "about": {
     "title": "The Team Behind Aperivue",
@@ -50,7 +59,9 @@
   "footer": {
     "tagline": "Opening what cannot be seen.",
     "company": "Company",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "radsDisclaimerLabel": "Disclaimer:",
+    "radsDisclaimer": "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It is not intended for clinical diagnosis or treatment decisions. It does not replace professional medical judgment. Always correlate with clinical findings and institutional protocols."
   },
   "skills": {
     "badge": "Open Source",

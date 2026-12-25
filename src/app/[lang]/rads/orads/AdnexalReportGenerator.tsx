@@ -1,6 +1,6 @@
 "use client";
 
-import { OradsReportProvider } from "./report/ReportContext";
+import { OradsReportProvider, useOradsReport } from "./report/ReportContext";
 import SystemSelector from "./sections/SystemSelector";
 import ClinicalInfoSection from "./sections/ClinicalInfoSection";
 import LesionSidebar from "./sections/LesionSidebar";
@@ -8,6 +8,8 @@ import LesionDetailPanel from "./sections/LesionDetailPanel";
 import OtherFindingsSection from "./sections/OtherFindingsSection";
 import ImpressionSection from "./sections/ImpressionSection";
 import ReportPreview from "./sections/ReportPreview";
+import { generateOradsReportText } from "./report/reportTextGenerator";
+import ResultBar from "@/components/rads/ResultBar";
 
 const INTRO = {
   en: "Calculator inputs are in English. Choose the imaging system, then complete the lexicon descriptors to generate a PACS-ready report.",
@@ -15,6 +17,9 @@ const INTRO = {
 } as const;
 
 function ReportContent({ locale }: { locale: "en" | "ko" }) {
+  const { state, scoredLesions, activeScored } = useOradsReport();
+  const result = activeScored.result;
+
   return (
     <div className="space-y-4">
       <p className="text-xs text-foreground/45">{INTRO[locale]}</p>
@@ -35,6 +40,15 @@ function ReportContent({ locale }: { locale: "en" | "ko" }) {
       <OtherFindingsSection />
       <ImpressionSection />
       <ReportPreview />
+      <ResultBar
+        slug="orads"
+        state={state}
+        itemLabel={state.lesions.length > 1 ? activeScored.lesion.label : undefined}
+        category={result?.category}
+        level={result?.riskCategory}
+        advice={result?.management}
+        getReport={() => generateOradsReportText(state, scoredLesions)}
+      />
     </div>
   );
 }
