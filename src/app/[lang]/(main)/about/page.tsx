@@ -1,9 +1,50 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { Fragment } from "react";
 import { getDictionary, hasLocale, type Locale } from "../../dictionaries";
 import { notFound } from "next/navigation";
 import { buildAlternates } from "@/lib/seo";
 import { SOCIAL_LINKS, externalProps } from "@/lib/social";
+
+/** Selected papers, newest first. The full list lives on Google Scholar. */
+const PUBLICATIONS: {
+  title: string;
+  journal: string;
+  doi: string;
+  role: "firstAuthor" | "coFirstAuthor";
+  press?: { outlet: string; href: string }[];
+}[] = [
+  {
+    title:
+      "Incidental Emphysema on Health Screening Chest CT Imaging and All-Cause Mortality in a Korean Cohort",
+    journal: "CHEST, 2026",
+    doi: "10.1016/j.chest.2026.08.014",
+    role: "firstAuthor",
+  },
+  {
+    title: "Human-in-the-loop validation of a sequential multi-LLM medical education pipeline",
+    journal: "npj Digital Medicine, 2026",
+    doi: "10.1038/s41746-026-02978-8",
+    role: "firstAuthor",
+    press: [
+      { outlet: "청년의사", href: "https://www.docdocdoc.co.kr/news/articleView.html?idxno=3042034" },
+      { outlet: "데일리메디", href: "https://www.dailymedi.com/news/news_view.php?wr_id=939735" },
+      { outlet: "더메디컬", href: "https://www.themedical.kr/news/articleView.html?idxno=3425" },
+      { outlet: "서울아산병원 뉴스룸", href: "https://news.amc.seoul.kr/news/con/detail.do?cntId=12136" },
+    ],
+  },
+  {
+    title: "Multimodal Large Language Models in Medical Imaging: Current State and Future Directions",
+    journal: "Korean Journal of Radiology, 2025",
+    doi: "10.3348/kjr.2025.0599",
+    role: "coFirstAuthor",
+  },
+];
+
+const SCHOLAR_URL = "https://scholar.google.com/citations?user=HDrzyXAAAAAJ";
+
+const linkClass =
+  "text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary";
 
 export async function generateMetadata({
   params,
@@ -73,6 +114,50 @@ export default async function AboutPage({
       </section>
 
       <section className="mt-16">
+        <h2 className="text-2xl font-semibold">{t.publications}</h2>
+        <ul className="mt-6 space-y-6">
+          {PUBLICATIONS.map((paper) => (
+            <li key={paper.doi}>
+              <a
+                href={`https://doi.org/${paper.doi}`}
+                {...externalProps}
+                lang="en"
+                className={`font-medium ${linkClass}`}
+              >
+                {paper.title}
+              </a>
+              <p className="mt-1 text-sm text-foreground/60">
+                <span lang="en">{paper.journal}</span> · {t[paper.role]}
+              </p>
+              {paper.press && (
+                <p className="mt-1 text-sm text-foreground/60">
+                  {t.press}:{" "}
+                  {paper.press.map((item, i) => (
+                    <Fragment key={item.href}>
+                      {i > 0 && " · "}
+                      <a
+                        href={item.href}
+                        {...externalProps}
+                        lang="ko"
+                        className={`whitespace-nowrap ${linkClass}`}
+                      >
+                        {item.outlet}
+                      </a>
+                    </Fragment>
+                  ))}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-6 text-sm">
+          <a href={SCHOLAR_URL} {...externalProps} className={`font-medium ${linkClass}`}>
+            {t.scholar}{" "}&rarr;
+          </a>
+        </p>
+      </section>
+
+      <section className="mt-16">
         <h2 className="text-2xl font-semibold">{t.timeline}</h2>
         <div className="mt-6 space-y-4 border-l-2 border-primary/30 pl-6">
           {[
@@ -110,7 +195,7 @@ export default async function AboutPage({
                 <a
                   href={item.href}
                   {...(item.external ? externalProps : {})}
-                  className="font-medium text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary"
+                  className={`font-medium ${linkClass}`}
                 >
                   {item.text}
                 </a>
