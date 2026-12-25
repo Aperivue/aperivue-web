@@ -201,7 +201,7 @@ export const ANCILLARY_BENIGN_OPTIONS: { key: keyof AncillaryBenignFeatures; lab
   { key: "sizeStabilityTwoYears", label: "Size stability ≥2 years" },
   { key: "sizeReduction", label: "Size reduction" },
   { key: "parallelsBloodPool", label: "Parallels blood pool enhancement" },
-  { key: "hbpIsoOrHyperintensity", label: "HBP iso/hyperintensity (HBA)" },
+  { key: "hbpIsoOrHyperintensity", label: "HBP isointensity (HBA)" },
   { key: "undistortedVessels", label: "Undistorted traversing vessels" },
   { key: "ironInMass", label: "Iron in mass, more than liver" },
   { key: "markedT2Hyperintensity", label: "Marked T2 hyperintensity" },
