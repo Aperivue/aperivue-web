@@ -10,7 +10,10 @@ import {
 import {
   scoreLungRads,
   describeLungRadsFeatures,
+  toWholeMm,
   LUNG_NODULE_LOCATIONS,
+  NO_SUSPICIOUS_FEATURES,
+  type LungRadsInput,
 } from "@/lib/rads/lungrads";
 
 // ── Helpers ───────────────────────────────────────────────────────────────
@@ -28,19 +31,13 @@ function createLungNodule(): LungReportNodule {
     sizeMm: "",
     priorSizeMm: "",
     solidComponentMm: "",
-    sModifier: {
-      spiculation: false,
-      lymphadenopathy: false,
-      directInvasion: false,
-      pleuralEffusion: false,
-      other: false,
-    },
+    priorCategory: "",
+    suspicious: { ...NO_SUSPICIOUS_FEATURES },
   };
 }
 
 export function parseMm(val: string): number | null {
-  const n = parseFloat(val);
-  return isNaN(n) || n <= 0 ? null : n;
+  return toWholeMm(parseFloat(val));
 }
 
 // ── Initial state ─────────────────────────────────────────────────────────
@@ -64,6 +61,7 @@ const initialState: LungReportState = {
     other: "",
   },
   otherFindings: "",
+  significantFinding: false,
   impressionOverride: null,
 };
 
@@ -109,6 +107,9 @@ function reducer(state: LungReportState, action: LungReportAction): LungReportSt
     case "SET_OTHER_FINDINGS":
       return { ...state, otherFindings: action.value };
 
+    case "SET_SIGNIFICANT_FINDING":
+      return { ...state, significantFinding: action.value };
+
     case "SET_IMPRESSION_OVERRIDE":
       return { ...state, impressionOverride: action.value };
 
@@ -119,12 +120,12 @@ function reducer(state: LungReportState, action: LungReportAction): LungReportSt
 
 // ── Score a single nodule ─────────────────────────────────────────────────
 
-function scoreNodule(nodule: LungReportNodule, specialCategory: string): ScoredLungNodule {
+function scoreNodule(nodule: LungReportNodule, state: LungReportState): ScoredLungNodule {
   const sizeMmNum = parseMm(nodule.sizeMm);
   const solidComponentMmNum = parseMm(nodule.solidComponentMm);
 
   // If special category is set (Cat 0 or 1), nodule scoring doesn't apply
-  if (specialCategory) {
+  if (state.specialCategory) {
     return {
       nodule,
       sizeMmNum,
@@ -134,24 +135,24 @@ function scoreNodule(nodule: LungReportNodule, specialCategory: string): ScoredL
     };
   }
 
-  const result = scoreLungRads(
-    "",
-    nodule.noduleType as "" | "solid" | "part_solid" | "ground_glass",
-    sizeMmNum,
-    nodule.scanType as "baseline" | "new" | "stable" | "growing",
-    solidComponentMmNum,
-    nodule.sModifier,
-  );
+  const input: LungRadsInput = {
+    specialCategory: "",
+    noduleType: nodule.noduleType,
+    scanType: nodule.scanType,
+    sizeMm: sizeMmNum,
+    solidComponentMm: solidComponentMmNum,
+    priorCategory: nodule.priorCategory,
+    suspicious: nodule.suspicious,
+    significantFinding: state.significantFinding,
+  };
 
-  const featureDescription = describeLungRadsFeatures(
-    nodule.noduleType as "" | "solid" | "part_solid" | "ground_glass",
+  return {
+    nodule,
     sizeMmNum,
-    nodule.scanType as "baseline" | "new" | "stable" | "growing",
     solidComponentMmNum,
-    nodule.sModifier,
-  );
-
-  return { nodule, sizeMmNum, solidComponentMmNum, result, featureDescription };
+    result: scoreLungRads(input),
+    featureDescription: describeLungRadsFeatures(input),
+  };
 }
 
 // ── Context ───────────────────────────────────────────────────────────────
@@ -172,8 +173,8 @@ export function LungReportProvider({ children }: { children: ReactNode }) {
   const activeNodule = state.nodules.find((n) => n.id === state.activeNoduleId) ?? state.nodules[0];
 
   const scoredNodules = useMemo(
-    () => state.nodules.map((n) => scoreNodule(n, state.specialCategory)),
-    [state.nodules, state.specialCategory],
+    () => state.nodules.map((n) => scoreNodule(n, state)),
+    [state],
   );
 
   const activeScored = scoredNodules.find((s) => s.nodule.id === state.activeNoduleId) ?? scoredNodules[0];

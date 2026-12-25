@@ -39,7 +39,7 @@ export default function NoduleSidebar() {
                 {size !== null && <span className="text-foreground/50">{size} mm</span>}
                 {cat && (
                   <span className={`mt-0.5 inline-block self-start rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${bg}`}>
-                    Lung-RADS {cat}
+                    {sn.result?.displayCategory}
                   </span>
                 )}
               </button>

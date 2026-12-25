@@ -25,13 +25,14 @@ export default function ReportPreview() {
   return (
     <CollapsibleSection title="Report Preview" defaultOpen={true}>
       <pre className="max-h-[400px] overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-muted p-4 text-xs font-mono leading-relaxed text-foreground/80">
-        {reportText}
+        {reportText || "Complete the nodule assessment, or select a category 0 or 1 finding, to generate the report."}
       </pre>
       <div className="mt-3 flex justify-end">
         <button
           type="button"
           onClick={handleCopy}
-          className={`rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors ${
+          disabled={!reportText}
+          className={`rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
             copied
               ? "bg-green-600 text-white"
               : "bg-primary text-white hover:bg-primary-dark"
