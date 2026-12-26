@@ -5,6 +5,7 @@ import {
   pendingOradsUs,
   pendingOradsMri,
   describeOradsUsFeatures,
+  describeOradsMriFeatures,
   type OradsUsInput,
   type OradsMriInput,
   type UsLesionType,
@@ -39,7 +40,7 @@ function usBase(overrides: Partial<OradsUsInput> = {}): OradsUsInput {
     solidComponent: "",
     papillaryProjections: null,
     outerContour: "",
-    shadowing: false,
+    shadowing: "",
     colorScore: null,
     classicBenignType: "",
     ascitesNodules: false,
@@ -58,8 +59,11 @@ function mriBase(overrides: Partial<OradsMriInput> = {}): OradsMriInput {
     menopausal: "",
     locularity: "",
     fluid: "",
-    wallEnhancement: false,
-    fatEnhancingSolid: false,
+    wallEnhancement: "",
+    tubeFluid: "",
+    tubeWall: "",
+    cystWall: "",
+    fatEnhancingSolid: "",
     darkT2Dwi: false,
     tic: "",
     nonDce: "",
@@ -148,6 +152,50 @@ describe("O-RADS US v2022 — O-RADS 2 and 3 management", () => {
   });
 });
 
+// "Not answered" is not "absent": a score that turns on the answer waits for it.
+describe("O-RADS — unanswered findings", () => {
+  it("US: shadowing decides a smooth solid lesion with CS 2–3 only", () => {
+    const solid = { lesionType: "solid", outerContour: "smooth" } as const;
+    expect(us({ ...solid, colorScore: 2 })).toBeNull();
+    expect(us({ ...solid, colorScore: 2, shadowing: "absent" })).toBe(4);
+    expect(us({ ...solid, colorScore: 2, shadowing: "present" })).toBe(3);
+    expect(us({ ...solid, colorScore: 1 })).toBe(3);
+    expect(us({ ...solid, colorScore: 4 })).toBe(5);
+    expect(describeOradsUsFeatures(usBase({ ...solid, colorScore: 2 }))).not.toMatch(/shadowing/);
+  });
+  it("MRI: wall enhancement and solid tissue in a fatty lesion", () => {
+    const cyst = { lesionType: "cystic_no_solid", locularity: "unilocular", fluid: "proteinaceous" } as const;
+    expect(mri(cyst)).toBeNull();
+    expect(mri({ lesionType: "fat" })).toBeNull();
+    expect(describeOradsMriFeatures(mriBase(cyst))).not.toMatch(/enhancement/);
+    expect(describeOradsMriFeatures(mriBase({ lesionType: "fat" }))).toBe("fat-containing lesion");
+  });
+  it("US: a corpus luteum after menopause is not scored", () => {
+    const c = { lesionType: "physiologic", physiologicType: "corpus_luteum", sizeCm: 2 } as const;
+    expect(us({ ...c, menopausal: "" })).toBeNull();
+    expect(pendingOradsUs(usBase({ ...c, menopausal: "" }))).toMatch(/Select the menopausal status/);
+    expect(us({ ...c, menopausal: "pre" })).toBe(1);
+    expect(us({ ...c, menopausal: "post" })).toBeNull();
+    expect(pendingOradsUs(usBase({ ...c, menopausal: "post" }))).toMatch(/other lexicon descriptors/);
+    expect(us({ ...c, menopausal: "post", ascitesNodules: true })).toBe(5);
+  });
+  it("US: a follicle after menopause is not scored", () => {
+    const f = { lesionType: "physiologic", physiologicType: "follicle", sizeCm: 2 } as const;
+    expect(us({ ...f, menopausal: "pre" })).toBe(1);
+    expect(us({ ...f, menopausal: "post" })).toBeNull();
+    expect(pendingOradsUs(usBase({ ...f, menopausal: "post" }))).toMatch(/unilocular/);
+  });
+  it("MRI: a multilocular cyst drops the unilocular answers", () => {
+    const left = { fluid: "hemorrhagic", wallEnhancement: "present" } as const;
+    expect(describeOradsMriFeatures(mriBase({ ...left, lesionType: "cystic_no_solid", locularity: "multilocular" }))).toBe(
+      "cystic, no enhancing solid tissue, multilocular",
+    );
+  });
+  it("MRI: a dilated tube says what the score assumes", () => {
+    expect(scoreOradsMri(mriBase({ lesionType: "fallopian_tube", tubeFluid: "nonsimple", tubeWall: "thin" }))?.note).toMatch(/no acute symptoms/);
+  });
+});
+
 describe("O-RADS US — feature description", () => {
   it("leaves out answers that do not belong to the lesion type", () => {
     const left = { sizeCm: 5, outerContour: "irregular", colorScore: 4, solidComponent: "present", innerWall: "irregular" } as const;
@@ -222,19 +270,19 @@ describe("O-RADS US — multilocular cyst", () => {
 
 describe("O-RADS US — solid lesion", () => {
   it("smooth, CS 1, ± shadowing → O-RADS 3", () => {
-    expect(us({ lesionType: "solid", outerContour: "smooth", colorScore: 1, shadowing: false })).toBe(3);
-    expect(us({ lesionType: "solid", outerContour: "smooth", colorScore: 1, shadowing: true })).toBe(3);
+    expect(us({ lesionType: "solid", outerContour: "smooth", colorScore: 1, shadowing: "absent" })).toBe(3);
+    expect(us({ lesionType: "solid", outerContour: "smooth", colorScore: 1, shadowing: "present" })).toBe(3);
   });
   it("smooth, CS 2–3, shadowing → O-RADS 3", () => {
-    expect(us({ lesionType: "solid", outerContour: "smooth", colorScore: 2, shadowing: true })).toBe(3);
-    expect(us({ lesionType: "solid", outerContour: "smooth", colorScore: 3, shadowing: true })).toBe(3);
+    expect(us({ lesionType: "solid", outerContour: "smooth", colorScore: 2, shadowing: "present" })).toBe(3);
+    expect(us({ lesionType: "solid", outerContour: "smooth", colorScore: 3, shadowing: "present" })).toBe(3);
   });
   it("smooth, CS 2–3, non-shadowing → O-RADS 4", () => {
-    expect(us({ lesionType: "solid", outerContour: "smooth", colorScore: 2, shadowing: false })).toBe(4);
-    expect(us({ lesionType: "solid", outerContour: "smooth", colorScore: 3, shadowing: false })).toBe(4);
+    expect(us({ lesionType: "solid", outerContour: "smooth", colorScore: 2, shadowing: "absent" })).toBe(4);
+    expect(us({ lesionType: "solid", outerContour: "smooth", colorScore: 3, shadowing: "absent" })).toBe(4);
   });
   it("smooth, CS 4 → O-RADS 5", () => {
-    expect(us({ lesionType: "solid", outerContour: "smooth", colorScore: 4, shadowing: true })).toBe(5);
+    expect(us({ lesionType: "solid", outerContour: "smooth", colorScore: 4, shadowing: "present" })).toBe(5);
   });
   it("irregular contour, any CS → O-RADS 5", () => {
     expect(us({ lesionType: "solid", outerContour: "irregular", colorScore: 1 })).toBe(5);
@@ -287,25 +335,26 @@ describe("O-RADS MRI — normal / physiologic", () => {
   });
   it("physiologic + postmenopausal → null (not physiologic; recharacterize)", () => {
     expect(mri({ lesionType: "physiologic", menopausal: "post" })).toBeNull();
+    expect(pendingOradsMri(mriBase({ lesionType: "physiologic", menopausal: "post" }))).toMatch(/After menopause/);
   });
 });
 
 describe("O-RADS MRI — cystic, no enhancing solid tissue", () => {
   it("unilocular simple fluid → MRI 2 (wall enhancement irrelevant)", () => {
     expect(mri({ lesionType: "cystic_no_solid", locularity: "unilocular", fluid: "simple" })).toBe(2);
-    expect(mri({ lesionType: "cystic_no_solid", locularity: "unilocular", fluid: "simple", wallEnhancement: true })).toBe(2);
+    expect(mri({ lesionType: "cystic_no_solid", locularity: "unilocular", fluid: "simple", wallEnhancement: "present" })).toBe(2);
   });
   it("unilocular endometriotic fluid → MRI 2 regardless of wall enhancement", () => {
-    expect(mri({ lesionType: "cystic_no_solid", locularity: "unilocular", fluid: "endometriotic", wallEnhancement: false })).toBe(2);
-    expect(mri({ lesionType: "cystic_no_solid", locularity: "unilocular", fluid: "endometriotic", wallEnhancement: true })).toBe(2);
+    expect(mri({ lesionType: "cystic_no_solid", locularity: "unilocular", fluid: "endometriotic", wallEnhancement: "absent" })).toBe(2);
+    expect(mri({ lesionType: "cystic_no_solid", locularity: "unilocular", fluid: "endometriotic", wallEnhancement: "present" })).toBe(2);
   });
   it("unilocular hemorrhagic fluid: no wall enh → 2; wall enh → 3", () => {
-    expect(mri({ lesionType: "cystic_no_solid", locularity: "unilocular", fluid: "hemorrhagic", wallEnhancement: false })).toBe(2);
-    expect(mri({ lesionType: "cystic_no_solid", locularity: "unilocular", fluid: "hemorrhagic", wallEnhancement: true })).toBe(3);
+    expect(mri({ lesionType: "cystic_no_solid", locularity: "unilocular", fluid: "hemorrhagic", wallEnhancement: "absent" })).toBe(2);
+    expect(mri({ lesionType: "cystic_no_solid", locularity: "unilocular", fluid: "hemorrhagic", wallEnhancement: "present" })).toBe(3);
   });
   it("unilocular proteinaceous/mucinous fluid: no wall enh → 2; wall enh → 3", () => {
-    expect(mri({ lesionType: "cystic_no_solid", locularity: "unilocular", fluid: "proteinaceous", wallEnhancement: false })).toBe(2);
-    expect(mri({ lesionType: "cystic_no_solid", locularity: "unilocular", fluid: "proteinaceous", wallEnhancement: true })).toBe(3);
+    expect(mri({ lesionType: "cystic_no_solid", locularity: "unilocular", fluid: "proteinaceous", wallEnhancement: "absent" })).toBe(2);
+    expect(mri({ lesionType: "cystic_no_solid", locularity: "unilocular", fluid: "proteinaceous", wallEnhancement: "present" })).toBe(3);
   });
   it("multilocular, no solid tissue → MRI 3", () => {
     expect(mri({ lesionType: "cystic_no_solid", locularity: "multilocular" })).toBe(3);
@@ -318,17 +367,17 @@ describe("O-RADS MRI — cystic, no enhancing solid tissue", () => {
 describe("O-RADS MRI — cysts ≤3 cm before menopause are score 1", () => {
   const cyst = { lesionType: "cystic_no_solid", locularity: "unilocular", menopausal: "pre" } as const;
   it("hemorrhagic, whatever the wall does", () => {
-    for (const wallEnhancement of [false, true]) expect(mri({ ...cyst, fluid: "hemorrhagic", sizeCm: 3, wallEnhancement })).toBe(1);
-    expect(mri({ ...cyst, fluid: "hemorrhagic", sizeCm: 3.1, wallEnhancement: true })).toBe(3);
-    expect(mri({ ...cyst, fluid: "hemorrhagic", sizeCm: 2, wallEnhancement: true, menopausal: "post" })).toBe(3);
+    for (const wallEnhancement of ["", "absent", "present"] as const) expect(mri({ ...cyst, fluid: "hemorrhagic", sizeCm: 3, wallEnhancement })).toBe(1);
+    expect(mri({ ...cyst, fluid: "hemorrhagic", sizeCm: 3.1, wallEnhancement: "present" })).toBe(3);
+    expect(mri({ ...cyst, fluid: "hemorrhagic", sizeCm: 2, wallEnhancement: "present", menopausal: "post" })).toBe(3);
   });
   it("simple fluid is a follicle; other fluids are not affected", () => {
     expect(mri({ ...cyst, fluid: "simple", sizeCm: 2 })).toBe(1);
     expect(mri({ ...cyst, fluid: "endometriotic", sizeCm: 2 })).toBe(2);
-    expect(mri({ ...cyst, fluid: "proteinaceous", sizeCm: 2, wallEnhancement: true })).toBe(3);
+    expect(mri({ ...cyst, fluid: "proteinaceous", sizeCm: 2, wallEnhancement: "present" })).toBe(3);
   });
   it("points to score 1 while the size or menopausal status is missing", () => {
-    expect(scoreOradsMri(mriBase({ ...cyst, fluid: "hemorrhagic" }))?.note).toMatch(/O-RADS MRI 1/);
+    expect(scoreOradsMri(mriBase({ ...cyst, fluid: "hemorrhagic", wallEnhancement: "absent" }))?.note).toMatch(/O-RADS MRI 1/);
     expect(scoreOradsMri(mriBase({ ...cyst, fluid: "simple", menopausal: "", sizeCm: 6 }))?.note).toBeUndefined();
   });
   it("a physiologic finding >3 cm is not scored", () => {
@@ -338,12 +387,40 @@ describe("O-RADS MRI — cysts ≤3 cm before menopause are score 1", () => {
   });
 });
 
+describe("O-RADS MRI — dilated fallopian tube and para-ovarian cyst", () => {
+  const tube = { lesionType: "fallopian_tube" } as const;
+  it("tube: fluid and wall / folds", () => {
+    expect(mri({ ...tube, tubeFluid: "simple", tubeWall: "thin" })).toBe(2);
+    expect(mri({ ...tube, tubeFluid: "simple", tubeWall: "thick" })).toBe(3);
+    expect(mri({ ...tube, tubeFluid: "nonsimple", tubeWall: "thin" })).toBe(3);
+  });
+  it("tube: a combination that the table does not list is not scored", () => {
+    const input = mriBase({ ...tube, tubeFluid: "nonsimple", tubeWall: "thick" });
+    expect(scoreOradsMri(input)).toBeNull();
+    expect(pendingOradsMri(input)).toMatch(/no score/);
+    expect(mri({ ...tube, tubeFluid: "nonsimple", tubeWall: "thick", peritonealImplants: true })).toBe(5);
+  });
+  it("tube: incomplete input → null", () => {
+    expect(mri({ ...tube, tubeFluid: "simple" })).toBeNull();
+    expect(mri({ ...tube, tubeWall: "thin" })).toBeNull();
+  });
+  it("para-ovarian cyst → 2 whatever a left-over cyst answer says", () => {
+    expect(mri({ lesionType: "paraovarian" })).toBeNull();
+    expect(mri({ lesionType: "paraovarian", cystWall: "thin" })).toBe(2);
+    expect(mri({ lesionType: "paraovarian", tubeWall: "thin" })).toBeNull(); // a tube answer does not carry over
+    const thick = mriBase({ lesionType: "paraovarian", cystWall: "thick" });
+    expect(scoreOradsMri(thick)).toBeNull();
+    expect(pendingOradsMri(thick)).toMatch(/no score/);
+    expect(mri({ lesionType: "paraovarian", cystWall: "thin", locularity: "unilocular", fluid: "hemorrhagic", wallEnhancement: "present" })).toBe(2);
+  });
+});
+
 describe("O-RADS MRI — fat-containing", () => {
   it("no enhancing solid → MRI 2", () => {
-    expect(mri({ lesionType: "fat", fatEnhancingSolid: false })).toBe(2);
+    expect(mri({ lesionType: "fat", fatEnhancingSolid: "absent" })).toBe(2);
   });
   it("large enhancing solid tissue → MRI 4", () => {
-    expect(mri({ lesionType: "fat", fatEnhancingSolid: true })).toBe(4);
+    expect(mri({ lesionType: "fat", fatEnhancingSolid: "present" })).toBe(4);
   });
 });
 
@@ -421,7 +498,7 @@ function oracleUsLesion(i: OradsUsInput): number | null {
     case "no_lesion":
       return 1;
     case "physiologic":
-      if (i.physiologicType === "follicle" && i.sizeCm !== null && i.sizeCm > 3) return null;
+      if (i.menopausal !== "pre" || (i.physiologicType === "follicle" && i.sizeCm !== null && i.sizeCm > 3)) return null;
       return i.physiologicType === "" ? null : 1;
     case "classic_benign": {
       if (i.classicBenignType === "") return null;
@@ -472,7 +549,7 @@ function oracleUsLesion(i: OradsUsInput): number | null {
       if (i.colorScore === null) return null;
       if (i.colorScore === 1) return 3;
       if (i.colorScore === 4) return 5;
-      return i.shadowing ? 3 : 4; // CS 2–3
+      return { "": null, present: 3, absent: 4 }[i.shadowing]; // CS 2–3
     }
     default:
       return null;
@@ -505,10 +582,15 @@ function oracleMriLesion(i: OradsMriInput): number | null {
       // Simple and endometriotic fluid are MRI 2 regardless of wall enhancement.
       if (i.fluid === "simple" || i.fluid === "endometriotic") return 2;
       // Hemorrhagic or proteinaceous: wall enhancement → 3.
-      return i.wallEnhancement ? 3 : 2;
+      return { "": null, present: 3, absent: 2 }[i.wallEnhancement];
     }
+    case "fallopian_tube":
+      // Score 2 row: simple + thin. Score 3 row: non-simple + thin, simple + thick.
+      return new Map([["simple/thin", 2], ["simple/thick", 3], ["nonsimple/thin", 3]]).get(`${i.tubeFluid}/${i.tubeWall}`) ?? null;
+    case "paraovarian":
+      return i.cystWall === "thin" ? 2 : null;
     case "fat":
-      return i.fatEnhancingSolid ? 4 : 2;
+      return { "": null, present: 4, absent: 2 }[i.fatEnhancingSolid];
     case "solid_tissue": {
       if (i.darkT2Dwi) return 2;
       if (i.tic === "") return null;
@@ -549,7 +631,7 @@ describe("fuzz invariants — O-RADS US (10,000 random lesions)", () => {
         solidComponent: pick(solids),
         papillaryProjections: pick(pps),
         outerContour: pick(contours),
-        shadowing: rnd() < 0.5,
+        shadowing: pick(["", "present", "absent"] as const),
         colorScore: pick(css),
         classicBenignType: pick(benigns),
         ascitesNodules: rnd() < 0.5,
@@ -575,7 +657,7 @@ describe("fuzz invariants — O-RADS MRI (10,000 random lesions)", () => {
   it("matches the independent oracle and holds structural invariants", () => {
     const rnd = mulberry32(0x5151);
     const pick = <T,>(arr: readonly T[]): T => arr[Math.floor(rnd() * arr.length)];
-    const lesionTypes: MriLesionType[] = ["", "no_lesion", "physiologic", "cystic_no_solid", "fat", "solid_tissue"];
+    const lesionTypes: MriLesionType[] = ["", "no_lesion", "physiologic", "cystic_no_solid", "fallopian_tube", "paraovarian", "fat", "solid_tissue"];
     const menos: Menopausal[] = ["", "pre", "post"];
     const locs: MriLocularity[] = ["", "unilocular", "multilocular"];
     const fluids: MriFluid[] = ["", "simple", "endometriotic", "hemorrhagic", "proteinaceous"];
@@ -589,8 +671,11 @@ describe("fuzz invariants — O-RADS MRI (10,000 random lesions)", () => {
         sizeCm: pick([null, 2, 3, 3.1, 8]),
         locularity: pick(locs),
         fluid: pick(fluids),
-        wallEnhancement: rnd() < 0.5,
-        fatEnhancingSolid: rnd() < 0.5,
+        wallEnhancement: pick(["", "present", "absent"] as const),
+        tubeFluid: pick(["", "simple", "nonsimple"] as const),
+        tubeWall: pick(["", "thin", "thick"] as const),
+        cystWall: pick(["", "thin", "thick"] as const),
+        fatEnhancingSolid: pick(["", "present", "absent"] as const),
         darkT2Dwi: rnd() < 0.5,
         tic: pick(tics),
         nonDce: pick(nonDces),
