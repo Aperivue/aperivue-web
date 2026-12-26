@@ -53,8 +53,8 @@ const KO: Record<string, string> = {
   "No observation.": "Observation이 없습니다.",
   "Simple cyst, focal fat sparing at the gallbladder fossa, or a hemangioma confirmed before.":
     "Simple cyst, gallbladder fossa의 focal fat sparing, 이전에 확인된 hemangioma입니다.",
-  "Solid nodule of any echogenicity. If unsure, choose this. Enter the largest one.":
-    "Echogenicity와 관계없이 solid nodule입니다. 판단이 서지 않으면 이 항목을 고릅니다. 가장 큰 것을 입력합니다.",
+  "Solid nodule of any echogenicity. If unsure, choose this. If there are several, enter the largest one; if all are < 10 mm, enter the newest one.":
+    "Echogenicity와 관계없이 solid nodule입니다. 판단이 서지 않으면 이 항목을 고릅니다. 여러 개면 가장 큰 것을, 모두 < 10 mm이면 가장 최근에 생긴 것을 입력합니다.",
   "Area ≥ 10 mm that is ill-defined and heterogeneous, casts refractive edge shadows, or loses normal architecture.":
     "≥ 10 mm 영역이 ill-defined, heterogeneous하거나, refractive edge shadow가 있거나, 정상 구조가 소실된 경우입니다.",
   "No or minimal limitation. Nearly the whole liver is seen.": "제한이 없거나 minimal입니다. 간이 거의 다 보입니다.",

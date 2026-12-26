@@ -24,7 +24,7 @@ export type UsObservation = "" | "none" | "benign_only" | "not_benign" | "distor
 export const US_OBSERVATIONS: { value: Exclude<UsObservation, "">; label: string; desc: string }[] = [
   { value: "none", label: "None", desc: "No observation." },
   { value: "benign_only", label: "Definitely benign only", desc: "Simple cyst, focal fat sparing at the gallbladder fossa, or a hemangioma confirmed before." },
-  { value: "not_benign", label: "Not definitely benign", desc: "Solid nodule of any echogenicity. If unsure, choose this. Enter the largest one." },
+  { value: "not_benign", label: "Not definitely benign", desc: "Solid nodule of any echogenicity. If unsure, choose this. If there are several, enter the largest one; if all are < 10 mm, enter the newest one." },
   { value: "distortion", label: "Parenchymal distortion", desc: "Area ≥ 10 mm that is ill-defined and heterogeneous, casts refractive edge shadows, or loses normal architecture." },
 ];
 
