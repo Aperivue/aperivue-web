@@ -12,11 +12,14 @@ export default function RadsHeader({
   lang,
   label,
   siteLabel,
+  siteLinks,
   tabs,
 }: {
   lang: string;
   label: string;
   siteLabel: string;
+  /** The other sections of the main site. */
+  siteLinks: { href: string; label: string }[];
   tabs: { slug: string; name: string }[];
 }) {
   const pathname = usePathname();
@@ -33,6 +36,19 @@ export default function RadsHeader({
   }, [pathname]);
 
   return (
+    <>
+    {/* On a phone the main site is one link in the row below. */}
+    <nav aria-label="Aperivue" className="hidden bg-primary-dark text-white dark:bg-muted md:block">
+      <ul className="mx-auto flex max-w-6xl gap-x-6 px-6 text-xs">
+        {[{ href: `/${lang}`, label: siteLabel }, ...siteLinks].map((link) => (
+          <li key={link.href}>
+            <Link href={link.href} className="flex min-h-9 items-center hover:underline">
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
     <header className="z-50 border-b border-border bg-surface md:sticky md:top-0">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 px-6">
         <Link
@@ -41,7 +57,7 @@ export default function RadsHeader({
           className="flex min-h-12 items-center gap-1.5 transition-opacity hover:opacity-80"
         >
           <AperivueLogo variant="full" size="sm" />
-          <span className="text-base font-bold tracking-tight">RADS</span>
+          <span className="text-base font-semibold tracking-tight">RADS</span>
         </Link>
 
         <nav aria-label={label} className="order-last -mx-6 min-w-0 basis-[calc(100%+3rem)] md:order-none md:mx-0 md:flex-1 md:basis-0">
@@ -72,7 +88,7 @@ export default function RadsHeader({
         <div className="ml-auto flex items-center gap-4">
           <Link
             href={`/${lang}`}
-            className="flex min-h-11 items-center whitespace-nowrap text-sm text-foreground/70 hover:text-primary"
+            className="flex min-h-11 items-center whitespace-nowrap text-sm text-foreground/70 hover:text-primary md:hidden"
           >
             {siteLabel}
           </Link>
@@ -80,5 +96,6 @@ export default function RadsHeader({
         </div>
       </div>
     </header>
+    </>
   );
 }

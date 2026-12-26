@@ -9,10 +9,9 @@
     "siteHome": "Aperivue home"
   },
   "home": {
-    "eyebrow": "Tools built by a radiologist",
     "hero": "Opening what",
     "heroHighlight": "cannot be seen",
-    "intro": "RADS calculators for reporting, MedSci Skills for research. Free to use, no sign-up.",
+    "intro": "Tools built by a radiologist: RADS calculators for reporting, MedSci Skills for research. Free to use, no sign-up.",
     "ctaRads": "Open the RADS calculators",
     "ctaSkills": "See MedSci Skills",
     "exampleTitle": "Example: TI-RADS",

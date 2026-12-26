@@ -39,7 +39,7 @@ npm test
 
 - `npm run build` first runs `scripts/check-skills-catalog-sync.mjs`, which fails when the English skill list and the vendored catalog snapshot differ in names or count. `skills_catalog_sync.test.ts` checks the rest (the Korean list, the categories). The build also type-checks the test files.
 - `npm test` comes after the build because `rendered_skills_page.test.ts` reads the built HTML.
-- The code reads no environment variables, so the build needs no secrets. It does need outbound network access: `next/font/google` downloads the Geist fonts.
+- The code reads no environment variables, so the build needs no secrets. It does need outbound network access: `next/font/google` downloads the IBM Plex fonts.
 - Preview deployments sit behind a login. `curl` on a preview URL is redirected to a sign-in page, so a search that finds nothing there proves nothing. Check the local build output in `.next/`, or the production site after the merge.
 - `npm run lastmod:refresh` reads git history and refuses a shallow clone. Run `git fetch --unshallow` first if needed.
 - `npm run skills:refresh` fetches a fresh catalog snapshot from the medsci-skills repository, or copies a local file with `--from`.
@@ -68,7 +68,7 @@ Build a new calculator on the template of `lirads`, `pirads` and `orads`, the th
 - Tests: `src/lib/rads/{slug}.test.ts` holds golden cases taken from the official table independently of the engine, incomplete input returning `null`, and a 10,000-case fuzz run.
 - Page: `src/app/[lang]/rads/{slug}/` holds `page.tsx` (text for both languages, JSON-LD, alternates), the report generator component, `report/` (types, context, and the report text generator with its own test) and `sections/`.
 - Criteria: render the category table with `src/components/rads/CriteriaSection.tsx`, so the criteria are part of the page text that search engines index.
-- Registration: add the entry to `src/lib/rads/registry.ts`, which feeds the calculator row, the home page cards and count, breadcrumbs, JSON-LD and `/llms.txt`. Then add the hand-written entries: the module list in `src/app/[lang]/rads/page.tsx`, the organ label in `src/app/[lang]/(main)/page.tsx` and the path in `src/app/sitemap.ts`. Search for an existing slug to find every place.
+- Registration: add the entry to `src/lib/rads/registry.ts`, which feeds the calculator row, the home page cards and count, breadcrumbs, JSON-LD and `/llms.txt`. Then add the hand-written entries: the module list in `src/app/[lang]/rads/page.tsx`, the organ and version in `src/lib/rads/listing.ts` and the path in `src/app/sitemap.ts`. Search for an existing slug to find every place.
 - Review points: the precedence order matches its comment; "not selected" (returns `null`) is kept apart from "absent"; study-level findings are kept apart from observation-level ones; a finding that upgrades the category on its own works even when no lesion type is entered.
 
 ## Design

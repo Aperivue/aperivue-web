@@ -9,10 +9,9 @@
     "siteHome": "Aperivue 홈"
   },
   "home": {
-    "eyebrow": "영상의학과 의사가 만드는 도구",
     "hero": "보이지 않는 것을",
     "heroHighlight": "열다",
-    "intro": "판독에는 RADS 계산기, 연구에는 MedSci Skills. 가입 없이 무료로 씁니다.",
+    "intro": "영상의학과 의사가 만드는 도구입니다. 판독에는 RADS 계산기, 연구에는 MedSci Skills. 가입 없이 무료로 씁니다.",
     "ctaRads": "RADS 계산기 열기",
     "ctaSkills": "MedSci Skills 보기",
     "exampleTitle": "입력 예시: TI-RADS",

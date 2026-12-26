@@ -16,8 +16,8 @@ export function radsManifest(lang: string): MetadataRoute.Manifest {
     start_url: root,
     scope: root,
     display: "standalone",
-    background_color: "#f8fafc",
-    theme_color: "#f8fafc",
+    background_color: "#ffffff",
+    theme_color: "#ffffff",
     icons: [
       { src: "/rads-icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/rads-icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
