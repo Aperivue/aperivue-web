@@ -100,7 +100,7 @@ function assessment(lesion: BiRadsLesion, modality: BiRadsReportState["modality"
 
 /** What an impression is based on. It names the modality, because two empty examinations read the same. */
 export function impressionSource(state: BiRadsReportState): string {
-  return [state.modality, ...state.lesions.map((l, i) => formatLesionBlock(l, i + 1, state.modality))].join("\n");
+  return [state.modality, ...state.lesions.map((l, i) => formatLesionBlock(l, i + 1, state.modality)), state.otherFindings.trim()].join("\n");
 }
 
 /** An edited impression that was written before the findings or the modality changed. */

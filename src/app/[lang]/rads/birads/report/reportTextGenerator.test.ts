@@ -149,6 +149,7 @@ describe("BI-RADS report consistency", () => {
     expect(isImpressionOutdated(edited)).toBe(false);
     expect(isImpressionOutdated({ ...edited, lesions: [lesion({ selectedCategory: cat("5") })] })).toBe(true);
     expect(isImpressionOutdated({ ...edited, modality: "us" })).toBe(true);
+    expect(isImpressionOutdated({ ...edited, otherFindings: "New axillary adenopathy" })).toBe(true);
     // Nothing chosen yet: both modalities have the same automatic impression
     const empty = report();
     const early = { ...empty, impressionOverride: "Benign.", impressionBasis: impressionSource(empty) };
