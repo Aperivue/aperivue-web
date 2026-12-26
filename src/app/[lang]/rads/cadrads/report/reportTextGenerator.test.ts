@@ -64,9 +64,13 @@ describe("CAD-RADS report text", () => {
   });
 
   it("agrees with itself when only the calcium score is available", () => {
-    const text = generateCadradsReportText(state({ plaqueVisual: "unreliable", cac: "1200" }));
-    expect(text).toContain("Plaque: total burden cannot be assessed reliably, calcium score 1200.");
+    const text = generateCadradsReportText(state({ plaqueVisual: "unreliable", cac: "800" }));
+    expect(text).toContain("Plaque: total burden cannot be assessed reliably, calcium score 800.");
     expect(text).toMatch(/No P category is added: .*the calcium score does not include non-calcified plaque/);
+    const high = generateCadradsReportText(state({ plaqueVisual: "unreliable", cac: "1200" }));
+    expect(high).toContain("CAD-RADS 3/P4.");
+    expect(high).toContain("P4 is based on the calcium score alone");
+    expect(high).not.toContain("No P category");
     expect(generateCadradsReportText(state({ cac: "1e309" }))).not.toMatch(/Infinity/);
   });
 

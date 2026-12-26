@@ -18,6 +18,8 @@ export const CADRADS_KO_NOTES: Record<string, string> = {
     "High-risk plaque가 있는 CAD-RADS 3은 CAD-RADS 3만 있을 때보다 적극적으로 검사합니다.",
   "The ischemia test is abnormal or indeterminate, although no stenosis of 50% or more was found. The advice follows the stenosis category and does not take this result into account.":
     "50% 이상의 stenosis는 없지만 ischemia 검사가 abnormal 또는 indeterminate입니다. 권고는 stenosis category를 따른 것이며 이 결과를 반영하지 않습니다.",
+  "P4 is based on the calcium score alone, because total plaque burden could not be assessed reliably. Non-calcified plaque would not lower it.":
+    "전체 plaque burden을 신뢰성 있게 평가할 수 없어 calcium score만으로 P4를 붙였습니다. Non-calcified plaque가 있어도 P가 낮아지지 않습니다.",
   "No P category is added: total plaque burden could not be assessed reliably, and the calcium score does not include non-calcified plaque.":
     "P category를 붙이지 않았습니다. 전체 plaque burden을 신뢰성 있게 평가할 수 없고, calcium score에는 non-calcified plaque가 포함되지 않습니다.",
   "Stenosis is entered without plaque. Check the plaque entry, or add modifier E if the cause is not atherosclerosis.":

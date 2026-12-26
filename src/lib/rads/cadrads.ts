@@ -126,11 +126,13 @@ type Plaque = "incomplete" | "none" | "unreliable" | PlaqueCategory;
 /**
  * The most severe of the methods used. Calcium score alone is not enough, because it misses
  * non-calcified plaque: it needs a visual estimate or a segment involvement score beside it.
+ * One exception, decided by the site owner: when total plaque cannot be assessed, a score above 1000
+ * is P4. Section 3.2.1 says that non-calcified plaque can only keep or raise P, and P4 is the highest.
  */
 export function resolvePlaque({ plaqueVisual, cac, sis }: Pick<CadradsInput, "plaqueVisual" | "cac" | "sis">): Plaque {
   if (cac !== null && !isValidCac(cac)) return "incomplete";
   if (sis !== null && !isValidSis(sis)) return "incomplete";
-  if (plaqueVisual === "unreliable") return "unreliable";
+  if (plaqueVisual === "unreliable") return cac !== null && cac > 1000 ? "P4" : "unreliable";
   if (plaqueVisual === "" && sis === null) return "incomplete";
   const found = [
     plaqueVisual === "" || plaqueVisual === "none" ? null : plaqueVisual,
@@ -464,6 +466,8 @@ function notesFor(
   }
   if (ischemia && ischemia !== "I-" && ["0", "1", "2"].includes(category))
     notes.push("The ischemia test is abnormal or indeterminate, although no stenosis of 50% or more was found. The advice follows the stenosis category and does not take this result into account.");
+  if (plaque === "P4" && input.plaqueVisual === "unreliable")
+    notes.push("P4 is based on the calcium score alone, because total plaque burden could not be assessed reliably. Non-calcified plaque would not lower it.");
   if (plaque === "unreliable")
     notes.push(
       input.cac === null

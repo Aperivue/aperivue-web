@@ -13,7 +13,7 @@ for (const presentation of ["stable", "acute"] as const) for (const { value: ste
           hrp: { positiveRemodeling: high, lowAttenuation: high, spottyCalcification: false, napkinRing: false },
           ischemiaTest: test[0], ctffr: test[1], ctp: test[2],
         };
-        for (const extra of [{}, { cac: 50 }, { sis: 0 }, { sis: 2 }, { ischemiaMismatch: "indeterminate" }] as const) {
+        for (const extra of [{}, { cac: 50 }, { cac: 1200 }, { sis: 0 }, { sis: 2 }, { ischemiaMismatch: "indeterminate" }] as const) {
           const r = cad.scoreCadrads({ ...input, ...extra });
           for (const text of [...(r?.notes ?? []), ...(r?.checks ?? []), ...cad.cadradsConflicts({ ...input, ...extra })]) used.add(text);
         }

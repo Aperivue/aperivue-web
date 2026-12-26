@@ -102,6 +102,12 @@ describe("plaque burden (Table 2)", () => {
     expect(resolvePlaque({ plaqueVisual: "", cac: 50, sis: null })).toBe("incomplete");
     expect(resolvePlaque({ plaqueVisual: "", cac: 0, sis: 0 })).toBe("none");
   });
+  it("gives P4 for a score above 1000 when total plaque cannot be assessed, and no P up to 1000", () => {
+    const p = (cac: number | null) => resolvePlaque({ plaqueVisual: "unreliable", cac, sis: null });
+    expect([null, 0, 300, 999, 1000, 1001, 3000].map(p)).toEqual([...Array(5).fill("unreliable"), "P4", "P4"]);
+    expect(code({ stenosis: "0", plaqueVisual: "unreliable", cac: 1200 })).toBe("CAD-RADS 1/P4");
+    expect(treat({ plaqueVisual: "unreliable", cac: 1200 })).toMatch(/Intensive/);
+  });
   it("rejects values outside the scale", () => {
     for (const bad of [{ cac: -1 }, { cac: NaN }, { cac: Infinity }, { cac: 20001 }, { sis: 17 }, { sis: 2.5 }, { sis: -1 }]) expect(code(bad)).toBeNull();
   });
