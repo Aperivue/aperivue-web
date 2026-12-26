@@ -198,6 +198,21 @@ export const RADS_REGISTRY: RadsEntry[] = [
       },
     ],
   },
+  {
+    slug: "bosniak",
+    name: "Bosniak",
+    blurb:
+      "Bosniak classification of cystic renal masses, version 2019, on CT and MRI (classes I, II, IIF, III and IV).",
+    datePublished: "2026-12-26",
+    citation: [
+      {
+        "@type": "ScholarlyArticle",
+        name: "Bosniak Classification of Cystic Renal Masses, Version 2019: An Update Proposal and Needs Assessment",
+        publication: "Radiology",
+        datePublished: "2019",
+      },
+    ],
+  },
 ];
 
 export const RADS_BY_SLUG: Record<string, RadsEntry> = Object.fromEntries(

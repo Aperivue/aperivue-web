@@ -83,6 +83,15 @@ export const RADS_NOTICE: Record<string, RadsNoticeEntry> = {
       { label: "C-RADS v2023 update", href: "https://doi.org/10.1148/radiol.232007" },
     ],
   },
+  // Not a society's reporting system: a proposal by its authors, published by the RSNA and endorsed by the SAR.
+  bosniak: {
+    bodies: ["Radiological Society of North America (RSNA)", "Society of Abdominal Radiology (SAR)"],
+    marks: [],
+    sources: [
+      { label: "Bosniak v2019 (Silverman et al.)", href: "https://doi.org/10.1148/radiol.2019182646" },
+      { label: "Bosniak v2019 pictorial guide (Schieda et al.)", href: "https://doi.org/10.1148/rg.2021200160" },
+    ],
+  },
 };
 
 const unique = (values: string[]) => [...new Set(values)];

@@ -57,4 +57,9 @@ export const RADS_LISTING: Record<string, RadsListing> = {
     version: "v2023",
     scale: { ordered: ["C1", "C2a", "C2b", "C3", "C4"], other: ["C0"] },
   },
+  bosniak: {
+    organ: { ko: "신장 cystic mass CT·MRI", en: "Cystic renal mass CT/MRI" },
+    version: "v2019",
+    scale: { ordered: ["I", "II", "IIF", "III", "IV"], other: [] },
+  },
 };

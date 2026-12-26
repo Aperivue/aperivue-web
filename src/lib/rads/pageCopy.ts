@@ -10,7 +10,7 @@ export const RADS_KO_META: Record<string, Meta> = {
   index: {
     title: "RADS 계산기 모음: 영상의학 점수 계산과 구조화 판독문",
     description:
-      "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, VI-RADS, CAD-RADS, C-RADS와 Fleischner 2017 무료 계산기. 소견을 입력하면 카테고리와 PACS에 붙여 넣을 구조화 판독문을 만듭니다. 영상의학과 의사가 만들었습니다.",
+      "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, VI-RADS, CAD-RADS, C-RADS, Bosniak 2019, Fleischner 2017 무료 계산기. 소견을 입력하면 카테고리와 PACS에 붙여 넣을 구조화 판독문을 만듭니다. 영상의학과 의사가 만들었습니다.",
   },
   tirads: {
     title: "TI-RADS 계산기: K-TIRADS·ACR·EU 갑상선 결절 판독문",
@@ -71,6 +71,12 @@ export const RADS_KO_META: Record<string, Meta> = {
     description:
       "CT colonography(가상 대장내시경) 판독을 위한 C-RADS v2023 무료 계산기. 대장 용종의 크기와 개수에 따른 C 카테고리, 대장 외 소견의 E 카테고리, 추적 권고와 구조화 판독문을 제공합니다.",
     keywords: ["C-RADS 계산기", "C-RADS 2023", "CT colonography", "가상 대장내시경", "대장 용종 크기", "대장 CT"],
+  },
+  bosniak: {
+    title: "Bosniak 계산기: 신장 낭성 종괴 CT·MRI 분류 (2019)",
+    description:
+      "신장 낭종과 낭성 종괴를 위한 Bosniak 2019 무료 계산기. CT와 MRI에서 벽, 격벽, 결절 소견으로 I, II, IIF, III, IV를 분류하고 추적 권고와 구조화 판독문을 제공합니다.",
+    keywords: ["Bosniak 계산기", "Bosniak 2019", "보스니악 분류", "신장 낭종", "신낭종", "Bosniak IIF", "신장 낭성 종괴"],
   },
 };
 

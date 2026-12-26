@@ -39,6 +39,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/rads/cadrads", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/rads/fleischner", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/rads/crads", priority: 0.9, changeFrequency: "monthly" as const },
+    { path: "/rads/bosniak", priority: 0.9, changeFrequency: "monthly" as const },
   ];
 
   const entries: MetadataRoute.Sitemap = [];
