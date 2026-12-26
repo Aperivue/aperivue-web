@@ -176,10 +176,10 @@ export default async function LungRadsPage({
   };
 
   return (
-    <main className="flex-1 px-4 py-10 md:px-6 md:py-16">
+    <main className="flex-1 px-4 py-5 md:px-6 md:py-6">
       <JsonLd data={medicalWebPageJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-6xl">
         <RadsPageHeader
           slug="lungrads"
           lang={locale}
@@ -191,19 +191,22 @@ export default async function LungRadsPage({
           subtitle={t.subtitle}
         />
         <LungRadsReportGenerator />
-        <CriteriaSection content={t.criteria} />
-        <RadsPageInfo lang={lang} slug="lungrads" faq={locale === "ko" ? buildFaqJsonLd(RADS_KO_FAQ.lungrads, "ko") : faqJsonLd} />
 
-        <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
-          <p>
-            <strong>{t.disclaimerLabel}:</strong> {t.disclaimer}
-          </p>
-          <p>
-            <strong>{locale === "ko" ? "참고문헌" : "Reference"}:</strong> ACR Lung-RADS v2026 — American College
-            of Radiology. Lung CT Screening Reporting &amp; Data System
-            (Lung-RADS).
-          </p>
-        </footer>
+        <div className="max-w-4xl">
+          <CriteriaSection content={t.criteria} />
+          <RadsPageInfo lang={lang} slug="lungrads" faq={locale === "ko" ? buildFaqJsonLd(RADS_KO_FAQ.lungrads, "ko") : faqJsonLd} />
+
+          <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
+            <p>
+              <strong>{t.disclaimerLabel}:</strong> {t.disclaimer}
+            </p>
+            <p>
+              <strong>{locale === "ko" ? "참고문헌" : "Reference"}:</strong> ACR Lung-RADS v2026 — American College
+              of Radiology. Lung CT Screening Reporting &amp; Data System
+              (Lung-RADS).
+            </p>
+          </footer>
+        </div>
       </div>
     </main>
   );

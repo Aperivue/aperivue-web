@@ -253,10 +253,10 @@ export default async function TiradsPage({
   };
 
   return (
-    <main className="flex-1 px-4 py-10 md:px-6 md:py-16">
+    <main className="flex-1 px-4 py-5 md:px-6 md:py-6">
       <JsonLd data={medicalWebPageJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-6xl">
         <RadsPageHeader
           slug="tirads"
           lang={locale}
@@ -266,31 +266,34 @@ export default async function TiradsPage({
               : "TI-RADS Calculator & Thyroid US Report Generator"
           }
           subtitle={t.subtitle}
-        >
-          <p className="mt-3 text-sm">
-            <Link href={`/${lang}/rads/tirads/k-tirads`} className="font-medium text-primary hover:underline">
-              {t.compareLink} &rarr;
-            </Link>
-          </p>
-        </RadsPageHeader>
-        <ThyroidReportGenerator />
+        />
 
-        <CriteriaSection content={t.criteriaAcr} />
-        <CriteriaSection content={t.criteriaK} />
-        <CriteriaSection content={t.criteriaEu} />
+        <ThyroidReportGenerator lang={locale} />
 
-        <RadsPageInfo lang={lang} slug="tirads" faq={locale === "ko" ? buildFaqJsonLd(RADS_KO_FAQ.tirads, "ko") : faqJsonLd} />
+        <p className="mt-5 text-sm">
+          <Link href={`/${lang}/rads/tirads/k-tirads`} className="font-medium text-primary hover:underline">
+            {t.compareLink} &rarr;
+          </Link>
+        </p>
 
-        <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
-          <p>
-            <strong>{t.disclaimerLabel}:</strong> {t.disclaimer}
-          </p>
-          <p>
-            <strong>{locale === "ko" ? "참고문헌" : "References"}:</strong> ACR TI-RADS — Tessler et al., JACR
-            2017. K-TIRADS — Ha et al., Korean J Radiol 2021;22(12):2094-2123.
-            EU-TIRADS — Russ et al., Eur Thyroid J 2017.
-          </p>
-        </footer>
+        <div className="max-w-4xl">
+          <CriteriaSection content={t.criteriaAcr} />
+          <CriteriaSection content={t.criteriaK} />
+          <CriteriaSection content={t.criteriaEu} />
+
+          <RadsPageInfo lang={lang} slug="tirads" faq={locale === "ko" ? buildFaqJsonLd(RADS_KO_FAQ.tirads, "ko") : faqJsonLd} />
+
+          <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
+            <p>
+              <strong>{t.disclaimerLabel}:</strong> {t.disclaimer}
+            </p>
+            <p>
+              <strong>{locale === "ko" ? "참고문헌" : "References"}:</strong> ACR TI-RADS — Tessler et al., JACR
+              2017. K-TIRADS — Ha et al., Korean J Radiol 2021;22(12):2094-2123.
+              EU-TIRADS — Russ et al., Eur Thyroid J 2017.
+            </p>
+          </footer>
+        </div>
       </div>
     </main>
   );

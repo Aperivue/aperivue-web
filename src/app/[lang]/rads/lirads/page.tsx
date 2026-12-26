@@ -187,10 +187,10 @@ export default async function LiradsPage({
   };
 
   return (
-    <main className="flex-1 px-4 py-10 md:px-6 md:py-16">
+    <main className="flex-1 px-4 py-5 md:px-6 md:py-6">
       <JsonLd data={medicalWebPageJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-6xl">
         <RadsPageHeader
           slug="lirads"
           lang={locale}
@@ -200,18 +200,20 @@ export default async function LiradsPage({
 
         <LiverReportGenerator locale={locale} />
 
-        <CriteriaSection content={t.criteria} />
+        <div className="max-w-4xl">
+          <CriteriaSection content={t.criteria} />
 
-        <RadsPageInfo lang={lang} slug="lirads" faq={faqJsonLd} />
+          <RadsPageInfo lang={lang} slug="lirads" faq={faqJsonLd} />
 
-        <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
-          <p>
-            <strong>Disclaimer:</strong> {t.disclaimer}
-          </p>
-          <p>
-            <strong>Reference:</strong> {t.reference}
-          </p>
-        </footer>
+          <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
+            <p>
+              <strong>Disclaimer:</strong> {t.disclaimer}
+            </p>
+            <p>
+              <strong>Reference:</strong> {t.reference}
+            </p>
+          </footer>
+        </div>
       </div>
     </main>
   );

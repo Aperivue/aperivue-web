@@ -1,6 +1,7 @@
 import type { ReportState, ScoredNodule } from "./types";
 import { INDICATIONS, LN_FEATURES } from "./types";
 import { NODULE_LOCATIONS } from "@/lib/rads/tirads";
+import { parseSizes } from "@/lib/rads/measure";
 
 const SYSTEM_LABELS: Record<string, string> = {
   acr: "ACR TI-RADS",
@@ -152,7 +153,7 @@ function formatGland(state: ReportState): string {
 function formatNoduleLine(sn: ScoredNodule, num: number, system: string): string {
   const n = sn.nodule;
   const loc = locLabel(n.location);
-  const sizes = [n.sizeL, n.sizeW, n.sizeH].filter(Boolean);
+  const sizes = parseSizes(n.size);
   const sizeStr = sizes.length > 0 ? sizes.join(" x ") + " cm" : "";
   const where = [loc, sizeStr].filter(Boolean).join(", ");
   const header = `${num}. ${n.label}${where ? ` (${where})` : ""}:`;

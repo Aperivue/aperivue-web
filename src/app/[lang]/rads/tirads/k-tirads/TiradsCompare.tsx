@@ -19,7 +19,7 @@ import {
   type CompareNote,
   type CompareShape,
 } from "@/lib/rads/tiradsCompare";
-import { CheckGroup, Fieldset, RadioGroup } from "../ControlledCalculators";
+import { CheckGroup, Fieldset, RadioGroup } from "./OptionFields";
 
 type Option<T> = { value: T; label: string; desc?: string };
 

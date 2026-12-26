@@ -1,93 +1,124 @@
 "use client";
 
 import { ReportProvider, useReport } from "./report/ReportContext";
-import type { TiradsSystem } from "@/lib/rads/tirads";
+import { ACR_FEATURES, isAcrSpongiform, type TiradsSystem } from "@/lib/rads/tirads";
+import { toTiradsInputs } from "@/lib/rads/tiradsCompare";
+import { parseSizes } from "@/lib/rads/measure";
+import { firstItem } from "@/lib/rads/reportLine";
+import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
+import type { RadsResultView } from "@/components/rads/workspace/types";
+import { useRadsText } from "@/components/rads/useRadsText";
 import ClinicalInfoSection from "./sections/ClinicalInfoSection";
 import GlandAssessmentSection from "./sections/GlandAssessmentSection";
-import NoduleSidebar from "./sections/NoduleSidebar";
-import NoduleDetailPanel from "./sections/NoduleDetailPanel";
 import LymphNodeSection from "./sections/LymphNodeSection";
 import OtherFindingsSection from "./sections/OtherFindingsSection";
 import ImpressionSection from "./sections/ImpressionSection";
-import ReportPreview from "./sections/ReportPreview";
-import { generateReportText } from "./report/reportTextGenerator";
-import ResultBar from "@/components/rads/ResultBar";
-import { useRadsText } from "@/components/rads/useRadsText";
+import { EU_WHY, LOCATIONS, noduleRows } from "./sections/noduleRows";
+import { generateAutoImpression, generateReportText } from "./report/reportTextGenerator";
+import type { ReportNodule, ScoredNodule } from "./report/types";
 
-const SYSTEMS: { id: TiradsSystem; label: string; year: string }[] = [
-  { id: "acr", label: "ACR TI-RADS", year: "2017" },
-  { id: "ktirads", label: "K-TIRADS", year: "2021" },
-  { id: "eutirads", label: "EU-TIRADS", year: "2017" },
+const SYSTEMS = [
+  { value: "ktirads", label: "K-TIRADS", desc: "2021" },
+  { value: "acr", label: "ACR TI-RADS", desc: "2017" },
+  { value: "eutirads", label: "EU-TIRADS", desc: "2017" },
 ];
 
 function ReportContent() {
   const t = useRadsText();
-  const { state, dispatch, scoredNodules, activeScored } = useReport();
-  const result = activeScored.result;
+  const { state, dispatch, form, activeNodule, scoredNodules, activeScored } = useReport();
+  const id = activeNodule.id;
+  const update = (payload: Partial<ReportNodule>) => dispatch({ type: "UPDATE_NODULE", id, payload });
+
+  const max = activeScored.maxDiameter;
+  const sizeNote =
+    max === null ? undefined
+    : max > 10 ? t("Sizes are in cm. Please check the value.")
+    : parseSizes(activeNodule.size).length > 1 ? `${t("max diameter:")} ${max} cm`
+    : undefined;
 
   return (
-    <div className="space-y-4">
-      {/* System selector */}
-      <div className="flex rounded-lg border border-border bg-muted p-1">
-        {SYSTEMS.map((s) => (
-          <button
-            key={s.id}
-            onClick={() => dispatch({ type: "SET_SYSTEM", system: s.id })}
-            className={`flex-1 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-              state.system === s.id
-                ? "bg-surface text-foreground shadow-sm"
-                : "text-foreground/50 hover:text-foreground/80"
-            }`}
-          >
-            {s.label}
-            <span className="ml-1 text-[10px] text-foreground/60">{s.year}</span>
-          </button>
-        ))}
-      </div>
-
-      {/* Clinical Info */}
+    <RadsWorkspace
+      slug="tirads"
+      form={form}
+      modes={[{
+        label: "Guideline", options: SYSTEMS, value: state.system,
+        onChange: (system) => form.setSettings({ system: system as TiradsSystem }),
+      }]}
+      items={scoredNodules.map(({ nodule, maxDiameter, result }) => ({
+        id: nodule.id,
+        title: [LOCATIONS.find((l) => l.value === nodule.location)?.label, maxDiameter && `${maxDiameter} cm`]
+          .filter(Boolean).join(", ") || nodule.label,
+        category: result?.category,
+      }))}
+      activeId={id}
+      onSelect={(next) => dispatch({ type: "SET_ACTIVE_NODULE", id: next })}
+      addLabel="+ Add Nodule"
+      onAdd={() => dispatch({ type: "ADD_NODULE" })}
+      onDuplicate={() => dispatch({ type: "DUPLICATE_NODULE", id })}
+      onRemove={() => dispatch({ type: "REMOVE_NODULE", id })}
+      name={{ value: activeNodule.label, onChange: (label) => update({ label }) }}
+      rows={noduleRows(activeNodule, state.system, update, sizeNote)}
+      result={resultView(activeScored, t)}
+      aside={<OtherSystems scored={activeScored} system={state.system} />}
+      reports={{
+        line: firstItem(generateAutoImpression(state, [activeScored])),
+        impression: state.impressionOverride ?? generateAutoImpression(state, scoredNodules),
+        full: generateReportText(state, scoredNodules),
+      }}
+    >
       <ClinicalInfoSection />
-
-      {/* Gland Assessment */}
       <GlandAssessmentSection />
-
-      {/* Nodules — split panel */}
-      <section className="rounded-xl border border-border p-4">
-        <h3 className="mb-3 text-sm font-semibold">{t("Nodule Assessment")}</h3>
-        <div className="flex flex-col gap-4 md:flex-row">
-          <NoduleSidebar />
-          <div className="hidden w-px bg-border md:block" />
-          <NoduleDetailPanel />
-        </div>
-      </section>
-
-      {/* Lymph Nodes */}
       <LymphNodeSection />
-
-      {/* Other Findings */}
       <OtherFindingsSection />
-
-      {/* Impression */}
       <ImpressionSection />
-
-      {/* Report Preview */}
-      <ReportPreview />
-      <ResultBar
-        slug="tirads"
-        state={state}
-        itemLabel={state.nodules.length > 1 ? activeScored.nodule.label : undefined}
-        category={result?.category}
-        level={result ? t(result.level) : undefined}
-        advice={result ? [result.fna, result.followUp].filter(Boolean).map((text) => t(text)).join(". ") : undefined}
-        getReport={() => generateReportText(state, scoredNodules)}
-      />
-    </div>
+    </RadsWorkspace>
   );
 }
 
-export default function ThyroidReportGenerator() {
+function resultView({ nodule, result }: ScoredNodule, t: (s: string) => string): RadsResultView | null {
+  if (!result) return null;
+  const { category, level, risk, fna, followUp } = result;
+  const inputs = toTiradsInputs(nodule.findings);
+  let why: RadsResultView["why"];
+  if ("totalPoints" in result) {
+    const spongiform = isAcrSpongiform(inputs.acr);
+    why = [
+      ...ACR_FEATURES.flatMap((feature, i) =>
+        spongiform && i > 0 ? [] : inputs.acr[i].map((o) => ({
+          label: feature.options[o].label, value: `${feature.options[o].points}${t("pt")}`,
+        })),
+      ),
+      { label: "Total", value: `${result.totalPoints}${t("pt")}` },
+    ];
+  } else if ("pattern" in result) {
+    why = result.pattern;
+  } else if (inputs.eutirads) {
+    const { composition, highRisk } = inputs.eutirads;
+    const benign = composition === "cystic" || composition === "spongiform";
+    why = EU_WHY[highRisk && !benign ? "markedly_hypo" : composition];
+  }
+  return { category, level, risk, advice: [fna, followUp], why };
+}
+
+/** The category of the same nodule in the two systems that are not in use. */
+function OtherSystems({ scored, system }: { scored: ScoredNodule; system: TiradsSystem }) {
+  const others = SYSTEMS.filter((s) => s.value !== system).flatMap((s) => {
+    const result = scored.allResults[s.value as TiradsSystem];
+    return result ? [{ name: s.label, category: result.category.replace(/^.*TIRADS /, "") }] : [];
+  });
+  if (others.length === 0) return null;
   return (
-    <ReportProvider>
+    <p className="flex flex-wrap gap-x-4 text-sm text-foreground/80">
+      {others.map((o) => (
+        <span key={o.name}>{o.name} <strong className="font-semibold text-foreground">{o.category}</strong></span>
+      ))}
+    </p>
+  );
+}
+
+export default function ThyroidReportGenerator({ lang }: { lang: "en" | "ko" }) {
+  return (
+    <ReportProvider lang={lang}>
       <ReportContent />
     </ReportProvider>
   );
