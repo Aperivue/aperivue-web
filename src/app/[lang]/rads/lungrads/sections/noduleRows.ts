@@ -130,8 +130,8 @@ export const shownNodule = (nodule: LungReportNodule, blank: LungReportNodule) =
     prior: ["priorCategory"], solid: ["solidComponentMm"], priorSize: ["priorSizeMm"], priorSolid: ["priorSolidMm"],
   });
 
-/** Input that is complete but has no category. Undefined when a finding is still missing. */
-export function noCategoryReason(n: LungReportNodule): string | undefined {
+/** Sizes that contradict each other or the scan context. No report is given until they are corrected. */
+export function contradiction(n: LungReportNodule): string | undefined {
   const size = meanDiameterMm(n.sizeMm);
   const solid = meanDiameterMm(n.solidComponentMm);
   const conflict = sizeConflict({
@@ -139,8 +139,17 @@ export function noCategoryReason(n: LungReportNodule): string | undefined {
     solidComponentMm: solid, priorSolidMm: meanDiameterMm(n.priorSolidMm),
   });
   if (conflict) return conflict;
-  if (n.noduleType !== "part_solid" || size === null || solid === null) return undefined;
-  if (solid > size) return "The solid component cannot be larger than the whole nodule.";
+  return n.noduleType === "part_solid" && size !== null && solid !== null && solid > size
+    ? "The solid component cannot be larger than the whole nodule."
+    : undefined;
+}
+
+/** Input that is complete but has no category. Undefined when a finding is still missing. */
+export function noCategoryReason(n: LungReportNodule): string | undefined {
+  const reason = contradiction(n);
+  if (reason) return reason;
+  const solid = meanDiameterMm(n.solidComponentMm);
+  if (n.noduleType !== "part_solid" || meanDiameterMm(n.sizeMm) === null || solid === null) return undefined;
   if (n.scanType === "slow_growing" && solid < 4) {
     return "Lung-RADS v2026 gives no category for a slow-growing part-solid nodule with a solid component under 4 mm.";
   }

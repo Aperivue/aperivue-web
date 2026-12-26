@@ -25,6 +25,8 @@ export const RADS_KO_TEXT: Record<string, string> = {
     "크기는 세 개까지 입력할 수 있습니다.",
   "Type one whole number.":
     "정수 하나만 입력해 주세요.",
+  "Sizes in mm must be 1 or larger. Check that the size was not typed in cm.":
+    "mm 단위로 1 이상을 입력해 주세요. cm로 입력한 값인지 확인해 주세요.",
   "Correct this first:":
     "먼저 고칠 항목:",
   "The findings changed after you edited the impression.":

@@ -523,12 +523,13 @@ export function describeKtiradsFeatures(
 export function describeEutiradsFeatures(
   composition: EutiradsComposition | null,
   hasHighRisk: boolean,
+  someHypoechoicTissue = false,
 ): string {
   const compMap: Record<string, string> = {
     cystic: "Purely cystic",
     spongiform: "Spongiform",
     solid_iso_hyper: "Isoechoic/hyperechoic",
-    mildly_hypo: "Hypoechoic",
+    mildly_hypo: someHypoechoicTissue ? "Isoechoic/hyperechoic with some hypoechoic tissue" : "Hypoechoic",
     markedly_hypo: "Markedly hypoechoic",
   };
   const parts: string[] = [];

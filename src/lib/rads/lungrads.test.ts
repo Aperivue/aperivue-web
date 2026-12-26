@@ -155,8 +155,12 @@ describe("growth under 2 mm past a size threshold (Note 3)", () => {
     ["4A", 9, 7, 9, 8, "4B"],
     ["3", 9, null, 9, 6, "2"], // prior solid component unknown
     ["3", 9, 4, 10, 5, "2"],
+    ["3", null, 5, 9, 6, "4A"], // the solid component alone passes the threshold
+    ["4A", null, 7, 9, 8, "4B"],
+    ["2", null, 3, 6, 3, "2"], // prior total unknown
+    ["3", null, null, 9, 6, "2"],
     ["4B", 5, 4, 6, 4, "4A"], // by size alone it would be 3
-  ] as [PriorCategory, number, number | null, number, number, string][])(
+  ] as [PriorCategory, number | null, number | null, number, number, string][])(
     "part-solid, previous %s, %s/%s to %s/%s mm: %s",
     (priorCategory, priorSizeMm, priorSolidMm, sizeMm, solidComponentMm, expected) => {
       expect(cat({ noduleType: "part_solid", scanType: "stable", priorCategory, priorSizeMm, priorSolidMm, sizeMm, solidComponentMm })).toBe(expected);
@@ -169,6 +173,10 @@ describe("growth under 2 mm past a size threshold (Note 3)", () => {
 
   it("follows Note 8, not this rule, for slow-growing nodules", () => {
     expect(cat({ scanType: "slow_growing", priorSizeMm: 5, sizeMm: 6 })).toBe("2");
+  });
+
+  it("claims no small growth when the sizes show 2 mm or more", () => {
+    expect(describeLungRadsFeatures(base({ scanType: "stable", priorCategory: "3", priorSizeMm: 7, sizeMm: 10 }))).not.toContain("less than 2 mm");
   });
 
   it("does not call the nodule stable", () => {

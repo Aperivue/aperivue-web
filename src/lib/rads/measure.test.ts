@@ -15,7 +15,7 @@ describe("size fields", () => {
     const refused: [string, "mm" | "cm"][] = [
       ["1.5 cm", "mm"], ["15 mm", "cm"], ["8 mm x 0.6 cm", "mm"], ["1,200", "mm"], ["1,6 x 1,2", "cm"], ["8,6", "mm"],
       ["-15", "mm"], ["+15", "mm"], ["<6", "mm"], ["≥ 8", "mm"], ["~7", "mm"], ["6-8", "mm"], ["6/8", "mm"], ["8?", "mm"],
-      ["1.6.2", "cm"], ["1e3", "mm"], ["cm", "cm"], ["about 8", "mm"], ["0", "mm"], ["0.0", "cm"], ["8 0", "mm"], ["1 2 3 4", "mm"],
+      ["1.6.2", "cm"], ["1e3", "mm"], ["cm", "cm"], ["about 8", "mm"], ["0", "mm"], ["0.9", "mm"], ["12 0.4", "mm"], ["0.0", "cm"], ["8 0", "mm"], ["1 2 3 4", "mm"],
     ];
     for (const [text, unit] of refused) {
       expect(readSizes(text, unit).sizes, text).toEqual([]);

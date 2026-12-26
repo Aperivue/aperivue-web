@@ -276,21 +276,29 @@ export function crossedThreshold(input: LungRadsInput): SizeCategory | null {
   if (scanType !== "stable" || priorCategory === "benign") return null;
   const size = toWholeMm(input.sizeMm);
   const priorSize = toWholeMm(input.priorSizeMm);
-  if (size === null || priorSize === null) return null;
+  if (size === null) return null;
+  // Growth of 2 mm or more contradicts "stable" (sizeConflict), so nothing is concluded from it.
+  if (priorSize !== null && size - priorSize >= GROWTH_MM) return null;
 
   let now: SizeCategory | null;
   let before: SizeCategory | null;
   if (noduleType === "solid") {
+    if (priorSize === null) return null;
     now = scoreSolid(size, "baseline", "");
     before = scoreSolid(priorSize, "baseline", "");
   } else if (noduleType === "part_solid") {
     const solid = toWholeMm(input.solidComponentMm);
     const priorSolid = toWholeMm(input.priorSolidMm);
-    if (solid === null) return null;
+    if (solid === null || (priorSolid !== null && solid - priorSolid >= GROWTH_MM)) return null;
     now = scorePartSolid(size, solid, "baseline", "");
-    // Under 6 mm in total the prior solid component does not change the category.
-    if (priorSolid === null && priorSize >= 6) return null;
-    before = scorePartSolid(priorSize, priorSolid ?? 0, "baseline", "");
+    if (priorSolid === null) {
+      // Under 6 mm in total the prior solid component does not change the category.
+      if (priorSize === null || priorSize >= 6) return null;
+      before = "2";
+    } else {
+      // Without the prior total, the highest category that the prior solid component allows.
+      before = scorePartSolid(priorSize ?? Math.max(6, priorSolid), priorSolid, "baseline", "");
+    }
   } else return null;
   return now && before && RANK.indexOf(now) > RANK.indexOf(before) ? now : null;
 }

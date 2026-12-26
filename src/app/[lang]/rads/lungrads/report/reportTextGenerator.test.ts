@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { NO_SUSPICIOUS_FEATURES, scoreLungRads } from "@/lib/rads/lungrads";
 import { generateAutoImpression, generateLungReportText } from "./reportTextGenerator";
 import { scoreNodule } from "./ReportContext";
-import { shownNodule } from "../sections/noduleRows";
+import { contradiction, shownNodule } from "../sections/noduleRows";
 import type { LungReportNodule, LungReportState, ScoredLungNodule } from "./types";
 
 function nodule(sizeMm: number | null): ScoredLungNodule {
@@ -97,6 +97,14 @@ describe("Lung-RADS report text", () => {
     expect(scoreNodule(ps, state()).result).toBeNull();
     expect(scoreNodule({ ...ps, priorSolidMm: "3" }, state()).result?.category).toBe("2");
     expect(scoreNodule({ ...n, scanType: "growing", priorSizeMm: "8" }, state()).result).toBeNull();
+  });
+
+  it("names sizes that contradict each other, which hold back the report", () => {
+    const n: LungReportNodule = { ...nodule(10).nodule, scanType: "stable", priorCategory: "3", priorSizeMm: "7" };
+    expect(contradiction(n)).toContain("not stable");
+    expect(contradiction({ ...n, priorSizeMm: "9" })).toBeUndefined();
+    expect(contradiction({ ...n, scanType: "baseline", noduleType: "part_solid", solidComponentMm: "12" })).toContain("cannot be larger");
+    expect(contradiction({ ...n, scanType: "slow_growing", noduleType: "part_solid", solidComponentMm: "3", priorSizeMm: "9" })).toBeUndefined();
   });
 
   it("drops the prior answers of a nodule that is no longer followed", () => {

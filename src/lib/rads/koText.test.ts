@@ -169,7 +169,7 @@ for (const r of rationales) {
 add("One line", "Impression", "Full report", "Copied", "Copy failed", "Still needed:", "pt", "+ Add", "Why this category");
 add("The report text appears here.", "The findings changed after you edited the impression.", "Sizes are in mm. Please check the value.");
 for (const unit of ["mm", "cm"] as const) for (const max of [1, 2, 3])
-  for (const text of ["1,2", "5 mm", "5 cm", "<5", "0", "1 2 3 4"]) add(readSizes(text, unit, max).error);
+  for (const text of ["0.9", "1,2", "5 mm", "5 cm", "<5", "0", "1 2 3 4"]) add(readSizes(text, unit, max).error);
 for (const scanType of ["stable", "slow_growing", "growing"] as const) for (const now of [4, 8]) for (const before of [4, 5, 8]) for (const priorSolidMm of [null, 3, 9])
   add(sizeConflict({ noduleType: priorSolidMm ? "part_solid" : "solid", scanType, sizeMm: now, priorSizeMm: before, solidComponentMm: 3, priorSolidMm }));
 add("Grew less than 2 mm, past a size threshold (Note 3)");

@@ -171,7 +171,7 @@ function describe({ findings }: ReportNodule, system: TiradsSystem): string {
   }
   if (system === "eutirads") {
     if (!eu) return "";
-    const text = describeEutiradsFeatures(eu.composition, eu.highRisk);
+    const text = describeEutiradsFeatures(eu.composition, eu.highRisk, ["isoechoic", "hyperechoic"].includes(findings.echogenicity ?? ""));
     const composition = EU_COMPOSITION[findings.composition ?? ""];
     return composition ? `${composition}, ${text[0].toLowerCase()}${text.slice(1)}` : text;
   }

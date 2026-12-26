@@ -5,7 +5,7 @@ import ClinicalInfoSection from "./sections/ClinicalInfoSection";
 import MediastinumSection from "./sections/MediastinumSection";
 import OtherFindingsSection from "./sections/OtherFindingsSection";
 import ImpressionSection from "./sections/ImpressionSection";
-import { noCategoryReason, noduleRows } from "./sections/noduleRows";
+import { contradiction, noCategoryReason, noduleRows } from "./sections/noduleRows";
 import { generateAutoImpression, generateLungReportText } from "./report/reportTextGenerator";
 import type { LungReportNodule, ScoredLungNodule } from "./report/types";
 import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
@@ -59,7 +59,7 @@ function ReportContent() {
           .filter(Boolean).join(", ") || nodule.label,
         category: result?.displayCategory,
         error: [nodule.sizeMm, nodule.solidComponentMm, nodule.priorSizeMm, nodule.priorSolidMm]
-          .map((field) => checkSize(field).error).find(Boolean),
+          .map((field) => checkSize(field).error).find(Boolean) ?? contradiction(nodule),
       }))}
       activeId={id}
       onSelect={(next) => dispatch({ type: "SET_ACTIVE_NODULE", id: next })}

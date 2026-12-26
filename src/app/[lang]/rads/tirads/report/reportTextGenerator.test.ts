@@ -68,6 +68,8 @@ describe("TI-RADS report text", () => {
     expect(round).not.toContain("Wider-than-tall");
     const eu = report({ ...SOLID_HYPO, composition: "predominantly_cystic", echogenicity: "marked_hypo" }, "eutirads");
     expect(generateReportText(...eu)).toContain("Predominantly cystic, markedly hypoechoic");
+    const mixed = report({ ...SOLID_HYPO, echogenicity: "isoechoic", someHypoechoicTissue: true }, "eutirads");
+    expect(generateReportText(...mixed)).toContain("Solid, isoechoic/hyperechoic with some hypoechoic tissue");
   });
 
   it("drops findings that are no longer on the screen", () => {

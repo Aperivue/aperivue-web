@@ -46,7 +46,7 @@ const createBlank = (): PiradsReportState => ({
 
 const SETTINGS: RadsSettings<PiradsReportState> = { protocol: ["mp", "bp"] as const };
 
-function reducer(state: PiradsReportState, action: PiradsReportAction): PiradsReportState {
+export function reducer(state: PiradsReportState, action: PiradsReportAction): PiradsReportState {
   switch (action.type) {
     case "SET_CLINICAL_INFO":
       return { ...state, clinicalInfo: { ...state.clinicalInfo, ...action.payload } };
@@ -80,6 +80,8 @@ function reducer(state: PiradsReportState, action: PiradsReportAction): PiradsRe
         lesions: state.lesions.map((l) => {
           if (l.id !== action.id) return l;
           const next = { ...l, ...action.payload };
+          // A T2W score has another definition in the transition zone, so it is asked again.
+          if ((l.zone === "tz") !== (next.zone === "tz")) next.t2w = "";
           return needsDce(next) ? next : { ...next, dce: "" as const };
         }),
       };

@@ -23,7 +23,7 @@ const MODALITIES = [
 ];
 
 // 0 cm is a valid distance, unlike a size of 0.
-const distanceError = (text: string) => (Number(text) === 0 ? undefined : readSizes(text, "cm", 1).error);
+const distanceError = (text: string) => (/^\s*0+(\.0*)?(\s*cm)?\s*$/i.test(text) ? undefined : readSizes(text, "cm", 1).error);
 
 function ReportContent() {
   const t = useRadsText();
