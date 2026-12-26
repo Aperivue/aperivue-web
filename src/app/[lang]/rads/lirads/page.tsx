@@ -5,6 +5,7 @@ import LiverReportGenerator from "./LiverReportGenerator";
 import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo";
 import { RADS_BY_SLUG, radsBreadcrumbItems, LAST_REVIEWED, DATE_MODIFIED } from "@/lib/rads/registry";
 import { JsonLd } from "@/components/JsonLd";
+import RadsPageHeader from "@/components/rads/RadsPageHeader";
 import CriteriaSection from "@/components/rads/CriteriaSection";
 import RadsPageInfo from "@/components/rads/RadsPageInfo";
 import { RADS_KO_META } from "@/lib/rads/pageCopy";
@@ -93,8 +94,8 @@ const PAGE_TEXT = {
   },
   ko: {
     badge: "Aperivue RADS",
-    title: "LI-RADS 계산기 · 간 영상 판독문 생성기",
-    subtitle: "LI-RADS CT/MRI v2018 기반 구조화 리포트 · 다중 병변 · PACS 바로 복사",
+    title: "LI-RADS Calculator",
+    subtitle: "LI-RADS CT/MRI v2018 기준 · 여러 observation · PACS에 붙여 넣을 영문 판독문",
     disclaimer:
       "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 임상적 진단이나 치료 결정에 사용될 수 없으며, 전문적인 의학적 판단을 대체하지 않습니다. LI-RADS는 간세포암 고위험군 환자에게만 적용됩니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
     reference:
@@ -190,11 +191,12 @@ export default async function LiradsPage({
       <JsonLd data={medicalWebPageJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
       <div className="mx-auto max-w-4xl">
-        <div className="mb-8 text-center">
-          <p className="text-xs font-medium uppercase tracking-widest text-accent-text">{t.badge}</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">{t.title}</h1>
-          <p className="mt-3 text-sm text-foreground/60">{t.subtitle}</p>
-        </div>
+        <RadsPageHeader
+          slug="lirads"
+          lang={locale}
+          title={t.title}
+          subtitle={t.subtitle}
+        />
 
         <LiverReportGenerator locale={locale} />
 
@@ -202,7 +204,7 @@ export default async function LiradsPage({
 
         <RadsPageInfo lang={lang} slug="lirads" faq={faqJsonLd} />
 
-        <footer className="mt-10 space-y-2 rounded-xl border border-border bg-muted p-4 text-xs text-foreground/50 leading-relaxed">
+        <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
           <p>
             <strong>Disclaimer:</strong> {t.disclaimer}
           </p>

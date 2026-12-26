@@ -7,6 +7,7 @@ import { hasLocale } from "../../../dictionaries";
 import { SITE_AUTHOR, buildAlternates, buildBreadcrumb, ogUrl } from "@/lib/seo";
 import { DATE_MODIFIED, LAST_REVIEWED, RADS_BY_SLUG, radsBreadcrumbItems } from "@/lib/rads/registry";
 import { buildFaqJsonLd } from "@/lib/rads/pageCopy";
+import RadsPageHeader from "@/components/rads/RadsPageHeader";
 import TiradsCompare from "./TiradsCompare";
 
 const PATH = "/rads/tirads/k-tirads";
@@ -57,7 +58,7 @@ const PAGE_TEXT = {
     description:
       "갑상선 결절 소견을 한 번만 입력하면 2021 K-TIRADS, ACR TI-RADS, EU-TIRADS 카테고리와 크기별 FNA 기준을 나란히 보여 줍니다. 무료이며 로그인이 필요 없습니다.",
     keywords: ["K-TIRADS", "K-TIRADS 계산기", "2021 K-TIRADS", "K-TIRADS FNA 기준", "ACR TI-RADS 비교", "EU-TIRADS", "갑상선 결절"],
-    heading: "K-TIRADS 계산기 · ACR·EU 한눈에 비교",
+    heading: "K-TIRADS, ACR and EU-TIRADS Calculator",
     intro: "소견을 한 번만 입력하면 같은 결절을 세 체계로 함께 채점합니다.",
     full: "결절이 여러 개이거나 림프절과 전체 판독문이 필요하면 TI-RADS 판독문 생성기를 쓰세요",
     tableHeading: "K-TIRADS, ACR TI-RADS, EU-TIRADS 비교",
@@ -129,11 +130,7 @@ export default async function KTiradsPage({ params }: Props) {
       <JsonLd data={buildBreadcrumb(lang, [...radsBreadcrumbItems(lang, "tirads"), { name: "K-TIRADS", path: PATH }])} />
 
       <div className="mx-auto max-w-4xl">
-        <div className="mb-8 text-center">
-          <p className="text-xs font-medium uppercase tracking-widest text-accent-text">Aperivue RADS</p>
-          <h1 className="mt-2 break-keep text-3xl font-bold tracking-tight md:text-4xl">{t.heading}</h1>
-          <p className="mt-3 text-sm text-foreground/70">{t.intro}</p>
-        </div>
+        <RadsPageHeader slug="tirads" lang={locale} title={t.heading} subtitle={t.intro} />
 
         <TiradsCompare lang={locale} />
 
@@ -143,7 +140,7 @@ export default async function KTiradsPage({ params }: Props) {
           </Link>
         </p>
 
-        <section className="mt-10 rounded-xl border border-border p-5">
+        <section className="mt-12 border-t-2 border-foreground/80 pt-5">
           <h2 className="text-lg font-semibold tracking-tight">{t.tableHeading}</h2>
           <p className="mt-1 text-xs text-foreground/70">{t.tableCaption}</p>
           <div className="mt-4 overflow-x-auto">
@@ -182,7 +179,7 @@ export default async function KTiradsPage({ params }: Props) {
           faq={buildFaqJsonLd(t.faq, locale)}
         />
 
-        <footer className="mt-10 space-y-2 rounded-xl border border-border bg-muted p-4 text-xs leading-relaxed text-foreground/70">
+        <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
           <p>
             <strong>{t.disclaimerLabel}:</strong> {t.disclaimer}
           </p>

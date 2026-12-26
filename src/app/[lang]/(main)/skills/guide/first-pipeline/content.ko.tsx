@@ -4,7 +4,7 @@ import StepCard from "@/components/guide/StepCard";
 export default function FirstPipelineContentKo({ lang }: { lang: string }) {
   return (
     <div>
-      <h1 className="text-2xl font-bold">Step 2. 첫 파이프라인 실행</h1>
+      <h1 className="text-3xl font-semibold">Step 2. 첫 파이프라인 실행</h1>
       <p className="mt-2 text-foreground/60">
         sklearn의 유방암 공개 데이터셋으로 end-to-end 파이프라인을 실행합니다.
         <br />
@@ -12,30 +12,30 @@ export default function FirstPipelineContentKo({ lang }: { lang: string }) {
       </p>
 
       {/* What you'll get */}
-      <section className="mt-8 rounded-2xl border border-primary/20 bg-primary/5 p-6">
+      <section className="mt-8 rounded-2xl border border-border bg-muted p-6">
         <h2 className="font-semibold text-primary">이 데모에서 나오는 결과물</h2>
         <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
           <div className="rounded-lg border border-border bg-surface p-3">
             <p className="font-medium">논문 초고</p>
-            <p className="mt-1 text-foreground/50">
+            <p className="mt-1 text-foreground/70">
               IMRAD 구조, ~2,200 단어, DOCX/PDF
             </p>
           </div>
           <div className="rounded-lg border border-border bg-surface p-3">
             <p className="font-medium">Figure 4개</p>
-            <p className="mt-1 text-foreground/50">
+            <p className="mt-1 text-foreground/70">
               ROC 곡선, Confusion Matrix, 300 DPI
             </p>
           </div>
           <div className="rounded-lg border border-border bg-surface p-3">
             <p className="font-medium">STARD 감사 보고서</p>
-            <p className="mt-1 text-foreground/50">
+            <p className="mt-1 text-foreground/70">
               30개 항목 점검, 수정 제안 포함
             </p>
           </div>
           <div className="rounded-lg border border-border bg-surface p-3">
             <p className="font-medium">발표 슬라이드</p>
-            <p className="mt-1 text-foreground/50">
+            <p className="mt-1 text-foreground/70">
               12장 PPTX, 발표자 노트 포함
             </p>
           </div>
@@ -167,13 +167,13 @@ export default function FirstPipelineContentKo({ lang }: { lang: string }) {
       <div className="mt-10 flex items-center justify-between">
         <Link
           href={`/${lang}/skills/guide/install`}
-          className="text-sm text-foreground/50 hover:text-primary"
+          className="text-sm text-foreground/70 hover:text-primary"
         >
           &larr; 이전: 설치
         </Link>
         <Link
           href={`/${lang}/skills/guide/skills`}
-          className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+          className="inline-flex items-center gap-2 rounded-md bg-primary px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
         >
           다음: 상황별 스킬 안내 &rarr;
         </Link>

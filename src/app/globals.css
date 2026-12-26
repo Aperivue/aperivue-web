@@ -2,18 +2,20 @@
 @plugin "@tailwindcss/typography";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --primary: #1e40af;
-  --primary-dark: #1e3a8a;
-  --accent: #0891b2;
-  /* cyan-700. The accent carries decoration; anything that carries WORDS uses
-   * this. cyan-600 on the page is 3.52:1, cyan-700 is 5.12:1. It is also where
-   * a gradient must stop when white text sits on it (5.36:1 vs 3.68:1). */
-  --accent-text: #0e7490;
-  --muted: #f1f5f9;
-  --border: #cbd5e1;
+  --background: #ffffff;
+  --foreground: #0f171c;
+  --primary: #0f4c6b;
+  --primary-dark: #0a374f;
+  /* One brand colour. The accent names stay because many components use them, but they
+   * hold the primary, so a gradient between the two renders flat. */
+  --accent: var(--primary);
+  --accent-text: var(--primary);
+  --muted: #f3f5f6;
+  --border: #c8cfd3;
   --surface: #ffffff;
+  /* The logo keeps its own pair. */
+  --logo-start: #1e40af;
+  --logo-end: #0891b2;
 }
 
 @theme inline {
@@ -26,21 +28,27 @@
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-surface: var(--surface);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-plex-sans-kr), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  /* Corners are nearly square on every component, whatever step it names. */
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 3px;
+  --radius-2xl: 3px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0f172a;
-    --foreground: #e2e8f0;
-    --primary: #3b82f6;
-    --primary-dark: #2563eb;
-    --accent: #22d3ee;
-    --accent-text: #22d3ee;   /* 9.88:1 on the dark page — no darker step needed */
-    --muted: #1e293b;
-    --border: #334155;
-    --surface: #1e293b;
+    --background: #12181c;
+    --foreground: #e3e8ea;
+    --primary: #3f8ab2;
+    --primary-dark: #2c6c8d;
+    --muted: #151c20;
+    --border: #36424a;
+    --surface: #151c20;
+    --logo-start: #3b82f6;
+    --logo-end: #22d3ee;
   }
 }
 

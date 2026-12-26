@@ -30,7 +30,7 @@ export default function GuideNav() {
             className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
               isActive
                 ? "bg-primary/10 text-primary"
-                : "text-foreground/50 hover:bg-muted hover:text-foreground/70"
+                : "text-foreground/70 hover:bg-muted hover:text-foreground/70"
             }`}
           >
             <span className="md:hidden">{shortLabel}</span>

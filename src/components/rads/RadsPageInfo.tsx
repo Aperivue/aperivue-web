@@ -54,7 +54,7 @@ export default function RadsPageInfo({
   };
 
   return (
-    <section className="mt-10 rounded-xl border border-border p-5">
+    <section className="mt-12 border-t-2 border-foreground/80 pt-5">
       <JsonLd data={faq} />
       <JsonLd data={webAppJsonLd} />
       <h2 className="text-lg font-semibold tracking-tight">{t.faq}</h2>

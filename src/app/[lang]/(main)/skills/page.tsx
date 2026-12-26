@@ -129,105 +129,80 @@ export default async function SkillsPage({
       <JsonLd data={softwareJsonLd} />
       <JsonLd data={faqJsonLd} />
       {/* Hero */}
-      <section className="text-center">
-        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
+      <section>
+        <h1 className="max-w-3xl break-keep text-3xl font-semibold leading-snug tracking-tight md:text-4xl">
           {t.title}
         </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-foreground/60">
+        <p className="mt-4 max-w-3xl break-keep leading-relaxed text-foreground/80">
           {t.description.replace("{count}", String(SKILL_COUNT))}
         </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-primary to-primary-dark px-7 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-          >
-            <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-            </svg>
-            {t.viewGithub}
-          </a>
-          <a
-            href="#installation"
-            className="rounded-full border border-border px-7 py-3 text-sm font-semibold transition-colors hover:bg-muted"
-          >
+        <div className="mt-8 flex flex-wrap gap-3">
+          <a href="#installation" className="rounded-md bg-primary px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-dark">
             {t.installNow}
           </a>
-          <a
-            href={`/${lang}/skills/guide`}
-            className="rounded-full border border-primary px-7 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
-          >
+          <a href={`/${lang}/skills/guide`} className="rounded-md border border-foreground/40 px-6 py-3 text-sm font-semibold transition-colors hover:bg-muted">
             {t.koGuide}
+          </a>
+          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="rounded-md border border-foreground/40 px-6 py-3 text-sm font-semibold transition-colors hover:bg-muted">
+            {t.viewGithub}
           </a>
         </div>
       </section>
 
       {/* What a check catches: real script output on synthetic input */}
-      <section id="example" className="mx-auto mt-16 max-w-4xl">
-        <h2 className="text-xl font-bold">{t.catchTitle}</h2>
+      <section id="example" className="mt-16">
+        <h2 className="text-xl font-semibold">{t.catchTitle}</h2>
         <p className="mt-2 text-sm leading-relaxed text-foreground/70">{t.catchDesc}</p>
-        <dl className="mt-6 divide-y divide-border rounded-2xl border border-border bg-surface">
+        <dl className="mt-6 divide-y divide-border border-b border-t-2 border-b-border border-t-foreground/80">
           {(t.catchItems as { input: string; output: string }[]).map(({ input, output }) => (
-            <div key={input} className="grid gap-2 p-5 md:grid-cols-2 md:gap-6">
+            <div key={input} className="grid gap-2 py-4 md:grid-cols-2 md:gap-10">
               <dt className="text-sm leading-relaxed text-foreground/80">{input}</dt>
-              <dd className="text-sm font-medium leading-relaxed text-accent-text">{output}</dd>
+              <dd className="font-mono text-[13px] leading-relaxed text-primary">{output}</dd>
             </div>
           ))}
         </dl>
-        <p className="mt-4 text-sm leading-relaxed text-foreground/60">{t.catchNote}</p>
+        <p className="mt-4 max-w-3xl break-keep text-sm leading-relaxed text-foreground/70">{t.catchNote}</p>
       </section>
 
       {/* Intro video */}
       <section className="mt-16">
-        <h2 className="text-center text-lg font-semibold text-foreground/80">
-          {t.introVideoTitle}
-        </h2>
-        <p className="mx-auto mt-2 max-w-2xl text-center text-sm text-foreground/50">
-          {t.introVideoSubtitle}
-        </p>
+        <h2 className="text-xl font-semibold">{t.introVideoTitle}</h2>
+        <p className="mt-2 max-w-2xl text-sm text-foreground/70">{t.introVideoSubtitle}</p>
         <IntroVideo location="skills" />
       </section>
 
-      {/* Pipeline */}
-      <section className="mt-20">
-        <h2 className="text-center text-lg font-semibold text-foreground/80">
-          {t.pipeline}
-        </h2>
-        <div className="mx-auto mt-6 flex max-w-3xl flex-wrap items-center justify-center gap-2">
+      {/* Pipeline: the steps run in this order, so they are numbered */}
+      <section className="mt-16">
+        <h2 className="text-xl font-semibold">{t.pipeline}</h2>
+        <ol className="mt-6 grid border-l border-t border-border sm:grid-cols-2 lg:grid-cols-4">
           {pipelineSteps.map((step, i) => (
-            <div key={step.skill} className="flex items-center gap-2">
-              <div className="rounded-lg border border-border bg-surface px-4 py-2 text-center text-xs font-medium leading-tight whitespace-pre-line">
-                {step.label}
-                <span className="mt-1 block text-[10px] text-accent-text">
-                  {step.skill}
-                </span>
-              </div>
-              {i < pipelineSteps.length - 1 && (
-                <span className="hidden text-foreground/30 sm:inline">&rarr;</span>
-              )}
-            </div>
+            <li key={step.skill} className="flex gap-4 border-b border-r border-border p-4">
+              <span className="font-mono text-sm text-foreground/70">{i + 1}</span>
+              <span>
+                <span className="block font-medium leading-snug">{step.label.replace("\n", " ")}</span>
+                <span className="mt-1 block font-mono text-xs text-accent-text">{step.skill}</span>
+              </span>
+            </li>
           ))}
-        </div>
-        <p className="mt-3 text-center text-xs text-foreground/60">
+        </ol>
+        <p className="mt-3 text-sm text-foreground/70">
           {t.pipelineMore.replace("{more}", String(SKILL_COUNT - pipelineSteps.length))}
         </p>
       </section>
 
       {/* MedSci-Audit — the deterministic verification layer (the differentiator) */}
-      <section className="mt-12 rounded-2xl border border-foreground/15 bg-foreground/[0.03] p-8">
-        <h2 className="text-lg font-bold">{t.auditTitle}</h2>
+      <section className="mt-16 border-t border-border pt-10">
+        <h2 className="text-lg font-semibold">{t.auditTitle}</h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-foreground/70">
           {fillCounts(t.auditDesc)}
         </p>
-        <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+        <ul className="mt-6 grid gap-x-10 gap-y-4 sm:grid-cols-2">
           {(t.auditExamples as string[]).map((line) => (
             <li
               key={line}
-              className="flex gap-2 text-sm leading-relaxed text-foreground/75"
+              className="border-t border-border pt-3 text-sm leading-relaxed text-foreground/80"
             >
-              <span aria-hidden className="mt-[0.35rem] h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-              <span>{fillCounts(line)}</span>
+              {fillCounts(line)}
             </li>
           ))}
         </ul>
@@ -238,37 +213,24 @@ export default async function SkillsPage({
           href="https://github.com/Aperivue/medsci-skills/blob/main/MEDSCI_AUDIT.md"
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-5 inline-flex items-center gap-2 rounded-full border border-foreground/25 px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-foreground hover:text-background"
+          className="mt-5 inline-block text-sm font-medium text-primary hover:underline"
         >
           {t.auditLink} &rarr;
         </a>
       </section>
 
       {/* End-to-End Demo */}
-      <section className="mt-12 rounded-2xl border border-primary/20 bg-primary/5 p-8">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 className="text-lg font-bold">
-              {t.demoTitle}
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-foreground/70">
-              {t.demoDesc}
-            </p>
-          </div>
-          <a
-            href={DEMO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-primary px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
-          >
-            {t.viewDemo} &rarr;
-          </a>
-        </div>
+      <section className="mt-16 border-t border-border pt-10">
+        <h2 className="text-xl font-semibold">{t.demoTitle}</h2>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-foreground/80">{t.demoDesc}</p>
+        <a href={DEMO_URL} target="_blank" rel="noopener noreferrer" className="mt-5 inline-block text-sm font-medium text-primary hover:underline">
+          {t.viewDemo} &rarr;
+        </a>
       </section>
 
       {/* Skills Grid (searchable + filterable) */}
       <section className="mt-16">
-        <h2 className="text-xl font-bold">{t.allSkills}</h2>
+        <h2 className="text-xl font-semibold">{t.allSkills}</h2>
         <SkillsExplorer
           lang={lang}
           skills={skills}
@@ -282,27 +244,27 @@ export default async function SkillsPage({
       </section>
 
       {/* Impact / adoption (open-source evidence) */}
-      <section className="mt-16 rounded-2xl border border-border bg-surface p-8 text-center">
-        <h2 className="text-lg font-bold">{t.impactTitle}</h2>
-        <p className="mx-auto mt-2 max-w-2xl text-sm text-foreground/60">
+      <section className="mt-16 border-t border-border pt-10">
+        <h2 className="text-lg font-semibold">{t.impactTitle}</h2>
+        <p className="mt-2 max-w-2xl text-sm text-foreground/70">
           {t.impactSubtitle}
         </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-5 flex flex-wrap items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="https://img.shields.io/github/stars/Aperivue/medsci-skills?style=flat&logo=github&label=Stars&color=2563eb"
+            src="https://img.shields.io/github/stars/Aperivue/medsci-skills?style=flat&logo=github&label=Stars&color=0f4c6b"
             alt="GitHub stars"
             height={24}
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="https://img.shields.io/github/forks/Aperivue/medsci-skills?style=flat&logo=github&label=Forks&color=2563eb"
+            src="https://img.shields.io/github/forks/Aperivue/medsci-skills?style=flat&logo=github&label=Forks&color=0f4c6b"
             alt="GitHub forks"
             height={24}
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="https://img.shields.io/github/v/release/Aperivue/medsci-skills?style=flat&label=Release&color=16a34a"
+            src="https://img.shields.io/github/v/release/Aperivue/medsci-skills?style=flat&label=Release&color=0f4c6b"
             alt="Latest release"
             height={24}
           />
@@ -313,13 +275,13 @@ export default async function SkillsPage({
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20155321-1f7a8c?style=flat"
+              src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20155321-0f4c6b?style=flat"
               alt="Zenodo DOI"
               height={24}
             />
           </a>
         </div>
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-4 text-sm">
+        <div className="mt-5 text-sm">
           <a
             href={`${GITHUB_URL}/blob/main/IMPACT.md`}
             target="_blank"
@@ -332,12 +294,12 @@ export default async function SkillsPage({
       </section>
 
       {/* Key Features */}
-      <section className="mt-16 rounded-2xl border border-border bg-muted p-8">
-        <h2 className="text-lg font-bold">{t.whyTitle}</h2>
+      <section className="mt-16 border-t border-border pt-10">
+        <h2 className="text-lg font-semibold">{t.whyTitle}</h2>
         <div className="mt-6 grid gap-6 md:grid-cols-3">
           {(t.whyItems as { title: string; body: string }[]).map(({ title, body }) => (
             <div key={title}>
-              <h3 className="font-semibold text-primary">{fillCounts(title)}</h3>
+              <h3 className="font-semibold">{fillCounts(title)}</h3>
               <p className="mt-2 text-sm text-foreground/60">{body}</p>
             </div>
           ))}
@@ -346,22 +308,15 @@ export default async function SkillsPage({
 
       {/* Installation */}
       <section id="installation" className="mt-16">
-        <h2 className="text-xl font-bold">{t.installation}</h2>
+        <h2 className="text-xl font-semibold">{t.installation}</h2>
         <p className="mt-3 text-sm text-foreground/60">
           {t.installDesc}
         </p>
 
         {/* Desktop App (non-coders) */}
-        <div className="mt-4 rounded-xl border border-primary/20 bg-primary/5 p-6">
-          <div className="flex items-center gap-3">
-            <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-              NEW
-            </span>
-            <h3 className="font-semibold">{t.desktopNew}</h3>
-          </div>
-          <p className="mt-2 text-sm text-foreground/60">
-            {t.desktopDesc}
-          </p>
+        <div className="mt-6 border-t border-border pt-5">
+          <h3 className="font-semibold">{t.desktopNew}</h3>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-foreground/80">{t.desktopDesc}</p>
           <a
             href={`/${lang}/skills/guide/install`}
             className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
@@ -371,22 +326,22 @@ export default async function SkillsPage({
         </div>
 
         {/* CLI (developers) */}
-        <div className="mt-4 space-y-4">
-          <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface p-6">
-            <p className="mb-2 text-xs font-medium text-foreground/50">
+        <div className="mt-6 space-y-5 border-t border-border pt-5">
+          <div className="min-w-0">
+            <p className="mb-2 text-xs font-medium text-foreground/70">
               {t.cliAll}
             </p>
-            <pre className="overflow-x-auto text-sm">
+            <pre className="overflow-x-auto border border-border bg-muted p-4 text-sm">
               <code className="text-foreground/80">
 {`npx medsci-skills install`}
               </code>
             </pre>
           </div>
-          <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-surface p-6">
-            <p className="mb-2 text-xs font-medium text-foreground/50">
+          <div className="min-w-0">
+            <p className="mb-2 text-xs font-medium text-foreground/70">
               {t.cliSingle}
             </p>
-            <pre className="overflow-x-auto text-sm">
+            <pre className="overflow-x-auto border border-border bg-muted p-4 text-sm">
               <code className="text-foreground/80">
 {`git clone https://github.com/Aperivue/medsci-skills.git
 mkdir -p ~/.claude/skills
@@ -411,7 +366,7 @@ cp -r medsci-skills/skills/check-reporting ~/.claude/skills/`}
 
       {/* FAQ — the same items feed the FAQPage JSON-LD above */}
       <section id="faq" className="mt-16">
-        <h2 className="text-xl font-bold">{t.faqTitle}</h2>
+        <h2 className="text-xl font-semibold">{t.faqTitle}</h2>
         <dl className="mt-6 grid gap-x-10 gap-y-8 md:grid-cols-2">
           {faqItems.map(({ q, a }) => (
             <div key={q}>
@@ -433,12 +388,12 @@ cp -r medsci-skills/skills/check-reporting ~/.claude/skills/`}
       {/* Contribute — the open asks are DOMAIN gaps, and this page is where the domain
           experts actually are. They were only ever visible on the GitHub issue tab, i.e.
           to developers, who are the people least able to fill them. */}
-      <section className="mt-16 rounded-2xl border border-primary/20 bg-primary/5 p-8">
-        <h2 className="text-lg font-bold">{t.contribTitle}</h2>
+      <section className="mt-16 border-t border-border pt-10">
+        <h2 className="text-lg font-semibold">{t.contribTitle}</h2>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-foreground/70">
           {t.contribDesc}
         </p>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+        <ul className="mt-6 grid gap-x-10 sm:grid-cols-2">
           {(t.contribItems as { title: string; body: string; issue: string }[]).map(
             (item) => (
               <li key={item.issue}>
@@ -446,7 +401,7 @@ cp -r medsci-skills/skills/check-reporting ~/.claude/skills/`}
                   href={`https://github.com/Aperivue/medsci-skills/issues/${item.issue}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group block h-full rounded-xl border border-border bg-background p-4 transition-colors hover:border-primary"
+                  className="group block h-full border-t border-border py-4"
                 >
                   <span className="text-sm font-semibold group-hover:text-primary">
                     {item.title} &rarr;
@@ -459,7 +414,7 @@ cp -r medsci-skills/skills/check-reporting ~/.claude/skills/`}
             ),
           )}
         </ul>
-        <p className="mt-6 text-xs text-foreground/50">
+        <p className="mt-6 text-xs text-foreground/70">
           {t.contribFooter}{" "}
           <a
             href="https://github.com/Aperivue/medsci-skills/blob/main/CONTRIBUTING.md#quickstart-your-first-pr-5-minutes"
@@ -474,43 +429,18 @@ cp -r medsci-skills/skills/check-reporting ~/.claude/skills/`}
           href="https://github.com/Aperivue/medsci-skills/contribute"
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-5 inline-flex items-center gap-2 rounded-full border border-primary px-5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
+          className="mt-5 inline-block text-sm font-medium text-primary hover:underline"
         >
           {t.contribCta} &rarr;
         </a>
       </section>
 
-      {/* CTA */}
-      <section className="mt-16 text-center">
-        <h2 className="text-lg font-semibold">{t.readyToStreamline}</h2>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-primary to-primary-dark px-7 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-          >
-            <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-            </svg>
-            {t.starGithub}
-          </a>
-          <a
-            href={`${GITHUB_URL}#installation`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-full border border-border px-7 py-3 text-sm font-semibold transition-colors hover:bg-muted"
-          >
-            {t.readDocs}
-          </a>
-        </div>
-        <p className="mt-6 text-xs text-foreground/60">
-          MIT License &middot; Built by{" "}
-          <a href={`/${lang}/about`} className="underline hover:text-primary">
-            Aperivue
-          </a>
-        </p>
-      </section>
+      <p className="mt-16 border-t border-border pt-6 text-xs text-foreground/70">
+        MIT License &middot;{" "}
+        <a href={`/${lang}/about`} className="underline hover:text-primary">
+          Aperivue
+        </a>
+      </p>
     </main>
   );
 }

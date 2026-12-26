@@ -31,7 +31,7 @@ const faqs = [
   },
   {
     q: "하나의 스킬만 설치해도 되나요?",
-    a: "네. 예를 들어 보고 가이드라인 감사만 필요하다면 check-reporting 폴더만 복사하거나 'gh skill install Aperivue/medsci-skills check-reporting --agent claude-code --scope user'를 실행하면 됩니다. 일부 스킬은 다른 스킬의 스크립트를 함께 쓰므로, 확실하지 않으면 전체를 설치하세요. orchestrate 스킬을 함께 설치하면 자동 라우팅도 가능해져서 편리합니다.",
+    a: "네. 예를 들어 reporting guideline 점검만 필요하다면 check-reporting 폴더만 복사하거나 'gh skill install Aperivue/medsci-skills check-reporting --agent claude-code --scope user'를 실행하면 됩니다. 일부 스킬은 다른 스킬의 스크립트를 함께 쓰므로, 확실하지 않으면 전체를 설치하세요. orchestrate 스킬을 함께 설치하면 자동 라우팅도 가능해져서 편리합니다.",
   },
   {
     q: "이 도구로 쓴 논문을 투고해도 되나요?",
@@ -54,7 +54,7 @@ const faqs = [
 export default function FaqContentKo({ lang }: { lang: string }) {
   return (
     <div>
-      <h1 className="text-2xl font-bold">자주 묻는 질문</h1>
+      <h1 className="text-3xl font-semibold">자주 묻는 질문</h1>
       <p className="mt-2 text-foreground/60">
         MedSci Skills 사용 중 궁금한 점을 모았습니다.
       </p>
@@ -74,7 +74,7 @@ export default function FaqContentKo({ lang }: { lang: string }) {
       </div>
 
       {/* Support */}
-      <section className="mt-10 rounded-2xl border border-border bg-muted p-6 text-center">
+      <section className="mt-10 rounded-2xl border border-border bg-muted p-6">
         <h2 className="font-semibold">여기에 없는 질문이 있나요?</h2>
         <p className="mt-2 text-sm text-foreground/60">
           GitHub Issues에 질문을 남기거나, 워크숍에서 직접 물어보세요.
@@ -84,13 +84,13 @@ export default function FaqContentKo({ lang }: { lang: string }) {
             href="https://github.com/Aperivue/medsci-skills/issues"
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full border border-border px-5 py-2 text-sm font-medium transition-colors hover:bg-surface"
+            className="rounded-md border border-foreground/40 px-5 py-2 text-sm font-medium transition-colors hover:bg-surface"
           >
             GitHub Issues
           </a>
           <Link
             href={`/${lang}/about#contact`}
-            className="rounded-full border border-border px-5 py-2 text-sm font-medium transition-colors hover:bg-surface"
+            className="rounded-md border border-foreground/40 px-5 py-2 text-sm font-medium transition-colors hover:bg-surface"
           >
             문의하기
           </Link>
@@ -101,13 +101,13 @@ export default function FaqContentKo({ lang }: { lang: string }) {
       <div className="mt-10 flex items-center justify-between">
         <Link
           href={`/${lang}/skills/guide/customize`}
-          className="text-sm text-foreground/50 hover:text-primary"
+          className="text-sm text-foreground/70 hover:text-primary"
         >
           &larr; 이전: 커스터마이즈
         </Link>
         <Link
           href={`/${lang}/skills/guide`}
-          className="text-sm text-foreground/50 hover:text-primary"
+          className="text-sm text-foreground/70 hover:text-primary"
         >
           가이드 처음으로
         </Link>

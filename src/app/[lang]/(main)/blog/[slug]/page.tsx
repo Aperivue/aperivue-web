@@ -100,37 +100,23 @@ export default async function BlogPostPage({ params }: Props) {
       </div>
       <article>
         <header className="border-b border-border pb-10">
-          {post.tags.length > 0 && (
-            <p className="mb-4 text-xs font-medium tracking-widest text-accent-text uppercase">
-              {post.tags[0]}
-            </p>
-          )}
-          <h1 className="text-3xl font-bold tracking-tighter md:text-4xl lg:text-5xl">
+          <h1 className="break-keep text-3xl font-semibold leading-snug tracking-tight md:text-4xl">
             {post.title}
           </h1>
           {post.description && (
-            <p className="mt-4 text-lg text-foreground/60 leading-relaxed">
+            <p className="mt-4 break-keep text-lg leading-relaxed text-foreground/80">
               {post.description}
             </p>
           )}
-          <div className="mt-6 flex items-center gap-4 text-sm text-foreground/50">
+          <div className="mt-6 flex flex-wrap items-center gap-x-3 text-sm text-foreground/70">
             <time>{formatDate(post.date, lang)}</time>
             <span aria-hidden>·</span>
-            <span>{post.readingTime}</span>
+            <span>{lang === "ko" ? post.readingTime.replace(/^(\d+) min read$/, "$1분 분량") : post.readingTime}</span>
             <span aria-hidden>·</span>
             <span>Yoojin Nam, M.D.</span>
           </div>
-          {post.tags.length > 1 && (
-            <div className="mt-5 flex flex-wrap gap-2">
-              {post.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full bg-primary/10 px-3 py-1 text-xs text-primary"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
+          {post.tags.length > 0 && (
+            <p className="mt-2 text-sm text-foreground/70">{post.tags.join(", ")}</p>
           )}
         </header>
 

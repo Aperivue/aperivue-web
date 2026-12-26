@@ -5,7 +5,7 @@ import { DEFAULT_OG_IMAGES, SKILL_COUNT } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "MedSci Skills 시작 가이드", // bare; root template adds " | Aperivue"
   description:
-    "코딩 경험 없는 의사를 위한 MedSci Skills 설치 및 사용 가이드. Claude Code Desktop에서 논문 작성, 통계 분석, 보고 가이드라인 감사까지.",
+    "코딩 경험 없는 의사를 위한 MedSci Skills 설치 및 사용 가이드. Claude Code Desktop에서 논문 작성, 통계 분석, reporting guideline 점검까지.",
   keywords: [
     "claude code",
     "의학 연구",
