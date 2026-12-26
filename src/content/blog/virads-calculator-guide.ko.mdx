@@ -1,0 +1,67 @@
+---
+title: "VI-RADS 계산기: 방광 MRI에서 근육 침범 평가"
+description: "VI-RADS 2018이 방광 종양의 T2W, DWI, DCE 카테고리를 합쳐 muscle invasion 가능성을 점수로 정하는 방법을 정리했습니다. 무료 계산기와 구조화 판독문을 함께 제공합니다."
+date: "2026-12-26"
+tags: ["VI-RADS", "방광MRI", "방광암", "영상의학", "계산기", "구조화보고"]
+---
+
+## VI-RADS가 답하는 질문
+
+VI-RADS(Panebianco et al., European Urology 2018)는 방광 종양이 muscularis propria를 침범했을 가능성을 점수로 나타냅니다. Muscle-invasive 방광암과 non-muscle-invasive 방광암은 치료가 다르기 때문에 이 구분이 중요합니다.
+
+치료 전 종양과 diagnostic TURBT만 받은 종양에 씁니다. BCG, chemotherapy, radiation 후의 반응 평가에는 쓰지 않습니다. 반응성 변화가 종양처럼 보일 수 있으므로 MRI는 TURBT 전에 찍거나, TURBT 후 2주 이상 지나서 찍는 것이 좋습니다.
+
+## Sequence별 카테고리
+
+세 sequence에 각각 1부터 5까지 카테고리를 매깁니다. 묻는 것은 모두 같습니다. Muscle layer가 유지되어 있는지를 봅니다.
+
+| 카테고리 | T2W | DWI | DCE |
+|---|---|---|---|
+| 1 | Low-signal muscle line 유지, 종양 \<1 cm | Muscle signal 연속, 종양 \<1 cm | Muscle의 early enhancement 없음, T2W 1에 해당하는 소견 |
+| 2 | Line 유지, 종양 >1 cm, stalk 또는 high-signal thickened inner layer 있음 | Muscle signal 연속, 종양 >1 cm, low-signal stalk 또는 thickened inner layer 있음 | Muscle의 early enhancement 없음, inner layer의 early enhancement 있음 |
+| 3 | 카테고리 2 소견 없음, line의 뚜렷한 disruption 없음 | 카테고리 2 소견 없음, muscle의 뚜렷한 disruption 없음 | 카테고리 2 소견 없음, muscle의 뚜렷한 disruption 없음 |
+| 4 | 종양이 line을 끊음 | 종양이 muscle로 focal extension | Early tumor enhancement가 muscle로 focal extension |
+| 5 | 종양이 extravesical fat까지 extension | 종양이 bladder wall을 지나 extravesical fat까지 extension | Early tumor enhancement가 bladder wall을 지나 extravesical fat까지 extension |
+
+## 점수 정하기
+
+아래 표에서 DWI와 DCE는 서로 바뀌어도 같습니다.
+
+| 점수 | Muscle invasion | T2W | DWI와 DCE |
+|---|---|---|---|
+| VI-RADS 1 | Highly unlikely | 1 | 둘 다 1 |
+| VI-RADS 2 | Unlikely | 2 또는 3 | 둘 다 2 |
+| VI-RADS 3 | Equivocal | 3 | 둘 다 3, 또는 하나가 3이고 나머지가 2 |
+| VI-RADS 4 | Likely | 4 | 하나가 4, 나머지가 3 또는 4 |
+| VI-RADS 4 | Likely | 3 또는 5 | 하나가 4, 나머지가 2~4 |
+| VI-RADS 5 | Very likely, and beyond the bladder | 4 또는 5 | 하나가 5, 나머지가 4 또는 5 |
+
+T2W를 먼저 보고 카테고리 1~3을 정합니다. 확실한 muscle invasion은 DWI를 우선으로, 그다음 DCE로 판단합니다.
+
+## 점수가 없는 조합
+
+원문이 모든 조합을 정의하지는 않았고, 본문과 Figure 4가 어긋나는 조합도 있습니다. T2W 4, DWI 3, DCE 3이 한 예입니다. Figure 4에서는 DWI나 DCE 중 하나가 4여야 4점이 됩니다. [VI-RADS 계산기](/rads/virads)는 이런 조합에 점수를 내지 않고 이유를 알려 주므로 영상을 다시 확인할 수 있습니다.
+
+다음 경우에도 점수를 내지 않습니다.
+
+- **Sequence가 없거나 판독할 수 없는 경우:** 원문에는 DCE가 없는 검사의 규칙이 없습니다. Biparametric MRI는 연구 중이며 합의된 규칙이 아직 없습니다.
+- **크기와 카테고리가 맞지 않는 경우:** 카테고리 1은 \<1 cm, 카테고리 2는 >1 cm 종양에 해당합니다.
+- **치료받은 방광:** Diagnostic TURBT만 받은 경우는 예외입니다.
+
+## Diverticulum 안의 종양
+
+Bladder diverticulum에는 muscularis propria가 없어 VI-RADS의 질문이 잘 맞지 않습니다. ACR VI-RADS steering committee의 2026년 종설(Woo et al., Cancer Imaging 2026)도 이를 남은 과제로 꼽았습니다. 계산기는 점수를 내고 참고 문구를 덧붙입니다.
+
+## 예시
+
+Left wall에 32 x 18 mm sessile tumor가 있습니다. T2W에서 low-signal line이 끊겨 있고(4), DWI에서 종양이 muscle로 focal extension을 보입니다(4). DCE에서는 카테고리 2 소견이 없고 뚜렷한 disruption도 없습니다(3).
+
+T2W 4, DWI 4, DCE 3은 VI-RADS 4로, muscle invasion 가능성이 높습니다(likely). 계산기는 위치, 크기, 카테고리, 점수를 PACS에 붙여 넣을 영문 판독문으로 정리합니다.
+
+## 다른 판독 체계
+
+다른 체계는 [RADS 시스템 안내](/blog/rads-reporting-systems-complete-guide)에 정리되어 있습니다. [PI-RADS](/blog/pirads-calculator-guide)도 T2W, DWI, DCE를 함께 쓰지만 규칙이 다릅니다.
+
+## 면책 조항
+
+이 글과 계산기는 교육 및 연구 목적으로 제공됩니다. 의학적 조언이 아니며, 계산기는 의료기기가 아닙니다. 병기와 치료는 병리 결과, 전체 임상 상황, 기관 프로토콜을 고려해 담당 의사가 결정합니다.

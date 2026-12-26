@@ -283,6 +283,23 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "The category does not fit the finding type. An examination without a finding cannot be category 3, 4 or 5, and an abnormal finding such as a mass cannot be category 1. Correct one of them.":
     "카테고리와 finding type이 맞지 않습니다. 소견이 없으면 카테고리 3, 4, 5를 고를 수 없고, mass 같은 이상 소견이 있으면 카테고리 1을 고를 수 없습니다. 둘 중 하나를 고치세요.",
 
+  // ── VI-RADS ──
+  "VI-RADS covers untreated tumors and tumors after diagnostic TURBT only.":
+    "VI-RADS는 치료 전 종양과 diagnostic TURBT만 받은 종양에 적용합니다.",
+  "Category 1 is for a tumor <1 cm and category 2 for a tumor >1 cm.":
+    "카테고리 1은 <1 cm, 카테고리 2는 >1 cm 종양에 해당합니다.",
+  "VI-RADS applies to untreated tumors and to tumors after diagnostic TURBT only.":
+    "VI-RADS는 치료 전이거나 diagnostic TURBT만 받은 종양에만 적용합니다.",
+  "Category 1 is for a tumor smaller than 1 cm. Check the size and the categories.":
+    "카테고리 1은 1 cm보다 작은 종양에 해당합니다. 크기와 카테고리를 확인하세요.",
+  "Category 2 is for a tumor larger than 1 cm. Check the size and the categories.":
+    "카테고리 2는 1 cm보다 큰 종양에 해당합니다. 크기와 카테고리를 확인하세요.",
+  "DWI and DCE differ by two categories. Check the image quality of both.":
+    "DWI와 DCE가 두 카테고리 차이 납니다. 두 영상의 화질을 확인하세요.",
+  "Reactive change after TURBT can cause overestimation of stage. MRI is best done at least 2 weeks after TURBT.":
+    "TURBT 후 반응성 변화 때문에 병기를 높게 볼 수 있습니다. MRI는 TURBT 후 2주 이상 지나서 찍는 것이 좋습니다.",
+  "A bladder diverticulum has no muscularis propria, so VI-RADS may not reflect the depth of invasion.":
+    "Bladder diverticulum에는 muscularis propria가 없어 VI-RADS가 침범 깊이를 반영하지 못할 수 있습니다.",
   // ── CAD-RADS: help and warnings ──
   "Selects the management table. The code does not depend on it.": "어느 관리 표를 쓸지 정합니다. Code에는 영향을 주지 않습니다.",
   "Grade vessels wider than 1.5 mm, stents and grafts included. With a bypass graft, leave out the native segments proximal to its anastomosis.":
@@ -412,6 +429,14 @@ export const RADS_KO_TEXT: Record<string, string> = {
 
 /** Rationale sentences that the engines build from the input, such as a size or a list of features. */
 const PATTERNS: [RegExp, (...groups: string[]) => string][] = [
+  [
+    /^(.+) not available or non-diagnostic\. VI-RADS 2018 needs T2W, DWI and DCE\.$/,
+    (list) => `${list.replaceAll(" and ", ", ")} 영상이 없거나 판독할 수 없습니다. VI-RADS 2018은 T2W, DWI, DCE가 모두 필요합니다.`,
+  ],
+  [
+    /^VI-RADS 2018 does not clearly define a score for (.+)\. Check the categories\.$/,
+    (combination) => `VI-RADS 2018에는 ${combination} 조합의 점수가 분명하게 정의되어 있지 않습니다. 카테고리를 확인하세요.`,
+  ],
   [/^TZ, T2W (\d) with DWI (≥?\d) → (PI-RADS \d)\.$/, (t2w, dwi, cat) => `TZ, T2W ${t2w}, DWI ${dwi} → ${cat}.`],
   [/^TZ, T2W (\d) with DWI (≥?\d) → upgraded to (PI-RADS \d)\.$/, (t2w, dwi, cat) => `TZ, T2W ${t2w}, DWI ${dwi} → 상향하여 ${cat}.`],
   [/^Targetoid or nontargetoid malignant feature\(s\): (.+)\.$/, (list) => `Targetoid 또는 nontargetoid malignant feature: ${list}.`],

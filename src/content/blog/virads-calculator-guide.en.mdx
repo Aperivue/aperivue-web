@@ -1,0 +1,67 @@
+---
+title: "VI-RADS Calculator: Scoring Muscle Invasion on Bladder MRI"
+description: "How VI-RADS 2018 combines the T2W, DWI and DCE categories of a bladder tumor into a score for muscle invasion, with a free calculator and structured report."
+date: "2026-12-26"
+tags: ["VI-RADS", "bladder-MRI", "bladder-cancer", "radiology", "calculator", "structured-reporting"]
+---
+
+## What VI-RADS answers
+
+VI-RADS (Panebianco et al., European Urology 2018) scores how likely it is that a bladder tumor invades the muscularis propria. This matters because muscle-invasive and non-muscle-invasive cancers are treated differently.
+
+It is for untreated tumors and for tumors after diagnostic TURBT only. It is not for judging response after BCG, chemotherapy or radiation. MRI is best done before TURBT, or at least 2 weeks after it, because reactive change in the wall can look like tumor.
+
+## Three sequences, one category each
+
+Each sequence gets a category from 1 to 5. The question is always the same: is the muscle layer intact?
+
+| Category | T2W | DWI | DCE |
+|---|---|---|---|
+| 1 | Low-signal muscle line intact, tumor \<1 cm | Muscle signal continuous, tumor \<1 cm | No early enhancement of the muscle, findings as in T2W 1 |
+| 2 | Line intact, tumor >1 cm with a stalk or a high-signal thickened inner layer | Muscle signal continuous, tumor >1 cm with a low-signal stalk or a thickened inner layer | No early enhancement of the muscle, early enhancement of the inner layer |
+| 3 | No category 2 findings, line not clearly disrupted | No category 2 findings, muscle not clearly disrupted | No category 2 findings, muscle not clearly disrupted |
+| 4 | Line interrupted by tumor | Tumor extends focally into the muscle | Early tumor enhancement extends focally into the muscle |
+| 5 | Tumor extends into extravesical fat | Tumor extends through the wall into extravesical fat | Early tumor enhancement extends through the wall into extravesical fat |
+
+## Combining the categories
+
+DWI and DCE are interchangeable in this table.
+
+| Score | Muscle invasion | T2W | DWI and DCE |
+|---|---|---|---|
+| VI-RADS 1 | Highly unlikely | 1 | Both 1 |
+| VI-RADS 2 | Unlikely | 2 or 3 | Both 2 |
+| VI-RADS 3 | Equivocal | 3 | Both 3, or one 3 and the other 2 |
+| VI-RADS 4 | Likely | 4 | One 4, the other 3 or 4 |
+| VI-RADS 4 | Likely | 3 or 5 | One 4, the other 2 to 4 |
+| VI-RADS 5 | Very likely, and beyond the bladder | 4 or 5 | One 5, the other 4 or 5 |
+
+T2W is read first and guides categories 1 to 3. Definite muscle invasion is decided by DWI first and DCE second.
+
+## Combinations without a score
+
+The paper does not define every combination. In a few, its text and its Figure 4 do not agree. One example is T2W 4 with DWI 3 and DCE 3: the figure needs a 4 on DWI or DCE before the score becomes 4. The [VI-RADS calculator](/rads/virads) gives no score in these cases and says why, so that you can look at the images again.
+
+It also gives no score in these cases:
+
+- **A sequence is missing or non-diagnostic.** The paper has no rule for an exam without DCE. Biparametric MRI is being studied, but there is no agreed rule yet.
+- **The size contradicts a category.** Category 1 is for a tumor \<1 cm and category 2 for a tumor >1 cm.
+- **The bladder was treated,** other than by diagnostic TURBT.
+
+## Tumors in a diverticulum
+
+A bladder diverticulum has no muscularis propria, so the question that VI-RADS asks does not fit well. A 2026 review by the ACR VI-RADS steering committee (Woo et al., Cancer Imaging 2026) lists this among the open problems. The calculator gives the score and adds a note.
+
+## An example
+
+A 32 x 18 mm sessile tumor lies on the left wall. The low-signal line is interrupted on T2W (4). The tumor extends focally into the muscle on DWI (4). DCE shows no category 2 findings and no clear disruption (3).
+
+T2W 4 with DWI 4 and DCE 3 is VI-RADS 4: muscle invasion is likely. The calculator writes the location, size, categories and score into a report that can be copied into PACS.
+
+## Other reporting systems
+
+The [RADS systems guide](/blog/rads-reporting-systems-complete-guide) describes the other systems. [PI-RADS](/blog/pirads-calculator-guide) also combines T2W, DWI and DCE, but with different rules.
+
+## Disclaimer
+
+This article and the calculator are for education and research. They are not medical advice, and the calculator is not a medical device. Staging and treatment decisions belong to the responsible physicians, who weigh pathology, the full clinical picture and local protocol.

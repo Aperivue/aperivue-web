@@ -15,6 +15,7 @@ No credit is required.
 | lirads.svg | liver.svg |
 | pirads.svg | prostate.svg |
 | orads.svg | female-reproductive_system.svg |
+| virads.svg | bladder.svg |
 | cadrads.svg | heart-organ.svg |
 | fleischner.svg | lungs.svg |
 | crads.svg | colon.svg |
