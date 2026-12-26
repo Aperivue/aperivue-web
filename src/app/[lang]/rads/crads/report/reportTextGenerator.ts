@@ -67,6 +67,7 @@ function polypLines(report: CradsReportInput): string[] {
   const subject = r.polypCount === "1" ? "Polyp" : `Largest ${kind}`;
   const lines = [`${subject}: ${[r.morphology, `${r.polypMm} mm${view}${place(report.polypSegment)}`].filter(Boolean).join(", ")}.`];
   if (r.polypCount) lines.push(`Number of polyps of 6–9 mm: ${r.polypCount === "3+" ? "3 or more" : r.polypCount}.`);
-  if (r.grownC2a) lines.push(r.grownC2a === "yes" ? "Unequivocal growth of a polyp previously categorized as C2a." : "No growth of a polyp previously categorized as C2a.");
+  // "No" also means that there was no such polyp, so only growth is printed.
+  if (r.grownC2a === "yes") lines.push("Unequivocal growth of a polyp previously categorized as C2a.");
   return lines;
 }

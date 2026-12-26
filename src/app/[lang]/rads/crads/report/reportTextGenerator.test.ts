@@ -18,6 +18,11 @@ describe("C-RADS report text", () => {
     expect(t).toContain("2. C-RADS E3: Likely clinically unimportant extracolonic finding. Further workup may be warranted.");
   });
 
+  it("mentions a previous C2a polyp only when it has grown", () => {
+    expect(report(polyp)).not.toMatch(/previously/);
+    expect(report({ ...polyp, grownC2a: "yes" })).toContain("Unequivocal growth of a polyp previously categorized as C2a.");
+  });
+
   it("prints nothing that was not entered", () => {
     const blank = text(createBlankReport());
     expect(blank).toBe("CT COLONOGRAPHY: C-RADS v2023\n\nIMPRESSION:\nIncomplete input. No C-RADS category is given.");
