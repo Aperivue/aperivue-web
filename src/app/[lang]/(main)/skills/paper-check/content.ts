@@ -48,7 +48,7 @@ const ko = {
     ["10. 연구 규모", "누락", "대상자 수를 정한 근거가 없음"],
     ["12c. 결측값 처리", "일부 충족", "결측이 있는 대상자를 제외했지만 complete-case 분석이라고 밝히지 않음"],
     ["16a. 주요 결과", "일부 충족", "보정한 odds ratio만 있고 보정 전 값이 없음"],
-    ["19. 제한점", "충족", "단면연구, 자가보고 등 제한점과 비뚤림의 방향을 적음"],
+    ["13b. 제외 사유", "충족", "단계마다 제외한 이유를 적음(나이, BMI 결측, 당뇨 상태 불명)"],
   ],
   sampleLink: "전체 점검표 보기 (영문)",
   needTitle: "준비물",
@@ -59,7 +59,7 @@ const ko = {
   ],
   stepsTitle: "브라우저에서 첫 점검 하기",
   stepsDesc:
-    "보고지침 점검부터 해 봅니다. 메뉴 이름은 영어 화면 기준이고, 병원이나 학교에서 받은 계정은 관리자가 추가를 막아 두었을 수 있습니다.",
+    "보고지침 점검부터 해 봅니다. 메뉴 이름은 2026년 12월 영어 화면 안내 기준이고, 병원이나 학교에서 받은 계정은 관리자가 추가를 막아 두었을 수 있습니다.",
   steps: [
     {
       title: "Claude에 로그인합니다",
@@ -96,7 +96,7 @@ const ko = {
     },
     {
       title: "틀린 경고도 나오고, 놓치는 오류도 있습니다",
-      body: "경고마다 원고와 원자료를 보고 맞는지 판단하세요. 아무것도 나오지 않았다고 해서 원고가 맞다는 뜻은 아닙니다.",
+      body: "경고마다 원고와 원자료를 보고 맞는지 판단하세요. 같은 원고라도 점검할 때마다 판정이 조금씩 다를 수 있습니다. 아무것도 나오지 않았다고 해서 원고가 맞다는 뜻은 아닙니다.",
     },
     {
       title: "저널에 내는 체크리스트는 따로 작성합니다",
@@ -143,7 +143,7 @@ const en: typeof ko = {
     ["10. Study size", "Missing", "No justification for the number of participants"],
     ["12c. Missing data", "Partial", "Participants with missing data were excluded, but the text does not call it a complete-case analysis"],
     ["16a. Main results", "Partial", "Adjusted odds ratios only; no unadjusted estimate"],
-    ["19. Limitations", "Present", "Limitations such as the cross-sectional design and self-report are listed with the direction of bias"],
+    ["13b. Reasons for exclusion", "Present", "Given at each stage: age, missing BMI, unknown diabetes status"],
   ],
   sampleLink: "See the full checklist",
   needTitle: "What you need",
@@ -154,7 +154,7 @@ const en: typeof ko = {
   ],
   stepsTitle: "Your first check, in the browser",
   stepsDesc:
-    "Start with a reporting-guideline check. If your account comes from a hospital or university, its administrator may have blocked adding plugins.",
+    "Start with a reporting-guideline check. Menu names follow Claude's help pages as of December 2026. If your account comes from a hospital or university, its administrator may have blocked adding plugins.",
   steps: [
     {
       title: "Sign in to Claude",
@@ -191,7 +191,7 @@ const en: typeof ko = {
     },
     {
       title: "Some alerts are wrong, and some errors are missed",
-      body: "Check each alert against the manuscript and the source data. No alerts does not mean the manuscript is correct.",
+      body: "Check each alert against the manuscript and the source data. Results can differ a little from one run to the next, even for the same manuscript. No alerts does not mean the manuscript is correct.",
     },
     {
       title: "The journal's checklist is a separate form",
