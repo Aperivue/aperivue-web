@@ -85,7 +85,7 @@
       "description": "통계 분석을 계획하고 재현 가능한 Python·R 코드로 실행합니다. Table 1, diagnostic accuracy, 회귀, 생존분석, 성향점수, 설문조사 자료 등을 다룹니다.",
       "features": [
         "회귀(로지스틱/선형), propensity score (PSM/IPTW), 반복측정 (GEE/혼합모형)",
-        "DTA, 생존분석, 인구통계, 일치도",
+        "DTA, 생존분석, 인구통계, 일치도, 판독자 연구(MRMC)",
         "저널별 테이블 포맷팅"
       ]
     },
@@ -95,7 +95,7 @@
       "category": "analysis_figures",
       "description": "논문에 필요한 그림을 만듭니다. ROC 곡선, forest plot, Kaplan-Meier, CONSORT·STARD·PRISMA 흐름도, visual abstract를 지원하며, 저널의 AI 이미지 정책을 먼저 확인합니다.",
       "features": [
-        "300 DPI, 색각이상 안전 팔레트",
+        "주요 그림을 PDF, EPS, 600 dpi PNG로 저장, 색각이상 안전 팔레트",
         "PRISMA / CONSORT / STARD 흐름도",
         "Visual/graphical abstract (python-pptx 템플릿)"
       ]

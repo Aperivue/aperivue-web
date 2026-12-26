@@ -1,42 +1,4 @@
-import type {
-  BiRadsModality,
-  BiRadsCategory,
-  Laterality,
-  ClockPosition,
-  Depth,
-  // Mammography
-  BreastComposition,
-  MammoFindingType,
-  MammoMassShape,
-  MammoMassMargin,
-  MammoMassDensity,
-  CalcMorphology,
-  CalcDistribution,
-  AsymmetryType,
-  MammoAssociatedFeatures,
-  // Ultrasound
-  UsFindingType,
-  UsMassShape,
-  UsMassOrientation,
-  UsMassMargin,
-  UsEchoPattern,
-  UsPosteriorFeatures,
-  UsSpecialCase,
-  UsAssociatedFeatures,
-  // MRI
-  MriFindingType,
-  MriMassShape,
-  MriMassMargin,
-  MriMassEnhancement,
-  MriNmeDistribution,
-  MriNmePattern,
-  MriKineticInitial,
-  MriKineticDelayed,
-  MriT2Signal,
-  MriBpe,
-  MriAssociatedFeatures,
-  MriNonEnhancingType,
-} from "@/lib/rads/birads";
+import type { BiRadsModality, BiRadsCategory, FindingLocation, LexiconValues } from "@/lib/rads/birads";
 
 // ── Report State ──────────────────────────────────────────────────────────
 
@@ -49,11 +11,8 @@ export interface BiRadsReportState {
     comparison: string;
   };
 
-  // Mammography-only: breast composition
-  breastComposition: BreastComposition;
-
-  // MRI-only: background parenchymal enhancement
-  mriBpe: MriBpe;
+  // Breast density, tissue composition, FGT and BPE, by field key
+  tissue: Record<BiRadsModality, LexiconValues>;
 
   lesions: BiRadsLesion[];
   activeLesionId: string;
@@ -64,82 +23,42 @@ export interface BiRadsReportState {
 
 // ── A single lesion ───────────────────────────────────────────────────────
 
-export interface BiRadsLesion {
+export interface BiRadsLesion extends FindingLocation {
   id: string;
   label: string;  // "Finding 1"
 
-  // Location
-  laterality: Laterality;
-  clockPosition: ClockPosition;
-  depth: Depth;
-  distanceFromNippleMm: string;
+  // Everything below is kept apart for each modality: another examination has its own
+  // measurement, in its own unit, and its own assessment.
 
-  // Size (cm for mammo mass / mm for US, stored as string)
-  sizeA: string;  // largest dimension
-  sizeB: string;
-  sizeC: string;
+  /** One to three diameters as typed: cm for mammography and MRI, mm for US. */
+  size: Record<BiRadsModality, string>;
 
   // Radiologist-selected category
-  selectedCategory: BiRadsCategory | "";
+  selectedCategory: Record<BiRadsModality, BiRadsCategory | "">;
 
-  // Mammography descriptors
-  mammoFindingType: MammoFindingType;
-  // Mass
-  mammoMassShape: MammoMassShape;
-  mammoMassMargin: MammoMassMargin;
-  mammoMassDensity: MammoMassDensity;
-  // Calcifications
-  calcMorphology: CalcMorphology;
-  calcDistribution: CalcDistribution;
-  // Asymmetry
-  asymmetryType: AsymmetryType;
-  // Associated features
-  mammoAssociated: MammoAssociatedFeatures;
-
-  // Ultrasound descriptors
-  usFindingType: UsFindingType;
-  // Mass
-  usMassShape: UsMassShape;
-  usMassOrientation: UsMassOrientation;
-  usMassMargin: UsMassMargin;
-  usEchoPattern: UsEchoPattern;
-  usPosteriorFeatures: UsPosteriorFeatures;
-  // Special case
-  usSpecialCase: UsSpecialCase;
-  // Associated features
-  usAssociated: UsAssociatedFeatures;
-
-  // MRI descriptors
-  mriFindingType: MriFindingType;
-  // Mass
-  mriMassShape: MriMassShape;
-  mriMassMargin: MriMassMargin;
-  mriMassEnhancement: MriMassEnhancement;
-  // NME
-  mriNmeDistribution: MriNmeDistribution;
-  mriNmePattern: MriNmePattern;
-  // Kinetic (shared by mass and NME)
-  mriKineticInitial: MriKineticInitial;
-  mriKineticDelayed: MriKineticDelayed;
-  // T2 signal
-  mriT2Signal: MriT2Signal;
-  // Non-enhancing finding
-  mriNonEnhancingType: MriNonEnhancingType;
-  // Associated features
-  mriAssociated: MriAssociatedFeatures;
+  // Finding type and its descriptors
+  findingType: Record<BiRadsModality, string>;
+  descriptors: Record<BiRadsModality, LexiconValues>;
 
   // Free-text notes per lesion
   notes: string;
 }
 
+/** Another finding type starts without descriptors: shared ones, such as elasticity, belonged to the first. */
+export function withFindingType(lesion: BiRadsLesion, modality: BiRadsModality, type: string): Partial<BiRadsLesion> {
+  return {
+    findingType: { ...lesion.findingType, [modality]: type },
+    descriptors: { ...lesion.descriptors, [modality]: {} },
+  };
+}
+
 // ── Reducer Actions ───────────────────────────────────────────────────────
 
 export type BiRadsAction =
-  | { type: "SET_MODALITY"; modality: BiRadsModality }
   | { type: "SET_CLINICAL_INFO"; payload: Partial<BiRadsReportState["clinicalInfo"]> }
-  | { type: "SET_BREAST_COMPOSITION"; value: BreastComposition }
-  | { type: "SET_MRI_BPE"; value: MriBpe }
+  | { type: "SET_TISSUE"; key: string; value: string }
   | { type: "ADD_LESION" }
+  | { type: "DUPLICATE_LESION"; id: string }
   | { type: "REMOVE_LESION"; id: string }
   | { type: "SET_ACTIVE_LESION"; id: string }
   | { type: "UPDATE_LESION"; id: string; payload: Partial<BiRadsLesion> }

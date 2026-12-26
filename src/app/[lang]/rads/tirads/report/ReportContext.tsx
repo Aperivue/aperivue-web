@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useReducer, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 import {
   type ReportState,
   type ReportAction,
@@ -8,54 +8,31 @@ import {
   type ScoredNodule,
 } from "./types";
 import {
-  emptyAcrSelections,
-  scoreAcrTirads,
-  scoreKtirads,
-  scoreEutirads,
   describeAcrFeatures,
   describeKtiradsFeatures,
+  KTIRADS_EXTENSION_ADVICE,
   describeEutiradsFeatures,
-  NODULE_LOCATIONS,
+  type TiradsSystem,
 } from "@/lib/rads/tirads";
+import { EMPTY_COMPARE_INPUT, compareTirads, toTiradsInputs } from "@/lib/rads/tiradsCompare";
+import { maxSize } from "@/lib/rads/measure";
+import { NOT_TALLER, shownFindings } from "../sections/noduleRows";
+import { nextNumber, useRadsForm } from "@/components/rads/workspace/useRadsForm";
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 
-let _nextId = 1;
-
-function createNodule(): ReportNodule {
-  const id = String(_nextId++);
-  return {
-    id,
-    label: `Nodule ${id}`,
-    location: "",
-    sizeL: "", sizeW: "", sizeH: "",
-    acrSelections: emptyAcrSelections(),
-    ktiradsComposition: null,
-    ktiradsEchogenicity: null,
-    ktiradsSuspicious: { punctateEchogenicFoci: false, nonparallelOrientation: false, irregularMargin: false },
-    ktiradsEntirelyCalcified: false,
-    eutiradsComposition: null,
-    eutiradsHasHighRisk: false,
-  };
+function createNodule(id: string): ReportNodule {
+  return { id, label: `Nodule ${id}`, location: "", size: "", findings: EMPTY_COMPARE_INPUT };
 }
 
 function createAbnormalLN() {
   return { id: String(Date.now()), level: "", size: "", features: [] as string[], description: "" };
 }
 
-export function maxDiameter(n: ReportNodule): number | null {
-  const vals = [n.sizeL, n.sizeW, n.sizeH]
-    .map((v) => parseFloat(v))
-    .filter((v) => !isNaN(v) && v > 0);
-  return vals.length > 0 ? Math.max(...vals) : null;
-}
-
 // ── Initial state ─────────────────────────────────────────────────────────
 
-const firstNodule = createNodule();
-
-const initialState: ReportState = {
-  system: "acr",
+const createBlank = (system: TiradsSystem) => (): ReportState => ({
+  system,
   clinicalInfo: { indication: "", customIndication: "", comparison: "" },
   glandAssessment: {
     rightLobe: { l: "", w: "", h: "" },
@@ -66,20 +43,21 @@ const initialState: ReportState = {
     thyroiditis: "",
     additionalFindings: "",
   },
-  nodules: [firstNodule],
-  activeNoduleId: firstNodule.id,
+  nodules: [createNodule("1")],
+  activeNoduleId: "1",
   lymphNodes: { status: "", nodes: [], additionalDescription: "" },
   otherFindings: "",
   impressionOverride: null,
-};
+});
+
+// Korean radiologists report with K-TIRADS, so the Korean page opens on it.
+const BLANK = { en: createBlank("acr"), ko: createBlank("ktirads") };
+const SETTINGS = { system: ["acr", "ktirads", "eutirads"] as const };
 
 // ── Reducer ───────────────────────────────────────────────────────────────
 
 function reducer(state: ReportState, action: ReportAction): ReportState {
   switch (action.type) {
-    case "SET_SYSTEM":
-      return { ...state, system: action.system };
-
     case "SET_CLINICAL_INFO":
       return { ...state, clinicalInfo: { ...state.clinicalInfo, ...action.payload } };
 
@@ -87,14 +65,21 @@ function reducer(state: ReportState, action: ReportAction): ReportState {
       return { ...state, glandAssessment: { ...state.glandAssessment, ...action.payload } };
 
     case "ADD_NODULE": {
-      const n = createNodule();
+      const n = createNodule(nextNumber(state.nodules));
+      return { ...state, nodules: [...state.nodules, n], activeNoduleId: n.id };
+    }
+
+    case "DUPLICATE_NODULE": {
+      const source = state.nodules.find((n) => n.id === action.id);
+      if (!source) return state;
+      const n = { ...createNodule(nextNumber(state.nodules)), findings: source.findings };
       return { ...state, nodules: [...state.nodules, n], activeNoduleId: n.id };
     }
 
     case "REMOVE_NODULE": {
       const next = state.nodules.filter((n) => n.id !== action.id);
       if (next.length === 0) {
-        const fresh = createNodule();
+        const fresh = createNodule("1");
         return { ...state, nodules: [fresh], activeNoduleId: fresh.id };
       }
       const activeId = state.activeNoduleId === action.id ? next[0].id : state.activeNoduleId;
@@ -107,9 +92,11 @@ function reducer(state: ReportState, action: ReportAction): ReportState {
     case "UPDATE_NODULE":
       return {
         ...state,
-        nodules: state.nodules.map((n) =>
-          n.id === action.id ? { ...n, ...action.payload } : n,
-        ),
+        nodules: state.nodules.map((n) => {
+          if (n.id !== action.id) return n;
+          const next = { ...n, ...action.payload };
+          return { ...next, findings: shownFindings(next, state.system) };
+        }),
       };
 
     case "SET_LYMPH_STATUS":
@@ -160,44 +147,53 @@ function reducer(state: ReportState, action: ReportAction): ReportState {
 
 // ── Score a single nodule ─────────────────────────────────────────────────
 
-function scoreNodule(nodule: ReportNodule, system: string): ScoredNodule {
-  const md = maxDiameter(nodule);
-  let result = null;
-  let featureDescription = "";
+export function scoreNodule(nodule: ReportNodule, system: TiradsSystem): ScoredNodule {
+  const maxDiameter = maxSize(nodule.size, "cm");
+  const allResults = compareTirads(nodule.findings, maxDiameter);
+  const result = allResults[system];
+  const extension = !!nodule.findings.extrathyroidal;
+  const description = describe(nodule, system);
+  return {
+    nodule, maxDiameter, result, allResults,
+    // ACR scores the extension as the margin, so its description already has it.
+    featureDescription: extension && description && system !== "acr" ? `${description}, extra-thyroidal extension` : description,
+    extensionAdvice: extension && system === "ktirads" && result ? KTIRADS_EXTENSION_ADVICE : "",
+  };
+}
 
+/** EU-TIRADS rates the echogenicity, so the composition is written as entered. */
+const EU_COMPOSITION: Record<string, string> = {
+  solid: "Solid",
+  almost_solid: "Almost completely solid",
+  predominantly_solid: "Predominantly solid",
+  predominantly_cystic: "Predominantly cystic",
+  almost_cystic: "Almost completely cystic",
+};
+
+function describe({ findings }: ReportNodule, system: TiradsSystem): string {
+  const { acr, ktirads: k, eutirads: eu } = toTiradsInputs(findings);
   if (system === "acr") {
-    result = scoreAcrTirads(nodule.acrSelections, md);
-    featureDescription = describeAcrFeatures(nodule.acrSelections);
-  } else if (system === "ktirads") {
-    result = scoreKtirads(
-      nodule.ktiradsComposition,
-      nodule.ktiradsEchogenicity,
-      nodule.ktiradsSuspicious,
-      nodule.ktiradsEntirelyCalcified,
-      md,
-    );
-    featureDescription = describeKtiradsFeatures(
-      nodule.ktiradsComposition,
-      nodule.ktiradsEchogenicity,
-      nodule.ktiradsSuspicious,
-      nodule.ktiradsEntirelyCalcified,
-    );
-  } else if (system === "eutirads") {
-    result = scoreEutirads(nodule.eutiradsComposition, nodule.eutiradsHasHighRisk, md);
-    featureDescription = describeEutiradsFeatures(
-      nodule.eutiradsComposition,
-      nodule.eutiradsHasHighRisk,
-    );
+    // Only the composition of a pure cyst was entered.
+    if (findings.composition === "cyst") return describeAcrFeatures([acr[0], [], [], [], []]);
+    const text = describeAcrFeatures(acr);
+    return findings.shape === "other_non_oval" ? text.replace("Wider-than-tall", NOT_TALLER) : text;
   }
-
-  return { nodule, maxDiameter: md, result, featureDescription };
+  if (system === "eutirads") {
+    if (!eu) return "";
+    const text = describeEutiradsFeatures(eu.composition, eu.highRisk, ["isoechoic", "hyperechoic"].includes(findings.echogenicity ?? ""));
+    const composition = EU_COMPOSITION[findings.composition ?? ""];
+    return composition ? `${composition}, ${text[0].toLowerCase()}${text.slice(1)}` : text;
+  }
+  if (!k) return "";
+  return describeKtiradsFeatures(k.composition, k.echogenicity, k.suspicious, k.entirelyCalcified);
 }
 
 // ── Context ───────────────────────────────────────────────────────────────
 
 interface ReportContextValue {
   state: ReportState;
-  dispatch: React.Dispatch<ReportAction>;
+  dispatch: (action: ReportAction) => void;
+  form: ReturnType<typeof useRadsForm<ReportState, ReportAction>>;
   activeNodule: ReportNodule;
   scoredNodules: ScoredNodule[];
   activeScored: ScoredNodule;
@@ -205,8 +201,9 @@ interface ReportContextValue {
 
 const ReportContext = createContext<ReportContextValue | null>(null);
 
-export function ReportProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, initialState);
+export function ReportProvider({ lang, children }: { lang: "en" | "ko"; children: ReactNode }) {
+  const form = useRadsForm("tirads", reducer, BLANK[lang], SETTINGS);
+  const { state, dispatch } = form;
 
   const activeNodule = state.nodules.find((n) => n.id === state.activeNoduleId) ?? state.nodules[0];
 
@@ -217,20 +214,16 @@ export function ReportProvider({ children }: { children: ReactNode }) {
 
   const activeScored = scoredNodules.find((s) => s.nodule.id === state.activeNoduleId) ?? scoredNodules[0];
 
-  const value = useMemo(
-    () => ({ state, dispatch, activeNodule, scoredNodules, activeScored }),
-    [state, activeNodule, scoredNodules, activeScored],
-  );
 
-  return <ReportContext value={value}>{children}</ReportContext>;
+  return (
+    <ReportContext value={{ state, dispatch, form, activeNodule, scoredNodules, activeScored }}>
+      {children}
+    </ReportContext>
+  );
 }
 
 export function useReport() {
   const ctx = useContext(ReportContext);
   if (!ctx) throw new Error("useReport must be used within ReportProvider");
   return ctx;
-}
-
-export function locationLabel(loc: string): string {
-  return NODULE_LOCATIONS.find((l) => l.value === loc)?.label ?? "";
 }

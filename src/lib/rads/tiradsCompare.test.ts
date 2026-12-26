@@ -84,3 +84,30 @@ describe("toggleFocus and compareNotes", () => {
     expect(compareNotes(make({ composition: "spongiform", foci: ["macro"] }))).toEqual([]);
   });
 });
+
+describe("findings that belong to one system", () => {
+  it("scores extrathyroidal extension as the ACR margin (3 points) and leaves the others alone", () => {
+    // solid 2 + isoechoic 1 + extension 3 = 6, in place of the 2 points of an irregular margin
+    expect(score({ extrathyroidal: true })).toEqual(["K3", "TR4", "EU3"]);
+    expect(compareTirads(make({ extrathyroidal: true, margin: "irregular" }), null).acr?.totalPoints).toBe(6);
+    expect(score({ extrathyroidal: true, margin: null })).toEqual([undefined, "TR4", undefined]);
+  });
+
+  it("puts an entirely calcified nodule in K-TIRADS 4 without further findings", () => {
+    const none = { echogenicity: null, shape: null, margin: null, foci: [] };
+    expect(score({ ...none, entirelyCalcified: true })).toEqual(["K4", undefined, undefined]);
+    expect(score({ entirelyCalcified: true, echogenicity: "mild_hypo", foci: ["punctate"] })[0]).toBe("K4");
+    expect(score({ ...none, composition: "cyst", entirelyCalcified: true })).toEqual(["K2", "TR1", "EU2"]);
+  });
+
+  it("puts intracystic echogenic foci with comet-tail artifact in K-TIRADS 2, in a partially cystic nodule only", () => {
+    expect(score({ composition: "predominantly_cystic", intracysticCometTail: true })).toEqual(["K2", "TR2", "EU3"]);
+    expect(score({ composition: "solid", intracysticCometTail: true })[0]).toBe("K3");
+  });
+
+  it("accepts anechoic for an almost completely cystic nodule in ACR only", () => {
+    // 0 points in every category; K-TIRADS and EU-TIRADS still need the echogenicity of the solid part
+    expect(score({ composition: "almost_cystic", echogenicity: "anechoic" })).toEqual([undefined, "TR1", undefined]);
+    expect(score({ composition: "solid", echogenicity: "anechoic" })).toEqual([undefined, undefined, undefined]);
+  });
+});

@@ -1,6 +1,6 @@
 ---
 title: "BI-RADS 계산기 완전 가이드 — 유방 영상 구조화 리포트의 모든 것"
-description: "ACR BI-RADS 5판 렉시콘을 유방촬영, 초음파, MRI에 적용하는 방법을 설명합니다. 키네틱 커브 분석, 다중 소견 지원, PACS 바로 복사 기능을 제공하는 무료 구조화 리포트 생성기."
+description: "ACR BI-RADS v2025 lexicon을 유방촬영, 초음파, MRI에 적용하는 방법과 5판에서 달라진 점을 정리했습니다. PACS에 바로 붙여 넣을 수 있는 무료 구조화 리포트 생성기도 소개합니다."
 date: "2026-04-10"
 tags: ["BI-RADS", "유방영상", "유방촬영", "유방초음파", "유방MRI", "구조화리포트", "영상의학"]
 ---
@@ -15,7 +15,32 @@ BI-RADS 렉시콘을 활용한 구조화 리포팅은 이 문제를 해결합니
 
 ## BI-RADS란 무엇이며 어디서 왔는가
 
-BI-RADS는 Breast Imaging Reporting and Data System의 약자입니다. 미국방사선의학회(ACR)가 개발했으며, 이 글과 계산기는 2013년 발행된 제5판을 따릅니다. ACR은 2025년 12월에 새 매뉴얼인 BI-RADS v2025를 발행했으며, 그 변경 사항은 여기서 다루지 않습니다. 제5판은 초음파와 MRI 렉시콘을 대폭 개정하여 기존 유방촬영 렉시콘과 일관성을 맞췄습니다.
+BI-RADS는 Breast Imaging Reporting and Data System의 약자이며 미국방사선의학회(ACR)가 개발합니다. 이 글과 계산기는 최신 매뉴얼인 BI-RADS v2025를 따릅니다. ACR은 v2025를 2013년 제5판의 연장으로 설명합니다. v2025부터 이름이 Atlas에서 Manual로 바뀌었고, 판 번호 대신 연도로 버전을 표시하며, contrast-enhanced mammography가 정식 섹션으로 들어갔습니다. 계산기는 mammography, US, MRI를 다루며 contrast-enhanced mammography는 다루지 않습니다.
+
+### 5판에서 달라진 점
+
+| 섹션 | 5판 (2013) | v2025 |
+|---|---|---|
+| Category 0 | 한 가지 평가 | Need Additional Imaging Evaluation과 Need Prior Imaging for Comparison 두 가지 |
+| Category 6 관리 | 임상적으로 적절하면 수술적 절제 | 외과 및/또는 종양내과 임상 추적, 임상적으로 적절하면 definitive local therapy(대개 수술) |
+| Mass shape (모든 modality) | Oval, round, irregular | Lobulated 추가 |
+| Mammography, mass margin | Microlobulated | 삭제. Indistinct로 기술 |
+| Mammography, calcifications | Popcorn-like, dystrophic | 둘 다 coarse에 포함 |
+| Mammography, calcifications | Milk of calcium | Layering |
+| Mammography, asymmetry | Developing asymmetry | Descriptor에서 삭제 |
+| Mammography, associated features | Axillary adenopathy, architectural distortion, calcifications 포함 | 이 세 가지는 secondary findings로 이동 |
+| US, finding | 없음 | Non-mass lesion 추가 |
+| US, echo pattern | Complex cystic and solid | Mixed solid and cystic |
+| US, posterior features | Combined pattern | 삭제. Shadowing이 있으면 shadowing |
+| US, associated features | 없음 | Echogenic pseudocapsule, echogenic rind 추가 |
+| MRI, finding | Focus | 삭제 |
+| MRI, mass margin | Irregular | Indistinct |
+| MRI, mass enhancement | Rim enhancement | Thick rim enhancement |
+| MRI, mass T2 signal | Descriptor 아님 | Hyperintense 또는 not hyperintense |
+| MRI, NME distribution | Multiple regions | 삭제 |
+| Lymph nodes | 여러 항목에 나뉘어 있음 | 모든 modality에서 독립된 finding |
+
+출처: ACR, "BI-RADS v2025 Manual: What's New?" (2025년 11월) 및 v2025 lexicon summary form.
 
 BI-RADS는 ACR TI-RADS처럼 각 소견에 점수를 부여하는 채점 시스템이 아닙니다. BI-RADS는 렉시콘, 즉 표준화된 어휘 체계와 평가 프레임워크의 결합입니다. 영상의학과 의사는 렉시콘에서 적절한 기술자를 선택하여 소견을 표현한 다음, 통합된 임상 해석을 반영하는 전체 평가 카테고리를 부여합니다.
 
@@ -23,19 +48,19 @@ BI-RADS는 ACR TI-RADS처럼 각 소견에 점수를 부여하는 채점 시스�
 
 평가 카테고리는 모든 임상 상황을 포괄합니다.
 
-**BI-RADS 0 — 불완전(Incomplete):** 최종 평가를 내리기 전 추가 영상이나 이전 검사와의 비교가 필요합니다. 검진 유방촬영에서 진단적 추가 검사가 필요하거나 이전 검사를 구할 수 없는 경우에 흔히 사용됩니다.
+**BI-RADS 0 — 불완전(Incomplete):** 아직 최종 평가를 내릴 수 없는 경우입니다. v2025는 이유를 두 가지로 나눕니다. *Need Additional Imaging Evaluation*은 추가 영상 검사가 필요한 경우이고, *Need Prior Imaging for Comparison*(mammography에서는 prior mammograms)은 이전 검사와 먼저 비교해야 하는 경우입니다.
 
 **BI-RADS 1 — 음성(Negative):** 보고할 소견이 없습니다. 정기 검진 주기를 유지합니다.
 
-**BI-RADS 2 — 양성(Benign):** 소견이 있지만 명백히 양성입니다. 단순 낭종, 유방 내 림프절, 안정적인 지방 함유 병변, 수술 후 변화 등이 해당됩니다. 정기 검진을 계속합니다.
+**BI-RADS 2 — 양성(Benign):** 소견이 있지만 명백히 양성입니다. 정기 검진을 계속합니다.
 
-**BI-RADS 3 — 아마도 양성(Probably Benign):** 악성 가능성이 0%보다 높지만 2% 이하입니다. 추적 검사 — 보통 6개월 — 를 통해 안정성을 확인하는 것이 조직 채취보다 권고됩니다.
+**BI-RADS 3 — 아마도 양성(Probably Benign):** 악성 가능성이 0%보다 높지만 2% 이하입니다. 조직 진단보다는 단기 추적(6개월) 또는 surveillance 지속으로 관리합니다.
 
-**BI-RADS 4A, 4B, 4C — 의심(Suspicious):** 조직 채취가 필요합니다. 세 가지 하위 카테고리는 악성 확률의 차이를 반영합니다. 4A는 2% 초과 10% 이하, 4B는 10% 초과 50% 이하, 4C는 50% 초과 95% 미만입니다. 세 카테고리 모두 같은 관리 권고(조직 검사)를 공유하지만, 하위 카테고리 등급은 초기 조직 채취가 비진단적일 경우 얼마나 공격적으로 추가 검사를 시행할지 안내합니다.
+**BI-RADS 4A, 4B, 4C — 의심(Suspicious):** 조직 진단이 필요합니다. 세 가지 하위 카테고리는 악성 확률의 차이를 반영합니다. 4A는 2% 초과 10% 이하, 4B는 10% 초과 50% 이하, 4C는 50% 초과 95% 미만입니다. 관리 권고는 세 카테고리 모두 같습니다.
 
-**BI-RADS 5 — 악성 강력 시사(Highly Suggestive of Malignancy):** 악성 확률이 95% 이상입니다. 조직 채취는 필수이며, 적절한 수술 계획을 동시에 진행해야 합니다.
+**BI-RADS 5 — 악성 강력 시사(Highly Suggestive of Malignancy):** 악성 확률이 95% 이상입니다. 관리는 조직 진단입니다.
 
-**BI-RADS 6 — 조직학적으로 확인된 악성종양(Known Biopsy-Proven Malignancy):** 소견이 이미 조직학적으로 악성으로 확인된 경우입니다. 선행항암화학요법 모니터링이나 수술 전 영상에서 사용됩니다.
+**BI-RADS 6 — 조직학적으로 확인된 악성종양(Known Biopsy-Proven Malignancy):** 이미 조직검사로 악성이 확인된 경우입니다. 외과 및/또는 종양내과에서 임상 추적을 하고, 임상적으로 적절하면 definitive local therapy(대개 수술)를 시행합니다.
 
 ## 유방촬영: 렉시콘 이해하기
 
@@ -47,31 +72,29 @@ BI-RADS는 ACR TI-RADS처럼 각 소견에 점수를 부여하는 채점 시스�
 
 ### 종괴(Mass) 기술자
 
-종괴는 두 영상에서 볼 수 있는, 바깥으로 볼록한 경계를 가진 3차원 공간 점유 병변입니다. 유방촬영 렉시콘은 종괴를 세 가지 축으로 기술합니다: 모양, 경계, 밀도.
+Mass는 바깥으로 볼록한 윤곽을 전체 또는 일부에 가진 3차원 공간 점유 소견입니다. 두 projection에서 보이거나 tomosynthesis의 연속된 slice에서 보입니다. 유방촬영 lexicon은 mass를 shape, margin, density 세 축으로 기술합니다.
 
-모양은 타원형(최대 세 개의 완만한 물결을 가진 타원형)부터 원형, 불규칙형(타원형도 원형도 아닌)까지 다양합니다. 경계가 명확한 타원형 및 원형 종괴는 적절한 임상 맥락에서 처음 발견 시 BI-RADS 3으로 분류되는 섬유선종의 전형적인 소견입니다. 불규칙한 모양은 악성 가능성을 상당히 높입니다.
+Shape는 oval, lobulated, round, irregular입니다. Lobulated는 v2025에서 다시 들어온 용어로, 하나 이상의 함입 때문에 윤곽이 물결 모양인 mass를 말합니다. Irregular는 나머지 셋에 해당하지 않고 예각으로 돌출된 부분이 있는 모양이며, 악성 가능성을 상당히 높입니다.
 
-경계 기술자는 예후적으로 큰 의미를 갖습니다. 명확한 경계 — 주변 조직과 급격하고 뚜렷한 경계를 가진 — 는 안심할 수 있는 소견입니다. 가려진 경계는 인접 조직에 의한 중첩을 반영하며 기저의 불규칙한 경계를 숨길 수 있습니다. 미세소엽형 경계는 전체적인 모양의 소엽보다 작은 규모에서 여러 개의 작은 표면 물결을 시사합니다. 불분명한 경계는 주변 실질과 명확한 경계가 없음을 나타냅니다. 가시 모양 경계 — 종괴에서 바깥으로 방사선 모양의 선이 뻗어 나오는 — 는 가장 높은 의심을 갖는 소견으로, 섬유모세포 기질 반응을 일으키는 침윤성 암종의 전형적인 소견입니다.
+Margin은 평가에서 비중이 큽니다. Circumscribed는 margin의 75% 이상이 뚜렷한 경우입니다. Obscured는 25% 이상이 인접 조직에 가려져 있고 보이는 부분은 circumscribed인 경우입니다. Indistinct는 margin의 전체 또는 일부가 주변 조직과 뚜렷이 구분되지 않는 경우입니다. Spiculated는 mass에서 선이 방사상으로 뻗는 경우로, 넷 가운데 가장 suspicious합니다. Microlobulated는 shape 용어인 lobulated와 혼동되어 mammography margin에서 빠졌고, v2025에서는 indistinct로 기술합니다.
 
-밀도는 주변 섬유선 조직에 상대적인 종괴의 X선 감쇠를 나타냅니다. 고밀도는 우려를 높입니다. 주변 조직보다 밀도가 낮은 지방 함유 종괴 — 과오종, 유즙저류증, 지방종, 유지 낭종 포함 — 는 모두 양성입니다.
+Density는 같은 부피의 fibroglandular tissue와 비교한 mass의 감쇠이며 fat-containing, low, equal, high로 나눕니다. Fat-containing에는 oil cyst, lipoma, galactocele과 hamartoma 같은 mixed-density 병변이 들어갑니다.
 
 ### 석회화(Calcifications)
 
 유방촬영에서 석회화 특성 평가는 유방 영상에서 가장 미묘한 작업 중 하나이며, BI-RADS 렉시콘은 세부적인 형태학적 분류 체계로 그 복잡성을 반영합니다.
 
-전형적인 양성 석회화에는 피부 석회화(접선 영상에서 보이는 경우가 많고 중심부가 투명), 혈관 석회화(혈관벽을 따른 트램 트랙 패턴), 거친 또는 팝콘 석회화(섬유선종), 대형 막대 모양 석회화(형질세포 유선염 또는 분비성 질환), 미만성일 때 원형 및 점상 석회화, 테두리 석회화(유지 낭종), 이영양성 석회화(외상 후 또는 방사선 치료 후), 유즙 석회화(측면 영상에서 찻잔 형태), 봉합사 석회화 등이 있습니다.
+Typically benign calcifications는 skin, vascular, coarse, large rod-like, round, rim, layering, suture이며 여러 개를 고를 수 있습니다. v2025에서 목록이 단순해졌습니다. Popcorn-like와 dystrophic은 coarse에 포함되고, milk of calcium은 layering으로 바뀌었으며, round에서 punctate라는 말이 빠졌습니다.
 
-중간 우려도의 석회화에는 비정형 석회화(작고 흐릿하며 모양이 불분명)와 거친 이질성 석회화(불규칙하고 군집을 이루지만 세세한 다형성보다 거친)가 포함됩니다. 두 유형 모두, 특히 분절형으로 분포할 때 조직 검사를 고려해야 합니다.
+Suspicious morphology는 amorphous(너무 작거나 흐려서 모양을 정할 수 없음), coarse heterogeneous(불규칙하고 대개 0.5–1 mm이며 합쳐지는 경향), fine pleomorphic(모양이 구별되는 불규칙한 석회화, 대개 0.5 mm 미만), fine linear 또는 fine linear-branching(가늘고 불규칙한 선형, 굵기 0.5 mm 미만)입니다.
 
-의심스러운 형태에는 세세한 다형성 석회화(다양한 모양과 크기, 0.5mm 미만)와 세세한 선형 또는 분지형 석회화(주조형, 도관 충전 시사)가 포함됩니다. 후자의 패턴은 도관 상피내암에 대한 양성 예측값이 특히 높습니다.
-
-분포는 형태만큼 중요합니다. 전형적인 양성 형태의 미만성 또는 국소성 분포는 대개 관찰로 충분합니다. 중간 또는 의심스러운 형태의 군집(클러스터) 석회화는 조직 검사가 필요합니다. 선형 및 분절형 분포가 가장 우려스럽습니다. 도관 침범을 시사하며, 어떤 형태의 석회화라도 악성 가능성을 높입니다.
+Distribution은 morphology만큼 중요합니다. Diffuse, regional(2 cm 초과, duct 분포를 따르지 않음), grouped(대개 1 cm 안에 5개 이상, 또는 2 cm 안에 더 많은 수), linear, segmental로 나눕니다. Linear와 segmental은 duct와 그 분지 안의 침착을 시사하므로 가장 우려되는 분포입니다.
 
 ### 구조 왜곡과 비대칭성
 
-구조 왜곡 — 중심 종괴 없이 가시 모양 패턴 — 은 침윤성 소엽암이나 방사형 반흔의 가장 이른 유방촬영 징후일 수 있습니다. 이전 수술과 관련되지 않은 경우 조직 채취가 필요합니다.
+Architectural distortion은 뚜렷한 mass 없이 실질이 뒤틀린 소견입니다. 독립된 finding이며, v2025에서는 mass, asymmetry, calcifications의 secondary finding으로도 기술합니다.
 
-비대칭성은 임상적 중요성에 따라 스펙트럼으로 기술됩니다. 한 영상에서만 보이는 비대칭성은 3차원 종괴의 기준을 충족하지 않습니다. 전반적 비대칭성은 구조 왜곡이나 연관 석회화 없이 사분면 이상을 차지하는 많은 섬유선 조직입니다. 국소 비대칭성은 두 영상에서 보이지만 바깥으로 볼록한 경계나 구조 왜곡이 없습니다. 발전형 비대칭성 — 이전 검사에 비해 새로 생기거나 증가 — 은 가장 우려스러운 변형으로, 대부분의 경우 조직 채취가 필요합니다.
+Asymmetry 용어는 세 가지입니다. Global asymmetry는 한 사분면 이상을 차지하며 mass, 구조 왜곡, suspicious calcifications가 없습니다. Asymmetry는 한 projection에서만 보이고 정상 구조의 겹침인 경우가 많습니다. Focal asymmetry는 한 사분면보다 작고 둘 이상의 view에서 보입니다. Developing asymmetry는 시간에 따른 변화를 용어에 넣지 않기로 하면서 빠졌습니다. 다만 새로 생기거나 더 뚜렷해진 focal asymmetry는 여전히 suspicious로 보아야 합니다.
 
 ## 초음파: 에코반응성과 방향성 추가
 
@@ -79,57 +102,57 @@ BI-RADS는 ACR TI-RADS처럼 각 소견에 점수를 부여하는 채점 시스�
 
 ### 종괴 기술자
 
-초음파 종괴 렉시콘은 모양(타원형, 원형, 불규칙형)에서 유방촬영 렉시콘을 공유하지만, 방향성을 별도의 기술자로 추가합니다. 방향성은 피부 표면에 대한 종괴의 장축을 나타냅니다. 평행한(수평) 방향 — 넓이가 높이보다 큰 — 은 안심할 수 있는 소견으로, 병변이 조직면을 따라 성장하고 있음을 시사합니다. 비평행한(수직 또는 높이가 넓이보다 큰) 방향은 병변이 조직면을 가로질러 성장한다는 것을 의미하며, 더 공격적인 생물학적 특성과 상관관계가 있습니다.
+US mass lexicon은 mammography와 같은 shape(oval, lobulated, round, irregular)을 쓰고 orientation을 추가합니다. Parallel은 가로가 높이보다 긴 경우이고, non-parallel은 전후 길이가 가로 길이와 같거나 더 긴 경우입니다.
 
-초음파의 경계 기술자는 개념적으로 유방촬영 카테고리를 반영하지만, 비명확 경계의 하위 카테고리가 확장됩니다: 불분명, 각진, 미세소엽형, 가시 모양. 각진 경계 — 병변과 주변 조직 사이의 경계에 예각이 있는 — 는 지방 소엽 중격을 따라 침윤하는 종양을 반영할 수 있습니다.
+US에서는 margin 전체가 뚜렷해야 circumscribed입니다. 그렇지 않으면 non-circumscribed이며 indistinct, angular, microlobulated, spiculated 중에서 고릅니다. Microlobulated는 mammography에서는 빠졌지만 US에는 남아 있습니다.
 
-에코 패턴은 피하 지방에 상대적인 병변의 내부 에코반응성을 기술합니다. 스펙트럼은 무에코(단순 낭종, 내부 에코 없음)부터 고에코, 복잡 낭종-고형, 저에코, 등에코, 불균질에코까지 이어집니다. 저에코는 유방암에서 가장 흔한 에코 패턴이지만, 특이적이지는 않습니다. 명확한 경계, 후방 음향 증강, 내부 소견이 없는 무에코 종괴는 크기에 관계없이 단순 낭종으로 초음파 BI-RADS 2로 분류됩니다.
+Echo pattern은 anechoic, hyperechoic, isoechoic, hypoechoic, heterogeneous, mixed solid and cystic입니다. 마지막 용어가 complex cystic and solid를 대신합니다. Echogenicity는 fat과 비교해 판단합니다.
 
-후방 음향 특징 — 증강, 음영, 복합 패턴 — 은 종괴 특성을 보완합니다. 증강(병변 뒤의 에코반응성 증가)은 고전적으로 낭종과 일부 섬유선종과 관련됩니다. 음영은 치밀한 섬유 기질이나 석회화를 나타낼 수 있습니다.
+Posterior features는 없음, enhancement, shadowing입니다. Combined pattern은 없어졌고, shadowing이 조금이라도 있으면 shadowing으로 기술합니다. 이 소견은 평가에 참고가 되지만 단독으로 카테고리를 정하지는 않습니다.
+
+### Non-mass lesion
+
+Non-mass lesion은 v2025에서 새로 생긴 finding입니다. 정상 조직과 구별되고 3차원으로 보이지만, mass와 같은 경계가 없고 특정한 shape을 정할 수 없는 소견입니다. Distribution(regional, focal, linear, segmental), echo pattern(hyperechoic, heterogeneous, hypoechoic), posterior features로 기술합니다.
 
 ### 특수 소견(Special Cases)
 
-초음파 렉시콘에는 완전한 기술자 적용 없이 자신 있게 양성으로 특성화할 수 있는 소견을 위한 특수 소견 카테고리가 있습니다. 단순 낭종, 유방 내 림프절, 혈관 이상, 수술 후 수액 저류, 지방 괴사는 특징적인 소견이 명확할 때 BI-RADS 2로 분류됩니다. 군집 미세낭종과 복잡 낭종 — 내부 에코가 있지만 고형 성분이 없는 — 은 BI-RADS 3으로 단기간 추적 관찰이 권고됩니다.
+Special cases는 고유하거나 pathognomonic한 소견입니다. Simple cyst, clustered microcysts, complicated cyst, mass in or on skin, foreign body, implants, 수액 저류를 포함한 postsurgical changes, fat necrosis, post-traumatic changes, abscess, vascular abnormalities가 있습니다. Implants와 abscess가 별도 항목이 되었습니다. Lymph node는 이 목록에서 빠져 독립된 finding이 되었고, intramammary, axillary(level I–III), internal mammary, supraclavicular로 나눕니다.
 
 ## MRI: 가장 복잡한 렉시콘
 
 유방 MRI는 유방암 검출에서 가장 민감한 영상 검사입니다. 그러나 특이도는 섬유선종, 섬유낭종성 변화, 호르몬 효과 등 양성 과정의 조영 증강으로 인해 제한됩니다. MRI 렉시콘은 세 가지 BI-RADS 섹션 중 가장 복잡하며, 다른 검사 방식에는 유사물이 없는 시간적 조영 증강 역학을 포함합니다.
 
-### 초점(Focus)
-
-초점은 형태학적으로 특성화하기에 너무 작은 5mm 미만의 점상 조영 증강 영역입니다. 초점은 배경 유방 실질 조영 증강에서 흔히 보이며, 단독으로 안정적일 때는 일반적으로 BI-RADS 3 이하입니다. 새로 생긴 초점이나 의심스러운 역학을 가진 초점은 등급 상향을 고려해야 합니다.
-
 ### 종괴(Mass)
 
-MRI 종괴 기술자는 모양(타원형, 원형, 불규칙형)과 경계(명확, 불규칙, 가시 모양)에서 유방촬영 및 초음파 렉시콘을 반영하지만, MRI에 고유한 차원인 내부 조영 증강 패턴을 추가합니다. 여섯 가지 패턴 — 균질성, 불균질성, 테두리 조영 증강, 어두운 내부 중격, 조영 증강하는 내부 중격, 중심부 조영 증강 — 은 기저의 종양 미세 구조를 반영합니다.
+MRI mass는 shape(oval, lobulated, round, irregular), margin(circumscribed, 또는 non-circumscribed인 indistinct와 spiculated), internal enhancement, T2 signal intensity로 기술합니다. Internal enhancement는 homogeneous, dark internal septations, heterogeneous, thick rim enhancement 네 가지입니다. Margin의 irregular는 shape 용어와 겹쳐 indistinct로 바뀌었습니다. Focus는 v2025에서 finding이 아닙니다.
 
-테두리 조영 증강은 고등급 침윤성 암종에 전형적인 중심 괴사와 관련된 가장 의심스러운 패턴 중 하나입니다. 어두운 내부 중격은 반대로 섬유선종의 안심할 수 있는 소견입니다: 조영 증강하는 소엽을 분리하는 저신호 세밀한 띠. 조영 증강하는 내부 중격 — 그 띠가 조영 증강되는 — 은 의심스럽습니다. 균질성 조영 증강은 양성 및 악성 병변 모두에서 볼 수 있으며, 형태 및 역학과 함께 해석해야 합니다.
+Thick rim enhancement는 mass 가장자리의 두꺼운 조영 증강입니다. Homogeneous enhancement는 양성과 악성 병변 모두에서 볼 수 있으므로 형태, kinetics와 함께 해석해야 합니다.
 
-T2 강조 신호 특성은 조영제 없이 추가적인 조직 특성화를 제공합니다. 단순 낭종은 현저히 T2 고신호입니다. 섬유선종은 중간 내지 높은 T2 신호를 보이는 경향이 있습니다. 많은 침윤성 암종은 치밀한 섬유 기질을 반영하여 선 조직에 비해 T2 저신호입니다 — 중요한 감별 특징입니다.
+T2 signal intensity가 처음으로 mass descriptor가 되었습니다. Lymph node만큼 균일하게 밝으면 hyperintense, 그렇지 않으면 not hyperintense입니다.
 
 ### 비종괴 조영 증강(Non-Mass Enhancement, NME)
 
-비종괴 조영 증강(NME)은 종괴도 초점도 아닌 조영 증강을 말합니다. 종괴를 정의하는 3차원 볼록 형태 없이 유방의 한 부위를 차지합니다. NME는 분포와 내부 조영 증강 패턴으로 기술합니다.
+비종괴 조영 증강(NME)은 mass가 아니고 배경 유방 실질 조영 증강과도 구별되는 조영 증강 영역입니다. Distribution과 internal enhancement pattern으로 기술합니다.
 
-분포는 국소(작고 원형 또는 타원형 부위 차지)부터 선형, 분절형, 국소적(regional), 다수 부위, 미만성까지 다양합니다. 분절형 분포 — 유두를 향한 삼각형 또는 원뿔 모양의 조영 증강, 도관 분절에 일치 — 는 도관 상피내암(DCIS)에 대해 특히 우려됩니다. 선형 분포, 특히 분지형일 때도 마찬가지로 도관 침범을 시사합니다.
+Distribution은 diffuse, regional(대개 한 사분면 초과), focal(한 사분면 미만), linear, segmental입니다. Multiple regions는 없어졌습니다. Segmental은 꼭짓점이 유두를 향한 삼각형 또는 원뿔 모양으로, duct와 그 분지를 시사하며 특히 DCIS를 우려해야 합니다.
 
 NME의 내부 조영 증강 패턴에는 균질성, 불균질성, 덩어리형(clumped), 군집 테두리형이 포함됩니다. 덩어리형 조영 증강 — 코블스톤 또는 포도송이 모양의 개별 조영 증강 초점 군집 — 과 군집 테두리형 조영 증강 — 여러 작은 영역 주위의 테두리 조영 증강 군집 — 은 가장 의심스러운 패턴으로 악성 종양에 대한 높은 양성 예측값을 가집니다.
 
-### 키네틱 커브 분석(Kinetic Curve Analysis)
+### 조영 증강 역학(Enhancement Kinetics)
 
-키네틱 커브는 시간에 따른 조영 증강의 변화를 기술합니다. 초기 단계와 지연 단계의 두 단계로 평가합니다.
+v2025에서는 enhancement kinetics라고 부릅니다. 시간에 따른 조영 증강의 변화를 early phase와 delayed phase로 나누어 기술합니다.
 
-초기 단계 조영 증강은 느림(기저치에서 50% 미만 신호 증가), 중간(50%~100%), 빠름(100% 초과)으로 특성화됩니다. 빠른 초기 조영 증강은 더 높은 혈관 투과성과 관련되며 악성 종양과 상관관계가 있지만, 그 관계가 절대적이지는 않습니다.
+Early phase는 조영제 주입 후 60–120초 이내이며, 신호 증가가 50% 미만이면 slow, 50–100%이면 medium, 100%를 넘으면 fast입니다.
 
-지연 단계 — 주사 후 약 2분부터 평가 — 는 세 가지 커브 유형을 만들어냅니다. 제1형(지속형): 검사 전반에 걸쳐 신호가 계속 증가합니다. 이것은 양성 병변, 특히 섬유선종에서 가장 흔한 패턴입니다. 제2형(정체형): 신호가 최고점에서 안정화되어 유의미하게 증가하거나 감소하지 않습니다. 제3형(씻김형): 최고점 이후 신호가 감소합니다. 씻김 역학은 고등급 암종에 전형적인 동정맥 단락을 통한 빠른 조영제 소실을 반영하는 가장 의심스러운 패턴입니다.
+Delayed phase는 early phase와 비교합니다. 신호가 10% 넘게 증가하면 persistent, 증가나 감소가 10% 이하이면 plateau, 10% 넘게 감소하면 washout입니다. Washout이 가장 suspicious한 패턴입니다.
 
-어떤 역학 패턴도 특이적이지 않습니다. 침윤성 암종의 최대 30%가 지속형 조영 증강 역학을 보입니다. 반대로 일부 양성 병변은 씻김을 보입니다. 역학 분석은 형태학적 평가를 보완합니다. 어느 쪽도 단독으로 해석해서는 안 됩니다.
+어떤 kinetic pattern도 특이적이지 않습니다. Kinetics는 형태학적 평가를 보완하며, 어느 쪽도 단독으로 해석해서는 안 됩니다.
 
 ### 배경 유방 실질 조영 증강(Background Parenchymal Enhancement, BPE)
 
-개별 소견을 특성화하기 전에 MRI 리포트는 배경 유방 실질 조영 증강(BPE) — 정상 선 조직의 조영 증강 정도 — 을 문서화해야 합니다. BPE는 최소(25% 미만), 경미(25%~50%), 중간(50%~75%), 현저(75% 초과)로 등급을 매깁니다.
+개별 소견을 기술하기 전에 MRI 리포트에는 fibroglandular tissue의 양과 배경 유방 실질 조영 증강(BPE)을 적습니다. BPE는 level(minimal, mild, moderate, marked)과 symmetry(symmetric, asymmetric)로 기술합니다. Minimal에는 조영 증강이 없는 경우도 포함됩니다. v2025 summary form에는 level별 백분율이 없습니다.
 
-BPE는 진단적 해석에 직접적인 영향을 미칩니다. 현저한 BPE는 작은 조영 증강 초점을 가리고, 병변과 배경 사이의 대조를 줄이며, 위양성 소견의 비율을 높일 수 있습니다. BPE 등급을 기록하면 해석 의사와 이후 검토자 모두에게 해당 검사의 민감도와 특이도를 맥락화해줍니다.
+BPE는 해석에 직접 영향을 줍니다. Marked BPE는 병변과 배경의 대조를 줄이고 위양성을 늘릴 수 있으므로, level을 적어 두면 검사의 민감도와 특이도를 이해하는 데 도움이 됩니다.
 
 ## Aperivue BI-RADS 계산기 사용하기
 
@@ -137,7 +160,7 @@ BPE는 진단적 해석에 직접적인 영향을 미칩니다. 현저한 BPE는
 
 이 도구는 임상 워크플로우를 중심으로 설계되었습니다. 검사 방식을 선택하고, 임상 정보를 입력한 다음, 적절한 렉시콘 기술자를 사용하여 각 소견을 특성화합니다. 계산기는 유방 영상에서 흔한 시나리오인 다중 동시 소견을 지원하며, 소견 간 전환하고 개별 BI-RADS 카테고리를 추적할 수 있는 사이드바를 제공합니다.
 
-MRI 케이스의 경우, 도구에는 인라인 임상 안내가 포함된 키네틱 커브 선택기가 있습니다: 씻김 역학은 의심스러운 의미에 대한 맥락적 메모를 표시하고, 지속형 역학은 양성 병인과의 연관성을 메모합니다. BPE 선택기는 개별 소견을 특성화하기 전에 배경 조영 증강을 문서화합니다.
+유방 조직 항목이 modality마다 먼저 나옵니다. Mammography는 breast density, US는 tissue pattern과 glandular tissue component, MRI는 fibroglandular tissue와 BPE입니다. 고르지 않은 항목은 리포트에 나오지 않습니다.
 
 영상의학과 의사가 BI-RADS 평가 카테고리를 직접 부여합니다 — 도구는 소견 입력에서 카테고리를 알고리즘적으로 생성하지 않습니다. 이 설계는 BI-RADS가 실제로 작동하도록 의도된 방식을 반영합니다. 렉시콘은 사고를 구조화하고, 임상적 판단이 결론을 종합합니다.
 
@@ -149,11 +172,11 @@ MRI 케이스의 경우, 도구에는 인라인 임상 안내가 포함된 키�
 
 **명확한 추적 관찰 계획 없이 BI-RADS 3 부여.** 아마도 양성 카테고리는 추적 검사 간격에 대한 헌신을 요구합니다. BI-RADS 3을 부여하고 구체적인 시간 간격을 권고하지 않거나 — 혹은 환자가 돌아오는지 추적하지 않으면 — 이 카테고리의 임상적 근거가 무너집니다. 단기간 추적 검사가 바로 그 관리 방법입니다.
 
-**검사 방식 간 기술자 혼용.** 유방촬영, 초음파, MRI의 렉시콘은 서로 교환 가능하지 않습니다. "후방 음향 증강"은 초음파 기술자입니다. 유방촬영 리포트에서 의미가 없습니다. 테두리 조영 증강은 MRI 기술자입니다. 초음파 리포트에서 그 정확한 용어로 나타나서는 안 됩니다. 검사 방식별 언어를 올바르게 사용하는 것은 전문적으로 신뢰할 수 있는 리포트를 작성하는 부분입니다.
+**검사 방식 간 기술자 혼용.** v2025에서 세 lexicon이 더 비슷해졌지만 서로 바꿔 쓸 수는 없습니다. Posterior enhancement는 US 기술자이며 유방촬영 리포트에서는 의미가 없습니다. Microlobulated는 US에서는 margin 용어지만 mammography에서는 더 이상 쓰지 않습니다. 검사 방식에 맞는 용어를 쓰는 것이 신뢰할 수 있는 리포트의 기본입니다.
 
-**불확실성에 대한 기본값으로 BI-RADS 4 사용.** 의심 카테고리는 특성화하기 어려운 소견을 위한 만능 선택이 아닙니다. BI-RADS 4는 조직 검사를 권고하는 결정을 의미합니다. 소견이 실제인지에 대한 불확실성이 있다면, 그것은 BI-RADS 0 상황입니다 — 추가 평가가 필요합니다. 소견이 확실히 실제이고 명백히 양성이 아니지만 악성 확률이 낮다면, 그것은 BI-RADS 3 영역입니다. BI-RADS 4A, 4B, 4C는 조직 채취가 적절한 다음 단계인 진정으로 의심스러운 소견을 나타냅니다.
+**불확실성에 대한 기본값으로 BI-RADS 4 사용.** 의심 카테고리는 특성화하기 어려운 소견을 위한 만능 선택이 아닙니다. BI-RADS 4는 조직 검사를 권고하는 결정을 의미합니다. 소견이 실제인지에 대한 불확실성이 있다면, 그것은 BI-RADS 0 상황입니다 — 추가 평가가 필요합니다. 소견이 확실히 실제이고 명백히 양성이 아니지만 악성 확률이 낮다면, 그것은 BI-RADS 3 영역입니다. BI-RADS 4A, 4B, 4C는 조직 진단이 적절한 다음 단계인 진정으로 의심스러운 소견을 나타냅니다.
 
-**개별 기술자를 선호하여 전체 평가를 무시.** BI-RADS 카테고리는 영상의학과 의사의 통합된 평가를 나타냅니다 — 기술자 등급의 기계적 합산이 아닙니다. 약간 불규칙한 경계지만 그 외 모든 면에서 완전히 양성 특징을 가진 종괴(타원형, 동일 밀도, 연관 소견 없음, 수년간 존재하는 촉지성 소견이 있는 젊은 여성)는 "불규칙한 경계"가 의심스러운 소견으로 나열되더라도 BI-RADS 4보다 BI-RADS 3으로 더 적절하게 평가될 수 있습니다. 임상 맥락이 통합된 평가를 수정합니다.
+**개별 기술자를 선호하여 전체 평가를 무시.** BI-RADS 카테고리는 영상의학과 의사의 통합된 평가를 나타냅니다 — 기술자 등급의 기계적 합산이 아닙니다. 임상 맥락이 통합된 평가를 수정합니다.
 
 ## BI-RADS의 한계
 
@@ -165,8 +188,8 @@ BI-RADS는 필수적인 프레임워크이지만, 책임감 있는 사용자가 
 
 **임상 맥락은 인코딩되지 않습니다.** BI-RADS 카테고리는 환자 나이, 개인 또는 가족력, BRCA 상태, 이전 유방 수술을 참조하지 않고 정의됩니다 — 모두 적절한 관리 임계값에 영향을 미치는 요소들. BRCA1 보인자의 BI-RADS 3 소견은 추적 관찰보다 조직 검사를 필요로 할 수 있고, 임신 환자의 BI-RADS 4A 소견은 적절하게 연기될 수 있습니다. 영상의학과 의사는 렉시콘이 포착하지 못하는 임상 맥락에 기반하여 카테고리에서 도출된 관리 권고를 조정해야 합니다.
 
-**기술의 발전.** 제5판은 2013년에 발행되었습니다. 그 이후 디지털 유방 단층합성, 조영 증강 유방촬영, 단축 MRI 프로토콜, AI 보조 검출이 임상에 도입되었습니다. BI-RADS 렉시콘은 이러한 기술들보다 이전에 만들어졌으며, 그 통합에 대한 안내는 아직 발전 중입니다. ACR은 2025년 12월에 다음 버전인 BI-RADS v2025를 발행했습니다. 계산기는 아직 이 버전을 쓰지 않습니다.
+**Contrast-enhanced mammography.** v2025는 contrast-enhanced mammography를 독립된 섹션으로 다룹니다. 계산기는 아직 이 검사를 지원하지 않습니다.
 
 ## 면책 조항
 
-이 글과 Aperivue BI-RADS 계산기는 유방 영상에 익숙한 의료 전문가를 위한 교육 목적과 참고 자료로 제공됩니다. 내용은 ACR BI-RADS 5판(2013) 렉시콘을 반영하며, 개별 환자에 대한 의료적 조언, 진단 또는 치료 권고를 구성하지 않습니다. 유방 영상 소견 및 환자 관리에 관한 임상 결정은 병력, 신체 검사, 모든 관련 영상을 포함한 완전한 임상 맥락에 기반하여 자격을 갖춘 의사가 내려야 합니다. 계산기는 문서화 지원 도구이지 진단 기기가 아니며, FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다.
+이 글과 Aperivue BI-RADS 계산기는 유방 영상에 익숙한 의료 전문가를 위한 교육 목적과 참고 자료로 제공됩니다. 내용은 ACR BI-RADS v2025 렉시콘을 반영하며, 개별 환자에 대한 의료적 조언, 진단 또는 치료 권고를 구성하지 않습니다. 유방 영상 소견 및 환자 관리에 관한 임상 결정은 병력, 신체 검사, 모든 관련 영상을 포함한 완전한 임상 맥락에 기반하여 자격을 갖춘 의사가 내려야 합니다. 계산기는 문서화 지원 도구이지 진단 기기가 아니며, FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다.

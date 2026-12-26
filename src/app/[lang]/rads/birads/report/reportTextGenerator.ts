@@ -1,21 +1,14 @@
+import { parseSizes } from "@/lib/rads/measure";
 import type { BiRadsReportState, BiRadsLesion } from "./types";
 import { BIRADS_INDICATIONS } from "./types";
 import {
+  TISSUE_FIELDS,
+  describeExtraLines,
+  describeField,
+  describeFinding,
+  describeLocation,
   getCategoryInfo,
-  formatClockLocation,
-  describeMammoMass,
-  describeMammoCalcifications,
-  describeUsMass,
-  describeMriMass,
-  describeMriNme,
-  MAMMO_ASSOCIATED_FEATURE_OPTIONS,
-  US_ASSOCIATED_FEATURE_OPTIONS,
-  MRI_ASSOCIATED_FEATURE_OPTIONS,
-  BREAST_COMPOSITIONS,
-  MRI_BPE_OPTIONS,
-  ASYMMETRY_TYPES,
-  US_SPECIAL_CASES,
-  MRI_NON_ENHANCING_TYPES,
+  hasCategoryConflict,
 } from "@/lib/rads/birads";
 
 // ── Main generator ────────────────────────────────────────────────────────
@@ -35,32 +28,18 @@ export function generateBiRadsReportText(state: BiRadsReportState): string {
   // Clinical info
   const ind = formatIndication(state);
   if (ind) lines.push(`CLINICAL INDICATION: ${ind}`);
-  if (state.clinicalInfo.comparison) {
-    lines.push(`COMPARISON: ${state.clinicalInfo.comparison}`);
-  } else {
-    lines.push("COMPARISON: None available.");
-  }
-  lines.push("");
+  // Nothing entered is not the same as no prior exam.
+  if (state.clinicalInfo.comparison) lines.push(`COMPARISON: ${state.clinicalInfo.comparison}`);
+  if (ind || state.clinicalInfo.comparison) lines.push("");
   lines.push("FINDINGS:");
   lines.push("");
 
-  // Breast composition (mammography only)
-  if (state.modality === "mammo" && state.breastComposition) {
-    const comp = BREAST_COMPOSITIONS.find((c) => c.value === state.breastComposition);
-    if (comp) {
-      lines.push(`Breast Composition: ${comp.label}.`);
-      lines.push("");
-    }
-  }
-
-  // Background parenchymal enhancement (MRI only)
-  if (state.modality === "mri" && state.mriBpe) {
-    const bpe = MRI_BPE_OPTIONS.find((b) => b.value === state.mriBpe);
-    if (bpe) {
-      lines.push(`Background Parenchymal Enhancement (BPE): ${bpe.label}.`);
-      lines.push("");
-    }
-  }
+  // Breast tissue: only what was selected
+  const tissue = TISSUE_FIELDS[state.modality].flatMap((field) => {
+    const text = describeField(field, state.tissue[state.modality]);
+    return text ? [`${field.label}: ${text}.`] : [];
+  });
+  if (tissue.length > 0) lines.push(...tissue, "");
 
   // Lesions
   if (state.lesions.length === 0) {
@@ -89,36 +68,35 @@ export function generateBiRadsReportText(state: BiRadsReportState): string {
 // ── Auto-impression ───────────────────────────────────────────────────────
 
 export function generateAutoImpression(state: BiRadsReportState): string {
-  const items: string[] = [];
-  let num = 1;
-
-  for (const lesion of state.lesions) {
-    const cat = lesion.selectedCategory;
-    if (!cat) continue;
-
-    const info = getCategoryInfo(cat);
-    const loc = formatClockLocation(
-      lesion.laterality,
-      lesion.clockPosition,
-      lesion.depth,
-      lesion.distanceFromNippleMm,
-    );
-    const sizeStr = formatSize(lesion, state.modality);
-
-    const descriptor = buildShortDescriptor(lesion, state.modality);
-    const locParts = [loc, sizeStr].filter(Boolean).join(", ");
-
-    items.push(
-      `${num}. ${lesion.label}${locParts ? ` (${locParts})` : ""}${descriptor ? ` — ${descriptor}` : ""}. ${info.label} (${info.level}). ${info.management}`,
-    );
-    num++;
-  }
-
-  if (items.length === 0) {
+  if (!state.lesions.some((l) => l.selectedCategory[state.modality])) {
     return "No BI-RADS category selected. Select a category to complete the impression.";
   }
 
+  const items = state.lesions.map((lesion, idx) => {
+    const locParts = formatLocationAndSize(lesion, state.modality);
+    const descriptor = impressionFinding(lesion, state.modality);
+
+    return `${idx + 1}. ${lesion.label}${locParts ? ` (${locParts})` : ""}${descriptor ? ` — ${descriptor}` : ""}. ${assessment(lesion, state.modality)}`;
+  });
+
   return items.join("\n");
+}
+
+/** The finding, with the features named when they are the finding itself or the state of an implant. */
+function impressionFinding(lesion: BiRadsLesion, modality: BiRadsReportState["modality"]): string {
+  const type = lesion.findingType[modality];
+  const finding = describeFinding(modality, type, lesion.descriptors[modality]);
+  const extra = describeExtraLines(modality, type, lesion.descriptors[modality]);
+  if (type === "associated_only" && extra.length > 0) return extra.join(". ");
+  return type === "implant" ? [finding, ...extra].join(". ") : finding;
+}
+
+function assessment(lesion: BiRadsLesion, modality: BiRadsReportState["modality"]): string {
+  const category = lesion.selectedCategory[modality];
+  // The screen explains a conflict; the report only leaves the assessment open.
+  if (!category || hasCategoryConflict(lesion.findingType[modality], category)) return "BI-RADS category pending.";
+  const info = getCategoryInfo(category, modality);
+  return `${info.label} (${info.level}). ${info.management}`;
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────
@@ -130,82 +108,20 @@ function formatIndication(state: BiRadsReportState): string {
   return BIRADS_INDICATIONS.find((i) => i.value === indication)?.label ?? indication;
 }
 
+function formatLocationAndSize(lesion: BiRadsLesion, modality: BiRadsReportState["modality"]): string {
+  // Without a finding there is nothing to locate or measure; only the side still means something.
+  if (lesion.findingType[modality] === "no_finding") {
+    return describeLocation({ laterality: lesion.laterality, position: "", depth: "", distanceFromNippleCm: "" });
+  }
+  return [describeLocation(lesion), formatSize(lesion, modality)].filter(Boolean).join(", ");
+}
+
 function formatSize(lesion: BiRadsLesion, modality: BiRadsReportState["modality"]): string {
   // US: mm. Mammo and MRI: cm.
   const unit = modality === "us" ? "mm" : "cm";
-  const dims = [lesion.sizeA, lesion.sizeB, lesion.sizeC].filter(Boolean);
+  const dims = parseSizes(lesion.size[modality], unit);
   if (dims.length === 0) return "";
   return dims.join(" x ") + " " + unit;
-}
-
-function buildShortDescriptor(
-  lesion: BiRadsLesion,
-  modality: BiRadsReportState["modality"],
-): string {
-  if (modality === "mammo") {
-    if (lesion.mammoFindingType === "mass") {
-      return describeMammoMass(
-        lesion.mammoMassShape,
-        lesion.mammoMassMargin,
-        lesion.mammoMassDensity,
-      );
-    }
-    if (lesion.mammoFindingType === "calcifications") {
-      return describeMammoCalcifications(lesion.calcMorphology, lesion.calcDistribution);
-    }
-    if (lesion.mammoFindingType === "architectural_distortion") {
-      return "Architectural distortion";
-    }
-    if (lesion.mammoFindingType === "asymmetry") {
-      const a = lesion.asymmetryType && ASYMMETRY_TYPES.find((t) => t.value === lesion.asymmetryType);
-      return a ? a.label : "Asymmetry";
-    }
-    if (lesion.mammoFindingType === "intramammary_ln") return "Intramammary lymph node";
-    if (lesion.mammoFindingType === "skin_lesion") return "Skin lesion";
-    if (lesion.mammoFindingType === "no_finding") return "No abnormality";
-  } else if (modality === "us") {
-    if (lesion.usFindingType === "mass") {
-      return describeUsMass(
-        lesion.usMassShape,
-        lesion.usMassOrientation,
-        lesion.usMassMargin,
-        lesion.usEchoPattern,
-        lesion.usPosteriorFeatures,
-      );
-    }
-    if (lesion.usFindingType === "special_case") {
-      const s = lesion.usSpecialCase && US_SPECIAL_CASES.find((c) => c.value === lesion.usSpecialCase);
-      return s ? s.label : "Special case";
-    }
-    if (lesion.usFindingType === "no_finding") return "No abnormality";
-    if (lesion.usFindingType === "non_mass") return "Non-mass finding";
-  } else if (modality === "mri") {
-    if (lesion.mriFindingType === "mass") {
-      return describeMriMass(
-        lesion.mriMassShape,
-        lesion.mriMassMargin,
-        lesion.mriMassEnhancement,
-        lesion.mriT2Signal,
-        lesion.mriKineticInitial,
-        lesion.mriKineticDelayed,
-      );
-    }
-    if (lesion.mriFindingType === "non_mass_enhancement") {
-      return describeMriNme(
-        lesion.mriNmeDistribution,
-        lesion.mriNmePattern,
-        lesion.mriKineticInitial,
-        lesion.mriKineticDelayed,
-      );
-    }
-    if (lesion.mriFindingType === "focus") return "Focus (<5 mm)";
-    if (lesion.mriFindingType === "non_enhancing_finding") {
-      const t = lesion.mriNonEnhancingType && MRI_NON_ENHANCING_TYPES.find((n) => n.value === lesion.mriNonEnhancingType);
-      return t ? t.label : "Non-enhancing finding";
-    }
-    if (lesion.mriFindingType === "no_finding") return "No abnormal enhancement";
-  }
-  return "";
 }
 
 function formatLesionBlock(
@@ -214,47 +130,23 @@ function formatLesionBlock(
   modality: BiRadsReportState["modality"],
 ): string {
   const lines: string[] = [];
-  const loc = formatClockLocation(
-    lesion.laterality,
-    lesion.clockPosition,
-    lesion.depth,
-    lesion.distanceFromNippleMm,
-  );
-  const sizeStr = formatSize(lesion, modality);
-  const locParts = [loc, sizeStr].filter(Boolean).join(", ");
+  const locParts = formatLocationAndSize(lesion, modality);
 
   lines.push(`${num}. ${lesion.label}${locParts ? ` (${locParts})` : ""}:`);
 
-  const descriptor = buildShortDescriptor(lesion, modality);
+  const descriptor = describeFinding(modality, lesion.findingType[modality], lesion.descriptors[modality]);
   if (descriptor) lines.push(`   ${descriptor}.`);
 
-  // Associated features
-  if (modality === "mammo") {
-    const activeAssoc = MAMMO_ASSOCIATED_FEATURE_OPTIONS.filter(
-      (o) => lesion.mammoAssociated[o.key],
-    ).map((o) => o.label.toLowerCase());
-    if (activeAssoc.length > 0) {
-      lines.push(`   Associated features: ${activeAssoc.join(", ")}.`);
-    }
-  } else if (modality === "us") {
-    const activeAssoc = US_ASSOCIATED_FEATURE_OPTIONS.filter(
-      (o) => lesion.usAssociated[o.key],
-    ).map((o) => o.label.toLowerCase());
-    if (activeAssoc.length > 0) {
-      lines.push(`   Associated features: ${activeAssoc.join(", ")}.`);
-    }
-  } else if (modality === "mri") {
-    const activeAssoc = MRI_ASSOCIATED_FEATURE_OPTIONS.filter(
-      (o) => lesion.mriAssociated[o.key],
-    ).map((o) => o.label.toLowerCase());
-    if (activeAssoc.length > 0) {
-      lines.push(`   Associated features: ${activeAssoc.join(", ")}.`);
-    }
+  for (const line of describeExtraLines(modality, lesion.findingType[modality], lesion.descriptors[modality])) {
+    lines.push(`   ${line}.`);
   }
 
   // BI-RADS category
-  if (lesion.selectedCategory) {
-    const info = getCategoryInfo(lesion.selectedCategory);
+  const category = lesion.selectedCategory[modality];
+  if (category && hasCategoryConflict(lesion.findingType[modality], category)) {
+    lines.push("   BI-RADS category pending.");
+  } else if (category) {
+    const info = getCategoryInfo(category, modality);
     lines.push(`   ${info.label} — ${info.level}. Malignancy risk: ${info.malignancyRisk}.`);
     lines.push(`   Management: ${info.management}`);
   }

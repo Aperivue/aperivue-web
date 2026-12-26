@@ -1,15 +1,11 @@
 import type {
   TiradsSystem,
   NoduleLocation,
-  KtiradsComposition,
-  KtiradsEchogenicity,
-  KtiradsSuspiciousFeatures,
-  EutiradsComposition,
   AcrResult,
-  AcrSelections,
   KtiradsResult,
   EutiradsResult,
 } from "@/lib/rads/tirads";
+import type { CompareInput, CompareResult } from "@/lib/rads/tiradsCompare";
 
 // ── Report State ──────────────────────────────────────────────────────────
 
@@ -56,19 +52,10 @@ export interface ReportNodule {
   id: string;
   label: string;
   location: NoduleLocation;
-  sizeL: string;
-  sizeW: string;
-  sizeH: string;
-  // ACR
-  acrSelections: AcrSelections;
-  // K-TIRADS
-  ktiradsComposition: KtiradsComposition | null;
-  ktiradsEchogenicity: KtiradsEchogenicity | null;
-  ktiradsSuspicious: KtiradsSuspiciousFeatures;
-  ktiradsEntirelyCalcified: boolean;
-  // EU-TIRADS
-  eutiradsComposition: EutiradsComposition | null;
-  eutiradsHasHighRisk: boolean;
+  /** As typed: up to three diameters in cm. */
+  size: string;
+  /** One set of findings, translated into the terms of the system in use. */
+  findings: CompareInput;
 }
 
 export interface AbnormalLN {
@@ -86,15 +73,19 @@ export type ScoredNodule = {
   maxDiameter: number | null;
   result: AcrResult | KtiradsResult | EutiradsResult | null;
   featureDescription: string;
+  /** K-TIRADS advice on extra-thyroidal extension; "" when it does not apply. */
+  extensionAdvice: string;
+  /** The same findings in all three systems. */
+  allResults: CompareResult;
 };
 
 // ── Reducer Actions ───────────────────────────────────────────────────────
 
 export type ReportAction =
-  | { type: "SET_SYSTEM"; system: TiradsSystem }
   | { type: "SET_CLINICAL_INFO"; payload: Partial<ReportState["clinicalInfo"]> }
   | { type: "SET_GLAND"; payload: Partial<ReportState["glandAssessment"]> }
   | { type: "ADD_NODULE" }
+  | { type: "DUPLICATE_NODULE"; id: string }
   | { type: "REMOVE_NODULE"; id: string }
   | { type: "SET_ACTIVE_NODULE"; id: string }
   | { type: "UPDATE_NODULE"; id: string; payload: Partial<ReportNodule> }

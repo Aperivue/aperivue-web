@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { generateLiradsReportText, generateAutoImpression } from "./reportTextGenerator";
-import { buildLiradsInput } from "./ReportContext";
-import { describeLiradsFeatures, scoreLirads } from "@/lib/rads/lirads";
+import { scoreObservation } from "./ReportContext";
 import type { LiradsObservation, LiradsReportState, ScoredLiradsObservation } from "./types";
 
 function emptyObservation(overrides: Partial<LiradsObservation> = {}): LiradsObservation {
@@ -70,14 +69,7 @@ function makeState(overrides: Partial<LiradsReportState> = {}): LiradsReportStat
 
 function scoreAll(state: LiradsReportState): ScoredLiradsObservation[] {
   return state.observations.map((o) => {
-    const input = buildLiradsInput(o, state);
-    return {
-      observation: o,
-      sizeMmNum: input.sizeMm,
-      input,
-      result: scoreLirads(input),
-      featureDescription: describeLiradsFeatures(input),
-    };
+    return scoreObservation(o, state);
   });
 }
 
@@ -109,6 +101,8 @@ describe("LI-RADS report text — required lines", () => {
     const text = generateLiradsReportText(state, scoreAll(state));
     expect(text).toMatch(/does not apply/i);
     expect(generateAutoImpression(state, scoreAll(state))).toMatch(/does not apply/i);
+    expect(scoreObservation(state.observations[0], state).result).toBeNull();
+    expect(text + generateAutoImpression(state, scoreAll(state))).not.toMatch(/LR-\d|Biopsy|Incomplete input/);
   });
 
   it("explains LR-NC when an observation is nondiagnostic", () => {
@@ -129,13 +123,9 @@ describe("LI-RADS report text — required lines", () => {
     expect(text).not.toMatch(/not specified/i);
   });
 
-  it("does not say that no prior is available when growth was assessed", () => {
-    const text = (thresholdGrowth: boolean) => {
-      const state = makeState({ observations: [emptyObservation({ thresholdGrowth })] });
-      return generateLiradsReportText(state, scoreAll(state));
-    };
-    expect(text(false)).toContain("COMPARISON: None available.");
-    expect(text(true)).not.toContain("COMPARISON");
+  it("says nothing about a prior exam that was not entered", () => {
+    const state = makeState();
+    expect(generateLiradsReportText(state, scoreAll(state))).not.toContain("COMPARISON");
   });
 
   it("does not call transitional phase hypointensity washout with HBA", () => {

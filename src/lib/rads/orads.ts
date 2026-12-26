@@ -432,14 +432,14 @@ export function scoreOradsUs(input: OradsUsInput): OradsResult | null {
   }
 }
 
-const PENDING_DEFAULT = "Select the lesion type and the required descriptors to assign an O-RADS score.";
+export const ORADS_PENDING_DEFAULT = "Select the lesion type and the required descriptors to assign an O-RADS score.";
 
 /** What to enter next when scoreOradsUs returns null. */
 export function pendingOradsUs(input: OradsUsInput): string {
   if (input.lesionType === "physiologic" && input.physiologicType === "follicle" && input.sizeCm !== null && input.sizeCm > 3) {
     return "A follicle is ≤3 cm. Score a larger simple cyst as a unilocular cyst.";
   }
-  return PENDING_DEFAULT;
+  return ORADS_PENDING_DEFAULT;
 }
 
 // ===========================================================================
@@ -687,7 +687,7 @@ export function pendingOradsMri(input: OradsMriInput): string {
   if (input.lesionType === "physiologic" && input.menopausal === "pre" && input.sizeCm !== null && input.sizeCm > 3) {
     return "A physiologic finding is ≤3 cm. Score a larger cyst as a cystic lesion.";
   }
-  return PENDING_DEFAULT;
+  return ORADS_PENDING_DEFAULT;
 }
 
 // Feature description for report text (US).
