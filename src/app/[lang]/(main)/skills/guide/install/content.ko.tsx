@@ -328,7 +328,7 @@ gh skill install Aperivue/medsci-skills --all --pin v6.0.0 --agent claude-code -
           <div className="mt-3 rounded-xl border border-border bg-muted/50 p-4">
             <p className="text-xs font-medium text-foreground/70">필요한 경우만</p>
             <p className="mt-1 text-sm text-foreground/60">
-              문헌 검색, 보고 가이드라인 감사, 논문 작성 등 텍스트 기반 스킬은
+              문헌 검색, reporting guideline 점검, 논문 작성 등 텍스트 기반 스킬은
               Python 없이도 사용할 수 있습니다. 처음에는 건너뛰어도 됩니다.
             </p>
           </div>

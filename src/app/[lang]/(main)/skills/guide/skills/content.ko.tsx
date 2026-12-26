@@ -77,9 +77,9 @@ const categories = [
       },
       {
         name: "check-reporting",
-        label: "보고 가이드라인 감사",
+        label: "Reporting guideline 점검",
         prompt: "/check-reporting manuscript.docx를 STROBE로 감사해줘",
-        note: `보고 가이드라인·비뚤림 위험 도구 ${GUIDELINE_COUNT}종 지원 (STROBE, STARD, PRISMA, CONSORT, TRIPOD+AI 등)`,
+        note: `Reporting guideline·risk of bias 도구 ${GUIDELINE_COUNT}종 지원 (STROBE, STARD, PRISMA, CONSORT, TRIPOD+AI 등)`,
       },
       {
         name: "self-review",

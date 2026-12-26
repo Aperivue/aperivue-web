@@ -70,37 +70,37 @@ const modulesKo = [
     slug: "tirads",
     name: "TI-RADS",
     description:
-      "ACR TI-RADS, K-TIRADS, EU-TIRADS 기반 갑상선 초음파 구조화 리포트. 다중 결절 지원 및 FNA 기준 포함.",
+      "갑상선 초음파 structured report. ACR TI-RADS, K-TIRADS, EU-TIRADS로 여러 결절을 평가하고 FNA 기준을 보여 줍니다.",
   },
   {
     slug: "lungrads",
     name: "Lung-RADS",
     description:
-      "Lung-RADS v2026 기반 폐암 선별 CT 리포트 생성. 고형, 부분 고형, 간유리 결절 분류.",
+      "폐암 검진 CT structured report. Lung-RADS v2026으로 solid, part-solid, ground-glass nodule을 분류합니다.",
   },
   {
     slug: "birads",
     name: "BI-RADS",
     description:
-      "유방 영상 구조화 리포트. 유방촬영, 초음파 및 MRI를 위한 BI-RADS 평가 카테고리. 다중 소견 지원 및 PACS 바로 복사.",
+      "Mammography, 유방 초음파, 유방 MRI structured report. 여러 소견을 입력해 BI-RADS assessment category를 정하고 PACS에 붙여 넣습니다.",
   },
   {
     slug: "lirads",
     name: "LI-RADS",
     description:
-      "CT 및 MRI 기반 간 영상 리포팅 시스템. LI-RADS v2018 진단 알고리즘과 LR-M, LR-TIV, 보조 소견 포함.",
+      "간 CT·MRI structured report. LI-RADS v2018 diagnostic algorithm에 LR-M, LR-TIV, ancillary feature를 포함합니다.",
   },
   {
     slug: "pirads",
     name: "PI-RADS",
     description:
-      "PI-RADS v2.1 기반 전립선 다중매개변수 MRI 리포팅. 구역별 점수(PZ는 DWI, TZ는 T2W 주도)와 DCE 결정 포함.",
+      "전립선 multiparametric MRI structured report. PI-RADS v2.1에 따라 zone별로 점수를 매기고(PZ는 DWI, TZ는 T2W가 dominant) DCE를 반영합니다.",
   },
   {
     slug: "orads",
     name: "O-RADS",
     description:
-      "O-RADS US v2022 및 MRI 2022 기반 난소-부속기 리포팅. Lexicon 기반 위험도 분류, color score, 시간-신호강도 곡선(TIC), 다중 병변 지원.",
+      "난소·adnexa structured report. O-RADS US v2022와 MRI 2022 lexicon으로 여러 병변의 위험도를 분류하며, color score와 time-intensity curve를 씁니다.",
   },
 ];
 
@@ -112,7 +112,7 @@ const uiText = {
     open: "Open calculator",
   },
   ko: {
-    subtitle: "소견을 입력하면 RADS 카테고리와 권고, 구조화 판독문이 나옵니다. 영상의학과 의사가 만들었고 무료입니다.",
+    subtitle: "소견을 입력하면 RADS 카테고리와 권고, structured report가 나옵니다. 영상의학과 의사가 만들었고 무료입니다.",
     scale: "카테고리",
     note: "색이 뚜렷할수록 높은 카테고리입니다. 테두리만 있는 칸은 이 순서에 들지 않습니다. TI-RADS는 ACR 기준입니다.",
     open: "계산기 열기",

@@ -31,7 +31,7 @@ const faqs = [
   },
   {
     q: "하나의 스킬만 설치해도 되나요?",
-    a: "네. 예를 들어 보고 가이드라인 감사만 필요하다면 check-reporting 폴더만 복사하거나 'gh skill install Aperivue/medsci-skills check-reporting --agent claude-code --scope user'를 실행하면 됩니다. 일부 스킬은 다른 스킬의 스크립트를 함께 쓰므로, 확실하지 않으면 전체를 설치하세요. orchestrate 스킬을 함께 설치하면 자동 라우팅도 가능해져서 편리합니다.",
+    a: "네. 예를 들어 reporting guideline 점검만 필요하다면 check-reporting 폴더만 복사하거나 'gh skill install Aperivue/medsci-skills check-reporting --agent claude-code --scope user'를 실행하면 됩니다. 일부 스킬은 다른 스킬의 스크립트를 함께 쓰므로, 확실하지 않으면 전체를 설치하세요. orchestrate 스킬을 함께 설치하면 자동 라우팅도 가능해져서 편리합니다.",
   },
   {
     q: "이 도구로 쓴 논문을 투고해도 되나요?",

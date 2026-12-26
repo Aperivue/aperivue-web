@@ -113,7 +113,7 @@ const PAGE_TEXT = {
   ko: {
     compareLink: "결절 하나를 K-TIRADS·ACR·EU로 한 번에 비교하기",
     subtitle:
-      "소견을 고르면 카테고리와 권고가 나옵니다 · 다중 결절 · PACS에 붙여 넣을 영문 판독문",
+      "소견을 고르면 카테고리와 권고가 나옵니다 · 여러 결절 · PACS에 붙여 넣을 영문 판독문",
     jsonLdName:
       "TI-RADS 계산기 및 갑상선 초음파 판독문 생성기",
     jsonLdDescription:

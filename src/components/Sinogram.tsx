@@ -48,11 +48,11 @@ const TEXT = {
     caption: "Each band is the projection of one of the 10 ellipses in the phantom.",
   },
   ko: {
-    title: "CT 사이노그램",
-    source: "Shepp-Logan 팬텀",
-    position: "세로: 검출기 위치",
-    angle: "가로: 투영 각도",
-    caption: "띠 하나가 팬텀을 이루는 타원 10개 중 하나의 투영입니다.",
+    title: "CT sinogram",
+    source: "Shepp-Logan phantom",
+    position: "세로: detector position",
+    angle: "가로: projection angle",
+    caption: "Phantom은 타원 10개로 이루어져 있고, 띠 하나가 타원 하나의 projection입니다.",
   },
 };
 

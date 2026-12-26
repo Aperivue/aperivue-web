@@ -14,7 +14,7 @@ function getSteps(lang: string) {
       number: 2,
       title: "첫 파이프라인",
       description:
-        "공개 데이터로 논문 초고, Figure, 보고 가이드라인 감사까지 한 번에 실행합니다.",
+        "공개 데이터로 논문 초고, Figure, reporting guideline 점검까지 한 번에 실행합니다.",
       href: `/${lang}/skills/guide/first-pipeline`,
       time: "5분",
     },

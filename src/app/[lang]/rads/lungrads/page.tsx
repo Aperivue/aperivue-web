@@ -72,7 +72,7 @@ const PAGE_TEXT = {
   },
   ko: {
     subtitle:
-      "Lung-RADS v2026 기준 · 다중 결절 · S modifier · PACS에 붙여 넣을 영문 판독문",
+      "Lung-RADS v2026 기준 · 여러 nodule · S modifier · PACS에 붙여 넣을 영문 판독문",
     jsonLdName:
       "Lung-RADS 계산기 및 폐암 검진 CT 판독문 생성기 (v2026)",
     jsonLdDescription:

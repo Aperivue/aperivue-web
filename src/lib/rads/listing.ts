@@ -33,7 +33,7 @@ export const RADS_LISTING: Record<string, RadsListing> = {
     scale: { ordered: ["1", "2", "3", "4", "5"], other: [] },
   },
   orads: {
-    organ: { ko: "난소·부속기", en: "Ovary/adnexa" },
+    organ: { ko: "난소·adnexa", en: "Ovary/adnexa" },
     version: "US v2022, MRI 2022",
     scale: { ordered: ["1", "2", "3", "4", "5"], other: ["0"] },
   },

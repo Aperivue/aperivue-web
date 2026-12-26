@@ -100,7 +100,7 @@ const PAGE_TEXT = {
     badge: "Aperivue RADS",
     title: "BI-RADS Calculator",
     subtitle:
-      "BI-RADS 평가를 포함한 구조화 리포트 · 유방촬영, 초음파 & MRI · PACS 바로 복사",
+      "BI-RADS 5th edition 기준 · Mammography, US, MRI · PACS에 붙여 넣을 영문 판독문",
     disclaimer:
       "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 임상적 진단이나 치료 결정에 사용될 수 없으며, 전문적인 의학적 판단을 대체하지 않습니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
     reference:
