@@ -22,6 +22,7 @@ function lesion(overrides: Partial<PiradsLesion> = {}): PiradsLesion {
 
 function makeState(overrides: Partial<PiradsReportState> = {}): PiradsReportState {
   return {
+    protocol: "mp",
     clinicalInfo: { indication: "elevated_psa", customIndication: "", comparison: "", psa: "8", prostateVolumeMl: "40" },
     lesions: [lesion()],
     activeLesionId: "1",

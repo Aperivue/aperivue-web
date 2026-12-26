@@ -47,7 +47,7 @@ const PAGE_TEXT = {
     disclaimer:
       "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It is not intended for clinical diagnosis or treatment decisions. It does not replace professional medical judgment. LI-RADS applies only to patients at high risk for HCC. Always correlate with clinical findings and institutional protocols.",
     reference:
-      "References: ACR CT/MRI LI-RADS v2018 Core. Chernyak V, et al. Liver Imaging Reporting and Data System (LI-RADS) Version 2018. Radiology. 2018;289(3):816-830.",
+      "ACR CT/MRI LI-RADS v2018 Core. Chernyak V, et al. Liver Imaging Reporting and Data System (LI-RADS) Version 2018. Radiology. 2018;289(3):816-830.",
     mwpName: "LI-RADS Calculator & Report Generator",
     mwpDescription:
       "Free liver imaging structured report generator with LI-RADS CT/MRI v2018 scoring for HCC risk categorization.",
@@ -99,15 +99,15 @@ const PAGE_TEXT = {
     disclaimer:
       "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 임상적 진단이나 치료 결정에 사용될 수 없으며, 전문적인 의학적 판단을 대체하지 않습니다. LI-RADS는 간세포암 고위험군 환자에게만 적용됩니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
     reference:
-      "참고문헌: ACR CT/MRI LI-RADS v2018 Core. Chernyak V, et al. Liver Imaging Reporting and Data System (LI-RADS) Version 2018. Radiology. 2018;289(3):816-830.",
+      "ACR CT/MRI LI-RADS v2018 Core. Chernyak V, et al. Liver Imaging Reporting and Data System (LI-RADS) Version 2018. Radiology. 2018;289(3):816-830.",
     mwpName: "LI-RADS 계산기 및 리포트 생성기",
     mwpDescription:
       "LI-RADS CT/MRI v2018 기반 간세포암 위험 분류 무료 간 영상 구조화 리포트 생성기.",
     criteria: {
-      heading: "LI-RADS CT/MRI v2018 — 진단 카테고리",
+      heading: "LI-RADS CT/MRI v2018 — diagnostic categories",
       caption:
         "ACR CT/MRI LI-RADS v2018 카테고리별 HCC 확률 및 관리. 위 계산기가 부여하는 카테고리와 동일합니다.",
-      columnLabels: { category: "카테고리", risk: "HCC 확률", management: "일반적 관리" },
+      columnLabels: { category: "Category", risk: "HCC probability", management: "Typical management" },
       categories: [
         { category: "LR-1", risk: "Definitely benign", management: "통상적인 surveillance로 복귀 (예: 6개월 영상)." },
         { category: "LR-2", risk: "Probably benign", management: "Surveillance 영상, 대개 6개월." },
@@ -118,7 +118,7 @@ const PAGE_TEXT = {
         { category: "LR-TIV", risk: "Definite tumor in vein", management: "다학제 논의; 악성에 준하여 치료." },
         { category: "LR-NC", risk: "Not categorizable", management: "재검 또는 대체 영상, 대개 3개월 이내." },
       ],
-      rulesHeading: "핵심 결정 규칙 (CT/MRI v2018)",
+      rulesHeading: "Key decision rules (CT/MRI v2018)",
       rules: [
         "LI-RADS v2018은 HCC 고위험군 환자(cirrhosis, chronic HBV, 현재/과거 HCC)에게만 적용되며, 일반 인구에는 사용하지 않습니다.",
         "진단표는 major feature — nonrim APHE, nonperipheral washout, enhancing capsule, threshold growth — 와 observation 크기를 조합하여 LR-3에서 LR-5까지 부여합니다.",
@@ -198,7 +198,7 @@ export default async function LiradsPage({
           subtitle={t.subtitle}
         />
 
-        <LiverReportGenerator locale={locale} />
+        <LiverReportGenerator />
 
         <div className="max-w-4xl">
           <CriteriaSection content={t.criteria} />

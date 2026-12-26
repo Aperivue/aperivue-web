@@ -1,23 +1,33 @@
 "use client";
 
 import { useRadsText } from "../useRadsText";
-import type { RadsRow } from "./types";
+import { shortcutOf, type RadsOption, type RadsRow } from "./types";
 
 const OPTION =
   "inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 py-1 text-left text-sm transition-colors lg:min-h-9";
 const OFF = "border-border bg-surface hover:bg-muted";
 const ON = "border-primary bg-primary text-white dark:border-primary-dark dark:bg-primary-dark";
 
+/** A label that begins with its own key, such as "3" or "3 o'clock", shows it already. */
+function showsKey(options: readonly RadsOption[], index: number): boolean {
+  const key = shortcutOf(options, index);
+  return key !== undefined && options[index].label.split(" ")[0] !== key;
+}
+
 export default function RowField({
   row,
   active,
   shortcuts,
+  folded,
+  onUnfold,
   onPick,
   onActivate,
 }: {
   row: RadsRow;
   active: boolean;
   shortcuts: boolean;
+  folded: boolean;
+  onUnfold: () => void;
   onPick: (row: RadsRow, value: string) => void;
   onActivate: () => void;
 }) {
@@ -43,14 +53,19 @@ export default function RowField({
             <input
               data-row-input
               type="text"
-              inputMode="decimal"
+              inputMode={row.prose ? "text" : "decimal"}
               autoComplete="off"
               aria-label={t(row.label)}
               placeholder={t(row.placeholder)}
               value={row.value}
               onChange={(e) => row.onChange(e.target.value)}
-              className="min-h-11 w-56 max-w-full rounded-lg border border-border bg-surface px-3 text-base lg:min-h-9 lg:text-sm"
+              className={`min-h-11 ${row.prose ? "w-full" : "w-56"} max-w-full rounded-lg border border-border bg-surface px-3 text-base lg:min-h-9 lg:text-sm`}
             />
+          ) : folded ? (
+            <button type="button" aria-expanded={false} onClick={onUnfold} className={`${OPTION} ${OFF}`}>
+              {shortcuts && <kbd aria-hidden className="hidden font-mono text-xs opacity-70 lg:inline">1</kbd>}
+              {t("Show options")} ({row.options.length})
+            </button>
           ) : (
             row.options.map((option, i) => (
               <button
@@ -60,9 +75,9 @@ export default function RowField({
                 onClick={() => onPick(row, option.value)}
                 className={`${OPTION} ${isOn(option.value) ? ON : OFF}`}
               >
-                {shortcuts && i < 9 && (
+                {shortcuts && showsKey(row.options, i) && (
                   <kbd aria-hidden className="hidden font-mono text-xs opacity-70 lg:inline">
-                    {i + 1}
+                    {shortcutOf(row.options, i)}
                   </kbd>
                 )}
                 <span>
@@ -72,14 +87,14 @@ export default function RowField({
               </button>
             ))
           )}
-          {row.toggles?.map((toggle) => (
+          {!folded && row.toggles?.map((toggle) => (
             <label key={toggle.label} className="inline-flex min-h-11 cursor-pointer items-center gap-2 px-1 text-sm lg:min-h-9">
               <input type="checkbox" checked={toggle.checked} onChange={toggle.onChange} className="h-4 w-4 accent-primary" />
               {t(toggle.label)}
             </label>
           ))}
         </div>
-        {row.hint && <p className="mt-1 text-xs text-foreground/70">{t(row.hint)}</p>}
+        {row.hint && !folded && <p className="mt-1 text-xs text-foreground/70">{t(row.hint)}</p>}
         {row.kind === "text" && row.note && <p className="mt-1 text-xs text-foreground/70">{row.note}</p>}
       </div>
     </div>

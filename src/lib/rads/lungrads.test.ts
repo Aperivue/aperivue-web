@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  meanDiameterMm,
   scoreLungRads,
   describeLungRadsFeatures,
   NO_SUSPICIOUS_FEATURES,
@@ -144,6 +145,23 @@ describe("whole-millimetre diameters (Note 2)", () => {
     expect(cat({ sizeMm: 5.4 })).toBe("2");
     expect(cat({ sizeMm: 5.5 })).toBe("3");
     expect(cat({ noduleType: "part_solid", sizeMm: 12, solidComponentMm: 7.6 })).toBe("4B");
+  });
+
+  it("rounds each axis before averaging, then the mean", () => {
+    // 6.4 x 4.5: 6 and 5 give 5.5, so 6. Averaging first would give 5.45, so 5.
+    expect(meanDiameterMm("6.4 x 4.5")).toBe(6);
+    // 8.4 x 6.4: 8 and 6 give 7. Averaging first gives 7.4, also 7.
+    expect(meanDiameterMm("8.4 6.4")).toBe(7);
+    // 8.5 x 6.4: 9 and 6 give 7.5, so 8. Averaging first would give 7.45, so 7.
+    expect(meanDiameterMm("8.5 6.4")).toBe(8);
+    expect(meanDiameterMm("")).toBeNull();
+    expect(meanDiameterMm("0.4")).toBeNull();
+  });
+
+  it("puts sizes near the cutoffs in the category of the rounded mean", () => {
+    const typed = (text: string) => cat({ sizeMm: meanDiameterMm(text) });
+    expect(["5.4", "5.8", "7.4", "7.7", "14.4", "14.5"].map(typed)).toEqual(["2", "3", "3", "4A", "4A", "4B"]);
+    expect(["6.4 4.5", "8.5 6.4", "15.5 13.4"].map(typed)).toEqual(["3", "4A", "4B"]);
   });
 });
 

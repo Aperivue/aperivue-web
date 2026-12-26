@@ -1,6 +1,6 @@
 ---
 title: "BI-RADS Calculator: A Complete Guide to Breast Imaging Structured Reporting"
-description: "Learn how to use the ACR BI-RADS 5th edition lexicon for mammography, ultrasound, and MRI. Free structured report generator with PACS-ready output, kinetic curve analysis, and multi-finding support."
+description: "How to use the ACR BI-RADS v2025 lexicon for mammography, ultrasound, and MRI, what changed from the 5th edition, and a free structured report generator with PACS-ready output."
 date: "2026-04-10"
 tags: ["BI-RADS", "breast-imaging", "mammography", "breast-MRI", "structured-reporting", "radiology", "calculator"]
 ---
@@ -15,7 +15,32 @@ Structured reporting with the BI-RADS lexicon solves this problem. By applying s
 
 ## What BI-RADS Is and Where It Comes From
 
-BI-RADS stands for Breast Imaging Reporting and Data System. It was developed by the American College of Radiology and this guide and the calculator follow its fifth edition, published in 2013. ACR released a newer manual, BI-RADS v2025, in December 2025; its changes are not covered here. The fifth edition introduced significant revisions to the ultrasound and MRI lexicons, bringing them into alignment with the mammography lexicon that had been the original foundation of the system.
+BI-RADS stands for Breast Imaging Reporting and Data System. It is developed by the American College of Radiology. This guide and the calculator follow the current manual, BI-RADS v2025, which ACR describes as an extension of the fifth edition of 2013. With v2025 the name changed from Atlas to Manual, the version is named by year instead of edition number, and contrast-enhanced mammography became a full section. The calculator covers mammography, ultrasound, and MRI, not contrast-enhanced mammography.
+
+### What changed from the 5th edition
+
+| Section | 5th edition (2013) | v2025 |
+|---|---|---|
+| Category 0 | One assessment | Two: Need Additional Imaging Evaluation, and Need Prior Imaging for Comparison |
+| Category 6 management | Surgical excision when clinically appropriate | Clinical follow-up with surgeon and/or oncologist, and definitive local therapy (usually surgery) when clinically appropriate |
+| Mass shape, all modalities | Oval, round, irregular | Lobulated added |
+| Mammography, mass margin | Microlobulated | Removed; reported as indistinct |
+| Mammography, calcifications | Popcorn-like, dystrophic | Both included in coarse |
+| Mammography, calcifications | Milk of calcium | Layering |
+| Mammography, asymmetry | Developing asymmetry | Removed as a descriptor |
+| Mammography, associated features | Included axillary adenopathy, architectural distortion, calcifications | These three are secondary findings |
+| Ultrasound, finding | None | Non-mass lesion added |
+| Ultrasound, echo pattern | Complex cystic and solid | Mixed solid and cystic |
+| Ultrasound, posterior features | Combined pattern | Removed; any shadowing is shadowing |
+| Ultrasound, associated features | None | Echogenic pseudocapsule and echogenic rind added |
+| MRI, finding | Focus | Removed |
+| MRI, mass margin | Irregular | Indistinct |
+| MRI, mass enhancement | Rim enhancement | Thick rim enhancement |
+| MRI, mass T2 signal | Not a descriptor | Hyperintense or not hyperintense |
+| MRI, NME distribution | Multiple regions | Removed |
+| Lymph nodes | Described in several places | Their own finding in each modality |
+
+Source: ACR, "BI-RADS v2025 Manual: What's New?" (November 2025) and the v2025 lexicon summary forms.
 
 BI-RADS is not a scoring system in the same sense as ACR TI-RADS, which assigns numerical points to individual features. Instead, BI-RADS is a lexicon — a standardized vocabulary — combined with an assessment framework. The radiologist selects appropriate descriptors from the lexicon to characterize a finding, then assigns an overall assessment category that reflects the integrated clinical interpretation.
 
@@ -23,19 +48,19 @@ This distinction matters. In TI-RADS, the algorithm generates the category from 
 
 The assessment categories span the full range of clinical scenarios:
 
-**BI-RADS 0 — Incomplete**: Additional imaging or prior comparison is needed before a final assessment can be made. Common in screening mammography when a finding requires diagnostic workup or when priors are unavailable.
+**BI-RADS 0 — Incomplete**: A final assessment cannot be made yet. v2025 separates two reasons. *Need Additional Imaging Evaluation* means recall for additional imaging. *Need Prior Imaging for Comparison* (prior mammograms, on mammography) means that earlier examinations are needed first.
 
 **BI-RADS 1 — Negative**: No finding to report. Routine screening interval applies.
 
-**BI-RADS 2 — Benign**: A finding is present but is definitively benign. Simple cysts, intramammary lymph nodes, stable fat-containing lesions, and post-surgical changes fall here. Routine screening continues.
+**BI-RADS 2 — Benign**: A finding is present but is definitively benign. Routine screening continues.
 
-**BI-RADS 3 — Probably Benign**: Malignancy risk is greater than zero but no more than 2%. Short-interval follow-up — typically 6 months — is recommended to establish stability rather than tissue sampling.
+**BI-RADS 3 — Probably Benign**: Malignancy risk is greater than zero but no more than 2%. Management is short-interval (6-month) follow-up or continued surveillance rather than tissue diagnosis.
 
-**BI-RADS 4A, 4B, 4C — Suspicious**: Tissue sampling is warranted. The three subcategories reflect increasing malignancy probability: 4A carries greater than 2% to 10% risk, 4B carries greater than 10% to 50%, and 4C carries greater than 50% to less than 95%. All three subcategories share the same management recommendation (biopsy), but the subcategory grade informs how aggressively to pursue tissue diagnosis if initial sampling is non-diagnostic.
+**BI-RADS 4A, 4B, 4C — Suspicious**: Tissue diagnosis is warranted. The three subcategories reflect increasing malignancy probability: 4A carries greater than 2% to 10% risk, 4B carries greater than 10% to 50%, and 4C carries greater than 50% to less than 95%. All three share the same management recommendation.
 
-**BI-RADS 5 — Highly Suggestive of Malignancy**: Malignancy probability is 95% or higher. Tissue sampling is mandatory; appropriate surgical planning should proceed concurrently.
+**BI-RADS 5 — Highly Suggestive of Malignancy**: Malignancy probability is 95% or higher. The management is tissue diagnosis.
 
-**BI-RADS 6 — Known Biopsy-Proven Malignancy**: The finding has already been histologically confirmed as malignant. This category is used during neoadjuvant treatment monitoring or pre-surgical imaging.
+**BI-RADS 6 — Known Biopsy-Proven Malignancy**: The finding has already been confirmed as malignant by biopsy. The management is clinical follow-up with the surgeon and/or oncologist, and definitive local therapy (usually surgery) when clinically appropriate.
 
 ## Mammography: Understanding the Lexicon
 
@@ -47,31 +72,29 @@ Before characterizing individual findings, the radiologist must assess overall b
 
 ### Mass Descriptors
 
-A mass is a three-dimensional space-occupying lesion with convex outward borders, visible on two projections. The mammographic lexicon describes masses along three axes: shape, margin, and density.
+A mass is a three-dimensional space-occupying finding with a completely or partially convex-outward contour. It is seen on two mammographic projections or on consecutive tomosynthesis slices. The lexicon describes masses along three axes: shape, margin, and density.
 
-Shape ranges from oval (elliptical, with up to three gentle undulations) through round to irregular (neither oval nor round). Oval and round masses with circumscribed margins are the classic appearance of fibroadenomas and are generally assigned BI-RADS 3 when first detected in appropriate clinical contexts. Irregular shape raises the probability of malignancy substantially.
+Shape is oval, lobulated, round, or irregular. Lobulated returned in v2025 for a mass with one or more indentations that give an undulating contour. Irregular means none of the other three, with acute-angle protrusions, and raises the probability of malignancy substantially.
 
-Margin descriptors carry significant prognostic weight. A circumscribed margin — sharply defined with an abrupt transition to surrounding tissue — is reassuring. Obscured margins reflect superimposition by adjacent tissue and may mask an underlying irregular margin. Microlobulated margins suggest multiple small surface undulations at a scale smaller than the overall shape lobulation. Indistinct margins indicate no clear demarcation from the surrounding parenchyma. Spiculated margins — with lines radiating outward from the mass — carry the highest suspicion, representing the classic appearance of invasive carcinoma eliciting a desmoplastic stromal response.
+Margin descriptors carry significant weight. Circumscribed means that at least 75% of the margin is sharply demarcated. Obscured means that 25% or more is hidden by adjacent tissue while the visible part is circumscribed. Indistinct means no clear demarcation of all or any part of the margin. Spiculated means lines radiating from the mass, the most suspicious of the four. Microlobulated is no longer a mammographic margin term, because it was confused with the shape term lobulated; v2025 describes such a margin as indistinct.
 
-Density refers to the mass's X-ray attenuation relative to the surrounding fibroglandular tissue. High density raises concern. Fat-containing masses — with density below surrounding tissue — include hamartomas, galactoceles, lipomas, and oil cysts, all benign.
+Density is the attenuation of the mass compared with an equal volume of fibroglandular tissue: fat-containing, low, equal, or high. Fat-containing includes oil cyst, lipoma, galactocele, and mixed-density lesions such as hamartoma.
 
 ### Calcifications
 
 Calcification characterization in mammography is among the most nuanced tasks in breast imaging, and the BI-RADS lexicon reflects that complexity with a detailed morphological taxonomy.
 
-Typically benign calcifications include skin calcifications (often with a lucent center, visible in tangential views), vascular calcifications (tram-track pattern along vessel walls), coarse or popcorn calcifications (fibroadenoma), large rod-like calcifications (plasma cell mastitis or secretory disease), round and punctate calcifications when diffuse, rim calcifications (oil cysts), dystrophic calcifications (post-traumatic or post-radiation), milk of calcium (tea-cup appearance on lateral projection), and suture calcifications.
+Typically benign calcifications are skin, vascular, coarse, large rod-like, round, rim, layering, and suture. More than one can be selected. v2025 simplified this list: coarse now covers popcorn-like and dystrophic calcifications, layering replaces milk of calcium, and the word punctate was dropped from round.
 
-Calcifications of intermediate concern include amorphous calcifications (small and hazy, without discernible shape) and coarse heterogeneous calcifications (irregular, clustered, but coarser than fine pleomorphic). Both warrant consideration of biopsy, particularly when segmentally distributed.
+Suspicious morphologies are amorphous (too small or hazy to show a specific shape), coarse heterogeneous (irregular, generally 0.5 to 1 mm, tending to coalesce), fine pleomorphic (discrete irregular shapes, usually under 0.5 mm), and fine linear or fine linear-branching (thin, irregular, under 0.5 mm in caliber).
 
-Suspicious morphologies include fine pleomorphic calcifications (varying shapes and sizes, less than 0.5 mm) and fine linear or branching calcifications (casting type, suggesting ductal filling). The latter pattern has a particularly high positive predictive value for ductal carcinoma in situ.
-
-Distribution matters as much as morphology. Diffuse or regional distributions of typically benign morphologies can generally be left alone. Grouped (clustered) calcifications of intermediate or suspicious morphology warrant biopsy. Linear and segmental distributions are the most concerning, as they suggest ductal involvement and increase the probability that calcifications of any morphological grade represent malignancy.
+Distribution matters as much as morphology. The terms are diffuse, regional (more than 2 cm, not conforming to a duct), grouped (generally at least 5 calcifications within 1 cm, or more within 2 cm), linear, and segmental. Linear and segmental distributions are the most concerning, as they suggest deposits in a duct or its branches.
 
 ### Architectural Distortion and Asymmetries
 
-Architectural distortion — a spiculated pattern without a central mass — may represent the earliest mammographic sign of invasive lobular carcinoma or radial scar. It requires tissue sampling when not associated with prior surgery.
+Architectural distortion is a distortion of the parenchyma with no definite mass. It is a finding in its own right, and in v2025 it can also be a secondary finding of a mass, an asymmetry, or calcifications.
 
-Asymmetries are described along a spectrum of clinical significance. An asymmetry visible on only one view does not fulfill the criteria for a three-dimensional mass. Global asymmetry is a large volume of fibroglandular tissue occupying a quadrant or more, with no corresponding architectural distortion or associated calcifications. Focal asymmetry is seen on two views but lacks convex outward borders or architectural distortion. Developing asymmetry — new or growing compared to a prior study — is the most worrisome variant and warrants tissue sampling in most cases.
+Three asymmetry terms remain. Global asymmetry involves at least one quadrant, with no mass, distorted architecture, or suspicious calcifications. Asymmetry is visible on one projection only and often represents superimposition. Focal asymmetry occupies less than one quadrant and is seen on more than one view. Developing asymmetry was removed because the lexicon no longer builds change over time into a term. The concern behind it remains: a focal asymmetry that is new or more conspicuous must be viewed with suspicion.
 
 ## Ultrasound: Adding Echogenicity and Orientation
 
@@ -79,57 +102,57 @@ Breast ultrasound extends the BI-RADS lexicon into the real-time domain, adding 
 
 ### Mass Descriptors
 
-The ultrasound mass lexicon shares the shape categories of mammography (oval, round, irregular) but adds orientation as a distinct descriptor. Orientation refers to the long axis of the mass relative to the skin surface. A parallel (horizontal) orientation — wider than tall — is reassuring, as it suggests the lesion is growing along the tissue planes. A not-parallel (vertical or taller-than-wide) orientation means the lesion is growing across tissue planes, which correlates with more aggressive biology.
+The ultrasound mass lexicon uses the same shapes as mammography (oval, lobulated, round, irregular) and adds orientation. A parallel mass is wider than it is tall. A non-parallel mass has an anteroposterior dimension equal to or greater than its horizontal dimension.
 
-Margin descriptors in ultrasound mirror the mammographic categories conceptually, but the subcategories of non-circumscribed margins are expanded: indistinct, angular, microlobulated, and spiculated. Angular margins — with acute angles at the interface between the lesion and surrounding tissue — may reflect infiltrating tumor extending along fat lobule septa.
+On ultrasound a mass is circumscribed only when the entire margin is sharply defined. Otherwise it is non-circumscribed, with four descriptors: indistinct, angular, microlobulated, and spiculated. Microlobulated stays in the ultrasound lexicon although mammography dropped it.
 
-Echo pattern describes the lesion's internal echogenicity relative to subcutaneous fat. The spectrum runs from anechoic (simple cyst, no internal echoes) through hyperechoic, complex cystic and solid, hypoechoic, isoechoic, and heterogeneous. Hypoechoic is the most common echo pattern for breast carcinoma, though it is far from specific. Anechoic masses with circumscribed margins, posterior acoustic enhancement, and no internal features define the simple cyst, which is BI-RADS 2 by ultrasound regardless of size.
+Echo pattern is anechoic, hyperechoic, isoechoic, hypoechoic, heterogeneous, or mixed solid and cystic. The last term replaces complex cystic and solid. Echogenicity is judged against fat.
 
-Posterior acoustic features — enhancement, shadowing, or combined patterns — supplement the mass characterization. Enhancement (increased echogenicity behind the lesion) is classically associated with cysts and some fibroadenomas. Shadowing may indicate dense fibrous stroma or calcification. These features contribute to but do not independently determine the assessment category.
+Posterior features are none, enhancement, or shadowing. The combined pattern was removed: a mass with any shadowing is described as shadowing. These features contribute to the assessment but do not decide it.
+
+### Non-Mass Lesion
+
+The non-mass lesion is new in v2025. It is a discrete finding that differs from normal tissue and is seen in three dimensions, but it lacks the margin of a mass and cannot be given a shape. It is described by distribution (regional, focal, linear, segmental), echo pattern (hyperechoic, heterogeneous, hypoechoic), and posterior features.
 
 ### Special Cases
 
-The ultrasound lexicon includes a special cases category for findings with distinctive appearances that allow confident benign characterization without full descriptor application. Simple cysts, intramammary lymph nodes, vascular abnormalities, post-surgical collections, and fat necrosis are assigned BI-RADS 2 when their characteristic features are unambiguous. Clustered microcysts and complicated cysts — which have some internal echoes but no discrete solid component — are BI-RADS 3 and merit short-interval follow-up.
+Special cases are findings with a unique or pathognomonic appearance: simple cyst, clustered microcysts, complicated cyst, mass in or on skin, foreign body, implants, postsurgical changes including fluid collection, fat necrosis, post-traumatic changes, abscess, and vascular abnormalities. Implants and abscess are now separate items. Lymph nodes left this list and became a finding of their own, with intramammary, axillary (levels I to III), internal mammary, and supraclavicular sites.
 
 ## MRI: The Most Complex Lexicon
 
 Breast MRI is the most sensitive imaging modality for breast cancer detection. Its specificity, however, is limited by the enhancement of benign processes — fibroadenomas, fibrocystic changes, hormonal effects — that can mimic malignancy. The MRI lexicon is correspondingly the most complex of the three BI-RADS sections, incorporating temporal enhancement kinetics that have no analog in the other modalities.
 
-### Focus
-
-A focus is a punctate area of enhancement smaller than 5 mm that is too small to characterize morphologically. Foci are commonly seen in background parenchymal enhancement and, when isolated and stable, are generally BI-RADS 3 or lower. A new focus or one with suspicious kinetics may warrant upgrade.
-
 ### Mass
 
-MRI mass descriptors echo the mammographic and ultrasound lexicons for shape (oval, round, irregular) and margin (circumscribed, irregular, spiculated), but add a dimension-specific to MRI: internal enhancement pattern. The six patterns — homogeneous, heterogeneous, rim enhancement, dark internal septations, enhancing internal septations, and central enhancement — reflect the underlying tumor microarchitecture.
+MRI masses are described by shape (oval, lobulated, round, irregular), margin (circumscribed, or non-circumscribed as indistinct or spiculated), internal enhancement, and T2 signal intensity. The four enhancement patterns are homogeneous, dark internal septations, heterogeneous, and thick rim enhancement. Indistinct replaced irregular as a margin term, because irregular is also a shape. Focus is no longer a finding in v2025.
 
-Rim enhancement is among the most suspicious patterns, associated with central necrosis typical of high-grade invasive carcinoma. Dark internal septations, in contrast, are a reassuring feature of fibroadenomas: thin low-signal bands separating enhancing lobules. Enhancing internal septations — where those bands enhance — are suspicious. Homogeneous enhancement can be seen in both benign and malignant lesions and must be interpreted in conjunction with morphology and kinetics.
+Thick rim enhancement is thick enhancement at the periphery of the mass. Homogeneous enhancement can be seen in both benign and malignant lesions and must be interpreted together with morphology and kinetics.
 
-T2-weighted signal characteristics provide additional tissue characterization without contrast. Simple cysts are markedly T2 hyperintense. Fibroadenomas tend to show intermediate to high T2 signal. Many invasive carcinomas are T2 hypointense relative to glandular tissue, reflecting their dense fibrous stroma — an important distinguishing feature.
+T2 signal intensity is a mass descriptor for the first time. A mass is hyperintense when it is uniformly bright, as bright as a lymph node, and not hyperintense otherwise.
 
 ### Non-Mass Enhancement
 
-Non-mass enhancement (NME) refers to enhancement that is neither a mass nor a focus — it occupies a region of the breast without the three-dimensional convex morphology that defines a mass. NME is described by its distribution and internal enhancement pattern.
+Non-mass enhancement (NME) is an area of enhancement that is not a mass and is distinct from background parenchymal enhancement. It is described by its distribution and internal enhancement pattern.
 
-Distribution ranges from focal (occupying a small, round or oval area) through linear, segmental, regional, multiple regions, and diffuse. Segmental distribution — a triangle or cone of enhancement pointing toward the nipple, conforming to a ductal segment — is particularly concerning for ductal carcinoma in situ. Linear distribution, especially when branching, similarly suggests ductal involvement.
+Distribution is diffuse, regional (typically more than one quadrant), focal (less than one quadrant), linear, or segmental. Multiple regions was removed. Segmental distribution, a triangle or cone with its apex toward the nipple, suggests a duct and its branches and is a particular concern for ductal carcinoma in situ.
 
 Internal enhancement patterns for NME include homogeneous, heterogeneous, clumped, and clustered ring. Clumped enhancement — cobblestone or grape-like clusters of individual enhancing foci — and clustered ring enhancement — rings of enhancement around multiple small regions — are the most suspicious patterns and carry high positive predictive values for malignancy.
 
-### Kinetic Curve Analysis
+### Enhancement Kinetics
 
-The kinetic curve describes how enhancement evolves over time. It is assessed in two phases: initial and delayed.
+v2025 calls this enhancement kinetics. It describes how enhancement evolves over time in two phases, early and delayed.
 
-Initial phase enhancement is characterized as slow (less than 50% signal increase from baseline), medium (50% to 100%), or fast (greater than 100%). Faster initial enhancement is associated with higher vascular permeability and correlates with malignancy, though the relationship is not absolute.
+Early phase enhancement, within the first 60 to 120 seconds after injection, is slow (less than 50% signal increase), medium (50% to 100%), or fast (greater than 100%).
 
-The delayed phase — assessed from approximately 2 minutes after injection onward — produces three curve types. Type I (persistent): signal continues to increase throughout the examination. This is the most common pattern of benign lesions, particularly fibroadenomas. Type II (plateau): signal stabilizes at its peak and neither significantly increases nor decreases. Type III (washout): signal decreases after its peak. Washout kinetics represent the most suspicious pattern, reflecting rapid contrast clearance through arteriovenous shunts typical of high-grade carcinoma.
+The delayed phase is compared with the early phase. Persistent means that signal increases by more than 10%, plateau means a change of 10% or less in either direction, and washout means a decrease of more than 10%. Washout is the most suspicious pattern.
 
-No kinetic pattern is pathognomonic. Up to 30% of invasive carcinomas demonstrate persistent enhancement kinetics. Conversely, some benign lesions show washout. Kinetic analysis supplements morphological assessment; neither should be interpreted in isolation.
+No kinetic pattern is pathognomonic. Kinetic analysis supplements morphological assessment; neither should be interpreted in isolation.
 
 ### Background Parenchymal Enhancement
 
-Before characterizing individual findings, MRI reports should document background parenchymal enhancement (BPE) — the degree of normal glandular tissue enhancement. BPE is graded as minimal (less than 25%), mild (25% to 50%), moderate (50% to 75%), or marked (greater than 75%).
+Before characterizing individual findings, MRI reports should document the amount of fibroglandular tissue and the background parenchymal enhancement (BPE). BPE has a level (minimal, mild, moderate, or marked) and a symmetry (symmetric or asymmetric). Minimal includes no enhancement. The v2025 summary form gives no percentages for the levels.
 
-BPE has direct implications for diagnostic interpretation. Marked BPE can obscure small enhancing foci, reduce the contrast between lesions and background, and increase the rate of false-positive findings. It also influences the assessment of lesion kinetics, as background enhancement may mask washout patterns or create apparent washout in benign findings. Noting BPE grade contextualizes the sensitivity and specificity of the examination for the interpreting clinician and any subsequent reviewers.
+BPE has direct implications for interpretation. Marked BPE can reduce the contrast between lesions and background and increase false-positive findings, so the level gives context to the sensitivity and specificity of the examination.
 
 ## Using the Aperivue BI-RADS Calculator
 
@@ -137,7 +160,7 @@ To support structured breast imaging reporting, we built a free tool at [aperivu
 
 The tool is designed around the clinical workflow, not the other way around. You select the modality, enter clinical context, and then characterize each finding using the appropriate lexicon descriptors. The calculator supports multiple simultaneous findings — a common scenario in breast imaging — with a sidebar that lets you switch between findings and track their individual BI-RADS categories.
 
-For MRI cases, the tool includes a kinetic curve selector with inline clinical guidance: washout kinetics display a contextual note about their suspicious significance, while persistent kinetics note their association with benign etiology. The BPE selector documents background enhancement before you characterize individual findings.
+The breast tissue section comes first for each modality: breast density on mammography, tissue pattern and glandular tissue component on ultrasound, and fibroglandular tissue and BPE on MRI. Anything left unselected stays out of the report.
 
 The radiologist assigns the BI-RADS assessment category directly — the tool does not generate a category algorithmically from feature inputs. This design reflects how BI-RADS is actually meant to function. The lexicon organizes your thinking; your clinical judgment synthesizes the conclusion.
 
@@ -149,11 +172,11 @@ Even experienced radiologists encounter situations where BI-RADS application is 
 
 **Assigning BI-RADS 3 without a defined follow-up plan.** The probably benign category requires a commitment to the follow-up interval. Assigning BI-RADS 3 and then failing to recommend a specific time interval — or not tracking whether the patient returns — negates the clinical rationale of the category. Short-interval follow-up is the management.
 
-**Mixing descriptors across modalities.** The lexicons for mammography, ultrasound, and MRI are not interchangeable. "Posterior acoustic enhancement" is an ultrasound descriptor; it has no meaning in a mammographic report. Rim enhancement is an MRI descriptor; it should not appear in an ultrasound report in that precise terminology. Using modality-specific language correctly is part of producing a professionally credible report.
+**Mixing descriptors across modalities.** v2025 brought the lexicons closer, but they are not interchangeable. "Posterior enhancement" is an ultrasound descriptor and has no meaning in a mammographic report. Microlobulated is a margin term on ultrasound but no longer on mammography. Using modality-specific language correctly is part of producing a professionally credible report.
 
-**Defaulting to BI-RADS 4 for uncertainty.** The suspicious category is not a catch-all for findings that are difficult to characterize. BI-RADS 4 implies a decision to recommend biopsy. If the uncertainty is about whether a finding is real, that is a BI-RADS 0 situation — additional evaluation is needed. If the finding is definitely real and not definitively benign but carries low probability of malignancy, that is BI-RADS 3 territory. BI-RADS 4A, 4B, and 4C represent genuinely suspicious findings with tissue sampling as the appropriate next step.
+**Defaulting to BI-RADS 4 for uncertainty.** The suspicious category is not a catch-all for findings that are difficult to characterize. BI-RADS 4 implies a decision to recommend biopsy. If the uncertainty is about whether a finding is real, that is a BI-RADS 0 situation — additional evaluation is needed. If the finding is definitely real and not definitively benign but carries low probability of malignancy, that is BI-RADS 3 territory. BI-RADS 4A, 4B, and 4C represent genuinely suspicious findings with tissue diagnosis as the appropriate next step.
 
-**Ignoring the overall assessment in favor of individual descriptors.** BI-RADS categories represent the radiologist's integrated assessment — not a mechanical summation of descriptor grades. A mass with a slightly irregular margin but otherwise entirely benign features (oval shape, equal density, no associated findings in a young woman with a palpable finding present for years) may be more appropriately assessed as BI-RADS 3 than BI-RADS 4, even though "irregular margin" is listed as a suspicious feature. Clinical context modifies the integrated assessment.
+**Ignoring the overall assessment in favor of individual descriptors.** BI-RADS categories represent the radiologist's integrated assessment — not a mechanical summation of descriptor grades. A mass with a slightly indistinct margin but otherwise entirely benign features (oval shape, equal density, no associated findings in a young woman with a palpable finding present for years) may be more appropriately assessed as BI-RADS 3 than BI-RADS 4, even though an indistinct margin is a suspicious feature. Clinical context modifies the integrated assessment.
 
 ## Limitations of BI-RADS
 
@@ -165,8 +188,8 @@ BI-RADS is an indispensable framework, but it has recognized limitations that re
 
 **Clinical context is not encoded.** BI-RADS categories are defined without reference to patient age, personal or family history, BRCA status, or prior breast surgery — all of which influence the appropriate management threshold. A BI-RADS 3 finding in a BRCA1 carrier may warrant biopsy rather than follow-up, while a BI-RADS 4A finding in a pregnant patient might appropriately be deferred. The radiologist must modulate the category-derived management recommendation based on clinical context that the lexicon does not capture.
 
-**Evolution of technology.** The fifth edition was published in 2013. Since then, digital breast tomosynthesis, contrast-enhanced mammography, abbreviated MRI protocols, and AI-assisted detection have entered clinical practice. The BI-RADS lexicon predates these technologies, and guidance on their incorporation is still evolving. ACR released the next version, BI-RADS v2025, in December 2025. The calculator does not use it yet.
+**Contrast-enhanced mammography.** v2025 includes contrast-enhanced mammography as a section of its own. The calculator does not cover it yet.
 
 ## Disclaimer
 
-This article and the Aperivue BI-RADS calculator are intended for educational purposes and as a reference for healthcare professionals familiar with breast imaging. The content reflects the ACR BI-RADS 5th Edition (2013) lexicon and does not constitute medical advice, diagnosis, or treatment recommendations for individual patients. Clinical decisions about breast imaging findings and patient management must be made by qualified physicians based on the complete clinical context, including history, physical examination, and all relevant imaging. The calculator is a documentation support tool, not a diagnostic device, and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority.
+This article and the Aperivue BI-RADS calculator are intended for educational purposes and as a reference for healthcare professionals familiar with breast imaging. The content reflects the ACR BI-RADS v2025 lexicon and does not constitute medical advice, diagnosis, or treatment recommendations for individual patients. Clinical decisions about breast imaging findings and patient management must be made by qualified physicians based on the complete clinical context, including history, physical examination, and all relevant imaging. The calculator is a documentation support tool, not a diagnostic device, and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority.

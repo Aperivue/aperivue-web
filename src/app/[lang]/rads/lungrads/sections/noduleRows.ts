@@ -1,0 +1,123 @@
+import type { RadsOption, RadsRow } from "@/components/rads/workspace/types";
+import {
+  NODULE_TYPES,
+  PRIOR_CATEGORIES,
+  SCAN_TYPES,
+  SPECIAL_CATEGORIES,
+  SUSPICIOUS_FEATURE_OPTIONS,
+  type SpecialCategory,
+  type SuspiciousFeatures,
+} from "@/lib/rads/lungrads";
+import { parseMm } from "../report/ReportContext";
+import type { LungReportNodule } from "../report/types";
+
+/** The first option stands for an exam whose nodules are classified below. */
+const NODULE = "nodule";
+const EXAMS: RadsOption[] = [
+  { value: NODULE, label: "Nodule to classify" },
+  { value: "negative_no_nodule", label: "No pulmonary nodules" },
+  { value: "benign_calcification", label: "Completely calcified nodule" },
+  { value: "benign_fat", label: "Nodule with fat" },
+  { value: "incomplete_no_prior", label: "Prior CT pending" },
+  { value: "incomplete_lung_not_imaged", label: "Lungs not fully imaged" },
+  { value: "infectious_inflammatory", label: "Suspected infection or inflammation" },
+];
+
+const LOCATIONS = ["RUL", "RML", "RLL", "LUL", "Lingula", "LLL"].map((label) => ({
+  value: label === "Lingula" ? "lingula" : label,
+  label,
+}));
+
+const PRIOR_KEYS: Record<string, string> = { "2": "2", "3": "3", "4A": "4", "4B": "5", benign: "6" };
+const PRIORS = PRIOR_CATEGORIES.filter((c) => c.value !== "").map((c) => ({ ...c, key: PRIOR_KEYS[c.value] }));
+
+const FEATURES = SUSPICIOUS_FEATURE_OPTIONS.map((o) => ({
+  value: o.key,
+  label: o.label,
+  desc: o.key === "other" ? o.desc : undefined,
+}));
+
+/** Input rows of one nodule, after the row that settles category 0 and 1 for the whole exam. */
+export function noduleRows(
+  n: LungReportNodule,
+  exam: SpecialCategory,
+  setExam: (exam: SpecialCategory) => void,
+  update: (patch: Partial<LungReportNodule>) => void,
+  mean: (field: string) => string | undefined,
+): RadsRow[] {
+  const rows: RadsRow[] = [
+    {
+      kind: "choice", id: "exam", label: "Exam", options: EXAMS, value: exam || NODULE, fixed: true,
+      hint: exam ? SPECIAL_CATEGORIES.find((c) => c.value === exam)?.label : undefined,
+      onChange: (v) => setExam(v === NODULE ? "" : (v as SpecialCategory)),
+    },
+  ];
+  if (exam) return rows;
+
+  const followed = ["growing", "slow_growing", "stable"].includes(n.scanType);
+  rows.push(
+    {
+      kind: "choice", id: "location", label: "Location", options: LOCATIONS, value: n.location,
+      onChange: (v) => update({ location: v as LungReportNodule["location"] }),
+    },
+    {
+      kind: "choice", id: "type", label: "Nodule Type", required: true, value: n.noduleType,
+      options: NODULE_TYPES.map(({ value, label }) => ({ value, label })),
+      onChange: (v) => update({ noduleType: v as LungReportNodule["noduleType"] }),
+    },
+    {
+      kind: "choice", id: "scan", label: "Scan Context", fixed: true, value: n.scanType,
+      options: SCAN_TYPES.map(({ value, label }) => ({ value, label })),
+      hint: SCAN_TYPES.find((s) => s.value === n.scanType)?.desc,
+      onChange: (v) => update({ scanType: v as LungReportNodule["scanType"] }),
+    },
+  );
+  if (n.scanType === "stable" && n.noduleType !== "ground_glass") {
+    rows.push({
+      kind: "choice", id: "prior", label: "Previous Lung-RADS category", required: true, value: n.priorCategory,
+      options: PRIORS,
+      hint: "A stable or decreased nodule steps down from its previous category.",
+      onChange: (v) => update({ priorCategory: v as LungReportNodule["priorCategory"] }),
+    });
+  }
+  rows.push({
+    kind: "text", id: "size", label: "Mean diameter (mm)", placeholder: "e.g. 7 or 8 6", required: true, value: n.sizeMm,
+    hint: "Type the mean, or the long and short axes.", note: mean(n.sizeMm),
+    onChange: (sizeMm) => update({ sizeMm }),
+  });
+  if (n.noduleType === "part_solid") {
+    rows.push({
+      kind: "text", id: "solid", label: "Solid component (mm)", placeholder: "e.g. 5 or 6 4", required: true,
+      value: n.solidComponentMm, note: mean(n.solidComponentMm),
+      onChange: (solidComponentMm) => update({ solidComponentMm }),
+    });
+  }
+  if (followed) {
+    rows.push({
+      kind: "text", id: "priorSize", label: "Prior size (mm)", placeholder: "e.g. 7 or 8 6", value: n.priorSizeMm,
+      note: mean(n.priorSizeMm), onChange: (priorSizeMm) => update({ priorSizeMm }),
+    });
+  }
+  rows.push({
+    kind: "multi", id: "features", label: "Additional Suspicious Features (4X)", options: FEATURES,
+    values: FEATURES.filter((f) => n.suspicious[f.value]).map((f) => f.value),
+    hint: "Any of these features turns a category 3 or 4 nodule into category 4X.",
+    onToggle: (v) => {
+      const key = v as keyof SuspiciousFeatures;
+      update({ suspicious: { ...n.suspicious, [key]: !n.suspicious[key] } });
+    },
+  });
+  return rows;
+}
+
+/** Input that is complete but has no category. Undefined when a finding is still missing. */
+export function noCategoryReason(n: LungReportNodule): string | undefined {
+  const size = parseMm(n.sizeMm);
+  const solid = parseMm(n.solidComponentMm);
+  if (n.noduleType !== "part_solid" || size === null || solid === null) return undefined;
+  if (solid > size) return "The solid component cannot be larger than the whole nodule.";
+  if (n.scanType === "slow_growing" && solid < 4) {
+    return "Lung-RADS v2026 gives no category for a slow-growing part-solid nodule with a solid component under 4 mm.";
+  }
+  return undefined;
+}

@@ -49,7 +49,7 @@ const PAGE_TEXT = {
     disclaimer:
       "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It is not intended for clinical diagnosis or treatment decisions. It does not replace professional medical judgment. O-RADS is a risk-stratification category; management is individualized and may be modified by clinical risk factors, symptoms, and professional judgement. Always correlate with clinical findings and institutional protocols.",
     reference:
-      "References: Strachowski LM, et al. O-RADS US v2022: An Update from the ACR O-RADS US Committee. Radiology. 2023;308(3):e230685. Sadowski EA, Thomassin-Naggara I, et al. O-RADS MRI Risk Stratification System. Radiology. 2022;303(1):35-47.",
+      "Strachowski LM, et al. O-RADS US v2022: An Update from the ACR O-RADS US Committee. Radiology. 2023;308(3):e230685. Sadowski EA, Thomassin-Naggara I, et al. O-RADS MRI Risk Stratification System. Radiology. 2022;303(1):35-47.",
     mwpName: "O-RADS Calculator & Report Generator",
     mwpDescription:
       "Free ovarian-adnexal structured report generator with O-RADS US v2022 and O-RADS MRI 2022 risk stratification.",
@@ -120,15 +120,15 @@ const PAGE_TEXT = {
     disclaimer:
       "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 임상적 진단이나 치료 결정에 사용될 수 없으며, 전문적인 의학적 판단을 대체하지 않습니다. O-RADS는 위험도 분류이며, 관리는 임상 위험 인자, 증상, 전문적 판단에 따라 개별화됩니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
     reference:
-      "참고문헌: Strachowski LM, et al. O-RADS US v2022: An Update from the ACR O-RADS US Committee. Radiology. 2023;308(3):e230685. Sadowski EA, Thomassin-Naggara I, et al. O-RADS MRI Risk Stratification System. Radiology. 2022;303(1):35-47.",
+      "Strachowski LM, et al. O-RADS US v2022: An Update from the ACR O-RADS US Committee. Radiology. 2023;308(3):e230685. Sadowski EA, Thomassin-Naggara I, et al. O-RADS MRI Risk Stratification System. Radiology. 2022;303(1):35-47.",
     mwpName: "O-RADS 계산기 및 리포트 생성기",
     mwpDescription:
       "O-RADS US v2022 및 MRI 2022 기반 난소-부속기 구조화 리포트 생성기.",
     criteriaUs: {
-      heading: "O-RADS US v2022 — 평가 카테고리",
+      heading: "O-RADS US v2022 — assessment categories",
       caption:
         "ACR O-RADS US v2022 카테고리별 악성 위험도. 0–5 척도는 O-RADS MRI와 공유하지만 위험도 근거 체계는 다릅니다.",
-      columnLabels: { category: "카테고리", risk: "악성 위험도", management: "일반적 관리" },
+      columnLabels: { category: "Category", risk: "Malignancy risk", management: "Typical management" },
       categories: [
         { category: "O-RADS US 0", risk: "Incomplete", management: "초음파 평가를 재시행하거나 완료합니다." },
         { category: "O-RADS US 1", risk: "Normal (약 0%)", management: "폐경 전 physiologic finding; 추적 불필요." },
@@ -137,7 +137,7 @@ const PAGE_TEXT = {
         { category: "O-RADS US 4", risk: "Intermediate risk (10–<50%)", management: "MRI 및 부인과(종양) 전문의 의뢰 고려." },
         { category: "O-RADS US 5", risk: "High risk (≥50%)", management: "부인과 종양 전문의 의뢰." },
       ],
-      rulesHeading: "핵심 결정 규칙 (US v2022)",
+      rulesHeading: "Key decision rules (US v2022)",
       rules: [
         "Lesion type(physiologic, cystic[unilocular·bilocular·multilocular], solid)과 ≥3 mm 돌출하는 solid component의 유무가 1차 분기점입니다.",
         "폐경 전 ≤3 cm simple cyst는 follicle(O-RADS 1)입니다. 그보다 크거나 폐경 후인 <10 cm simple cyst는 O-RADS 2입니다.",
@@ -148,10 +148,10 @@ const PAGE_TEXT = {
       ],
     },
     criteriaMri: {
-      heading: "O-RADS MRI 2022 — 위험도 점수",
+      heading: "O-RADS MRI 2022 — risk scores",
       caption:
         "ACR O-RADS MRI 2022 점수별 추정 PPV — 0–5 척도는 같지만 O-RADS US와 다른 위험도 체계입니다.",
-      columnLabels: { category: "점수", risk: "Malignancy에 대한 대략적 PPV", management: "일반적 관리" },
+      columnLabels: { category: "Score", risk: "Approx. PPV for malignancy", management: "Typical management" },
       categories: [
         { category: "O-RADS MRI 0", risk: "Incomplete", management: "MRI 평가를 재시행하거나 완료합니다." },
         { category: "O-RADS MRI 1", risk: "Normal ovaries", management: "Adnexal lesion 없음, 또는 폐경 전 ≤3 cm follicle·corpus luteum·hemorrhagic cyst; 추적 불필요." },
@@ -160,7 +160,7 @@ const PAGE_TEXT = {
         { category: "O-RADS MRI 4", risk: "Intermediate risk (PPV 약 50%)", management: "부인과 전문의 평가." },
         { category: "O-RADS MRI 5", risk: "High risk (PPV 약 90%)", management: "부인과 종양 전문의 의뢰." },
       ],
-      rulesHeading: "핵심 결정 규칙 (MRI 2022)",
+      rulesHeading: "Key decision rules (MRI 2022)",
       rules: [
         "Solid tissue의 유무와 dynamic enhancement가 점수를 결정합니다.",
         "Enhancing solid tissue가 없는 병변(simple 또는 benign-type fluid, fat, fibrous tissue)은 O-RADS MRI 1–3에 해당합니다.",
@@ -239,7 +239,7 @@ export default async function OradsPage({
           subtitle={t.subtitle}
         />
 
-        <AdnexalReportGenerator locale={locale} />
+        <AdnexalReportGenerator />
 
         <div className="max-w-4xl">
           <CriteriaSection content={t.criteriaUs} />

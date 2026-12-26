@@ -65,6 +65,7 @@ export type LungReportAction =
   | { type: "SET_CLINICAL_INFO"; payload: Partial<LungReportState["clinicalInfo"]> }
   | { type: "SET_SPECIAL_CATEGORY"; value: SpecialCategory }
   | { type: "ADD_NODULE" }
+  | { type: "DUPLICATE_NODULE"; id: string }
   | { type: "REMOVE_NODULE"; id: string }
   | { type: "SET_ACTIVE_NODULE"; id: string }
   | { type: "UPDATE_NODULE"; id: string; payload: Partial<LungReportNodule> }

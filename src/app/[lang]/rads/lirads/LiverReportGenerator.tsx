@@ -1,62 +1,99 @@
 "use client";
 
 import { LiradsReportProvider, useLiradsReport } from "./report/ReportContext";
-import ModalityTechniqueSection from "./sections/ModalityTechniqueSection";
 import ClinicalInfoSection from "./sections/ClinicalInfoSection";
-import ObservationSidebar from "./sections/ObservationSidebar";
-import ObservationDetailPanel from "./sections/ObservationDetailPanel";
 import OtherFindingsSection from "./sections/OtherFindingsSection";
 import ImpressionSection from "./sections/ImpressionSection";
-import ReportPreview from "./sections/ReportPreview";
-import { generateLiradsReportText } from "./report/reportTextGenerator";
-import ResultBar from "@/components/rads/ResultBar";
-import { useRadsText } from "@/components/rads/useRadsText";
+import { observationRows } from "./sections/observationRows";
+import { generateAutoImpression, generateLiradsReportText } from "./report/reportTextGenerator";
+import type { LiradsObservation, LiradsReportState, ScoredLiradsObservation } from "./report/types";
+import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
+import { useSizeNote } from "@/components/rads/workspace/useSizeNote";
+import { firstItem } from "@/lib/rads/reportLine";
+import type { LiradsContrastAgent, LiradsModality } from "@/lib/rads/lirads";
 
-const INTRO = {
-  en: "Calculator inputs are in English. Complete the fields below to generate a PACS-ready report.",
-  ko: "아래 항목을 채우면 PACS용 영문 판독문이 생성됩니다.",
-} as const;
+const MODALITIES = [
+  { value: "ct", label: "CT" },
+  { value: "mri", label: "MRI" },
+];
+const AGENTS = [
+  { value: "eca", label: "ECA", desc: "Extracellular agent" },
+  { value: "hba", label: "HBA", desc: "Hepatobiliary agent" },
+];
 
-function ReportContent({ locale }: { locale: "en" | "ko" }) {
-  const t = useRadsText();
-  const { state, scoredObservations, activeScored } = useLiradsReport();
+/** The warning that LI-RADS does not apply stays with a single observation. */
+function lineReport(state: LiradsReportState, scored: ScoredLiradsObservation): string {
+  if (!scored.result) return "";
+  const applicable = { ...state, clinicalInfo: { ...state.clinicalInfo, applicableContext: "" as const } };
+  const line = firstItem(generateAutoImpression(applicable, [scored]));
+  return state.clinicalInfo.applicableContext === "not_applicable"
+    ? `${line}\n${firstItem(generateAutoImpression(state, [scored]))}`
+    : line;
+}
+
+function ReportContent() {
+  const sizeNote = useSizeNote("mm", 300);
+  const { state, dispatch, form, activeObservation, scoredObservations, activeScored } = useLiradsReport();
+  const id = activeObservation.id;
+  const update = (payload: Partial<LiradsObservation>) => dispatch({ type: "UPDATE_OBSERVATION", id, payload });
   const result = activeScored.result;
 
   return (
-    <div className="space-y-4">
-      <p className="text-xs text-foreground/45">{INTRO[locale]}</p>
-
-      <ModalityTechniqueSection />
+    <RadsWorkspace
+      slug="lirads"
+      form={form}
+      modes={[
+        {
+          label: "Technique", options: MODALITIES, value: state.modality,
+          onChange: (v) => form.setSettings({
+            modality: v as LiradsModality,
+            // LI-RADS covers hepatobiliary agents on MRI only.
+            contrastAgent: v === "ct" ? "eca" : state.contrastAgent,
+          }),
+        },
+        ...(state.modality === "mri"
+          ? [{
+              label: "Contrast agent", options: AGENTS, value: state.contrastAgent,
+              onChange: (v: string) => form.setSettings({ contrastAgent: v as LiradsContrastAgent }),
+            }]
+          : []),
+      ]}
+      items={scoredObservations.map(({ observation: o, sizeMmNum, result: r }) => ({
+        id: o.id,
+        title: [o.segment && `S${o.segment}`, sizeMmNum && `${sizeMmNum} mm`].filter(Boolean).join(", ") || o.label,
+        category: r?.category,
+      }))}
+      activeId={id}
+      onSelect={(next) => dispatch({ type: "SET_ACTIVE_OBSERVATION", id: next })}
+      addLabel="+ Add Observation"
+      onAdd={() => dispatch({ type: "ADD_OBSERVATION" })}
+      onDuplicate={() => dispatch({ type: "DUPLICATE_OBSERVATION", id })}
+      onRemove={() => dispatch({ type: "REMOVE_OBSERVATION", id })}
+      name={{ value: activeObservation.label, onChange: (label) => update({ label }) }}
+      rows={observationRows(activeObservation, state.modality, state.contrastAgent, update, sizeNote(activeObservation.sizeMm))}
+      result={result && {
+        category: result.category,
+        level: state.clinicalInfo.applicableContext === "not_applicable" ? "provisional only" : undefined,
+        advice: [result.management],
+        why: result.rationale,
+      }}
+      reports={{
+        line: lineReport(state, activeScored),
+        impression: state.impressionOverride ?? generateAutoImpression(state, scoredObservations),
+        full: generateLiradsReportText(state, scoredObservations),
+      }}
+    >
       <ClinicalInfoSection />
-
-      <section className="rounded-xl border border-border p-4">
-        <h3 className="mb-3 text-sm font-semibold">{t("Observation Assessment")}</h3>
-        <div className="flex flex-col gap-4 md:flex-row">
-          <ObservationSidebar />
-          <div className="hidden w-px bg-border md:block" />
-          <ObservationDetailPanel />
-        </div>
-      </section>
-
       <OtherFindingsSection />
       <ImpressionSection />
-      <ReportPreview />
-      <ResultBar
-        slug="lirads"
-        state={state}
-        itemLabel={state.observations.length > 1 ? activeScored.observation.label : undefined}
-        category={result?.category}
-        advice={result ? t(result.management) : undefined}
-        getReport={() => generateLiradsReportText(state, scoredObservations)}
-      />
-    </div>
+    </RadsWorkspace>
   );
 }
 
-export default function LiverReportGenerator({ locale }: { locale: "en" | "ko" }) {
+export default function LiverReportGenerator() {
   return (
     <LiradsReportProvider>
-      <ReportContent locale={locale} />
+      <ReportContent />
     </LiradsReportProvider>
   );
 }

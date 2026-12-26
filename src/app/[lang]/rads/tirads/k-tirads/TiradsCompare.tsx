@@ -48,119 +48,78 @@ type Text = {
   reset: string;
 };
 
-const TEXT: Record<"en" | "ko", Text> = {
-  en: {
-    size: "Maximum diameter (cm)",
-    sizePlaceholder: "e.g. 1.2",
-    composition: "Composition",
-    compositions: [
-      { value: "solid", label: "Solid", desc: "No obvious cystic part" },
-      { value: "almost_solid", label: "Almost completely solid", desc: "Minimal cystic change, < 10%" },
-      { value: "predominantly_solid", label: "Predominantly solid", desc: "Cystic part ≤ 50%" },
-      { value: "predominantly_cystic", label: "Predominantly cystic", desc: "Cystic part > 50%" },
-      { value: "almost_cystic", label: "Almost completely cystic", desc: "Only a minimal solid part" },
-      { value: "cyst", label: "Pure cyst", desc: "Anechoic, no solid part" },
-      { value: "spongiform", label: "Spongiform", desc: "The entire nodule" },
-    ],
-    echogenicity: "Echogenicity of the solid part",
-    echogenicities: [
-      { value: "hyperechoic", label: "Hyperechoic", desc: "Brighter than thyroid parenchyma" },
-      { value: "isoechoic", label: "Isoechoic", desc: "Same as thyroid parenchyma" },
-      { value: "mild_hypo", label: "Mildly hypoechoic", desc: "Darker than thyroid, brighter than neck muscles" },
-      { value: "muscle_level", label: "Similar to neck muscles", desc: "Neither brighter nor darker than the muscles" },
-      { value: "marked_hypo", label: "Darker than neck muscles", desc: "Very or markedly hypoechoic" },
-    ],
-    mixedEcho: "Some hypoechoic tissue in the solid part",
-    shape: "Shape",
-    shapes: [
-      { value: "oval", label: "Oval, wider-than-tall" },
-      { value: "taller", label: "Taller-than-wide", desc: "AP > transverse diameter, transverse plane" },
-      { value: "other_non_oval", label: "Other non-oval shape", desc: "Round or irregular, but not taller-than-wide" },
-    ],
-    margin: "Margin",
-    margins: [
-      { value: "smooth", label: "Smooth" },
-      { value: "ill_defined", label: "Ill-defined" },
-      { value: "irregular", label: "Irregular", desc: "Spiculated, lobulated or microlobulated" },
-    ],
-    foci: "Echogenic foci",
-    fociHint: "Select all that apply.",
-    fociOptions: [
-      { value: "none", label: "None, or large comet-tail artifacts only" },
-      { value: "macro", label: "Macrocalcification" },
-      { value: "rim", label: "Rim calcification" },
-      { value: "punctate", label: "Punctate echogenic foci", desc: "Microcalcifications in the solid part" },
-    ],
-    results: "Results in the three systems",
-    pending: "More findings needed",
-    risk: "Malignancy risk",
-    followUp: "Follow-up:",
-    points: (n) => `${n} points`,
-    why: "Where the systems differ for this nodule",
-    notes: {
-      minimal_cystic:
-        "K-TIRADS counts minimal cystic change as predominantly solid, so the nodule is partially cystic. ACR and EU-TIRADS treat it as solid.",
-      partially_cystic_hypo:
-        "K-TIRADS keeps a hypoechoic nodule with a cystic part in category 3 or 4. EU-TIRADS places every hypoechoic nodule in category 4 or 5.",
-      muscle_level:
-        "K-TIRADS calls a nodule similar to the neck muscles markedly hypoechoic. ACR and EU-TIRADS require it to be darker than the strap muscles.",
-      mixed_echo:
-        "K-TIRADS uses the predominant echogenicity. In EU-TIRADS any hypoechoic tissue raises the nodule to category 4. The ACR score here uses the echogenicity you selected.",
-      non_oval:
-        "EU-TIRADS counts any non-oval shape as a high-risk feature. K-TIRADS and ACR count only taller-than-wide.",
-      calcification:
-        "ACR adds points for macrocalcification (1) and rim calcification (2). In K-TIRADS and EU-TIRADS neither changes the category.",
-    },
-    reset: "Clear all",
+const ENGLISH: Text = {
+  size: "Maximum diameter (cm)",
+  sizePlaceholder: "e.g. 1.2",
+  composition: "Composition",
+  compositions: [
+    { value: "solid", label: "Solid", desc: "No obvious cystic part" },
+    { value: "almost_solid", label: "Almost completely solid", desc: "Minimal cystic change, < 10%" },
+    { value: "predominantly_solid", label: "Predominantly solid", desc: "Cystic part ≤ 50%" },
+    { value: "predominantly_cystic", label: "Predominantly cystic", desc: "Cystic part > 50%" },
+    { value: "almost_cystic", label: "Almost completely cystic", desc: "Only a minimal solid part" },
+    { value: "cyst", label: "Pure cyst", desc: "Anechoic, no solid part" },
+    { value: "spongiform", label: "Spongiform", desc: "The entire nodule" },
+  ],
+  echogenicity: "Echogenicity of the solid part",
+  echogenicities: [
+    { value: "hyperechoic", label: "Hyperechoic", desc: "Brighter than thyroid parenchyma" },
+    { value: "isoechoic", label: "Isoechoic", desc: "Same as thyroid parenchyma" },
+    { value: "mild_hypo", label: "Mildly hypoechoic", desc: "Darker than thyroid, brighter than neck muscles" },
+    { value: "muscle_level", label: "Similar to neck muscles", desc: "Neither brighter nor darker than the muscles" },
+    { value: "marked_hypo", label: "Darker than neck muscles", desc: "Very or markedly hypoechoic" },
+  ],
+  mixedEcho: "Some hypoechoic tissue in the solid part",
+  shape: "Shape",
+  shapes: [
+    { value: "oval", label: "Oval, wider-than-tall" },
+    { value: "taller", label: "Taller-than-wide", desc: "AP > transverse diameter, transverse plane" },
+    { value: "other_non_oval", label: "Other non-oval shape", desc: "Round or irregular, but not taller-than-wide" },
+  ],
+  margin: "Margin",
+  margins: [
+    { value: "smooth", label: "Smooth" },
+    { value: "ill_defined", label: "Ill-defined" },
+    { value: "irregular", label: "Irregular", desc: "Spiculated, lobulated or microlobulated" },
+  ],
+  foci: "Echogenic foci",
+  fociHint: "Select all that apply.",
+  fociOptions: [
+    { value: "none", label: "None, or large comet-tail artifacts only" },
+    { value: "macro", label: "Macrocalcification" },
+    { value: "rim", label: "Rim calcification" },
+    { value: "punctate", label: "Punctate echogenic foci", desc: "Microcalcifications in the solid part" },
+  ],
+  results: "Results in the three systems",
+  pending: "More findings needed",
+  risk: "Malignancy risk",
+  followUp: "Follow-up:",
+  points: (n) => `${n} points`,
+  why: "Where the systems differ for this nodule",
+  notes: {
+    minimal_cystic:
+      "K-TIRADS counts minimal cystic change as predominantly solid, so the nodule is partially cystic. ACR and EU-TIRADS treat it as solid.",
+    partially_cystic_hypo:
+      "K-TIRADS keeps a hypoechoic nodule with a cystic part in category 3 or 4. EU-TIRADS places every hypoechoic nodule in category 4 or 5.",
+    muscle_level:
+      "K-TIRADS calls a nodule similar to the neck muscles markedly hypoechoic. ACR and EU-TIRADS require it to be darker than the strap muscles.",
+    mixed_echo:
+      "K-TIRADS uses the predominant echogenicity. In EU-TIRADS any hypoechoic tissue raises the nodule to category 4. The ACR score here uses the echogenicity you selected.",
+    non_oval:
+      "EU-TIRADS counts any non-oval shape as a high-risk feature. K-TIRADS and ACR count only taller-than-wide.",
+    calcification:
+      "ACR adds points for macrocalcification (1) and rim calcification (2). In K-TIRADS and EU-TIRADS neither changes the category.",
   },
+  reset: "Clear all",
+};
+
+/** The Korean page keeps the terms in English and has the help and the notes in Korean. */
+const TEXT: Record<"en" | "ko", Text> = {
+  en: ENGLISH,
   ko: {
-    size: "최대 직경 (cm)",
-    sizePlaceholder: "예: 1.2",
-    composition: "Composition",
-    compositions: [
-      { value: "solid", label: "Solid", desc: "뚜렷한 cystic 부분 없음" },
-      { value: "almost_solid", label: "Almost completely solid", desc: "Minimal cystic change, < 10%" },
-      { value: "predominantly_solid", label: "Predominantly solid", desc: "Cystic 부분 ≤ 50%" },
-      { value: "predominantly_cystic", label: "Predominantly cystic", desc: "Cystic 부분 > 50%" },
-      { value: "almost_cystic", label: "Almost completely cystic", desc: "Solid 부분이 아주 적음" },
-      { value: "cyst", label: "Pure cyst", desc: "Anechoic, solid 부분 없음" },
-      { value: "spongiform", label: "Spongiform", desc: "결절 전체가 spongiform" },
-    ],
-    echogenicity: "Solid 부분의 echogenicity",
-    echogenicities: [
-      { value: "hyperechoic", label: "Hyperechoic", desc: "Thyroid parenchyma보다 밝음" },
-      { value: "isoechoic", label: "Isoechoic", desc: "Thyroid parenchyma와 같음" },
-      { value: "mild_hypo", label: "Mildly hypoechoic", desc: "Thyroid parenchyma보다 어둡고 neck muscle보다 밝음" },
-      { value: "muscle_level", label: "Neck muscle과 비슷함", desc: "근육보다 밝지도 어둡지도 않음" },
-      { value: "marked_hypo", label: "Neck muscle보다 어두움", desc: "Very 또는 markedly hypoechoic" },
-    ],
-    mixedEcho: "Solid 부분에 hypoechoic tissue가 일부 있음",
-    shape: "Shape",
-    shapes: [
-      { value: "oval", label: "Oval, wider-than-tall" },
-      { value: "taller", label: "Taller-than-wide", desc: "Transverse plane에서 AP 직경 > transverse 직경" },
-      { value: "other_non_oval", label: "그 밖의 non-oval shape", desc: "Round 또는 irregular이지만 taller-than-wide는 아님" },
-    ],
-    margin: "Margin",
-    margins: [
-      { value: "smooth", label: "Smooth" },
-      { value: "ill_defined", label: "Ill-defined" },
-      { value: "irregular", label: "Irregular", desc: "Spiculated, lobulated 또는 microlobulated" },
-    ],
-    foci: "Echogenic foci",
+    ...ENGLISH,
     fociHint: "해당하는 것을 모두 고릅니다.",
-    fociOptions: [
-      { value: "none", label: "없음, 또는 large comet-tail artifact만 있음" },
-      { value: "macro", label: "Macrocalcification" },
-      { value: "rim", label: "Rim calcification" },
-      { value: "punctate", label: "Punctate echogenic foci", desc: "Solid 부분 안의 microcalcification" },
-    ],
-    results: "세 체계의 결과",
     pending: "소견이 더 필요합니다",
-    risk: "악성 위험도",
-    followUp: "추적:",
-    points: (n) => `${n}점`,
-    why: "이 결절에서 세 체계가 다르게 보는 점",
     notes: {
       minimal_cystic:
         "K-TIRADS는 minimal cystic change도 predominantly solid로 보아 partially cystic 결절로 분류합니다. ACR과 EU-TIRADS는 solid로 봅니다.",
@@ -175,7 +134,6 @@ const TEXT: Record<"en" | "ko", Text> = {
       calcification:
         "ACR은 macrocalcification(1점)과 rim calcification(2점)에 점수를 더합니다. K-TIRADS와 EU-TIRADS에서는 둘 다 카테고리를 바꾸지 않습니다.",
     },
-    reset: "모두 지우기",
   },
 };
 
