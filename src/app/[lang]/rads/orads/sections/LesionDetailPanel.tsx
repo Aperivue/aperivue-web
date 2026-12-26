@@ -12,6 +12,7 @@ import {
   oradsRiskBg,
   type OradsResult,
 } from "@/lib/rads/orads";
+import { useRadsText } from "@/components/rads/useRadsText";
 
 // Small labeled option lists for descriptors the engine does not ship as lists.
 const PHYSIOLOGIC = [
@@ -56,6 +57,7 @@ const MRI_NONDCE = [
 ] as const;
 
 export default function LesionDetailPanel() {
+  const t = useRadsText();
   const { state, dispatch, activeLesion, activeScored } = useOradsReport();
   const l = activeLesion;
   const isUs = state.system === "us";
@@ -73,13 +75,13 @@ export default function LesionDetailPanel() {
     <div className="flex-1 space-y-3">
       {/* Label + laterality + size */}
       <div className="grid grid-cols-3 gap-3">
-        <LabeledInput label="Label" type="text" value={l.label}
+        <LabeledInput label={t("Label")} type="text" value={l.label}
           onChange={(e) => update({ label: e.target.value })} />
-        <LabeledSelect label="Laterality" value={l.laterality}
+        <LabeledSelect label={t("Laterality")} value={l.laterality}
           onChange={(e) => update({ laterality: e.target.value })}>
-          {ORADS_LATERALITY.map((x) => (<option key={x.value} value={x.value}>{x.label}</option>))}
+          {ORADS_LATERALITY.map((x) => (<option key={x.value} value={x.value}>{t(x.label)}</option>))}
         </LabeledSelect>
-        <LabeledInput label="Size (cm)" type="number" step="0.1" min="0" placeholder="largest diameter"
+        <LabeledInput label={t("Size (cm)")} type="number" step="0.1" min="0" placeholder={t("largest diameter")}
           value={l.sizeCm}
           onChange={(e) => update({ sizeCm: e.target.value })} />
       </div>
@@ -94,7 +96,7 @@ export default function LesionDetailPanel() {
         <ResultBanner result={result} />
       ) : (
         <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-foreground/60">
-          Select the lesion type and the required descriptors to assign an O-RADS score.
+          {t("Select the lesion type and the required descriptors to assign an O-RADS score.")}
         </div>
       )}
     </div>
@@ -104,6 +106,7 @@ export default function LesionDetailPanel() {
 // ── O-RADS US descriptors ───────────────────────────────────────────────────
 
 function UsFields({ l, updateUs }: { l: { us: UsLesionFields }; updateUs: (p: Partial<UsLesionFields>) => void }) {
+  const t = useRadsText();
   const u = l.us;
   const isCyst = u.lesionType === "unilocular" || u.lesionType === "bilocular" || u.lesionType === "multilocular";
   const showColorScore =
@@ -113,7 +116,7 @@ function UsFields({ l, updateUs }: { l: { us: UsLesionFields }; updateUs: (p: Pa
 
   return (
     <fieldset className="rounded-xl border border-border bg-surface p-4 space-y-3">
-      <legend className="px-2 text-sm font-semibold">O-RADS US v2022 — Lexicon Descriptors</legend>
+      <legend className="px-2 text-sm font-semibold">{t("O-RADS US v2022 — Lexicon Descriptors")}</legend>
 
       <Select label="Lesion type" value={u.lesionType} placeholder="Select lesion type..."
         options={US_LESION_TYPES.map((t) => ({ value: t.value, label: t.label }))}
@@ -139,10 +142,10 @@ function UsFields({ l, updateUs }: { l: { us: UsLesionFields }; updateUs: (p: Pa
 
       {u.lesionType === "unilocular" && u.solidComponent === "present" && (
         <div>
-          <LabeledInput label="Papillary projections (count)" type="number" step="1" min="0" placeholder="e.g. 2"
+          <LabeledInput label={t("Papillary projections (count)")} type="number" step="1" min="0" placeholder={t("e.g. 2")}
             value={u.papillaryProjections}
             onChange={(e) => updateUs({ papillaryProjections: e.target.value })} />
-          <p className="mt-1 text-xs text-foreground/60">≥ 4 papillary projections → O-RADS 5; fewer (or a non-pp solid component) → O-RADS 4.</p>
+          <p className="mt-1 text-xs text-foreground/60">{t("≥ 4 papillary projections → O-RADS 5; fewer (or a non-pp solid component) → O-RADS 4.")}</p>
         </div>
       )}
 
@@ -187,11 +190,12 @@ function UsFields({ l, updateUs }: { l: { us: UsLesionFields }; updateUs: (p: Pa
 // ── O-RADS MRI descriptors ──────────────────────────────────────────────────
 
 function MriFields({ l, updateMri }: { l: { mri: MriLesionFields }; updateMri: (p: Partial<MriLesionFields>) => void }) {
+  const t = useRadsText();
   const m = l.mri;
 
   return (
     <fieldset className="rounded-xl border border-border bg-surface p-4 space-y-3">
-      <legend className="px-2 text-sm font-semibold">O-RADS MRI 2022 — Descriptors</legend>
+      <legend className="px-2 text-sm font-semibold">{t("O-RADS MRI 2022 — Descriptors")}</legend>
 
       <Select label="Lesion type" value={m.lesionType} placeholder="Select lesion type..."
         options={MRI_LESION_TYPES.map((t) => ({ value: t.value, label: t.label }))}
@@ -199,7 +203,7 @@ function MriFields({ l, updateMri }: { l: { mri: MriLesionFields }; updateMri: (
 
       {m.lesionType === "physiologic" && (
         <p className="rounded-lg border border-dashed border-border px-3 py-2 text-xs text-foreground/60">
-          Applies to a premenopausal follicle, corpus luteum, or hemorrhagic cyst ≤ 3 cm → O-RADS MRI 1. Set the menopausal status above (premenopausal). A normal postmenopausal ovary should be scored as &quot;No adnexal lesion&quot;.
+          {t('Applies to a premenopausal follicle, corpus luteum, or hemorrhagic cyst ≤ 3 cm → O-RADS MRI 1. Set the menopausal status above (premenopausal). A normal postmenopausal ovary should be scored as "No adnexal lesion".')}
         </p>
       )}
 
@@ -268,39 +272,42 @@ function Select({
   options: { value: string; label: string }[];
   onChange: (v: string) => void;
 }) {
+  const t = useRadsText();
   const id = useId();
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-xs font-medium text-foreground/60">{label}</label>
+      <label htmlFor={id} className="mb-1 block text-xs font-medium text-foreground/60">{t(label)}</label>
       <select id={id} value={value}
         onChange={(e) => onChange(e.target.value)}
         className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm">
-        <option value="">{placeholder}</option>
-        {options.map((o) => (<option key={o.value} value={o.value}>{o.label}</option>))}
+        <option value="">{t(placeholder)}</option>
+        {options.map((o) => (<option key={o.value} value={o.value}>{t(o.label)}</option>))}
       </select>
     </div>
   );
 }
 
 function Checkbox({ label, checked, onChange }: { label: string; checked: boolean; onChange: () => void }) {
+  const t = useRadsText();
   return (
     <label className="flex cursor-pointer items-start gap-2 text-sm text-foreground/70">
       <input type="checkbox" checked={checked} onChange={onChange} className="mt-0.5 accent-primary" />
-      {label}
+      {t(label)}
     </label>
   );
 }
 
 function ResultBanner({ result }: { result: OradsResult }) {
+  const t = useRadsText();
   const bg = oradsRiskBg(result.score);
   return (
     <div className={`rounded-xl border p-4 ${bg}`}>
       <span className="text-lg font-bold">{result.category}</span>
-      <span className="ml-2 text-sm text-foreground/70">{result.riskCategory} · {result.riskPercent}</span>
+      <span className="ml-2 text-sm text-foreground/70">{t(result.riskCategory)} · {result.riskPercent}</span>
       <div className="mt-2 border-t border-current/10 pt-2 text-sm">
-        <p><span className="font-medium">Rationale:</span> {result.rationale}</p>
-        {result.note && <p className="mt-1 text-foreground/70"><span className="font-medium">Note:</span> {result.note}</p>}
-        <p className="mt-1 text-foreground/70"><span className="font-medium">Management:</span> {result.management}</p>
+        <p><span className="font-medium">{t("Rationale:")}</span> {t(result.rationale)}</p>
+        {result.note && <p className="mt-1 text-foreground/70"><span className="font-medium">{t("Note:")}</span> {t(result.note)}</p>}
+        <p className="mt-1 text-foreground/70"><span className="font-medium">{t("Management:")}</span> {t(result.management)}</p>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { RADS_KO_TEXT } from "./koText";
+import { RADS_KO_TEXT, koreanRadsText } from "./koText";
+import { RADS_KO_ENGLISH } from "./koTextEnglish";
 import {
   ACR_FEATURES,
   NODULE_LOCATIONS,
@@ -21,6 +22,14 @@ import {
   SUSPICIOUS_FEATURE_OPTIONS,
   scoreLungRads,
 } from "./lungrads";
+import { DCE_OPTIONS, DWI_SCORES, PROSTATE_LEVELS, PROSTATE_SIDES, PROSTATE_ZONES, T2W_PZ_SCORES, T2W_TZ_SCORES, scorePirads } from "./pirads";
+import * as li from "./lirads";
+import * as or from "./orads";
+import * as bi from "./birads";
+import { PIRADS_INDICATIONS } from "@/app/[lang]/rads/pirads/report/types";
+import { LIRADS_APPLICABLE_CONTEXTS, LIRADS_INDICATIONS } from "@/app/[lang]/rads/lirads/report/types";
+import { ORADS_INDICATIONS, ORADS_LATERALITY } from "@/app/[lang]/rads/orads/report/types";
+import { BIRADS_INDICATIONS } from "@/app/[lang]/rads/birads/report/types";
 import { INDICATIONS, LN_FEATURES } from "@/app/[lang]/rads/tirads/report/types";
 import { LUNG_INDICATIONS } from "@/app/[lang]/rads/lungrads/report/types";
 
@@ -68,8 +77,90 @@ for (const special of SPECIAL_CATEGORIES) for (const type of NODULE_TYPES) for (
       add(r?.level, r?.recommendation, r?.followUpInterval);
     }
 
+// PI-RADS, LI-RADS, O-RADS and BI-RADS option lists. Abbreviations and bare numbers stay as they are.
+const addWords = (...texts: (string | undefined)[]) => add(...texts.filter((s) => s && /[a-z]/.test(s)));
+for (const o of [
+  ...PROSTATE_ZONES, ...PROSTATE_SIDES, ...PROSTATE_LEVELS, ...T2W_PZ_SCORES, ...T2W_TZ_SCORES, ...DWI_SCORES,
+  ...DCE_OPTIONS, ...PIRADS_INDICATIONS,
+  ...li.LIRADS_SEGMENTS, ...li.DIAGNOSTIC_QUALITY_OPTIONS, ...li.WASHOUT_OPTIONS, ...li.ANCILLARY_MALIGNANCY_OPTIONS,
+  ...li.ANCILLARY_BENIGN_OPTIONS, ...LIRADS_APPLICABLE_CONTEXTS, ...LIRADS_INDICATIONS,
+  ...or.US_LESION_TYPES, ...or.MENOPAUSAL_OPTIONS, ...or.COLOR_SCORES, ...or.CLASSIC_BENIGN_TYPES, ...or.MRI_LESION_TYPES,
+  ...ORADS_INDICATIONS, ...ORADS_LATERALITY,
+  ...bi.LATERALITY_OPTIONS, ...bi.CLOCK_POSITIONS, ...bi.DEPTHS, ...bi.MAMMO_FINDING_TYPES, ...bi.MAMMO_MASS_SHAPES,
+  ...bi.MAMMO_MASS_MARGINS, ...bi.MAMMO_MASS_DENSITIES, ...bi.CALC_MORPHOLOGIES, ...bi.CALC_DISTRIBUTIONS, ...bi.ASYMMETRY_TYPES,
+  ...bi.MAMMO_ASSOCIATED_FEATURE_OPTIONS, ...bi.US_FINDING_TYPES, ...bi.US_MASS_SHAPES, ...bi.US_MASS_ORIENTATIONS,
+  ...bi.US_MASS_MARGINS, ...bi.US_ECHO_PATTERNS, ...bi.US_POSTERIOR_FEATURES, ...bi.US_SPECIAL_CASES,
+  ...bi.US_ASSOCIATED_FEATURE_OPTIONS, ...bi.MRI_FINDING_TYPES, ...bi.MRI_MASS_SHAPES, ...bi.MRI_MASS_MARGINS,
+  ...bi.MRI_MASS_ENHANCEMENTS, ...bi.MRI_NME_DISTRIBUTIONS, ...bi.MRI_NME_PATTERNS, ...bi.MRI_KINETIC_INITIAL,
+  ...bi.MRI_KINETIC_DELAYED, ...bi.MRI_T2_SIGNALS, ...bi.MRI_ASSOCIATED_FEATURE_OPTIONS, ...bi.MRI_NON_ENHANCING_TYPES,
+  ...BIRADS_INDICATIONS,
+]) addWords(o.label);
+for (const o of [...li.CONTRAST_AGENTS, ...li.APHE_OPTIONS, ...li.LRM_FEATURE_OPTIONS]) addWords(o.label, o.desc);
+for (const o of ORADS_LATERALITY) addWords(o.label.replace(" adnexa", ""));
+for (const o of bi.MRI_FINDING_TYPES) addWords(o.desc);
+for (const o of bi.BREAST_COMPOSITIONS) addWords(o.value && o.label.split(" — ")[0], o.desc);
+for (const o of bi.MRI_BPE_OPTIONS) addWords(o.value && o.label.split(" (")[0], o.desc);
+for (const c of bi.BIRADS_CATEGORIES) addWords(c.level, c.malignancyRisk, c.management);
+addWords("Size (mm)"); // built from the unit on the BI-RADS screen
+
+// Every result of the PI-RADS, LI-RADS and O-RADS engines. Rationales can be built from the input,
+// so they are checked through koreanRadsText below; the fixed ones also count as used entries.
+const rationales = new Set<string>();
+const addResult = (rationale: string | undefined, ...fixed: (string | undefined)[]) => {
+  if (rationale) rationales.add(rationale);
+  addWords(...fixed);
+};
+const scores = [null, 1, 2, 3, 4, 5];
+for (const zone of ["pz", "tz"] as const) for (const t2w of scores) for (const dwi of scores)
+  for (const dce of ["", "negative", "positive", "unavailable"] as const) {
+    const r = scorePirads({ zone, t2w, dwi, dce });
+    addResult(r?.rationale, r?.risk, r?.clinicalNote);
+  }
+
+const flags = <K extends string>(options: { key: K }[], on?: K) =>
+  Object.fromEntries(options.map((o) => [o.key, o.key === on])) as Record<K, boolean>;
+const lrmChoices = [undefined, ...li.LRM_FEATURE_OPTIONS.map((o) => o.key)];
+for (const contrastAgent of ["eca", "hba"] as const) for (const diagnosticQuality of ["adequate", "nondiagnostic"] as const)
+  for (const tumorInVein of bools) for (const benignity of ["", "definite", "probable"] as const)
+    for (const aphe of ["none", "rim", "nonrim"] as const) for (const sizeMm of [8, 12.5, 25])
+      for (const washout of ["none", "pvp", "delayed"] as const) for (const enhancingCapsule of bools)
+        for (const thresholdGrowth of bools) for (const lrm of lrmChoices) for (const mal of bools) for (const ben of bools) {
+          const r = li.scoreLirads({
+            contrastAgent, diagnosticQuality, tumorInVein, benignity, aphe, sizeMm, washout, enhancingCapsule, thresholdGrowth,
+            lrm: flags(li.LRM_FEATURE_OPTIONS, lrm),
+            ancillaryMalignancy: flags(li.ANCILLARY_MALIGNANCY_OPTIONS, mal ? "restrictedDiffusion" : undefined),
+            ancillaryBenign: flags(li.ANCILLARY_BENIGN_OPTIONS, ben ? "sizeReduction" : undefined),
+          });
+          addResult(r?.rationale, r?.management);
+        }
+
+for (const lesionType of ["", ...or.US_LESION_TYPES.map((o) => o.value)] as or.UsLesionType[]) for (const menopausal of ["pre", "post"] as const)
+  for (const sizeCm of [5, 12]) for (const physiologicType of ["follicle", "corpus_luteum"] as const) for (const innerWall of ["smooth", "irregular"] as const)
+    for (const solidComponent of ["none", "present"] as const) for (const papillaryProjections of [1, 5]) for (const shadowing of bools)
+      for (const colorScore of [1, 2, 3, 4] as const) for (const { value: classicBenignType } of or.CLASSIC_BENIGN_TYPES) for (const ascitesNodules of bools) {
+        const r = or.scoreOradsUs({
+          lesionType, menopausal, sizeCm, physiologicType, innerWall, cystContent: "", solidComponent, papillaryProjections,
+          outerContour: innerWall, shadowing, colorScore, classicBenignType, ascitesNodules,
+        });
+        addResult(r?.rationale, r?.riskCategory, r?.management, r?.note);
+      }
+for (const lesionType of ["", ...or.MRI_LESION_TYPES.map((o) => o.value)] as or.MriLesionType[]) for (const flag of bools)
+  for (const locularity of ["unilocular", "multilocular"] as const) for (const fluid of ["simple", "endometriotic", "hemorrhagic", "proteinaceous"] as const)
+    for (const tic of ["low", "intermediate", "high", "no_dce"] as const) for (const nonDce of ["le_myometrium", "gt_myometrium"] as const)
+      for (const peritonealImplants of bools) {
+        const r = or.scoreOradsMri({
+          lesionType, menopausal: "pre", locularity, fluid, wallEnhancement: flag, fatEnhancingSolid: flag, darkT2Dwi: flag, tic, nonDce, peritonealImplants,
+        });
+        addResult(r?.rationale, r?.riskCategory, r?.management, r?.note);
+      }
+for (const r of rationales) {
+  if (r in RADS_KO_TEXT) add(r);
+  for (const part of r.split(/(?<=\.) (?=Ancillary|Suspicious|Peritoneal)/)) if (part in RADS_KO_TEXT) add(part);
+}
+
 // Text written in the components
-const files = ["tirads", "lungrads"].flatMap((slug) => [
+const slugs = ["tirads", "lungrads", "pirads", "lirads", "orads", "birads"];
+const files = slugs.flatMap((slug) => [
   ...readdirSync(`${RADS}/${slug}/sections`).map((f) => `${RADS}/${slug}/sections/${f}`),
   ...readdirSync(`${RADS}/${slug}`).filter((f) => f.endsWith(".tsx") && f !== "page.tsx").map((f) => `${RADS}/${slug}/${f}`),
 ]);
@@ -77,6 +168,9 @@ const unquote = (s: string) => s.replace(/\\u([0-9a-f]{4})/gi, (_, h) => String.
 for (const file of files) {
   const src = readFileSync(file, "utf8");
   for (const m of src.matchAll(/\bt\(\s*(?:"([^"]+)"|'([^']+)')/g)) add(m[1] ?? m[2]);
+  // Literals handed to a component that translates them, such as CheckRow or SelectField
+  if (/\/(pirads|lirads|orads|birads)\//.test(file))
+    for (const m of src.matchAll(/\b(?:label|title|placeholder|desc|sub)(?:=|: )"([^"]+)"/g)) addWords(m[1]);
   if (file.endsWith("NoduleDetailPanel.tsx"))
     for (const m of src.matchAll(/return "([^"]+)"/g)) add(m[1]);
   if (file.endsWith("ControlledCalculators.tsx"))
@@ -87,16 +181,32 @@ const numbers = (s: string) => (s.match(/\d+(?:\.\d+)?/g) ?? []).sort();
 const comparators = (s: string) => (s.match(/[≤≥<>]/g) ?? []).sort();
 
 describe("Korean calculator text", () => {
-  it("covers every string on the TI-RADS and Lung-RADS screens", () => {
-    expect([...used].filter((s) => !(s in RADS_KO_TEXT))).toEqual([]);
+  it("covers every string on the calculator screens", () => {
+    expect([...used].filter((s) => !(s in RADS_KO_TEXT) && !RADS_KO_ENGLISH.includes(s))).toEqual([]);
   });
 
   it("has no entry that is no longer used", () => {
-    expect(Object.keys(RADS_KO_TEXT).filter((s) => !used.has(s))).toEqual([]);
+    expect([...Object.keys(RADS_KO_TEXT), ...RADS_KO_ENGLISH].filter((s) => !used.has(s))).toEqual([]);
+  });
+
+  it("lists a string once, as Korean or as English", () => {
+    expect(RADS_KO_ENGLISH.filter((s) => s in RADS_KO_TEXT)).toEqual([]);
+    expect(new Set(RADS_KO_ENGLISH).size).toBe(RADS_KO_ENGLISH.length);
   });
 
   it("keeps the comparators and numbers of the English text", () => {
     for (const [en, ko] of Object.entries(RADS_KO_TEXT)) {
+      expect(comparators(ko), en).toEqual(comparators(en));
+      expect(numbers(ko), en).toEqual(numbers(en));
+    }
+  });
+
+  it("translates every rationale the engines build, with the same numbers and categories", () => {
+    expect(rationales.size).toBeGreaterThan(200);
+    for (const en of rationales) {
+      const ko = koreanRadsText(en);
+      expect(ko, en).toMatch(/[가-힣]|^(PZ|TZ), /);
+      expect(ko, en).not.toMatch(/\b(with|and|without|regardless|present|upgraded|downgraded)\b/);
       expect(comparators(ko), en).toEqual(comparators(en));
       expect(numbers(ko), en).toEqual(numbers(en));
     }

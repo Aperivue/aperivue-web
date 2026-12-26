@@ -9,13 +9,15 @@ import ImpressionSection from "./sections/ImpressionSection";
 import ReportPreview from "./sections/ReportPreview";
 import { generatePiradsReportText } from "./report/reportTextGenerator";
 import ResultBar from "@/components/rads/ResultBar";
+import { useRadsText } from "@/components/rads/useRadsText";
 
 const INTRO = {
   en: "Calculator inputs are in English. Complete the fields below to generate a PACS-ready report.",
-  ko: "계산기 입력은 영어로 표기됩니다. 아래 항목을 채우면 PACS용 리포트가 생성됩니다.",
+  ko: "아래 항목을 채우면 PACS용 영문 판독문이 생성됩니다.",
 } as const;
 
 function ReportContent({ locale }: { locale: "en" | "ko" }) {
+  const t = useRadsText();
   const { state, scoredLesions, activeScored } = usePiradsReport();
   const result = activeScored.result;
 
@@ -26,7 +28,7 @@ function ReportContent({ locale }: { locale: "en" | "ko" }) {
       <ClinicalInfoSection />
 
       <section className="rounded-xl border border-border p-4">
-        <h3 className="mb-3 text-sm font-semibold">Lesion Assessment</h3>
+        <h3 className="mb-3 text-sm font-semibold">{t("Lesion Assessment")}</h3>
         <div className="flex flex-col gap-4 md:flex-row">
           <LesionSidebar />
           <div className="hidden w-px bg-border md:block" />
@@ -42,7 +44,7 @@ function ReportContent({ locale }: { locale: "en" | "ko" }) {
         state={state}
         itemLabel={state.lesions.length > 1 ? activeScored.lesion.label : undefined}
         category={result?.category}
-        advice={result?.risk}
+        advice={result ? t(result.risk) : undefined}
         getReport={() => generatePiradsReportText(state, scoredLesions)}
       />
     </div>

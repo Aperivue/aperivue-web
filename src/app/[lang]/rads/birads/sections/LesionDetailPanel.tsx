@@ -42,6 +42,7 @@ import {
   MRI_NON_ENHANCING_TYPES,
   MRI_ASSOCIATED_FEATURE_OPTIONS,
 } from "@/lib/rads/birads";
+import { useRadsText } from "@/components/rads/useRadsText";
 
 // ── Sub-components ────────────────────────────────────────────────────────
 
@@ -59,11 +60,12 @@ function SelectField<T extends string>({
   onChange,
   options,
 }: {
-  label?: React.ReactNode;
+  label?: string;
   value: T;
   onChange: (v: T) => void;
   options: { value: T; label: string }[];
 }) {
+  const t = useRadsText();
   const id = useId();
   const select = (
     <select
@@ -74,14 +76,14 @@ function SelectField<T extends string>({
     >
       {options.map((o) => (
         <option key={o.value} value={o.value}>
-          {o.label}
+          {t(o.label)}
         </option>
       ))}
     </select>
   );
   return label ? (
     <div>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <FieldLabel htmlFor={id}>{t(label)}</FieldLabel>
       {select}
     </div>
   ) : (
@@ -95,11 +97,12 @@ function TextInput({
   onChange,
   placeholder,
 }: {
-  label?: React.ReactNode;
+  label?: string;
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
 }) {
+  const t = useRadsText();
   const id = useId();
   const input = (
     <input
@@ -107,13 +110,13 @@ function TextInput({
       type="text"
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder}
+      placeholder={placeholder && t(placeholder)}
       className="w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm text-foreground placeholder:text-foreground/30 focus:border-primary focus:outline-none"
     />
   );
   return label ? (
     <div>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <FieldLabel htmlFor={id}>{t(label)}</FieldLabel>
       {input}
     </div>
   ) : (
@@ -127,11 +130,12 @@ function NumberInput({
   onChange,
   placeholder,
 }: {
-  label?: React.ReactNode;
+  label?: string;
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
 }) {
+  const t = useRadsText();
   const id = useId();
   const input = (
     <input
@@ -141,13 +145,13 @@ function NumberInput({
       step={0.1}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder}
+      placeholder={placeholder && t(placeholder)}
       className="w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm text-foreground placeholder:text-foreground/30 focus:border-primary focus:outline-none"
     />
   );
   return label ? (
     <div>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <FieldLabel htmlFor={id}>{t(label)}</FieldLabel>
       {input}
     </div>
   ) : (
@@ -156,9 +160,10 @@ function NumberInput({
 }
 
 function SectionDivider({ title }: { title: string }) {
+  const t = useRadsText();
   return (
     <p className="mt-4 mb-2 text-[11px] font-semibold uppercase tracking-wider text-foreground/60">
-      {title}
+      {t(title)}
     </p>
   );
 }
@@ -228,6 +233,7 @@ function MammoAssociatedFeaturesPanel({
   lesion: BiRadsLesion;
   update: (p: Partial<BiRadsLesion>) => void;
 }) {
+  const t = useRadsText();
   return (
     <div className="grid grid-cols-2 gap-2">
       {MAMMO_ASSOCIATED_FEATURE_OPTIONS.map((opt) => (
@@ -245,7 +251,7 @@ function MammoAssociatedFeaturesPanel({
             }
             className="h-3.5 w-3.5 rounded border-border text-primary accent-primary"
           />
-          <span className="text-xs text-foreground/70">{opt.label}</span>
+          <span className="text-xs text-foreground/70">{t(opt.label)}</span>
         </label>
       ))}
     </div>
@@ -304,6 +310,7 @@ function UsAssociatedFeaturesPanel({
   lesion: BiRadsLesion;
   update: (p: Partial<BiRadsLesion>) => void;
 }) {
+  const t = useRadsText();
   return (
     <div className="grid grid-cols-2 gap-2">
       {US_ASSOCIATED_FEATURE_OPTIONS.map((opt) => (
@@ -321,7 +328,7 @@ function UsAssociatedFeaturesPanel({
             }
             className="h-3.5 w-3.5 rounded border-border text-primary accent-primary"
           />
-          <span className="text-xs text-foreground/70">{opt.label}</span>
+          <span className="text-xs text-foreground/70">{t(opt.label)}</span>
         </label>
       ))}
     </div>
@@ -399,6 +406,7 @@ function MriKineticPanel({
   lesion: BiRadsLesion;
   update: (p: Partial<BiRadsLesion>) => void;
 }) {
+  const t = useRadsText();
   return (
     <div className="space-y-3">
       <SelectField
@@ -416,12 +424,12 @@ function MriKineticPanel({
         />
         {lesion.mriKineticDelayed === "washout" && (
           <p className="mt-1 text-[11px] text-orange-600 dark:text-orange-400">
-            Type III (Washout) — suspicious pattern, consider biopsy
+            {t("Type III (Washout) — suspicious pattern, consider biopsy")}
           </p>
         )}
         {lesion.mriKineticDelayed === "persistent" && (
           <p className="mt-1 text-[11px] text-green-700 dark:text-green-400">
-            Type I (Persistent) — favors benign etiology
+            {t("Type I (Persistent) — favors benign etiology")}
           </p>
         )}
       </div>
@@ -436,6 +444,7 @@ function MriAssociatedFeaturesPanel({
   lesion: BiRadsLesion;
   update: (p: Partial<BiRadsLesion>) => void;
 }) {
+  const t = useRadsText();
   return (
     <div className="grid grid-cols-2 gap-2">
       {MRI_ASSOCIATED_FEATURE_OPTIONS.map((opt) => (
@@ -453,7 +462,7 @@ function MriAssociatedFeaturesPanel({
             }
             className="h-3.5 w-3.5 rounded border-border text-primary accent-primary"
           />
-          <span className="text-xs text-foreground/70">{opt.label}</span>
+          <span className="text-xs text-foreground/70">{t(opt.label)}</span>
         </label>
       ))}
     </div>
@@ -469,6 +478,7 @@ function CategorySelector({
   value: BiRadsCategory | "";
   onChange: (v: BiRadsCategory | "") => void;
 }) {
+  const t = useRadsText();
   const info = value ? getCategoryInfo(value) : null;
 
   return (
@@ -494,11 +504,11 @@ function CategorySelector({
 
       {info && (
         <div className={`rounded-lg border p-3 ${biRadsRiskBg(value as BiRadsCategory)}`}>
-          <p className="text-sm font-semibold">{info.label} — {info.level}</p>
+          <p className="text-sm font-semibold">{info.label} — {t(info.level)}</p>
           <p className="mt-0.5 text-xs text-foreground/60">
-            Malignancy risk: {info.malignancyRisk}
+            {t("Malignancy risk:")} {t(info.malignancyRisk)}
           </p>
-          <p className="mt-1 text-xs text-foreground/70">{info.management}</p>
+          <p className="mt-1 text-xs text-foreground/70">{t(info.management)}</p>
         </div>
       )}
     </div>
@@ -508,6 +518,7 @@ function CategorySelector({
 // ── Main component ────────────────────────────────────────────────────────
 
 export default function LesionDetailPanel() {
+  const t = useRadsText();
   const { state, dispatch, activeLesion } = useBiRadsReport();
   const mod = state.modality;
 
@@ -649,7 +660,7 @@ export default function LesionDetailPanel() {
             />
             {activeLesion.mriFindingType && (
               <p className="mt-1 text-[11px] text-foreground/50">
-                {MRI_FINDING_TYPES.find((o) => o.value === activeLesion.mriFindingType)?.desc}
+                {t(MRI_FINDING_TYPES.find((o) => o.value === activeLesion.mriFindingType)?.desc ?? "")}
               </p>
             )}
           </div>
@@ -699,13 +710,13 @@ export default function LesionDetailPanel() {
 
       {/* Notes */}
       <div>
-        <FieldLabel htmlFor={notesId}>Notes (optional)</FieldLabel>
+        <FieldLabel htmlFor={notesId}>{t("Notes (optional)")}</FieldLabel>
         <textarea
           id={notesId}
           value={activeLesion.notes}
           onChange={(e) => update({ notes: e.target.value })}
           rows={2}
-          placeholder="Additional notes for this finding..."
+          placeholder={t("Additional notes for this finding...")}
           className="w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm text-foreground placeholder:text-foreground/30 focus:border-primary focus:outline-none resize-none"
         />
       </div>
