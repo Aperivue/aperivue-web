@@ -4,7 +4,7 @@ import sitemap from "@/app/sitemap";
 import { GET as llms } from "@/app/llms.txt/route";
 import { LIRADS_EXTENSIONS } from "@/lib/rads/liradsPages";
 import { rowError } from "@/lib/rads/liradsExtRows";
-import { lesionRows, shownLesion } from "./treatment-response/sections/lesionRows";
+import { lesionRows, shownExam as shownTraExam, shownLesion } from "./treatment-response/sections/lesionRows";
 import { createTraLesion, initialTraState, type TraLesion } from "./treatment-response/report/types";
 import { examRows, shownExam } from "./us-surveillance/sections/examRows";
 import { initialUsState, type UsReportState } from "./us-surveillance/report/types";
@@ -66,6 +66,11 @@ describe("treatment response answers", () => {
     expect(shownLesion(state, upgraded)).toBe(upgraded);
     expect(shownLesion({ ...state, modality: "ct" }, upgraded)).toMatchObject({ applyUpgrade: false, diffusionRestriction: "" });
     expect(shownLesion({ ...state, exclusion: "not_multiphase" }, upgraded)).toBe(upgraded);
+  });
+
+  it("changes nothing when only the active lesion does", () => {
+    const state = initialTraState();
+    expect(shownTraExam({ ...state, activeLesionId: "2" }).lesions).toBe(state.lesions);
   });
 
   it("keeps a reason for the whole exam apart from one for the lesion", () => {

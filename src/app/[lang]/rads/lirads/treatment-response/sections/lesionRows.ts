@@ -130,3 +130,9 @@ export const shownLesion = (state: TraReportState, lesion: TraLesion): TraLesion
     change: ["change"], size: ["sizeMm"], diffusionRestriction: ["diffusionRestriction"], t2Hyperintensity: ["t2Hyperintensity"],
     upgrade: ["applyUpgrade"],
   });
+
+/** The exam with every lesion as shown. The list stays the same object when no answer is cleared, as moving between lesions changes no finding. */
+export const shownExam = (state: TraReportState): TraReportState => {
+  const lesions = state.lesions.map((l) => shownLesion(state, l));
+  return lesions.some((l, i) => l !== state.lesions[i]) ? { ...state, lesions } : state;
+};

@@ -10,13 +10,10 @@ import { maxSize } from "@/lib/rads/measure";
 import DetailFields from "../DetailFields";
 import { generateTraImpression, generateTraReport, scoreTraLesion, traLine } from "./report/reportTextGenerator";
 import { createTraLesion, initialTraState, type TraLesion, type TraReportState } from "./report/types";
-import { lesionRows, shownLesion } from "./sections/lesionRows";
+import { lesionRows, shownExam } from "./sections/lesionRows";
 
 const noop = () => {};
-const reducer = (state: TraReportState, patch: Partial<TraReportState>): TraReportState => {
-  const next = { ...state, ...patch };
-  return { ...next, lesions: next.lesions.map((l) => shownLesion(next, l)) };
-};
+const reducer = (state: TraReportState, patch: Partial<TraReportState>) => shownExam({ ...state, ...patch });
 const SETTINGS = {};
 const english = (text: string) => text;
 
