@@ -95,7 +95,11 @@ export function findingRows(
       kind: "choice", id: "type", label: "Finding type", options: plain(FINDINGS[modality]), value: l.findingType[modality],
       hint: finding?.desc, onChange: (v) => update(withFindingType(l, modality, v)),
     },
-    ...(finding?.fields ?? []).map((field) => fieldRow(field, values, (v) => setField(field, v))),
+    ...(finding?.fields ?? []).map((field) => {
+      const row = fieldRow(field, values, (v) => setField(field, v));
+      // The associated features are the finding itself here, so they are not folded away.
+      return finding?.value === "associated_only" ? { ...row, folded: false } : row;
+    }),
     {
       kind: "choice", id: "category", label: "BI-RADS category", required: true, value: l.selectedCategory[modality],
       hint: hasCategoryConflict(l.findingType[modality], l.selectedCategory[modality]) ? CATEGORY_CONFLICT : undefined,
