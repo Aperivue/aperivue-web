@@ -59,6 +59,14 @@ export const RADS_NOTICE: Record<string, RadsNoticeEntry> = {
     marks: [],
     sources: [{ label: "CAD-RADS 2.0 (2022)", href: "https://doi.org/10.1148/ryct.220183" }],
   },
+  fleischner: {
+    bodies: ["Fleischner Society"],
+    marks: [],
+    sources: [
+      { label: "Fleischner Society 2017", href: "https://doi.org/10.1148/radiol.2017161659" },
+      { label: "Fleischner Society, measuring nodules 2017", href: "https://doi.org/10.1148/radiol.2017162894" },
+    ],
+  },
 };
 
 const unique = (values: string[]) => [...new Set(values)];

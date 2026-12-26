@@ -42,4 +42,9 @@ export const RADS_LISTING: Record<string, RadsListing> = {
     version: "2.0 (2022)",
     scale: { ordered: ["0", "1", "2", "3", "4A", "4B", "5"], other: ["N"] },
   },
+  fleischner: {
+    organ: { ko: "우연히 발견된 폐결절 CT", en: "Incidental lung nodule CT" },
+    version: "2017",
+    scale: { ordered: ["<6 mm", "6–8 mm", ">8 mm"], other: [] },
+  },
 };

@@ -1,5 +1,5 @@
 import OrganIcon from "@/components/rads/OrganIcon";
-import { RADS_LISTING } from "@/lib/rads/listing";
+import { RADS_LISTING, type RadsListing } from "@/lib/rads/listing";
 
 /** Heading of a calculator page, with the icon of the organ it covers. */
 export default function RadsPageHeader({
@@ -7,15 +7,18 @@ export default function RadsPageHeader({
   lang,
   title,
   subtitle,
+  covers = RADS_LISTING[slug],
   children,
 }: {
   slug: string;
   lang: "en" | "ko";
   title: string;
   subtitle: string;
+  /** Exam and guideline version, for a page that covers others than the main page of its calculator. */
+  covers?: Pick<RadsListing, "organ" | "version">;
   children?: React.ReactNode;
 }) {
-  const { organ, version } = RADS_LISTING[slug];
+  const { organ, version } = covers;
   return (
     <header className="mb-5 border-b border-border pb-4">
       <div className="flex items-start gap-4 sm:gap-6">

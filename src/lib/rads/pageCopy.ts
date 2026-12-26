@@ -10,7 +10,7 @@ export const RADS_KO_META: Record<string, Meta> = {
   index: {
     title: "RADS 계산기 모음: 영상의학 점수 계산과 구조화 판독문",
     description:
-      "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, CAD-RADS 무료 계산기. 소견을 입력하면 카테고리와 PACS에 붙여 넣을 구조화 판독문을 만듭니다. 영상의학과 의사가 만들었습니다.",
+      "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, CAD-RADS와 Fleischner 2017 무료 계산기. 소견을 입력하면 카테고리와 PACS에 붙여 넣을 구조화 판독문을 만듭니다. 영상의학과 의사가 만들었습니다.",
   },
   tirads: {
     title: "TI-RADS 계산기: K-TIRADS·ACR·EU 갑상선 결절 판독문",
@@ -53,6 +53,12 @@ export const RADS_KO_META: Record<string, Meta> = {
     description:
       "관상동맥 CT(coronary CTA)를 위한 CAD-RADS 2.0 무료 계산기. Stenosis, plaque burden, modifier를 고르면 code와 관리 권고, PACS에 붙여 넣을 영문 판독문이 나옵니다.",
     keywords: ["CAD-RADS 계산기", "CAD-RADS", "CAD-RADS 2.0", "관상동맥 CT", "관상동맥 협착", "coronary CTA", "CT-FFR"],
+  },
+  fleischner: {
+    title: "Fleischner 계산기: 우연히 발견된 폐결절 CT 추적 권고",
+    description:
+      "CT에서 우연히 발견된 폐결절을 위한 Fleischner 2017 무료 계산기. 고형, 간유리, 부분 고형 결절의 크기와 위험도에 따른 추적 간격과 구조화 판독문을 제공합니다.",
+    keywords: ["Fleischner 계산기", "Fleischner 2017", "플라이슈너 가이드라인", "폐결절 추적", "우연히 발견된 폐결절", "간유리 결절"],
   },
 };
 
