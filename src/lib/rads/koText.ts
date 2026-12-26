@@ -523,6 +523,10 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "O-RADS MRI assumes an average-risk patient with no acute symptoms.": "O-RADS MRI는 급성 증상이 없는 average-risk 환자를 전제로 합니다.",
   "A corpus luteum is a premenopausal finding. After menopause, score the lesion with other lexicon descriptors.":
     "Corpus luteum은 폐경 전 소견입니다. 폐경 후에는 다른 lexicon descriptor로 다시 평가하세요.",
+  "A physiologic finding is scored only before menopause. Select the menopausal status.":
+    "Physiologic finding은 폐경 전에만 점수를 매깁니다. 폐경 여부를 선택하세요.",
+  "A physiologic finding is premenopausal. After menopause, score a cyst as a cystic lesion and normal ovaries as no adnexal lesion.":
+    "Physiologic finding은 폐경 전 소견입니다. 폐경 후에는 cyst는 cystic lesion으로, 정상 난소는 no adnexal lesion으로 평가하세요.",
   "A follicle is a premenopausal finding. After menopause, score a simple cyst as a unilocular cyst.":
     "Follicle은 폐경 전 소견입니다. 폐경 후 simple cyst는 unilocular cyst로 평가하세요.",
   "The O-RADS MRI table has no score for non-simple fluid with a thick wall or folds.":

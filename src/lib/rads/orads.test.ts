@@ -62,6 +62,7 @@ function mriBase(overrides: Partial<OradsMriInput> = {}): OradsMriInput {
     wallEnhancement: "",
     tubeFluid: "",
     tubeWall: "",
+    cystWall: "",
     fatEnhancingSolid: "",
     darkT2Dwi: false,
     tic: "",
@@ -171,7 +172,8 @@ describe("O-RADS — unanswered findings", () => {
   });
   it("US: a corpus luteum after menopause is not scored", () => {
     const c = { lesionType: "physiologic", physiologicType: "corpus_luteum", sizeCm: 2 } as const;
-    expect(us({ ...c, menopausal: "" })).toBe(1);
+    expect(us({ ...c, menopausal: "" })).toBeNull();
+    expect(pendingOradsUs(usBase({ ...c, menopausal: "" }))).toMatch(/Select the menopausal status/);
     expect(us({ ...c, menopausal: "pre" })).toBe(1);
     expect(us({ ...c, menopausal: "post" })).toBeNull();
     expect(pendingOradsUs(usBase({ ...c, menopausal: "post" }))).toMatch(/other lexicon descriptors/);
@@ -333,6 +335,7 @@ describe("O-RADS MRI — normal / physiologic", () => {
   });
   it("physiologic + postmenopausal → null (not physiologic; recharacterize)", () => {
     expect(mri({ lesionType: "physiologic", menopausal: "post" })).toBeNull();
+    expect(pendingOradsMri(mriBase({ lesionType: "physiologic", menopausal: "post" }))).toMatch(/After menopause/);
   });
 });
 
@@ -403,11 +406,12 @@ describe("O-RADS MRI — dilated fallopian tube and para-ovarian cyst", () => {
   });
   it("para-ovarian cyst → 2 whatever a left-over cyst answer says", () => {
     expect(mri({ lesionType: "paraovarian" })).toBeNull();
-    expect(mri({ lesionType: "paraovarian", tubeWall: "thin" })).toBe(2);
-    const thick = mriBase({ lesionType: "paraovarian", tubeWall: "thick" });
+    expect(mri({ lesionType: "paraovarian", cystWall: "thin" })).toBe(2);
+    expect(mri({ lesionType: "paraovarian", tubeWall: "thin" })).toBeNull(); // a tube answer does not carry over
+    const thick = mriBase({ lesionType: "paraovarian", cystWall: "thick" });
     expect(scoreOradsMri(thick)).toBeNull();
     expect(pendingOradsMri(thick)).toMatch(/no score/);
-    expect(mri({ lesionType: "paraovarian", tubeWall: "thin", locularity: "unilocular", fluid: "hemorrhagic", wallEnhancement: "present" })).toBe(2);
+    expect(mri({ lesionType: "paraovarian", cystWall: "thin", locularity: "unilocular", fluid: "hemorrhagic", wallEnhancement: "present" })).toBe(2);
   });
 });
 
@@ -494,7 +498,7 @@ function oracleUsLesion(i: OradsUsInput): number | null {
     case "no_lesion":
       return 1;
     case "physiologic":
-      if (i.menopausal === "post" || (i.physiologicType === "follicle" && i.sizeCm !== null && i.sizeCm > 3)) return null;
+      if (i.menopausal !== "pre" || (i.physiologicType === "follicle" && i.sizeCm !== null && i.sizeCm > 3)) return null;
       return i.physiologicType === "" ? null : 1;
     case "classic_benign": {
       if (i.classicBenignType === "") return null;
@@ -584,7 +588,7 @@ function oracleMriLesion(i: OradsMriInput): number | null {
       // Score 2 row: simple + thin. Score 3 row: non-simple + thin, simple + thick.
       return new Map([["simple/thin", 2], ["simple/thick", 3], ["nonsimple/thin", 3]]).get(`${i.tubeFluid}/${i.tubeWall}`) ?? null;
     case "paraovarian":
-      return i.tubeWall === "thin" ? 2 : null;
+      return i.cystWall === "thin" ? 2 : null;
     case "fat":
       return { "": null, present: 4, absent: 2 }[i.fatEnhancingSolid];
     case "solid_tissue": {
@@ -670,6 +674,7 @@ describe("fuzz invariants — O-RADS MRI (10,000 random lesions)", () => {
         wallEnhancement: pick(["", "present", "absent"] as const),
         tubeFluid: pick(["", "simple", "nonsimple"] as const),
         tubeWall: pick(["", "thin", "thick"] as const),
+        cystWall: pick(["", "thin", "thick"] as const),
         fatEnhancingSolid: pick(["", "present", "absent"] as const),
         darkT2Dwi: rnd() < 0.5,
         tic: pick(tics),

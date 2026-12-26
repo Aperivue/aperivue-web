@@ -256,8 +256,8 @@ function MriFields({ l, updateMri }: { l: { mri: MriLesionFields }; updateMri: (
       )}
 
       {m.lesionType === "paraovarian" && (
-        <Select label="Cyst wall" value={m.tubeWall} placeholder="Select..." options={MRI_TUBE_WALL}
-          onChange={(v) => updateMri({ tubeWall: v as MriLesionFields["tubeWall"] })} />
+        <Select label="Cyst wall" value={m.cystWall} placeholder="Select..." options={MRI_TUBE_WALL}
+          onChange={(v) => updateMri({ cystWall: v as MriLesionFields["cystWall"] })} />
       )}
 
       {m.lesionType === "fat" && (

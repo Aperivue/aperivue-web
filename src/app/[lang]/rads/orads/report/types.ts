@@ -76,6 +76,7 @@ export interface MriLesionFields {
   wallEnhancement: Presence;
   tubeFluid: MriTubeFluid;
   tubeWall: MriTubeWall;
+  cystWall: MriTubeWall;
   fatEnhancingSolid: Presence;
   darkT2Dwi: boolean;
   tic: MriTic;

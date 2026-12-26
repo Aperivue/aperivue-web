@@ -28,6 +28,7 @@ function lesion(overrides: Partial<OradsLesion> = {}): OradsLesion {
       wallEnhancement: "",
       tubeFluid: "",
       tubeWall: "",
+      cystWall: "",
       fatEnhancingSolid: "",
       darkT2Dwi: false,
       tic: "",
@@ -119,10 +120,13 @@ describe("O-RADS report text", () => {
     expect(generateOradsReportText(s, scoreAll(s))).toMatch(/TECHNIQUE: .*no dynamic contrast-enhanced time-intensity curve/);
   });
 
-  it("keeps the no-DCE technique after the curve is no longer asked", () => {
-    const mri = { ...lesion().mri, lesionType: "solid_tissue" as const, tic: "no_dce" as const, darkT2Dwi: true };
-    const s = state({ system: "mri", lesions: [lesion({ mri })] });
-    expect(generateOradsReportText(s, scoreAll(s))).toMatch(/TECHNIQUE: .*no dynamic contrast-enhanced time-intensity curve/);
+  it("ignores a curve answer that no longer counts in the technique", () => {
+    const stale = { ...lesion().mri, lesionType: "fat" as const, tic: "no_dce" as const };
+    const curve = { ...lesion().mri, lesionType: "solid_tissue" as const, tic: "low" as const };
+    const alone = state({ system: "mri", lesions: [lesion({ mri: stale })] });
+    expect(generateOradsReportText(alone, scoreAll(alone))).not.toContain("TECHNIQUE");
+    const both = state({ system: "mri", lesions: [lesion({ mri: stale }), lesion({ id: "2", mri: curve })] });
+    expect(generateOradsReportText(both, scoreAll(both))).toContain("TECHNIQUE: Pelvic MRI with dynamic contrast-enhanced sequences.");
   });
 
   it("gives the reason in the impression when the table has no score", () => {

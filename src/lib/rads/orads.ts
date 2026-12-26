@@ -298,7 +298,8 @@ export function scoreOradsUs(input: OradsUsInput): OradsResult | null {
       // A follicle is ≤3 cm by definition. A larger one is a simple cyst (pendingOradsUs).
       // Premenopausal findings. After menopause the table scores a simple cyst ≤3 cm as
       // O-RADS 2 and has no row for a corpus luteum, so both are recharacterized.
-      if (menopausal === "post") return null;
+      // The status is asked first (see pendingOradsUs).
+      if (menopausal !== "pre") return null;
       if (physiologicType === "follicle" && sizeCm !== null && sizeCm > 3) return null;
       return makeUs(
         1,
@@ -436,8 +437,11 @@ export function scoreOradsUs(input: OradsUsInput): OradsResult | null {
 
 export const PENDING_DEFAULT = "Select the lesion type and the required descriptors to assign an O-RADS score.";
 
+const PENDING_STATUS = "A physiologic finding is scored only before menopause. Select the menopausal status.";
+
 /** What to enter next when scoreOradsUs returns null. */
 export function pendingOradsUs(input: OradsUsInput): string {
+  if (input.lesionType === "physiologic" && input.physiologicType !== "" && input.menopausal === "") return PENDING_STATUS;
   if (input.lesionType === "physiologic" && input.physiologicType === "follicle" && input.menopausal === "post") {
     return "A follicle is a premenopausal finding. After menopause, score a simple cyst as a unilocular cyst.";
   }
@@ -513,9 +517,12 @@ export interface OradsMriInput {
   fluid: MriFluid;
   wallEnhancement: Presence; // smooth wall enhancement
 
-  // fallopian_tube; tubeWall also for paraovarian
+  // fallopian_tube
   tubeFluid: MriTubeFluid;
   tubeWall: MriTubeWall;
+
+  // paraovarian
+  cystWall: MriTubeWall;
 
   // fat
   fatEnhancingSolid: Presence; // large-volume enhancing solid tissue within fat
@@ -587,6 +594,7 @@ export function scoreOradsMri(input: OradsMriInput): OradsResult | null {
     wallEnhancement,
     tubeFluid,
     tubeWall,
+    cystWall,
     fatEnhancingSolid,
     darkT2Dwi,
     tic,
@@ -691,7 +699,7 @@ export function scoreOradsMri(input: OradsMriInput): OradsResult | null {
 
     // The table has a para-ovarian cyst only with a thin, smooth wall.
     if (lesionType === "paraovarian") {
-      if (tubeWall !== "thin") return null;
+      if (cystWall !== "thin") return null;
       return makeMri(2, "Para-ovarian cyst, any fluid, thin smooth wall, no enhancing solid tissue → O-RADS MRI 2.");
     }
 
@@ -733,13 +741,17 @@ export function scoreOradsMri(input: OradsMriInput): OradsResult | null {
 
 /** What to enter next when scoreOradsMri returns null. */
 export function pendingOradsMri(input: OradsMriInput): string {
+  if (input.lesionType === "physiologic" && input.menopausal === "") return PENDING_STATUS;
+  if (input.lesionType === "physiologic" && input.menopausal === "post") {
+    return "A physiologic finding is premenopausal. After menopause, score a cyst as a cystic lesion and normal ovaries as no adnexal lesion.";
+  }
   if (input.lesionType === "physiologic" && input.menopausal === "pre" && input.sizeCm !== null && input.sizeCm > 3) {
     return "A physiologic finding is ≤3 cm. Score a larger cyst as a cystic lesion.";
   }
   if (input.lesionType === "fallopian_tube" && input.tubeFluid === "nonsimple" && input.tubeWall === "thick") {
     return "The O-RADS MRI table has no score for non-simple fluid with a thick wall or folds.";
   }
-  if (input.lesionType === "paraovarian" && input.tubeWall === "thick") {
+  if (input.lesionType === "paraovarian" && input.cystWall === "thick") {
     return "The O-RADS MRI table has no score for a para-ovarian cyst with a thick wall.";
   }
   return PENDING_DEFAULT;
@@ -814,7 +826,7 @@ export function describeOradsMriFeatures(input: OradsMriInput): string {
     if (input.tubeFluid) parts.push(input.tubeFluid === "simple" ? "simple fluid" : "non-simple fluid");
     if (input.tubeWall) parts.push(`${input.tubeWall} smooth wall/folds`);
   }
-  if (input.lesionType === "paraovarian" && input.tubeWall) parts.push(`${input.tubeWall} smooth wall`);
+  if (input.lesionType === "paraovarian" && input.cystWall) parts.push(`${input.cystWall} smooth wall`);
   if (input.lesionType === "fat" && input.fatEnhancingSolid) {
     parts.push(input.fatEnhancingSolid === "present" ? "large volume of enhancing solid tissue" : "no or minimal enhancing solid tissue");
   }

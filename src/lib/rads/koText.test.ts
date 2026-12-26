@@ -146,12 +146,12 @@ for (const lesionType of ["", ...or.US_LESION_TYPES.map((o) => o.value)] as or.U
         if (!r) addWords(or.pendingOradsUs(input));
         addResult(r?.rationale, r?.riskCategory, r?.management, r?.note);
       }
-for (const lesionType of ["", ...or.MRI_LESION_TYPES.map((o) => o.value)] as or.MriLesionType[]) for (const flag of ["present", "absent"] as const)
+for (const lesionType of ["", ...or.MRI_LESION_TYPES.map((o) => o.value)] as or.MriLesionType[]) for (const menopausal of ["", "pre", "post"] as const) for (const flag of ["present", "absent"] as const)
   for (const locularity of ["unilocular", "multilocular"] as const) for (const fluid of ["simple", "endometriotic", "hemorrhagic", "proteinaceous"] as const)
     for (const tic of ["low", "intermediate", "high", "no_dce"] as const) for (const nonDce of ["le_myometrium", "gt_myometrium"] as const)
       for (const peritonealImplants of bools) for (const sizeCm of [null, 2.5, 6]) for (const tubeFluid of ["simple", "nonsimple"] as const) {
         const input: or.OradsMriInput = {
-          lesionType, menopausal: "pre", sizeCm, locularity, fluid, wallEnhancement: flag, tubeFluid, tubeWall: flag === "present" ? "thick" : "thin", fatEnhancingSolid: flag, darkT2Dwi: flag === "present", tic, nonDce, peritonealImplants,
+          lesionType, menopausal, sizeCm, locularity, fluid, wallEnhancement: flag, tubeFluid, tubeWall: flag === "present" ? "thick" : "thin", cystWall: flag === "present" ? "thick" : "thin", fatEnhancingSolid: flag, darkT2Dwi: flag === "present", tic, nonDce, peritonealImplants,
         };
         const r = or.scoreOradsMri(input);
         if (!r) addWords(or.pendingOradsMri(input));

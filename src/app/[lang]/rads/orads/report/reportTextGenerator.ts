@@ -8,18 +8,22 @@ export function generateOradsReportText(
 ): string {
   const isUs = state.system === "us";
   const lines: string[] = [];
-  // About the examination, so it stands even when the lesion no longer needs the curve.
-  const noDce = scored.some((s) => s.lesion.mri.tic === "no_dce");
+  // Only a time-intensity curve answer that still counts tells whether DCE was read.
+  const curves = isUs ? [] : scored.flatMap(({ lesion: { mri } }) =>
+    mri.lesionType === "solid_tissue" && !mri.darkT2Dwi && mri.tic ? [mri.tic] : [],
+  );
 
   lines.push(isUs ? "PELVIC ULTRASOUND — O-RADS US v2022" : "PELVIC MRI — O-RADS MRI 2022");
   lines.push("");
-  lines.push(
-    isUs
-      ? "TECHNIQUE: Transvaginal ± transabdominal pelvic ultrasound with color Doppler."
-      : noDce
-        ? "TECHNIQUE: Pelvic MRI including T2-weighted, diffusion-weighted, and contrast-enhanced sequences (no dynamic contrast-enhanced time-intensity curve)."
-        : "TECHNIQUE: Pelvic MRI including T2-weighted, diffusion-weighted, and dynamic contrast-enhanced sequences.",
-  );
+  if (isUs) {
+    lines.push("TECHNIQUE: Transvaginal ± transabdominal pelvic ultrasound with color Doppler.");
+  } else if (curves.length > 0) {
+    lines.push(
+      curves.every((tic) => tic === "no_dce")
+        ? "TECHNIQUE: Pelvic MRI with contrast-enhanced sequences (no dynamic contrast-enhanced time-intensity curve)."
+        : "TECHNIQUE: Pelvic MRI with dynamic contrast-enhanced sequences.",
+    );
+  }
 
   const ind = formatIndication(state);
   if (ind) lines.push(`CLINICAL INDICATION: ${ind}`);
