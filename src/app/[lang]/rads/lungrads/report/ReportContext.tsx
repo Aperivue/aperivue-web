@@ -33,6 +33,7 @@ function createLungNodule(id: string): LungReportNodule {
     priorSizeMm: "",
     solidComponentMm: "",
     priorSolidMm: "",
+    solidGrew: "",
     priorCategory: "",
     suspicious: { ...NO_SUSPICIOUS_FEATURES },
   };
@@ -87,7 +88,7 @@ function reducer(state: LungReportState, action: LungReportAction): LungReportSt
       const source = state.nodules.find((x) => x.id === action.id);
       if (!source) return state;
       const { id, label } = createLungNodule(nextNumber(state.nodules));
-      const copy = { ...source, id, label, location: "", sizeMm: "", priorSizeMm: "", solidComponentMm: "", priorSolidMm: "" } satisfies LungReportNodule;
+      const copy = { ...source, id, label, location: "", sizeMm: "", priorSizeMm: "", solidComponentMm: "", priorSolidMm: "", solidGrew: "" } satisfies LungReportNodule;
       return { ...state, nodules: [...state.nodules, copy], activeNoduleId: id };
     }
 
@@ -142,6 +143,7 @@ export function scoreNodule(nodule: LungReportNodule, state: LungReportState): S
     priorSizeMm: parseMm(nodule.priorSizeMm),
     solidComponentMm: solidComponentMmNum,
     priorSolidMm: parseMm(nodule.priorSolidMm),
+    solidGrew: nodule.solidGrew,
   };
 
   // If special category is set (Cat 0 or 1), nodule scoring doesn't apply
@@ -165,6 +167,7 @@ export function scoreNodule(nodule: LungReportNodule, state: LungReportState): S
     priorCategory: nodule.priorCategory,
     priorSizeMm: sizes.priorSizeMm,
     priorSolidMm: sizes.priorSolidMm,
+    solidGrew: nodule.solidGrew,
     suspicious: nodule.suspicious,
     significantFinding: state.significantFinding,
   };

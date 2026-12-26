@@ -2,12 +2,14 @@ import { describe, it, expect } from "vitest";
 import {
   meanDiameterMm,
   scoreLungRads,
+  sizeConflict,
   describeLungRadsFeatures,
   NO_SUSPICIOUS_FEATURES,
   type LungRadsInput,
   type NoduleType,
   type PriorCategory,
   type ScanType,
+  type SolidGrew,
 } from "./lungrads";
 
 // ---------------------------------------------------------------------------
@@ -26,6 +28,7 @@ function base(overrides: Partial<LungRadsInput> = {}): LungRadsInput {
     priorCategory: "",
     priorSizeMm: null,
     priorSolidMm: null,
+    solidGrew: "",
     suspicious: NO_SUSPICIOUS_FEATURES,
     significantFinding: false,
     ...overrides,
@@ -88,9 +91,37 @@ describe("part-solid nodule", () => {
   ] as [ScanType, number, number, string][])(
     "%s %d mm with a %d mm solid component is category %s",
     (scanType, sizeMm, solidComponentMm, expected) => {
-      expect(cat({ noduleType: "part_solid", scanType, sizeMm, solidComponentMm })).toBe(expected);
+      expect(cat({ noduleType: "part_solid", scanType, sizeMm, solidComponentMm, solidGrew: scanType === "growing" ? "yes" : "" })).toBe(expected);
     },
   );
+
+  // The 4A and 4B rows name a growing solid component. Growth of the rest of the nodule has no row,
+  // so only a passed size threshold (Note 3) gives a category.
+  describe("growing, solid component not growing", () => {
+    const grown = (sizeMm: number, solidComponentMm: number, o: Partial<LungRadsInput> = {}) =>
+      cat({ noduleType: "part_solid", scanType: "growing", solidGrew: "no", sizeMm, solidComponentMm, ...o });
+    it("has no category without a passed threshold", () => {
+      expect(grown(12, 5)).toBeNull();
+      expect(grown(12, 5, { priorSizeMm: 10, priorSolidMm: 5 })).toBeNull();
+      expect(grown(12, 9, { priorSizeMm: 10, priorSolidMm: 9 })).toBeNull();
+    });
+    it("is classified by size past a threshold", () => {
+      expect(grown(7, 3, { priorSizeMm: 5, priorSolidMm: 3 })).toBe("3");
+      expect(grown(7, 3, { priorSizeMm: 5 })).toBe("3");
+      expect(grown(12, 6, { priorSizeMm: 10, priorSolidMm: 5 })).toBe("4A");
+      expect(grown(12, 8, { priorSizeMm: 10, priorSolidMm: 7 })).toBe("4B");
+    });
+    it("needs the answer on the solid component", () => {
+      expect(grown(12, 5, { solidGrew: "" })).toBeNull();
+    });
+    it("reports an answer that the sizes contradict", () => {
+      const s = { noduleType: "part_solid", scanType: "growing", sizeMm: 12, priorSizeMm: 10, solidComponentMm: 5, priorSolidMm: 5 } as const;
+      expect(sizeConflict({ ...s, solidGrew: "yes" })).toContain("do not match");
+      expect(sizeConflict({ ...s, solidGrew: "no" })).toBeUndefined();
+      expect(sizeConflict({ ...s, priorSolidMm: 3, solidGrew: "no" })).toContain("do not match");
+      expect(sizeConflict({ ...s, priorSizeMm: 11, priorSolidMm: null, solidGrew: "no" })).toContain("less than 2 mm");
+    });
+  });
 
   // Reading, not table text: these inputs match two rows (category 3 by total
   // size, 4A or 4B by solid component) and the table does not rank them.
@@ -326,10 +357,16 @@ describe("fuzz", () => {
         priorCategory: pick<PriorCategory>(["", "2", "3", "4A", "4B", "benign"]),
         priorSizeMm: rand() < 0.5 ? null : mm(40),
         priorSolidMm: rand() < 0.5 ? null : mm(20),
+        solidGrew: pick<SolidGrew>(["", "yes", "no"]),
         suspicious: { ...NO_SUSPICIOUS_FEATURES, other: rand() < 0.3 },
         significantFinding: rand() < 0.3,
       });
       const { noduleType, scanType, priorCategory } = input;
+      // Growth outside the solid component has a category only past a threshold; the cases above cover it.
+      if (noduleType === "part_solid" && scanType === "growing" && input.solidGrew !== "yes") {
+        if (input.solidGrew === "") expect(scoreLungRads(input)).toBeNull();
+        continue;
+      }
       const sizeMm = Math.round(input.sizeMm ?? 0);
       const solid = Math.round(input.solidComponentMm ?? 0);
       const partSolidOk = noduleType !== "part_solid" || (solid > 0 && solid <= sizeMm && !(scanType === "slow_growing" && solid < 4));

@@ -35,7 +35,7 @@ function ReportContent() {
   const examResult = exam
     ? scoreLungRads({
         specialCategory: exam, noduleType: "", scanType: "baseline", sizeMm: null, solidComponentMm: null,
-        priorCategory: "", priorSizeMm: null, priorSolidMm: null, suspicious: NO_SUSPICIOUS_FEATURES, significantFinding: state.significantFinding,
+        priorCategory: "", priorSizeMm: null, priorSolidMm: null, solidGrew: "", suspicious: NO_SUSPICIOUS_FEATURES, significantFinding: state.significantFinding,
       })
     : null;
   const examReason = SPECIAL_CATEGORIES.find((s) => s.value === exam)?.label;
@@ -93,7 +93,11 @@ function findings({ nodule: n, sizeMmNum, solidComponentMmNum, crossedThreshold 
   return [
     { label: label(NODULE_TYPES, n.noduleType), value: `${sizeMmNum} mm` },
     ...(n.noduleType === "part_solid" ? [{ label: "Solid component", value: `${solidComponentMmNum} mm` }] : []),
-    { label: crossedThreshold ? "Grew less than 2 mm, past a size threshold (Note 3)" : label(SCAN_TYPES, n.scanType), value: "" },
+    { label: crossedThreshold && n.scanType === "stable" ? "Grew less than 2 mm, past a size threshold (Note 3)" : label(SCAN_TYPES, n.scanType), value: "" },
+    ...(n.noduleType === "part_solid" && n.scanType === "growing"
+      ? [{ label: "Growth of the solid component", value: n.solidGrew === "yes" ? "≥ 2 mm" : "< 2 mm" }]
+      : []),
+    ...(crossedThreshold && n.scanType === "growing" ? [{ label: "Passed a size threshold (Note 3)", value: "" }] : []),
     ...(n.scanType === "stable" && n.noduleType !== "ground_glass"
       ? [{ label: "Previous Lung-RADS category", value: n.priorCategory }]
       : []),

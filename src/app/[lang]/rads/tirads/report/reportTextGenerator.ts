@@ -77,7 +77,7 @@ export function generateAutoImpression(state: ReportState, scored: ScoredNodule[
     }
     const cat = sn.result.category;
     const level = sn.result.level;
-    const advice = [sn.result.fna, sn.result.followUp]
+    const advice = [sn.result.fna, sn.result.followUp, sn.extensionAdvice]
       .filter(Boolean)
       .map((s) => (s.endsWith(".") ? s : `${s}.`))
       .join(" ");

@@ -148,12 +148,10 @@ export function noduleRows(
       kind: "choice", id: "margin", label: "Margin", options: MARGINS, required: !f.extrathyroidal || !acr,
       value: f.margin ?? "", onChange: pick("margin"),
       hint: acr && !f.margin ? "If the margin cannot be determined, choose ill-defined." : undefined,
-      toggles: acr || f.extrathyroidal
-        ? [{
-            id: "extrathyroidal", label: "Extra-thyroidal extension (ACR)", checked: !!f.extrathyroidal,
-            onChange: () => set({ extrathyroidal: !f.extrathyroidal }),
-          }]
-        : [],
+      toggles: [{
+        id: "extrathyroidal", label: "Extra-thyroidal extension", checked: !!f.extrathyroidal,
+        onChange: () => set({ extrathyroidal: !f.extrathyroidal }),
+      }],
     },
     {
       kind: "multi", id: "foci", label: "Echogenic foci", options: FOCI, required: true, values: f.foci,

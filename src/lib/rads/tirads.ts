@@ -556,3 +556,13 @@ export function categoryNumber(category: string): number {
   const m = category.match(/(\d)/);
   return m ? parseInt(m[1], 10) : 0;
 }
+
+// ── Extra-thyroidal extension in K-TIRADS ────────────────────────────────
+
+/**
+ * K-TIRADS 2021, footnote of the biopsy criteria table: with obvious extension to adjacent structures the
+ * most suspicious nodule is biopsied whatever its size. EU-TIRADS 2017 (Recommendation R7) only asks for
+ * the extension to be described in the report, so it gets no advice here.
+ */
+export const KTIRADS_EXTENSION_ADVICE =
+  "If extension to adjacent structures (trachea, larynx, pharynx, recurrent laryngeal nerve or perithyroidal vessels) is obvious, consider biopsy of the most suspicious nodule regardless of size (K-TIRADS 2021).";

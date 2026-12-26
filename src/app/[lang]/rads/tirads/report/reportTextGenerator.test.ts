@@ -72,6 +72,19 @@ describe("TI-RADS report text", () => {
     expect(generateReportText(...mixed)).toContain("Solid, isoechoic/hyperechoic with some hypoechoic tissue");
   });
 
+  it("reports extra-thyroidal extension in every system, and the biopsy advice in K-TIRADS only", () => {
+    const findings = { ...SOLID_HYPO, extrathyroidal: true };
+    const k = generateReportText(...report(findings, "ktirads", "0.6"));
+    expect(k).toContain("extra-thyroidal extension.");
+    expect(k).toContain("consider biopsy of the most suspicious nodule regardless of size (K-TIRADS 2021)");
+    const eu = generateReportText(...report(findings, "eutirads", "0.6"));
+    expect(eu).toContain("extra-thyroidal extension.");
+    expect(eu).not.toContain("regardless of size");
+    expect(generateReportText(...report(findings, "acr", "0.6")).match(/extra-thyroidal extension/gi)).toHaveLength(1);
+    expect(generateReportText(...report(SOLID_HYPO, "ktirads", "0.6"))).not.toMatch(/extra-thyroidal|regardless/i);
+    expect(shownFindings({ id: "1", label: "", location: "", size: "", findings }, "eutirads").extrathyroidal).toBe(true);
+  });
+
   it("drops findings that are no longer on the screen", () => {
     const [state] = report({ ...SOLID_HYPO, foci: ["punctate"], entirelyCalcified: true }, "ktirads");
     expect(shownFindings(state.nodules[0], "ktirads")).toMatchObject({ entirelyCalcified: true, echogenicity: null, margin: null, foci: [] });

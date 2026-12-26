@@ -16,7 +16,7 @@ function nodule(sizeMm: number | null): ScoredLungNodule {
     sizeMm: sizeMm === null ? "" : String(sizeMm),
     priorSizeMm: "",
     solidComponentMm: "",
-    priorSolidMm: "",
+    priorSolidMm: "", solidGrew: "",
     suspicious: NO_SUSPICIOUS_FEATURES,
   };
   const result = scoreLungRads({
@@ -27,7 +27,7 @@ function nodule(sizeMm: number | null): ScoredLungNodule {
     solidComponentMm: null,
     priorCategory: "",
     priorSizeMm: null,
-    priorSolidMm: null,
+    priorSolidMm: null, solidGrew: "",
     suspicious: entry.suspicious,
     significantFinding: false,
   });
@@ -109,7 +109,7 @@ describe("Lung-RADS report text", () => {
 
   it("drops the prior answers of a nodule that is no longer followed", () => {
     const n: LungReportNodule = { ...nodule(8).nodule, scanType: "baseline", priorCategory: "3", priorSizeMm: "6", solidComponentMm: "4", priorSolidMm: "2" };
-    expect(shownNodule(n, nodule(null).nodule)).toMatchObject({ priorCategory: "", priorSizeMm: "", solidComponentMm: "", priorSolidMm: "", sizeMm: "8" });
+    expect(shownNodule(n, nodule(null).nodule)).toMatchObject({ priorCategory: "", priorSizeMm: "", solidComponentMm: "", priorSolidMm: "", solidGrew: "", sizeMm: "8" });
   });
 
   it("states nothing about lymph nodes until the reader does", () => {
