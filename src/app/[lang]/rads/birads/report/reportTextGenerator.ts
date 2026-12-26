@@ -2,12 +2,14 @@ import { parseSizes } from "@/lib/rads/measure";
 import type { BiRadsReportState, BiRadsLesion } from "./types";
 import { BIRADS_INDICATIONS } from "./types";
 import {
+  CATEGORY_CONFLICT,
   TISSUE_FIELDS,
   describeExtraLines,
   describeField,
   describeFinding,
   describeLocation,
   getCategoryInfo,
+  hasCategoryConflict,
 } from "@/lib/rads/birads";
 
 // ── Main generator ────────────────────────────────────────────────────────
@@ -29,7 +31,7 @@ export function generateBiRadsReportText(state: BiRadsReportState): string {
   if (ind) lines.push(`CLINICAL INDICATION: ${ind}`);
   // Nothing entered is not the same as no prior exam.
   if (state.clinicalInfo.comparison) lines.push(`COMPARISON: ${state.clinicalInfo.comparison}`);
-  lines.push("");
+  if (ind || state.clinicalInfo.comparison) lines.push("");
   lines.push("FINDINGS:");
   lines.push("");
 
@@ -67,31 +69,29 @@ export function generateBiRadsReportText(state: BiRadsReportState): string {
 // ── Auto-impression ───────────────────────────────────────────────────────
 
 export function generateAutoImpression(state: BiRadsReportState): string {
-  const items: string[] = [];
-  let num = 1;
+  if (!state.lesions.some((l) => l.selectedCategory[state.modality])) {
+    return "No BI-RADS category selected. Select a category to complete the impression.";
+  }
 
-  for (const lesion of state.lesions) {
-    const cat = lesion.selectedCategory;
-    if (!cat) continue;
-
-    const info = getCategoryInfo(cat, state.modality);
+  const items = state.lesions.map((lesion, idx) => {
     const loc = describeLocation(lesion);
     const sizeStr = formatSize(lesion, state.modality);
 
     const descriptor = describeFinding(state.modality, lesion.findingType[state.modality], lesion.descriptors[state.modality]);
     const locParts = [loc, sizeStr].filter(Boolean).join(", ");
 
-    items.push(
-      `${num}. ${lesion.label}${locParts ? ` (${locParts})` : ""}${descriptor ? ` — ${descriptor}` : ""}. ${info.label} (${info.level}). ${info.management}`,
-    );
-    num++;
-  }
-
-  if (items.length === 0) {
-    return "No BI-RADS category selected. Select a category to complete the impression.";
-  }
+    return `${idx + 1}. ${lesion.label}${locParts ? ` (${locParts})` : ""}${descriptor ? ` — ${descriptor}` : ""}. ${assessment(lesion, state.modality)}`;
+  });
 
   return items.join("\n");
+}
+
+function assessment(lesion: BiRadsLesion, modality: BiRadsReportState["modality"]): string {
+  const category = lesion.selectedCategory[modality];
+  if (!category) return "BI-RADS category pending.";
+  if (hasCategoryConflict(lesion.findingType[modality], category)) return CATEGORY_CONFLICT;
+  const info = getCategoryInfo(category, modality);
+  return `${info.label} (${info.level}). ${info.management}`;
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────
@@ -106,7 +106,7 @@ function formatIndication(state: BiRadsReportState): string {
 function formatSize(lesion: BiRadsLesion, modality: BiRadsReportState["modality"]): string {
   // US: mm. Mammo and MRI: cm.
   const unit = modality === "us" ? "mm" : "cm";
-  const dims = parseSizes(lesion.size, unit);
+  const dims = parseSizes(lesion.size[modality], unit);
   if (dims.length === 0) return "";
   return dims.join(" x ") + " " + unit;
 }
@@ -131,8 +131,11 @@ function formatLesionBlock(
   }
 
   // BI-RADS category
-  if (lesion.selectedCategory) {
-    const info = getCategoryInfo(lesion.selectedCategory, modality);
+  const category = lesion.selectedCategory[modality];
+  if (category && hasCategoryConflict(lesion.findingType[modality], category)) {
+    lines.push(`   ${CATEGORY_CONFLICT}`);
+  } else if (category) {
+    const info = getCategoryInfo(category, modality);
     lines.push(`   ${info.label} — ${info.level}. Malignancy risk: ${info.malignancyRisk}.`);
     lines.push(`   Management: ${info.management}`);
   }

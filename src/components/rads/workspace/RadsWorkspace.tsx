@@ -304,7 +304,7 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
           reports={form.touched ? reports : { line: "", impression: "", full: "" }}
           format={format}
           onFormat={setFormat}
-          notice={format !== "line" && unreadItem >= 0 ? `${t("Correct the size first:")} ${unreadItem + 1}. ${t(items[unreadItem].error!)}` : undefined}
+          notice={format !== "line" && unreadItem >= 0 ? `${t("Correct this first:")} ${unreadItem + 1}. ${t(items[unreadItem].error!)}` : undefined}
           staleImpression={format !== "line" && unreadItem < 0 && form.impressionStale ? form.settleImpression : undefined}
           copyButton={copyButton("w-full")}
         />

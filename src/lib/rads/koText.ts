@@ -25,8 +25,8 @@ export const RADS_KO_TEXT: Record<string, string> = {
     "크기는 세 개까지 입력할 수 있습니다.",
   "Type one whole number.":
     "정수 하나만 입력해 주세요.",
-  "Correct the size first:":
-    "크기를 먼저 고쳐 주세요:",
+  "Correct this first:":
+    "먼저 고칠 항목:",
   "The findings changed after you edited the impression.":
     "Impression을 직접 고친 뒤 소견이 바뀌었습니다.",
   "The sizes show growth of 2 mm or more, so the nodule is not stable. Check the sizes or the scan context.":
@@ -245,6 +245,8 @@ export const RADS_KO_TEXT: Record<string, string> = {
   // ── BI-RADS: result ──
   "Choose the BI-RADS category. The calculator does not assign it.":
     "BI-RADS category를 선택하세요. 계산기가 category를 정하지는 않습니다.",
+  "No finding is selected together with a category that needs a finding (3, 4 or 5). Correct the finding type or the category.":
+    "소견 없음과 소견이 있어야 하는 카테고리(3, 4, 5)를 함께 골랐습니다. Finding type이나 카테고리를 고치세요.",
 };
 
 /** Rationale sentences that the engines build from the input, such as a size or a list of features. */

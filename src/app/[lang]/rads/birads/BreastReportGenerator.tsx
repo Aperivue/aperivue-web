@@ -10,8 +10,10 @@ import type { BiRadsLesion } from "./report/types";
 import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
 import { useSizeCheck } from "@/components/rads/workspace/useSizeCheck";
 import { useRadsText } from "@/components/rads/useRadsText";
-import { BREAST_LOCATIONS, LATERALITY_OPTIONS, describeFinding, getCategoryInfo, type BiRadsModality } from "@/lib/rads/birads";
-import { parseSizes } from "@/lib/rads/measure";
+import {
+  BREAST_LOCATIONS, CATEGORY_CONFLICT, LATERALITY_OPTIONS, describeFinding, getCategoryInfo, hasCategoryConflict, type BiRadsModality,
+} from "@/lib/rads/birads";
+import { parseSizes, readSizes } from "@/lib/rads/measure";
 import { firstItem } from "@/lib/rads/reportLine";
 
 const MODALITIES = [
@@ -19,6 +21,9 @@ const MODALITIES = [
   { value: "us", label: "Ultrasound" },
   { value: "mri", label: "MRI" },
 ];
+
+// 0 cm is a valid distance, unlike a size of 0.
+const distanceError = (text: string) => (Number(text) === 0 ? undefined : readSizes(text, "cm", 1).error);
 
 function ReportContent() {
   const t = useRadsText();
@@ -28,7 +33,17 @@ function ReportContent() {
   const checkSize = useSizeCheck(unit, unit === "mm" ? 200 : 20);
   const id = activeLesion.id;
   const update = (payload: Partial<BiRadsLesion>) => dispatch({ type: "UPDATE_LESION", id, payload });
-  const info = activeLesion.selectedCategory ? getCategoryInfo(activeLesion.selectedCategory, modality) : null;
+  const sizeText = (l: BiRadsLesion) => {
+    const sizes = parseSizes(l.size[modality], unit);
+    return sizes.length > 0 && `${sizes.join(" x ")} ${unit}`;
+  };
+  /** The chosen category, unless it contradicts the finding type. */
+  const infoOf = (l: BiRadsLesion) => {
+    const category = l.selectedCategory[modality];
+    return category && !hasCategoryConflict(l.findingType[modality], category) ? getCategoryInfo(category, modality) : null;
+  };
+  const info = infoOf(activeLesion);
+  const conflict = hasCategoryConflict(activeLesion.findingType[modality], activeLesion.selectedCategory[modality]);
   const label = (options: { value: string; label: string }[], value: string) =>
     t(options.find((o) => o.value === value)?.label ?? "");
 
@@ -42,9 +57,11 @@ function ReportContent() {
       }]}
       items={state.lesions.map((l) => ({
         id: l.id,
-        title: [label(LATERALITY_OPTIONS, l.laterality), label(BREAST_LOCATIONS, l.position), l.size && `${parseSizes(l.size, unit).join(" x ")} ${unit}`]
+        title: [label(LATERALITY_OPTIONS, l.laterality), label(BREAST_LOCATIONS, l.position), sizeText(l)]
           .filter(Boolean).join(", ") || l.label,
-        category: l.selectedCategory ? getCategoryInfo(l.selectedCategory, modality).label : undefined,
+        category: infoOf(l)?.label,
+        error: checkSize(l.size[modality]).error ?? distanceError(l.distanceFromNippleCm)
+          ?? (hasCategoryConflict(l.findingType[modality], l.selectedCategory[modality]) ? CATEGORY_CONFLICT : undefined),
       }))}
       activeId={id}
       onSelect={(next) => dispatch({ type: "SET_ACTIVE_LESION", id: next })}
@@ -59,7 +76,8 @@ function ReportContent() {
         state.tissue[modality],
         (key, value) => dispatch({ type: "SET_TISSUE", key, value }),
         update,
-        checkSize(activeLesion.size),
+        checkSize(activeLesion.size[modality]),
+        distanceError(activeLesion.distanceFromNippleCm),
       )}
       result={info && {
         category: info.label,
@@ -69,7 +87,7 @@ function ReportContent() {
         why: describeFinding(modality, activeLesion.findingType[modality], activeLesion.descriptors[modality]) || undefined,
         whyLabel: "Descriptors",
       }}
-      pending="Choose the BI-RADS category. The calculator does not assign it."
+      pending={conflict ? CATEGORY_CONFLICT : "Choose the BI-RADS category. The calculator does not assign it."}
       reports={{
         line: info ? firstItem(generateAutoImpression({ ...state, lesions: [activeLesion] })) : "",
         impression: state.impressionOverride ?? generateAutoImpression(state),
