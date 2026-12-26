@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generateFleischnerReportText as report } from "./reportTextGenerator";
+import { editForm, generateFleischnerReportText as report } from "./reportTextGenerator";
 import { createBlankForm, type FleischnerForm } from "./types";
 
 const form = (o: Partial<FleischnerForm>): FleischnerForm => ({
@@ -47,6 +47,23 @@ describe("Fleischner report text", () => {
   it("describes the nodule even when the guideline does not apply", () => {
     expect(report(form({ applicability: "known_cancer", size: "7" }))).toContain("solid, mean diameter 7 mm.");
     expect(report({ ...createBlankForm(), applicability: "known_cancer" })).not.toContain("FINDINGS");
+  });
+
+  it.each(["7 x 3 x 9", "0.4", "40"])("gives no recommendation for the size %s and does not print it", (size) => {
+    const text = report(form({ size }));
+    expect(text).toContain("Incomplete input.");
+    expect(text).not.toContain(" mm");
+  });
+
+  it("does not state the type of nodules that were not described", () => {
+    expect(report(form({ count: "multiple", size: "5", otherSixMm: "no" }))).toContain("Multiple nodules, all <6 mm, most suspicious nodule solid, high risk.");
+  });
+
+  it("drops an edited impression when the findings change it, and keeps it otherwise", () => {
+    const edited = form({ size: "5", impressionOverride: "Edited." });
+    expect(editForm(edited, { size: "12" }).impressionOverride).toBeNull();
+    expect(editForm(edited, { comparison: "Prior CT" }).impressionOverride).toBe("Edited.");
+    expect(editForm(edited, { impressionOverride: "Again." }).impressionOverride).toBe("Again.");
   });
 
   it("keeps an edited impression", () => {

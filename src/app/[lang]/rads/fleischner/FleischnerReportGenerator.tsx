@@ -9,26 +9,23 @@ import { meanSize, parseSizes } from "@/lib/rads/measure";
 import { roundMm, type FleischnerResult } from "@/lib/rads/fleischner";
 import CollapsibleSection from "../tirads/sections/CollapsibleSection";
 import { noduleRows } from "./sections/noduleRows";
-import { generateFleischnerImpression, generateFleischnerReportText } from "./report/reportTextGenerator";
-import { createBlankForm, scoreForm, toFleischnerInput, type FleischnerForm } from "./report/types";
+import { editForm, generateFleischnerImpression, generateFleischnerReportText } from "./report/reportTextGenerator";
+import { createBlankForm, scoreForm, sizeProblem } from "./report/types";
 
-const reducer = (state: FleischnerForm, patch: Partial<FleischnerForm>): FleischnerForm => ({ ...state, ...patch });
 const NO_SETTINGS = {};
 const AREA = "w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm";
 
 export default function FleischnerReportGenerator() {
   const t = useRadsText();
-  const form = useRadsForm("fleischner", reducer, createBlankForm, NO_SETTINGS);
+  const form = useRadsForm("fleischner", editForm, createBlankForm, NO_SETTINGS);
   const { state, dispatch } = form;
   const result = scoreForm(state);
-  const { sizeMm, solidMm } = toFleischnerInput(state);
+  const problem = sizeProblem(state);
 
-  const note = (text: string) => {
-    const mean = meanSize(text);
-    if (mean === null) return undefined;
-    // Under 1 mm the size was probably typed in cm.
-    if (mean < 1 || mean > 100) return t("Sizes are in mm. Please check the value.");
-    return parseSizes(text).length > 1 ? `${t("Mean diameter:")} ${roundMm(mean)} mm` : undefined;
+  const note = (field: "size" | "solidSize") => {
+    if (problem?.field === field) return t(problem.text);
+    const mean = meanSize(state[field]);
+    return mean !== null && parseSizes(state[field]).length > 1 ? `${t("Mean diameter:")} ${roundMm(mean)} mm` : undefined;
   };
   const autoImpression = generateFleischnerImpression(state);
   const impression = state.impressionOverride ?? autoImpression;
@@ -40,13 +37,9 @@ export default function FleischnerReportGenerator() {
       items={[{ id: "1", title: "" }]}
       activeId="1"
       onSelect={() => {}}
-      rows={noduleRows(state, dispatch, { size: note(state.size), solidSize: note(state.solidSize) })}
+      rows={noduleRows(state, dispatch, { size: note("size"), solidSize: note("solidSize") })}
       result={result && resultView(result, t)}
-      pending={
-        !result && sizeMm !== null && solidMm !== null && solidMm > sizeMm
-          ? "The solid component is larger than the nodule. Please check the sizes."
-          : undefined
-      }
+      pending={problem?.text}
       reports={{
         line: autoImpression.replace(/\n/g, " "),
         impression,

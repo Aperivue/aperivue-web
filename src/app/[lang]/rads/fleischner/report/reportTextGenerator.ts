@@ -1,6 +1,6 @@
 import { roundMm } from "@/lib/rads/fleischner";
 import { meanSize, parseSizes } from "@/lib/rads/measure";
-import { FLEISCHNER_LOCATIONS, scoreForm, toFleischnerInput, type FleischnerForm } from "./types";
+import { FLEISCHNER_LOCATIONS, scoreForm, sizeProblem, toFleischnerInput, type FleischnerForm } from "./types";
 
 const TYPE_TEXT = { solid: "solid", part_solid: "part-solid", ground_glass: "pure ground-glass" } as const;
 
@@ -13,6 +13,13 @@ export function generateFleischnerReportText(form: FleischnerForm): string {
   if (findings.length > 0) lines.push("", "FINDINGS:", ...findings);
   lines.push("", "IMPRESSION:", form.impressionOverride ?? generateFleischnerImpression(form));
   return lines.join("\n");
+}
+
+/** An edited impression is dropped once new findings change what it was based on. */
+export function editForm(state: FleischnerForm, patch: Partial<FleischnerForm>): FleischnerForm {
+  const next = { ...state, ...patch };
+  const outdated = state.impressionOverride !== null && generateFleischnerImpression(next) !== generateFleischnerImpression(state);
+  return outdated ? { ...next, impressionOverride: null } : next;
 }
 
 export function generateFleischnerImpression(form: FleischnerForm): string {
@@ -38,12 +45,14 @@ function findingLines(form: FleischnerForm): string[] {
   const input = toFleischnerInput(form);
   const type = form.type && TYPE_TEXT[form.type];
   const place = FLEISCHNER_LOCATIONS.find((l) => l.value === form.location)?.label.toLowerCase();
-  const size = sizeText(form.size);
+  // Sizes that cannot be right are left out rather than printed.
+  const problem = sizeProblem(form)?.field;
+  const size = problem === "size" ? "" : sizeText(form.size);
   if (!type && !place && !size) return [];
 
   const subject = form.count === "multiple" ? "Multiple pulmonary nodules. Most suspicious nodule:" : "Pulmonary nodule:";
   const lines = [`${subject} ${[type, place && `in the ${place}`, size].filter(Boolean).join(", ")}.`];
-  if (input.solidMm !== null) lines.push(`Solid component: ${sizeText(form.solidSize)}.`);
+  if (input.solidMm !== null && !problem) lines.push(`Solid component: ${sizeText(form.solidSize)}.`);
   if (input.suspicious)
     lines.push(input.suspicious === "yes" ? "Lobulated margin or cystic component present." : "No lobulated margin or cystic component.");
   if (input.otherSixMm)

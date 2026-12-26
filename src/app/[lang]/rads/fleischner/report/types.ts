@@ -1,9 +1,9 @@
 import {
-  roundMm, scoreFleischner,
+  isNoduleSize, roundMm, scoreFleischner,
   type Applicability, type FleischnerInput, type FleischnerNoduleType, type FleischnerResult, type FleischnerRisk,
   type NoduleCount, type YesNo,
 } from "@/lib/rads/fleischner";
-import { meanSize } from "@/lib/rads/measure";
+import { meanSize, parseSizes } from "@/lib/rads/measure";
 
 export const FLEISCHNER_LOCATIONS = [
   { value: "rul", label: "Right upper lobe" },
@@ -54,6 +54,23 @@ export function usedFindings(form: FleischnerForm) {
   };
 }
 
+export const FLEISCHNER_SIZE_PROBLEMS = {
+  axes: "Enter the long and short axes only.",
+  range: "The size must be 1 to 30 mm. A larger lesion is a mass, and this guideline does not cover it.",
+  solid: "The solid component is larger than the nodule. Please check the sizes.",
+};
+
+/** Why the typed sizes cannot be used, or null. A third number has no place in this guideline and is not dropped silently. */
+export function sizeProblem(form: FleischnerForm): { field: "size" | "solidSize"; text: string } | null {
+  const size = meanSize(form.size);
+  if (parseSizes(form.size).length > 2) return { field: "size", text: FLEISCHNER_SIZE_PROBLEMS.axes };
+  if (size !== null && !isNoduleSize(size)) return { field: "size", text: FLEISCHNER_SIZE_PROBLEMS.range };
+  if (!usedFindings(form).solidSize) return null;
+  if (parseSizes(form.solidSize).length > 2) return { field: "solidSize", text: FLEISCHNER_SIZE_PROBLEMS.axes };
+  const solid = meanSize(form.solidSize);
+  return size !== null && solid !== null && solid > size ? { field: "solidSize", text: FLEISCHNER_SIZE_PROBLEMS.solid } : null;
+}
+
 export function toFleischnerInput(form: FleischnerForm): FleischnerInput {
   const used = usedFindings(form);
   return {
@@ -68,4 +85,7 @@ export function toFleischnerInput(form: FleischnerForm): FleischnerInput {
   };
 }
 
-export const scoreForm = (form: FleischnerForm): FleischnerResult | null => scoreFleischner(toFleischnerInput(form));
+export function scoreForm(form: FleischnerForm): FleischnerResult | null {
+  const result = scoreFleischner(toFleischnerInput(form));
+  return result?.applies && sizeProblem(form) ? null : result;
+}

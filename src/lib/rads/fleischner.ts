@@ -81,6 +81,9 @@ export function roundMm(mm: number): number {
   return Math.floor(mm + 0.5 + 1e-9);
 }
 
+/** The Fleischner glossary (Bankier 2024) calls a lesion over 30 mm in average diameter a mass. Under 1 mm the size was probably typed in cm. */
+export const isNoduleSize = (mm: number) => mm >= 1 && mm <= 30;
+
 const NOT_APPLICABLE: Record<Exclude<Applicability, "" | "applies">, [rationale: string, recommendation: string]> = {
   under35: ["Age under 35.", "Manage case by case. Infection is more likely than cancer, and serial CT should be kept to a minimum."],
   screening: ["Lung cancer screening CT.", "Use Lung-RADS for a nodule found at lung cancer screening."],
@@ -98,7 +101,9 @@ export function scoreFleischner(input: FleischnerInput): FleischnerResult | null
     return { applies: false, sizeClass: null, action: "Guideline not applicable", recommendation, rationale, note: "" };
   }
 
-  if (count === "" || type === "" || input.sizeMm === null || !(input.sizeMm > 0)) return null;
+  if (count === "" || type === "" || input.sizeMm === null || !isNoduleSize(input.sizeMm)) return null;
+  // A solid component larger than the whole nodule is an entry error.
+  if (type === "part_solid" && input.solidMm !== null && input.solidMm > input.sizeMm) return null;
   const size = roundMm(input.sizeMm);
 
   if (count === "multiple") {
@@ -109,7 +114,7 @@ export function scoreFleischner(input: FleischnerInput): FleischnerResult | null
   }
   if (type === "solid") return singleSolid(size, risk);
   if (type === "ground_glass") return singleGroundGlass(size);
-  return singlePartSolid(size, input.sizeMm, input.solidMm, input.suspicious);
+  return singlePartSolid(size, input.solidMm, input.suspicious);
 }
 
 function make(
@@ -139,12 +144,12 @@ function multipleSolid(anySix: boolean, risk: FleischnerRisk): FleischnerResult 
   if (risk === "") return null;
   if (!anySix)
     return risk === "low"
-      ? make("<6 mm", "No routine follow-up", "No routine follow-up.", "Multiple solid nodules, all <6 mm, low risk.", MULTIPLE_NOTE)
-      : make("<6 mm", "Optional CT at 12 months", "Optional CT at 12 months.", "Multiple solid nodules, all <6 mm, high risk.", MULTIPLE_NOTE);
+      ? make("<6 mm", "No routine follow-up", "No routine follow-up.", "Multiple nodules, all <6 mm, most suspicious nodule solid, low risk.", MULTIPLE_NOTE)
+      : make("<6 mm", "Optional CT at 12 months", "Optional CT at 12 months.", "Multiple nodules, all <6 mm, most suspicious nodule solid, high risk.", MULTIPLE_NOTE);
   // The 6–8 mm and >8 mm columns of the table give the same recommendation.
   return risk === "low"
-    ? make("≥6 mm", "CT at 3–6 months", "CT at 3–6 months, then consider CT at 18–24 months.", "Multiple solid nodules, at least one ≥6 mm, low risk.", MULTIPLE_NOTE)
-    : make("≥6 mm", "CT at 3–6 months", "CT at 3–6 months, then CT at 18–24 months.", "Multiple solid nodules, at least one ≥6 mm, high risk.", MULTIPLE_NOTE);
+    ? make("≥6 mm", "CT at 3–6 months", "CT at 3–6 months, then consider CT at 18–24 months.", "Multiple nodules, at least one ≥6 mm, most suspicious nodule solid, low risk.", MULTIPLE_NOTE)
+    : make("≥6 mm", "CT at 3–6 months", "CT at 3–6 months, then CT at 18–24 months.", "Multiple nodules, at least one ≥6 mm, most suspicious nodule solid, high risk.", MULTIPLE_NOTE);
 }
 
 function singleGroundGlass(size: number): FleischnerResult {
@@ -155,10 +160,9 @@ function singleGroundGlass(size: number): FleischnerResult {
         "Single pure ground-glass nodule, ≥6 mm.", "If a solid component or growth develops, consider resection.");
 }
 
-function singlePartSolid(size: number, rawSize: number, solidMm: number | null, suspicious: YesNo): FleischnerResult | null {
+function singlePartSolid(size: number, solidMm: number | null, suspicious: YesNo): FleischnerResult | null {
   if (size < 6) return make("<6 mm", "No routine follow-up", "No routine follow-up.", "Single part-solid nodule, <6 mm.");
-  // A solid component larger than the whole nodule is an entry error.
-  if (solidMm === null || !(solidMm > 0) || solidMm > rawSize) return null;
+  if (solidMm === null || !(solidMm > 0)) return null;
   const solid = roundMm(solidMm);
   if (solid < 6)
     return make("≥6 mm", "CT at 3–6 months",
@@ -179,7 +183,7 @@ function singlePartSolid(size: number, rawSize: number, solidMm: number | null, 
 function multipleSubsolid(anySix: boolean): FleischnerResult {
   return anySix
     ? make("≥6 mm", "CT at 3–6 months", "CT at 3–6 months. Base further management on the most suspicious nodule.",
-        "Multiple subsolid nodules, at least one ≥6 mm.", MULTIPLE_NOTE)
+        "Multiple nodules, at least one ≥6 mm, most suspicious nodule subsolid.", MULTIPLE_NOTE)
     : make("<6 mm", "CT at 3–6 months", "CT at 3–6 months. If stable, consider CT at 2 and 4 years.",
-        "Multiple subsolid nodules, all <6 mm.", MULTIPLE_NOTE);
+        "Multiple nodules, all <6 mm, most suspicious nodule subsolid.", MULTIPLE_NOTE);
 }

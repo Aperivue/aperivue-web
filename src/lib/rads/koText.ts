@@ -217,6 +217,9 @@ export const RADS_KO_TEXT: Record<string, string> = {
   // ── Fleischner 2017 ──
   "Enter the most suspicious nodule below. It may not be the largest.": "아래에는 가장 의심스러운 결절을 입력합니다. 가장 큰 결절이 아닐 수도 있습니다.",
   "Older age, heavy smoking, larger size, irregular or spiculated margin and upper lobe location raise the risk.": "고령, 많은 흡연력, 큰 크기, irregular 또는 spiculated margin, upper lobe 위치는 위험도를 높입니다.",
+  "Enter the long and short axes only.": "장경과 단경만 입력하세요.",
+  "The size must be 1 to 30 mm. A larger lesion is a mass, and this guideline does not cover it.":
+    "크기는 1–30 mm로 입력하세요. 더 큰 병변은 mass이며, 이 가이드라인의 대상이 아닙니다.",
   "The solid component is larger than the nodule. Please check the sizes.": "Solid component가 결절보다 큽니다. 크기를 확인하세요.",
   "Age under 35.": "35세 미만.",
   "Lung cancer screening CT.": "폐암 검진 CT.",
@@ -232,10 +235,10 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Single solid nodule, <6 mm, high risk.": "단일 solid nodule, <6 mm, high risk.",
   "Single solid nodule, 6–8 mm, low risk.": "단일 solid nodule, 6–8 mm, low risk.",
   "Single solid nodule, 6–8 mm, high risk.": "단일 solid nodule, 6–8 mm, high risk.",
-  "Multiple solid nodules, all <6 mm, low risk.": "여러 개의 solid nodule, 모두 <6 mm, low risk.",
-  "Multiple solid nodules, all <6 mm, high risk.": "여러 개의 solid nodule, 모두 <6 mm, high risk.",
-  "Multiple solid nodules, at least one ≥6 mm, low risk.": "여러 개의 solid nodule, 하나 이상 ≥6 mm, low risk.",
-  "Multiple solid nodules, at least one ≥6 mm, high risk.": "여러 개의 solid nodule, 하나 이상 ≥6 mm, high risk.",
+  "Multiple nodules, all <6 mm, most suspicious nodule solid, low risk.": "여러 결절, 모두 <6 mm, 가장 의심스러운 결절은 solid, low risk.",
+  "Multiple nodules, all <6 mm, most suspicious nodule solid, high risk.": "여러 결절, 모두 <6 mm, 가장 의심스러운 결절은 solid, high risk.",
+  "Multiple nodules, at least one ≥6 mm, most suspicious nodule solid, low risk.": "여러 결절, 하나 이상 ≥6 mm, 가장 의심스러운 결절은 solid, low risk.",
+  "Multiple nodules, at least one ≥6 mm, most suspicious nodule solid, high risk.": "여러 결절, 하나 이상 ≥6 mm, 가장 의심스러운 결절은 solid, high risk.",
   "Single pure ground-glass nodule, <6 mm.": "단일 pure ground-glass nodule, <6 mm.",
   "Single pure ground-glass nodule, ≥6 mm.": "단일 pure ground-glass nodule, ≥6 mm.",
   "Single part-solid nodule, <6 mm.": "단일 part-solid nodule, <6 mm.",
@@ -243,8 +246,8 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Single part-solid nodule, solid component >8 mm.": "단일 part-solid nodule, solid component >8 mm.",
   "Single part-solid nodule, solid component 6–8 mm, suspicious morphology.": "단일 part-solid nodule, solid component 6–8 mm, suspicious morphology.",
   "Single part-solid nodule, solid component 6–8 mm.": "단일 part-solid nodule, solid component 6–8 mm.",
-  "Multiple subsolid nodules, at least one ≥6 mm.": "여러 개의 subsolid nodule, 하나 이상 ≥6 mm.",
-  "Multiple subsolid nodules, all <6 mm.": "여러 개의 subsolid nodule, 모두 <6 mm.",
+  "Multiple nodules, at least one ≥6 mm, most suspicious nodule subsolid.": "여러 결절, 하나 이상 ≥6 mm, 가장 의심스러운 결절은 subsolid.",
+  "Multiple nodules, all <6 mm, most suspicious nodule subsolid.": "여러 결절, 모두 <6 mm, 가장 의심스러운 결절은 subsolid.",
 };
 
 /** Rationale sentences that the engines build from the input, such as a size or a list of features. */

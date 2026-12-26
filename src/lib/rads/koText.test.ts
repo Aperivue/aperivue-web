@@ -27,7 +27,7 @@ import * as li from "./lirads";
 import * as or from "./orads";
 import * as bi from "./birads";
 import * as fl from "./fleischner";
-import { FLEISCHNER_LOCATIONS } from "@/app/[lang]/rads/fleischner/report/types";
+import { FLEISCHNER_LOCATIONS, FLEISCHNER_SIZE_PROBLEMS } from "@/app/[lang]/rads/fleischner/report/types";
 import { PIRADS_INDICATIONS } from "@/app/[lang]/rads/pirads/report/types";
 import { LIRADS_APPLICABLE_CONTEXTS, LIRADS_INDICATIONS } from "@/app/[lang]/rads/lirads/report/types";
 import { ORADS_INDICATIONS, ORADS_LATERALITY } from "@/app/[lang]/rads/orads/report/types";
@@ -175,7 +175,7 @@ for (const { value: applicability } of fl.APPLICABILITY_OPTIONS) for (const { va
         add(r?.action, r?.recommendation, r?.rationale, r?.note);
       }
 
-add("The solid component is larger than the nodule. Please check the sizes.");
+for (const text of Object.values(FLEISCHNER_SIZE_PROBLEMS)) add(text);
 
 // Text written in the components
 add("One line", "Impression", "Full report", "Copied", "Copy failed", "Still needed:", "pt", "+ Add", "Why this category");
