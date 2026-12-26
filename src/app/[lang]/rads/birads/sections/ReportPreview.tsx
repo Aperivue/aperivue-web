@@ -5,6 +5,7 @@ import { useBiRadsReport } from "../report/ReportContext";
 import {
   generateBiRadsReportText,
   generateAutoImpression,
+  isImpressionOutdated,
 } from "../report/reportTextGenerator";
 import { trackRadsReportCopied } from "@/lib/analytics";
 import { useRadsText } from "@/components/rads/useRadsText";
@@ -76,6 +77,11 @@ export default function BiRadsReportPreview() {
           rows={4}
           className="w-full rounded-md border border-border bg-surface px-2.5 py-1.5 font-mono text-xs text-foreground focus:border-primary focus:outline-none resize-y"
         />
+        {isImpressionOutdated(state) && (
+          <p role="alert" className="mt-1 text-xs text-red-700 dark:text-red-400">
+            {t("The findings changed after this impression was edited. Check it, or clear it to write it again.")}
+          </p>
+        )}
       </div>
 
       {/* Full report */}

@@ -598,6 +598,10 @@ export const RADS_KO_TEXT: Record<string, string> = {
   ">10% to ≤50%": ">10%, ≤50%",
   ">50% to <95%": ">50%, <95%",
   "Routine screening.": "정기 검진.",
+  "No finding is selected together with a category that needs a finding (3, 4 or 5). Correct the finding type or the category.":
+    "이상 소견 없음과 소견이 있어야 하는 카테고리(3, 4, 5)를 함께 골랐습니다. Finding type이나 카테고리를 고치세요.",
+  "The findings changed after this impression was edited. Check it, or clear it to write it again.":
+    "Impression을 수정한 뒤 소견이 바뀌었습니다. 내용을 확인하거나, 지워서 자동으로 다시 작성하세요.",
   "Notes (optional)": "메모 (선택 사항)",
   "Additional notes for this finding...": "이 소견에 대한 추가 메모",
   "Copy Impression": "Impression 복사",

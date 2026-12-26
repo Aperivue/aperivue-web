@@ -3,7 +3,7 @@
 import { useId } from "react";
 import { BiRadsReportProvider, useBiRadsReport } from "./report/ReportContext";
 import type { BiRadsModality } from "@/lib/rads/birads";
-import { TISSUE_FIELDS, getCategoryInfo } from "@/lib/rads/birads";
+import { CATEGORY_CONFLICT, TISSUE_FIELDS, getCategoryInfo, hasCategoryConflict } from "@/lib/rads/birads";
 import { BIRADS_INDICATIONS } from "./report/types";
 import LesionSidebar from "./sections/LesionSidebar";
 import LesionDetailPanel from "./sections/LesionDetailPanel";
@@ -46,9 +46,9 @@ const UI_TEXT = {
 function ReportContent({ locale }: { locale: "en" | "ko" }) {
   const t = useRadsText();
   const { state, dispatch, activeLesion } = useBiRadsReport();
-  const category = activeLesion.selectedCategory
-    ? getCategoryInfo(activeLesion.selectedCategory, state.modality)
-    : null;
+  const selected = activeLesion.selectedCategory[state.modality];
+  const category = selected ? getCategoryInfo(selected, state.modality) : null;
+  const conflict = hasCategoryConflict(activeLesion.findingType[state.modality], selected);
   const ui = UI_TEXT[locale];
   const indicationId = useId();
   const comparisonId = useId();
@@ -198,8 +198,8 @@ function ReportContent({ locale }: { locale: "en" | "ko" }) {
         state={state}
         itemLabel={state.lesions.length > 1 ? activeLesion.label : undefined}
         category={category?.label}
-        level={category ? t(category.level) : undefined}
-        advice={category ? t(category.management) : undefined}
+        level={category && !conflict ? t(category.level) : undefined}
+        advice={category ? t(conflict ? CATEGORY_CONFLICT : category.management) : undefined}
         getReport={() => generateBiRadsReportText(state)}
       />
     </div>

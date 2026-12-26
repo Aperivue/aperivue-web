@@ -13,6 +13,8 @@ import type {
   BiRadsLesion,
 } from "./types";
 
+import { generateAutoImpression } from "./reportTextGenerator";
+
 // ── Helpers ───────────────────────────────────────────────────────────────
 
 let _nextId = 1;
@@ -26,10 +28,8 @@ function createLesion(): BiRadsLesion {
     position: "",
     depth: "",
     distanceFromNippleCm: "",
-    sizeA: "",
-    sizeB: "",
-    sizeC: "",
-    selectedCategory: "",
+    size: { mammo: ["", "", ""], us: ["", "", ""], mri: ["", "", ""] },
+    selectedCategory: { mammo: "", us: "", mri: "" },
     findingType: { mammo: "", us: "", mri: "" },
     descriptors: { mammo: {}, us: {}, mri: {} },
     notes: "",
@@ -48,6 +48,7 @@ const initialState: BiRadsReportState = {
   activeLesionId: firstLesion.id,
   otherFindings: "",
   impressionOverride: null,
+  impressionBasis: "",
 };
 
 // ── Reducer ───────────────────────────────────────────────────────────────
@@ -100,7 +101,7 @@ function reducer(state: BiRadsReportState, action: BiRadsAction): BiRadsReportSt
       return { ...state, otherFindings: action.value };
 
     case "SET_IMPRESSION_OVERRIDE":
-      return { ...state, impressionOverride: action.value };
+      return { ...state, impressionOverride: action.value, impressionBasis: generateAutoImpression(state) };
 
     default:
       return state;

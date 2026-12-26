@@ -5,11 +5,13 @@ import { useBiRadsReport } from "../report/ReportContext";
 import type { BiRadsLesion } from "../report/types";
 import {
   BREAST_LOCATIONS,
+  CATEGORY_CONFLICT,
   DEPTHS,
   FINDINGS,
   LATERALITY_OPTIONS,
   biRadsRiskBg,
   getCategories,
+  hasCategoryConflict,
   type BiRadsCategory,
   type BiRadsModality,
   type LexiconField,
@@ -281,6 +283,7 @@ export default function LesionDetailPanel() {
   const t = useRadsText();
   const { state, dispatch, activeLesion } = useBiRadsReport();
   const mod = state.modality;
+  const category = activeLesion.selectedCategory[mod];
   const finding = FINDINGS[mod].find((f) => f.value === activeLesion.findingType[mod]);
 
   function update(payload: Partial<BiRadsLesion>) {
@@ -336,12 +339,12 @@ export default function LesionDetailPanel() {
       {/* Size */}
       <SectionDivider title={`Size (${sizeUnit})`} />
       <div className="grid grid-cols-3 gap-2">
-        {(["sizeA", "sizeB", "sizeC"] as const).map((key, i) => (
+        {["L", "W", "H"].map((axis, i) => (
           <NumberInput
-            key={key}
-            label={["L", "W", "H"][i]}
-            value={activeLesion[key]}
-            onChange={(v) => update({ [key]: v })}
+            key={axis}
+            label={axis}
+            value={activeLesion.size[mod][i]}
+            onChange={(v) => update({ size: { ...activeLesion.size, [mod]: activeLesion.size[mod].map((s, j) => (j === i ? v : s)) } })}
             placeholder="—"
           />
         ))}
@@ -370,9 +373,12 @@ export default function LesionDetailPanel() {
       <SectionDivider title="BI-RADS Assessment" />
       <CategorySelector
         modality={mod}
-        value={activeLesion.selectedCategory}
-        onChange={(v) => update({ selectedCategory: v })}
+        value={category}
+        onChange={(v) => update({ selectedCategory: { ...activeLesion.selectedCategory, [mod]: v } })}
       />
+      {hasCategoryConflict(activeLesion.findingType[mod], category) && (
+        <p role="alert" className="text-xs text-red-700 dark:text-red-400">{t(CATEGORY_CONFLICT)}</p>
+      )}
 
       {/* Notes */}
       <div>

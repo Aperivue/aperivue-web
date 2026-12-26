@@ -97,6 +97,7 @@ for (const mod of ["mammo", "us", "mri"] as const) {
     addWords(f.label, f.hint, ...f.options.flatMap((o) => [o.label, o.desc]));
   for (const c of bi.getCategories(mod)) addWords(c.button, c.level, c.malignancyRisk, c.management);
 }
+addWords(bi.CATEGORY_CONFLICT);
 addWords("Size (mm)"); // built from the unit on the BI-RADS screen
 
 // Every result of the PI-RADS, LI-RADS and O-RADS engines. Rationales can be built from the input,

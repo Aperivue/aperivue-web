@@ -19,6 +19,8 @@ export interface BiRadsReportState {
 
   otherFindings: string;
   impressionOverride: string | null;
+  /** Automatic impression at the time of the edit, to tell when the edit is out of date. */
+  impressionBasis: string;
 }
 
 // ── A single lesion ───────────────────────────────────────────────────────
@@ -27,15 +29,16 @@ export interface BiRadsLesion extends FindingLocation {
   id: string;
   label: string;  // "Finding 1"
 
-  // Size (cm for mammography and MRI, mm for US, stored as string)
-  sizeA: string;  // largest dimension
-  sizeB: string;
-  sizeC: string;
+  // Everything below is kept apart for each modality: another examination has its own
+  // measurement, in its own unit, and its own assessment.
+
+  // Up to three diameters, the largest first (cm for mammography and MRI, mm for US)
+  size: Record<BiRadsModality, string[]>;
 
   // Radiologist-selected category
-  selectedCategory: BiRadsCategory | "";
+  selectedCategory: Record<BiRadsModality, BiRadsCategory | "">;
 
-  // Finding type and its descriptors, kept apart for each modality
+  // Finding type and its descriptors
   findingType: Record<BiRadsModality, string>;
   descriptors: Record<BiRadsModality, LexiconValues>;
 
