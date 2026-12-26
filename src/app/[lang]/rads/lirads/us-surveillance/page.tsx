@@ -56,7 +56,7 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText> = {
     disclaimer:
       "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It does not replace professional medical judgment. Always correlate with clinical findings and institutional protocols.",
     source:
-      "American College of Radiology. LI-RADS US Surveillance v2024 Core, 2024. The criteria are summarized in our own words. This page is not made or endorsed by the ACR.",
+      "American College of Radiology. LI-RADS US Surveillance v2024 Core, 2024. The criteria are summarized in our own words.",
   },
   ko: {
     title: "LI-RADS US Surveillance 계산기 (v2024)",
@@ -106,7 +106,7 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText> = {
     disclaimer:
       "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 전문적인 의학적 판단을 대체하지 않습니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
     source:
-      "American College of Radiology. LI-RADS US Surveillance v2024 Core, 2024. 기준은 직접 요약한 것이며, ACR이 만들거나 승인한 페이지가 아닙니다.",
+      "American College of Radiology. LI-RADS US Surveillance v2024 Core, 2024. 기준은 직접 요약했습니다.",
   },
 };
 
