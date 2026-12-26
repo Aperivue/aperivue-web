@@ -43,7 +43,7 @@ const PAGE_TEXT = {
     subtitle: "Stenosis, plaque burden P1–P4 and modifiers, with management for stable and acute chest pain",
     disclaimerLabel: "Disclaimer",
     disclaimer:
-      "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It does not replace professional medical judgment. The criteria are restated by Aperivue; this page is not made, reviewed or endorsed by SCCT, ACC, ACR or NASCI.",
+      "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It does not replace professional medical judgment.",
     referenceLabel: "Reference",
     criteria: {
       heading: "CAD-RADS 2.0 categories",
@@ -97,7 +97,7 @@ const PAGE_TEXT = {
     subtitle: "Stenosis, plaque burden P1–P4, modifier와 stable 및 acute chest pain의 관리 권고",
     disclaimerLabel: "면책 조항",
     disclaimer:
-      "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 전문적인 의학적 판단을 대체하지 않습니다. 기준은 Aperivue가 다시 정리한 것이며, SCCT, ACC, ACR, NASCI가 만들거나 검토하거나 보증한 페이지가 아닙니다.",
+      "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 전문적인 의학적 판단을 대체하지 않습니다.",
     referenceLabel: "참고문헌",
     criteria: {
       heading: "CAD-RADS 2.0 categories",
