@@ -1,18 +1,22 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import sitemap from "@/app/sitemap";
+import { GET as llms } from "@/app/llms.txt/route";
+import { LIRADS_EXTENSIONS } from "@/lib/rads/liradsPages";
 import { lesionRows } from "./treatment-response/sections/lesionRows";
 import { createTraLesion, initialTraState, type TraLesion } from "./treatment-response/report/types";
 import { examRows } from "./us-surveillance/sections/examRows";
 import { initialUsState, type UsReportState } from "./us-surveillance/report/types";
 
-// Delete this block when ACR's permission is in and the pages are released.
-describe("LI-RADS pages without permission yet", () => {
-  it.each(["treatment-response", "us-surveillance"])("%s is not listed anywhere and is not indexed", (page) => {
-    for (const file of [
-      "src/app/sitemap.ts", "src/lib/rads/registry.ts", "src/lib/rads/listing.ts", "src/lib/rads/manifest.ts",
-      "src/app/llms.txt/route.ts", "src/app/[lang]/rads/page.tsx", "src/app/[lang]/rads/lirads/page.tsx",
-    ]) expect(readFileSync(file, "utf8"), file).not.toContain(page);
-    expect(readFileSync(`src/app/[lang]/rads/lirads/${page}/page.tsx`, "utf8")).toContain("robots: UNRELEASED_ROBOTS");
+describe("LI-RADS page listing", () => {
+  it.each(Object.values(LIRADS_EXTENSIONS))("$path is in the sitemap in both languages and is indexed", ({ path }) => {
+    const urls = sitemap().map((e) => e.url);
+    for (const lang of ["en", "ko"]) expect(urls).toContain(`https://aperivue.com/${lang}${path}`);
+    expect(readFileSync(`src/app/[lang]${path}/page.tsx`, "utf8")).not.toContain("robots");
+  });
+  it("is in /llms.txt", async () => {
+    const text = await llms().text();
+    for (const { path } of Object.values(LIRADS_EXTENSIONS)) expect(text).toContain(`/en${path})`);
   });
 });
 

@@ -6,6 +6,7 @@ import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo"
 import { LAST_REVIEWED, DATE_MODIFIED } from "@/lib/rads/registry";
 import { JsonLd } from "@/components/JsonLd";
 import { RADS_LISTING } from "@/lib/rads/listing";
+import { LIRADS_EXTENSIONS } from "@/lib/rads/liradsPages";
 import OrganIcon from "@/components/rads/OrganIcon";
 import CategoryScale from "@/components/rads/CategoryScale";
 import RadsPageInfo from "@/components/rads/RadsPageInfo";
@@ -220,6 +221,17 @@ export default async function RadsLandingPage({
                 {t.open} &rarr;
               </p>
             </Link>
+            {mod.slug === "lirads" && (
+              <ul className="-mt-4 flex flex-wrap gap-x-6 pb-4 text-sm sm:pl-28 lg:pl-[18rem]">
+                {Object.values(LIRADS_EXTENSIONS).map((page) => (
+                  <li key={page.path}>
+                    <Link href={`/${lang}${page.path}`} className="flex min-h-11 items-center font-medium text-primary hover:underline">
+                      {page.name} &rarr;
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </li>
         ))}
       </ul>

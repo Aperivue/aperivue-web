@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale } from "../../../dictionaries";
-import ExtensionPage, { UNRELEASED_ROBOTS, type ExtensionText } from "../ExtensionPage";
+import { LIRADS_EXTENSIONS } from "@/lib/rads/liradsPages";
+import ExtensionPage, { extensionMetadata, type ExtensionText } from "../ExtensionPage";
 import UsSurveillanceCalculator from "./UsSurveillanceCalculator";
 
-const COVERS = { organ: { ko: "간 초음파", en: "Liver US" }, version: "US Surveillance v2024" };
+const PAGE = LIRADS_EXTENSIONS.usSurveillance;
 
-const PAGE_TEXT: Record<"en" | "ko", ExtensionText & { title: string; description: string }> = {
+const PAGE_TEXT: Record<"en" | "ko", ExtensionText> = {
   en: {
     title: "LI-RADS US Surveillance Calculator (v2024)",
     description: "LI-RADS US category, visualization score and follow-up for HCC surveillance ultrasound, with a structured report.",
+    keywords: ["LI-RADS US surveillance", "US LI-RADS calculator", "LI-RADS US v2024", "visualization score", "VIS-C", "US-3", "HCC surveillance ultrasound", "structured reporting"],
     heading: "LI-RADS US Surveillance Calculator",
     subtitle: "US category and visualization score for a surveillance ultrasound, and the follow-up that results from both.",
     criteria: [
@@ -45,6 +47,11 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText & { title: string; descriptio
         ],
       },
     ],
+    faq: [
+      { q: "What do US-1, US-2 and US-3 mean?", a: "US-1 is negative: no observation, or definitely benign only. US-2 is subthreshold: an observation under 10 mm that is not definitely benign. US-3 is positive: an observation of 10 mm or more that is not definitely benign, or a new thrombus in a portal or hepatic vein." },
+      { q: "What happens after VIS-C?", a: "Without a risk factor for another VIS-C, repeat US once within 3 months. With a risk factor, or if the repeat exam is VIS-C again, consider another modality." },
+      { q: "Is this a medical device?", a: "No. It is for educational and research purposes only, is not a regulatory-cleared medical device, and does not replace professional medical judgment." },
+    ],
     disclaimer:
       "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It does not replace professional medical judgment. Always correlate with clinical findings and institutional protocols.",
     source:
@@ -53,6 +60,7 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText & { title: string; descriptio
   ko: {
     title: "LI-RADS US Surveillance 계산기 (v2024)",
     description: "HCC surveillance 초음파의 LI-RADS US category, visualization score, 추적 권고와 영문 판독문을 만듭니다.",
+    keywords: ["LI-RADS US surveillance", "US LI-RADS 계산기", "LI-RADS US v2024", "visualization score", "VIS-C", "US-3", "간세포암 감시 초음파", "간 초음파 판독문"],
     heading: "LI-RADS US Surveillance Calculator",
     subtitle: "Surveillance 초음파의 US category와 visualization score를 정하고, 그에 따른 추적 방법을 보여 줍니다.",
     criteria: [
@@ -88,6 +96,11 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText & { title: string; descriptio
         ],
       },
     ],
+    faq: [
+      { q: "US-1, US-2, US-3는 무엇을 뜻하나요?", a: "US-1은 negative로, observation이 없거나 definitely benign만 있는 경우입니다. US-2는 subthreshold로, definitely benign이 아닌 < 10 mm observation입니다. US-3는 positive로, definitely benign이 아닌 ≥ 10 mm observation이나 portal vein 또는 hepatic vein의 새로운 thrombus가 해당합니다." },
+      { q: "VIS-C가 나오면 어떻게 하나요?", a: "다시 VIS-C가 나올 위험 인자가 없으면 3개월 이내에 US를 한 번 반복합니다. 위험 인자가 있거나 반복 검사도 VIS-C이면 다른 modality를 고려합니다." },
+      { q: "의료기기인가요?", a: "아닙니다. 교육 및 연구 목적의 도구이며, 규제 인증을 받은 의료기기가 아니고, 전문적인 의학적 판단을 대체하지 않습니다." },
+    ],
     disclaimer:
       "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 전문적인 의학적 판단을 대체하지 않습니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
     source:
@@ -98,8 +111,8 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText & { title: string; descriptio
 type Props = { params: Promise<{ lang: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { title, description } = PAGE_TEXT[(await params).lang === "ko" ? "ko" : "en"];
-  return { title, description, robots: UNRELEASED_ROBOTS };
+  const { lang } = await params;
+  return extensionMetadata(lang, PAGE, PAGE_TEXT[lang === "ko" ? "ko" : "en"]);
 }
 
 export default async function UsSurveillancePage({ params }: Props) {
@@ -107,7 +120,7 @@ export default async function UsSurveillancePage({ params }: Props) {
   if (!hasLocale(lang)) notFound();
   const locale = lang as "en" | "ko";
   return (
-    <ExtensionPage lang={locale} covers={COVERS} text={PAGE_TEXT[locale]}>
+    <ExtensionPage lang={locale} page={PAGE} text={PAGE_TEXT[locale]}>
       <UsSurveillanceCalculator lang={locale} />
     </ExtensionPage>
   );

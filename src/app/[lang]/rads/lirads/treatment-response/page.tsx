@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale } from "../../../dictionaries";
-import ExtensionPage, { UNRELEASED_ROBOTS, type ExtensionText } from "../ExtensionPage";
+import { LIRADS_EXTENSIONS } from "@/lib/rads/liradsPages";
+import ExtensionPage, { extensionMetadata, type ExtensionText } from "../ExtensionPage";
 import TreatmentResponseCalculator from "./TreatmentResponseCalculator";
 
-const COVERS = { organ: { ko: "간 CT·MRI", en: "Liver CT/MRI" }, version: "TRA v2024" };
+const PAGE = LIRADS_EXTENSIONS.treatmentResponse;
 
-const PAGE_TEXT: Record<"en" | "ko", ExtensionText & { title: string; description: string }> = {
+const PAGE_TEXT: Record<"en" | "ko", ExtensionText> = {
   en: {
     title: "LI-RADS Treatment Response Calculator (CT/MRI TRA v2024)",
     description: "LI-RADS CT/MRI treatment response categories after locoregional treatment or resection, with a structured report.",
+    keywords: ["LI-RADS treatment response", "LR-TR calculator", "LI-RADS TRA v2024", "LR-TR Viable", "LR-TR Nonprogressing", "HCC after TACE", "HCC after radioembolization", "structured reporting"],
     heading: "LI-RADS Treatment Response Calculator",
     subtitle: "Choose the treatment and the calculator applies the nonradiation or the radiation algorithm. Several lesions, one report.",
     criteria: [
@@ -48,6 +50,11 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText & { title: string; descriptio
         ],
       },
     ],
+    faq: [
+      { q: "Which algorithm applies to which treatment?", a: "The nonradiation algorithm covers ablation, embolization (TAE, cTACE, DEB-TACE) and the surgical margin after resection. The radiation algorithm covers SBRT and TARE." },
+      { q: "What is the difference between Equivocal and Nonprogressing?", a: "LR-TR Equivocal belongs to the nonradiation algorithm and means that masslike enhancement is uncertain. LR-TR Nonprogressing belongs to the radiation algorithm and means that masslike enhancement is stable or decreased." },
+      { q: "Is this a medical device?", a: "No. It is for educational and research purposes only, is not a regulatory-cleared medical device, and does not replace professional medical judgment." },
+    ],
     disclaimer:
       "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It does not replace professional medical judgment. Always correlate with clinical findings and institutional protocols.",
     source:
@@ -56,6 +63,7 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText & { title: string; descriptio
   ko: {
     title: "LI-RADS Treatment Response 계산기 (CT/MRI TRA v2024)",
     description: "Locoregional treatment나 절제 후 LI-RADS CT/MRI treatment response category와 영문 판독문을 만듭니다.",
+    keywords: ["LI-RADS treatment response", "LR-TR 계산기", "LI-RADS TRA v2024", "LR-TR Viable", "LR-TR Nonprogressing", "간세포암 치료 후 판독", "TACE 후 CT", "TARE 후 MRI"],
     heading: "LI-RADS Treatment Response Calculator",
     subtitle: "치료 종류를 고르면 nonradiation 또는 radiation algorithm을 적용합니다. 여러 병변을 한 판독문에 담을 수 있습니다.",
     criteria: [
@@ -94,6 +102,11 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText & { title: string; descriptio
         ],
       },
     ],
+    faq: [
+      { q: "치료에 따라 어떤 algorithm을 쓰나요?", a: "Ablation, embolization(TAE, cTACE, DEB-TACE), 절제 후 surgical margin에는 nonradiation algorithm을, SBRT와 TARE에는 radiation algorithm을 씁니다." },
+      { q: "Equivocal과 Nonprogressing은 어떻게 다른가요?", a: "LR-TR Equivocal은 nonradiation algorithm의 카테고리로, masslike enhancement가 불확실할 때 씁니다. LR-TR Nonprogressing은 radiation algorithm의 카테고리로, masslike enhancement에 변화가 없거나 감소했을 때 씁니다." },
+      { q: "의료기기인가요?", a: "아닙니다. 교육 및 연구 목적의 도구이며, 규제 인증을 받은 의료기기가 아니고, 전문적인 의학적 판단을 대체하지 않습니다." },
+    ],
     disclaimer:
       "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 전문적인 의학적 판단을 대체하지 않습니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
     source:
@@ -104,8 +117,8 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText & { title: string; descriptio
 type Props = { params: Promise<{ lang: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { title, description } = PAGE_TEXT[(await params).lang === "ko" ? "ko" : "en"];
-  return { title, description, robots: UNRELEASED_ROBOTS };
+  const { lang } = await params;
+  return extensionMetadata(lang, PAGE, PAGE_TEXT[lang === "ko" ? "ko" : "en"]);
 }
 
 export default async function TreatmentResponsePage({ params }: Props) {
@@ -113,7 +126,7 @@ export default async function TreatmentResponsePage({ params }: Props) {
   if (!hasLocale(lang)) notFound();
   const locale = lang as "en" | "ko";
   return (
-    <ExtensionPage lang={locale} covers={COVERS} text={PAGE_TEXT[locale]}>
+    <ExtensionPage lang={locale} page={PAGE} text={PAGE_TEXT[locale]}>
       <TreatmentResponseCalculator lang={locale} />
     </ExtensionPage>
   );

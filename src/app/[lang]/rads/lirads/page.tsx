@@ -6,6 +6,7 @@ import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo"
 import { RADS_BY_SLUG, radsBreadcrumbItems, LAST_REVIEWED, DATE_MODIFIED } from "@/lib/rads/registry";
 import { JsonLd } from "@/components/JsonLd";
 import RadsPageHeader from "@/components/rads/RadsPageHeader";
+import LiradsPageNav from "./LiradsPageNav";
 import CriteriaSection from "@/components/rads/CriteriaSection";
 import RadsPageInfo from "@/components/rads/RadsPageInfo";
 import { RADS_KO_META } from "@/lib/rads/pageCopy";
@@ -196,7 +197,9 @@ export default async function LiradsPage({
           lang={locale}
           title={t.title}
           subtitle={t.subtitle}
-        />
+        >
+          <LiradsPageNav lang={lang} current="/rads/lirads" />
+        </RadsPageHeader>
 
         <LiverReportGenerator />
 
