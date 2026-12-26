@@ -1,0 +1,91 @@
+/**
+ * Who owns each reporting system, the mark as its owner writes it, and where the source is published.
+ * A new calculator adds one entry here; RadsPageInfo then shows the notice on its page and on the index.
+ * Say only what the owner's own page supports, and never suggest that permission was given.
+ */
+export type RadsNoticeEntry = {
+  /** Bodies that publish the systems on the page. The page is not an official tool of any of them. */
+  bodies: string[];
+  /** Trademarks that a body claims on its own pages, with the symbol it uses. */
+  marks: { mark: string; owner: string }[];
+  sources: { label: string; href: string }[];
+};
+
+const ACR = "American College of Radiology (ACR)";
+const ACR_RADS = "https://www.acr.org/clinical-resources/reporting-and-data-systems";
+
+export const RADS_NOTICE: Record<string, RadsNoticeEntry> = {
+  tirads: {
+    bodies: [ACR, "Korean Society of Thyroid Radiology (KSThR)", "European Thyroid Association (ETA)"],
+    marks: [{ mark: "TI-RADS™", owner: ACR }],
+    sources: [
+      { label: "ACR TI-RADS", href: `${ACR_RADS}/ti-rads` },
+      { label: "K-TIRADS 2021", href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8628155/" },
+      { label: "EU-TIRADS 2017", href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5652895/" },
+    ],
+  },
+  lungrads: {
+    bodies: [ACR],
+    marks: [{ mark: "Lung-RADS®", owner: ACR }],
+    sources: [{ label: "ACR Lung-RADS", href: `${ACR_RADS}/lung-rads` }],
+  },
+  birads: {
+    bodies: [ACR],
+    marks: [{ mark: "BI-RADS®", owner: ACR }],
+    sources: [{ label: "ACR BI-RADS", href: `${ACR_RADS}/bi-rads` }],
+  },
+  lirads: {
+    bodies: [ACR],
+    marks: [{ mark: "LI-RADS®", owner: ACR }],
+    sources: [{ label: "ACR LI-RADS", href: `${ACR_RADS}/li-rads` }],
+  },
+  pirads: {
+    bodies: [ACR, "European Society of Urogenital Radiology (ESUR)", "AdMeTech Foundation"],
+    marks: [{ mark: "PI-RADS®", owner: ACR }],
+    sources: [{ label: "ACR PI-RADS", href: `${ACR_RADS}/pi-rads` }],
+  },
+  orads: {
+    bodies: [ACR],
+    marks: [{ mark: "O-RADS™", owner: ACR }],
+    sources: [{ label: "ACR O-RADS", href: `${ACR_RADS}/o-rads` }],
+  },
+};
+
+const unique = (values: string[]) => [...new Set(values)];
+
+/** The notice for one calculator, or for all of them on the index page. */
+export function radsNotice(lang: string, slug?: string) {
+  const entries = slug ? [RADS_NOTICE[slug]].filter(Boolean) : Object.values(RADS_NOTICE);
+  const bodies = unique(entries.flatMap((entry) => entry.bodies));
+  const marks = entries.flatMap((entry) => entry.marks);
+  const owners = unique(marks.map((item) => item.owner));
+  const ko = lang === "ko";
+
+  const independent = ko
+    ? "Aperivue가 독자적으로 만든 도구입니다."
+    : "This is an independent tool made by Aperivue.";
+  const [body] = bodies;
+  let unofficial = "";
+  if (bodies.length === 1) {
+    unofficial = ko
+      ? `${body}의 공식 도구가 아니며, 승인이나 공식적인 지지를 받지 않았습니다.`
+      : `It is not an official tool of the ${body} and is not endorsed by it.`;
+  } else if (bodies.length > 1) {
+    unofficial = ko
+      ? `다음 기관의 공식 도구가 아니며, 승인이나 공식적인 지지를 받지 않았습니다: ${bodies.join(", ")}.`
+      : `It is not an official tool of, and is not endorsed by, any of the following: ${bodies.join(", ")}.`;
+  }
+  const trademarks = owners.map((owner) => {
+    const names = marks.filter((item) => item.owner === owner).map((item) => item.mark);
+    if (ko) return `${owner}의 상표: ${names.join(", ")}.`;
+    return `${names.join(", ")} ${names.length > 1 ? "are trademarks" : "is a trademark"} of the ${owner}.`;
+  });
+  const others = ko
+    ? "그 밖의 명칭과 상표는 각 권리자에게 있습니다."
+    : "Other names and marks belong to their respective owners.";
+
+  return {
+    text: [independent, unofficial, ...trademarks, others].filter(Boolean).join(" "),
+    sources: entries.flatMap((entry) => entry.sources),
+  };
+}
