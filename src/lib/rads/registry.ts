@@ -139,6 +139,21 @@ export const RADS_REGISTRY: RadsEntry[] = [
     ],
   },
   {
+    slug: "fleischner",
+    name: "Fleischner",
+    blurb:
+      "Follow-up of incidental pulmonary nodules on CT with the Fleischner Society 2017 guideline (solid, ground-glass and part-solid; single or multiple).",
+    datePublished: "2026-12-26",
+    citation: [
+      {
+        "@type": "ScholarlyArticle",
+        name: "Guidelines for Management of Incidental Pulmonary Nodules Detected on CT Images: From the Fleischner Society 2017",
+        publication: "Radiology",
+        datePublished: "2017",
+      },
+    ],
+  },
+  {
     slug: "crads",
     name: "C-RADS",
     blurb:
