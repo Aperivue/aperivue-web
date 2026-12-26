@@ -62,4 +62,9 @@ export const RADS_LISTING: Record<string, RadsListing> = {
     version: "v2019",
     scale: { ordered: ["I", "II", "IIF", "III", "IV"], other: [] },
   },
+  perads: {
+    organ: { ko: "폐색전증 CT·MR angiography", en: "Pulmonary embolism CT/MR angiography" },
+    version: "v2026",
+    scale: { ordered: ["0", "1", "2", "3", "4"], other: ["0L", "N"] },
+  },
 };

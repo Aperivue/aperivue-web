@@ -92,6 +92,14 @@ export const RADS_NOTICE: Record<string, RadsNoticeEntry> = {
       { label: "Bosniak v2019 pictorial guide (Schieda et al.)", href: "https://doi.org/10.1148/rg.2021200160" },
     ],
   },
+  perads: {
+    bodies: [ACR],
+    marks: [{ mark: "PE-RADS™", owner: ACR }],
+    sources: [
+      { label: "ACR PE-RADS", href: "https://www.acr.org/clinical-resources/clinical-tools-and-reference/reporting-and-data-systems/pe-rads" },
+      { label: "PE-RADS v2026 (Koweek et al.)", href: "https://doi.org/10.1148/radiol.252721" },
+    ],
+  },
 };
 
 const unique = (values: string[]) => [...new Set(values)];
