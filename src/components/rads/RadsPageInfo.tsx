@@ -3,6 +3,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { SITE_AUTHOR, ogUrl } from "@/lib/seo";
 import { RADS_BY_SLUG } from "@/lib/rads/registry";
 import { guideSlug } from "@/lib/rads/pageCopy";
+import { radsNotice } from "@/lib/rads/notice";
 
 type Faq = {
   mainEntity: readonly { name: string; acceptedAnswer: { text: string } }[];
@@ -13,16 +14,20 @@ const TEXT = {
     faq: "Frequently asked questions",
     guide: (name?: string) => (name ? `Read the ${name} guide` : "Read the guide to all six RADS systems"),
     author: "Made by Yoojin Nam, M.D., radiologist",
+    notice: "Notice",
+    sources: "Sources",
   },
   ko: {
     faq: "자주 묻는 질문",
     guide: (name?: string) => (name ? `${name} 사용 안내 읽기` : "여섯 가지 RADS 체계 안내 읽기"),
     author: "제작: 영상의학과 의사 남유진",
+    notice: "안내",
+    sources: "출처",
   },
 };
 
 /**
- * Closing block of a RADS page: the FAQ, the guide link and the author, all visible.
+ * Closing block of a RADS page: the FAQ, the guide link, the author and the notice, all visible.
  * The FAQ is read from the JSON-LD object, so the page and its structured data cannot differ.
  */
 export default function RadsPageInfo({
@@ -38,6 +43,7 @@ export default function RadsPageInfo({
   app?: { name: string; path: string };
 }) {
   const t = lang === "ko" ? TEXT.ko : TEXT.en;
+  const notice = radsNotice(lang, slug);
   const name = slug ? RADS_BY_SLUG[slug].name : undefined;
 
   const webAppJsonLd = {
@@ -73,6 +79,22 @@ export default function RadsPageInfo({
         <Link href={`/${lang}/about`} className="text-foreground/70 hover:text-primary hover:underline">
           {t.author}
         </Link>
+      </div>
+      <div className="mt-5 space-y-2 border-t border-border pt-4 text-xs leading-relaxed text-foreground/70">
+        <p>
+          <strong>{t.notice}:</strong> {notice.text}
+        </p>
+        <p>
+          <strong>{t.sources}:</strong>{" "}
+          {notice.sources.map((source, i) => (
+            <span key={source.href}>
+              {i > 0 && ", "}
+              <a href={source.href} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                {source.label}
+              </a>
+            </span>
+          ))}
+        </p>
       </div>
     </section>
   );
