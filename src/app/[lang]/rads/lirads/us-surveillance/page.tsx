@@ -59,13 +59,13 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText & { title: string; descriptio
       {
         heading: "US category",
         caption: "HCC 고위험군에서 검사 전체에 카테고리 하나를 부여합니다.",
-        columnLabels: { category: "카테고리", risk: "소견", management: "다음 단계 (VIS-A 또는 VIS-B)" },
+        columnLabels: { category: "Category", risk: "Finding", management: "Next step (VIS-A or VIS-B)" },
         categories: [
           { category: "US-1 Negative", risk: "없음 또는 definitely benign만 있음", management: "6개월 뒤 US" },
           { category: "US-2 Subthreshold", risk: "< 10 mm, definitely benign이 아님", management: "3–6개월 간격으로 US, 최대 두 번" },
           { category: "US-3 Positive", risk: "≥ 10 mm, definitely benign이 아님", management: "Visualization score와 관계없이 multiphase CT, MRI 또는 CEUS" },
         ],
-        rulesHeading: "규칙",
+        rulesHeading: "Rules",
         rules: [
           "Parenchymal distortion(≥ 10 mm)과 portal vein 또는 hepatic vein의 새로운 thrombus도 US-3입니다.",
           "두 카테고리 사이에서 판단이 서지 않으면 더 의심되는 쪽을 고릅니다. CT/MRI 규칙과 반대입니다.",
@@ -75,13 +75,13 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText & { title: string; descriptio
       },
       {
         heading: "Visualization score",
-        columnLabels: { category: "점수", risk: "제한", management: "의미" },
+        columnLabels: { category: "Score", risk: "Limitation", management: "Effect" },
         categories: [
           { category: "VIS-A", risk: "없거나 minimal", management: "Sensitivity에 의미 있는 영향이 없음" },
           { category: "VIS-B", risk: "Moderate", management: "< 10 mm 병변이 가려질 수 있음. 추적은 VIS-A와 같음" },
           { category: "VIS-C", risk: "Severe", management: "Sensitivity가 뚜렷이 낮음. 3개월 이내에 US를 반복하거나 다른 modality를 고려" },
         ],
-        rulesHeading: "VIS-C일 때",
+        rulesHeading: "After VIS-C",
         rules: [
           "다시 VIS-C가 나올 위험 인자가 있으면 바로 다른 modality를 고려합니다. MASH 또는 알코올성 cirrhosis, Child-Pugh B나 C, BMI ≥ 35 kg/m²가 해당합니다.",
           "위험 인자가 없으면 3개월 이내에 US를 한 번 반복합니다. 다시 VIS-C이면 abbreviated MRI나 multiphase CT 같은 다른 modality를 고려합니다.",

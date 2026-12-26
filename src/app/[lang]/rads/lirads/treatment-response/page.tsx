@@ -62,14 +62,14 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText & { title: string; descriptio
       {
         heading: "Nonradiation algorithm",
         caption: "Ablation(RFA, MWA, cryoablation, PEA), embolization(TAE, cTACE, DEB-TACE) 후의 병변과 절제 후 surgical margin에 적용합니다.",
-        columnLabels: { category: "카테고리", risk: "Masslike enhancement", management: "다음 단계" },
+        columnLabels: { category: "Category", risk: "Masslike enhancement", management: "Next step" },
         categories: [
           { category: "LR-TR Nonevaluable", risk: "평가할 수 없음", management: "3개월 이내에 같은 modality나 다른 modality로 CT 또는 MRI 재검" },
           { category: "LR-TR Nonviable", risk: "없음", management: "약 3개월 뒤 추적" },
           { category: "LR-TR Equivocal", risk: "불확실함", management: "약 3개월 뒤 추적. 드물거나 복잡한 경우 다학제 논의" },
           { category: "LR-TR Viable", risk: "있음", management: "다학제 논의. 재치료하는 경우가 많음" },
         ],
-        rulesHeading: "규칙",
+        rulesHeading: "Rules",
         rules: [
           "공간을 차지하는 enhancement이면 정도와 phase에 관계없이 masslike enhancement로 봅니다.",
           "Enhancement가 불확실한 부위에 diffusion restriction이나 mild-moderate T2 hyperintensity가 있으면 Equivocal을 Viable로 올릴 수 있습니다. 선택 사항이며 MRI에만 적용합니다.",
@@ -79,14 +79,14 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText & { title: string; descriptio
       {
         heading: "Radiation algorithm",
         caption: "SBRT나 TARE 후의 병변에 적용합니다. 시간에 따른 변화로 카테고리를 정하며 Equivocal은 없습니다.",
-        columnLabels: { category: "카테고리", risk: "Masslike enhancement", management: "다음 단계" },
+        columnLabels: { category: "Category", risk: "Masslike enhancement", management: "Next step" },
         categories: [
           { category: "LR-TR Nonevaluable", risk: "평가할 수 없음", management: "3개월 이내에 같은 modality나 다른 modality로 CT 또는 MRI 재검" },
           { category: "LR-TR Nonviable", risk: "없음", management: "약 3개월 뒤 추적" },
           { category: "LR-TR Nonprogressing", risk: "변화 없거나 감소", management: "약 3개월 뒤 추적. 드물거나 복잡한 경우 다학제 논의" },
           { category: "LR-TR Viable", risk: "새로 생기거나 증가", management: "다학제 논의. 재치료하는 경우가 많음" },
         ],
-        rulesHeading: "규칙",
+        rulesHeading: "Rules",
         rules: [
           "변화가 없거나 감소한 enhancement 부위에서 diffusion restriction이나 mild-moderate T2 hyperintensity가 새로 생기거나 증가하면 Nonprogressing을 Viable로 올릴 수 있습니다. 선택 사항이며 MRI에만 적용합니다.",
           "두 카테고리 사이에서 판단이 서지 않으면 Nonprogressing을 고릅니다.",

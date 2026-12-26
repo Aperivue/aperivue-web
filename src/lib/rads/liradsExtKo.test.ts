@@ -6,6 +6,7 @@ import { koreanLiradsExtText } from "./liradsExtKo";
 import { koreanRadsText } from "./koText";
 
 const texts = new Set<string>([us.US_AFP_DEFINITION]);
+const recommendations = new Set<string>();
 const add = (...xs: (string | null | undefined)[]) => xs.forEach((x) => x && texts.add(x));
 
 const options: { label: string; desc?: string; reason?: string }[] = [
@@ -20,14 +21,16 @@ for (const treatment of ["rfa", "sbrt"] as const) for (const { value: enhancemen
       treatment, enhancement, change, exclusion: "", combinedSystemic: true, modality: "mri_eca",
       diffusionRestriction: feature, t2Hyperintensity: "", applyUpgrade: true,
     });
-    if (r?.kind === "category") add(r.rationale, r.management, r.note);
+    if (r?.kind === "category" && r.management) recommendations.add(r.management);
+    if (r?.kind === "category") add(r.rationale, r.note);
   }
 for (const population of ["high_risk", "not_high_risk"] as const) for (const { value: observation } of us.US_OBSERVATIONS)
   for (const sizeMm of [8, 15]) for (const newThrombus of [false, true]) for (const { value: followUp } of us.US_FOLLOW_UPS)
     for (const vis of ["A", "C"] as const) for (const visCContext of ["", ...us.US_VIS_C_CONTEXTS.map((o) => o.value)] as us.UsVisCContext[])
       for (const { value: afp } of us.US_AFP_OPTIONS) {
         const r = us.scoreUsSurveillance({ population, observation, sizeMm, newThrombus, followUp, vis, visCContext, afp });
-        if (r?.kind === "category") add(r.rationale, r.management, r.level);
+        if (r?.kind === "category" && r.management) recommendations.add(r.management);
+    if (r?.kind === "category") add(r.rationale, r.level);
         else add(r?.reason);
       }
 
@@ -42,17 +45,23 @@ for (const file of [
 }
 add("Sizes are in mm. Please check the value.", "Not known");
 
-const TERMS = /^(CT|AFP|MRI, .*|VIS-[ABC]|[A-Z][A-Z-]+|cTACE|Negative|Subthreshold|Positive|Observation|Visualization|Segment|Parenchymal distortion|Cryoablation|Modality|Masslike enhancement|Diffusion restriction|Mild-moderate T2 hyperintensity|C)$/;
 const count = (s: string, re: RegExp) => (s.match(re) ?? []).sort();
 // Counting words are spelled out in English and may be figures or words in Korean, so only figures are compared.
 const figures = (s: string) => count(s.replace(/3 to 6/g, "3–6"), /\d+/g);
 
 describe("Korean text of the LI-RADS extensions", () => {
-  it.each([...texts])("covers: %s", (en) => {
-    const ko = koreanRadsText(koreanLiradsExtText(en));
-    if (!TERMS.test(en)) expect(ko).toMatch(/[가-힣]/);
+  // Sentences are help, reasons and warnings. Everything else is a term, a label or a button.
+  it.each([...texts].filter((en) => en.endsWith(".")))("explains in Korean: %s", (en) => {
+    const ko = koreanLiradsExtText(en);
+    expect(ko).toMatch(/[가-힣]/);
     expect(ko).not.toContain("Upgraded");
     expect(count(ko, /[≤≥<>]/g)).toEqual(count(en, /[≤≥<>]/g));
     expect(figures(ko)).toEqual(figures(en));
+  });
+
+  it("keeps terms, labels, buttons and recommendations in English", () => {
+    expect(recommendations.size).toBeGreaterThan(10);
+    for (const en of [...texts].filter((s) => !s.endsWith(".")).concat([...recommendations]))
+      expect(koreanRadsText(koreanLiradsExtText(en)), en).toBe(en);
   });
 });
