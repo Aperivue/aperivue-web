@@ -17,9 +17,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang } = await params;
   return {
-    title: "TIRADS Calculator & Report Generator — ACR TI-RADS · K-TIRADS · EU-TIRADS",
+    title: "TIRADS Calculator: ACR TI-RADS, K-TIRADS, EU-TIRADS",
     description:
-      "Free thyroid ultrasound structured report generator with TIRADS scoring. Supports ACR TI-RADS (2017), 2021 K-TIRADS, EU-TIRADS. Multi-nodule, size-based FNA, lymph node assessment, PACS-ready report.",
+      "Enter thyroid ultrasound findings to get the ACR TI-RADS, K-TIRADS or EU-TIRADS category, FNA size criteria and a report to copy. Free, no sign-in.",
     keywords: [
       "TIRADS", "TI-RADS", "K-TIRADS", "EU-TIRADS",
       "thyroid nodule", "FNA", "radiology calculator",
