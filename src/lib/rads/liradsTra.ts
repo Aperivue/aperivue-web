@@ -51,6 +51,10 @@ export function traAlgorithm(treatment: TraTreatment): TraAlgorithm | null {
 // Situations in which the TRA algorithms must not be used (p. 2 of both Cores).
 export type TraExclusion = "" | "not_high_risk" | "not_multiphase" | "outside_zone" | "systemic_only";
 
+/** The reasons that concern the patient or the exam rather than one lesion. */
+export type TraExamExclusion = "not_high_risk" | "not_multiphase";
+export const isExamExclusion = (e: TraExclusion): e is TraExamExclusion => e === "not_high_risk" || e === "not_multiphase";
+
 export const TRA_EXCLUSIONS: { value: Exclude<TraExclusion, "">; label: string; reason: string }[] = [
   {
     value: "not_high_risk",

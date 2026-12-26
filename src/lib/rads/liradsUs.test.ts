@@ -24,7 +24,7 @@ const CATEGORY: [Partial<UsSurveillanceInput>, string, string][] = [
   [{ observation: "distortion" }, "US-3", "p. 7"],
   [{ observation: "distortion", sizeMm: 30 }, "US-3", "p. 16"],
   [{ observation: "distortion", sizeMm: 8 }, "US-2", "p. 16: distortion is ≥ 10 mm by definition"],
-  [{ observation: "distortion", sizeMm: 8, followUp: "two_stable" }, "US-2", "the follow-up belongs to a nodule"],
+  [{ observation: "distortion", sizeMm: 8, followUp: "two_stable" }, "US-1", "pp. 2, 16: an observation < 10 mm"],
   [{ observation: "none", newThrombus: true }, "US-3", "pp. 6-7, 16"],
   [{ observation: "", newThrombus: true }, "US-3", "pp. 6-7, 16"],
   [{ observation: "not_benign", sizeMm: 5, newThrombus: true }, "US-3", "p. 7"],
@@ -110,7 +110,7 @@ describe("LI-RADS US Surveillance v2024", () => {
       if (input.newThrombus) expect(r.category).toBe("US-3");
       else if (input.observation === "none" || input.observation === "benign_only") expect(r.category).toBe("US-1");
       else if (!small) expect(r.category).toBe("US-3");
-      else expect(r.category).toBe(input.followUp === "two_stable" && input.observation === "not_benign" ? "US-1" : "US-2");
+      else expect(r.category).toBe(input.followUp === "two_stable" ? "US-1" : "US-2");
       if (r.management === null) expect(input.vis).toBe("");
       if (r.category !== "US-3" && r.management) expect(r.management).not.toContain("or CEUS");
     }

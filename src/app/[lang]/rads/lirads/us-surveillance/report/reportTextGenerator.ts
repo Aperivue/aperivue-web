@@ -15,19 +15,21 @@ function observationText(state: UsReportState): string {
   const { observation } = state;
   if (observation === "") return "";
   if (observation === "none") return "No focal observation";
+  const size = maxSize(state.sizeMm, "mm");
+  // Below 10 mm the area does not meet the definition of distortion (p. 16).
+  const kind = observation === "distortion" && size !== null && size < 10 ? "not_benign" : observation;
   const name = {
     benign_only: "Definitely benign observation(s) only",
     not_benign: "Observation, not definitely benign",
     distortion: "Area of parenchymal distortion",
-  }[observation];
-  const size = maxSize(state.sizeMm, "mm");
+  }[kind];
   const segment = state.segment && LIRADS_SEGMENTS.find((s) => s.value === state.segment)!.label;
   return [name, segment, size && `${size} mm`, sentence(state.description)].filter(Boolean).join(", ");
 }
 
 function followUpText(state: UsReportState): string {
   const size = maxSize(state.sizeMm, "mm");
-  if (state.observation !== "not_benign" || size === null || size >= 10) return "";
+  if (!["not_benign", "distortion"].includes(state.observation) || size === null || size >= 10) return "";
   return {
     "": "",
     first: "First detected on this exam",

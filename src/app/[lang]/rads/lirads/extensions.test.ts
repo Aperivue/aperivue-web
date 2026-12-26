@@ -4,9 +4,9 @@ import sitemap from "@/app/sitemap";
 import { GET as llms } from "@/app/llms.txt/route";
 import { LIRADS_EXTENSIONS } from "@/lib/rads/liradsPages";
 import { rowError } from "@/lib/rads/liradsExtRows";
-import { lesionRows } from "./treatment-response/sections/lesionRows";
+import { lesionRows, shownLesion } from "./treatment-response/sections/lesionRows";
 import { createTraLesion, initialTraState, type TraLesion } from "./treatment-response/report/types";
-import { examRows } from "./us-surveillance/sections/examRows";
+import { examRows, shownExam } from "./us-surveillance/sections/examRows";
 import { initialUsState, type UsReportState } from "./us-surveillance/report/types";
 
 describe("LI-RADS page listing", () => {
@@ -43,7 +43,7 @@ describe("treatment response rows", () => {
   });
 
   it("shows nothing but the reason once the algorithm does not apply", () => {
-    expect(ids(traRows({ exclusion: "outside_zone", treatment: "rfa" }))).toEqual(["exclusion"]);
+    expect(ids(traRows({ exclusion: "outside_zone", treatment: "rfa" }))).toEqual(["exclusion", "segment"]);
   });
 
   it("clears the ancillary answers when the other algorithm is chosen", () => {
@@ -54,6 +54,25 @@ describe("treatment response rows", () => {
     expect(patch).toMatchObject({ treatment: "sbrt", diffusionRestriction: "", applyUpgrade: false });
     if (treatment?.kind === "choice") treatment.onChange("mwa");
     expect(patch).toEqual({ treatment: "mwa" });
+  });
+});
+
+describe("treatment response answers", () => {
+  it("drops the change and the upgrade once their rows are gone", () => {
+    const state = { ...initialTraState(), modality: "mri_eca" as const };
+    const lesion = { ...createTraLesion("1"), treatment: "tare" as const, enhancement: "uncertain" as const, change: "increased" as const };
+    expect(shownLesion(state, lesion).change).toBe("");
+    const upgraded = { ...createTraLesion("1"), treatment: "rfa" as const, enhancement: "uncertain" as const, diffusionRestriction: "present" as const, applyUpgrade: true };
+    expect(shownLesion(state, upgraded)).toBe(upgraded);
+    expect(shownLesion({ ...state, modality: "ct" }, upgraded)).toMatchObject({ applyUpgrade: false, diffusionRestriction: "" });
+    expect(shownLesion({ ...state, exclusion: "not_multiphase" }, upgraded)).toBe(upgraded);
+  });
+
+  it("keeps a reason for the whole exam apart from one for the lesion", () => {
+    const calls: unknown[] = [];
+    const row = lesionRows(initialTraState(), createTraLesion("1"), noop, (...args) => calls.push(args)).find((r) => r.id === "exclusion");
+    if (row?.kind === "choice") { row.onChange("not_high_risk"); row.onChange("outside_zone"); }
+    expect(calls).toEqual([[{ exclusion: "not_high_risk" }, { exclusion: "" }], [{ exclusion: "" }, { exclusion: "outside_zone" }]]);
   });
 });
 
@@ -85,7 +104,7 @@ describe("US surveillance rows", () => {
     choose("benign_only");
     expect(patch).toMatchObject({ observation: "benign_only", sizeMm: "", description: "" });
     choose("distortion");
-    expect(patch).toEqual({ observation: "distortion" });
+    expect(patch).toEqual({ observation: "distortion", followUp: "" });
   });
 
   it("shows a high AFP value as positive and says when it cannot be read", () => {
@@ -104,5 +123,29 @@ describe("US surveillance rows", () => {
     }
     expect(rowError(rows({ observation: "not_benign", sizeMm: "8 x 6" }))).toBeUndefined();
     expect(rowError(rows({ observation: "none", sizeMm: "1.2 cm" }))).toBeUndefined();
+  });
+
+  it("forgets a follow-up answer once the size reaches 10 mm", () => {
+    const at = (s: UsReportState, sizeMm: string) => shownExam({ ...s, sizeMm });
+    const first = { ...initialUsState(), observation: "not_benign" as const, sizeMm: "8", followUp: "two_stable" as const };
+    expect(shownExam(first).followUp).toBe("two_stable");
+    expect(at(at(first, "15"), "7").followUp).toBe("");
+  });
+
+  it("asks for the follow-up of a small distortion, and starts it anew when the observation changes", () => {
+    expect(ids(rows({ observation: "distortion", sizeMm: "8" }))).toContain("followUp");
+    expect(ids(rows({ observation: "distortion", sizeMm: "12" }))).not.toContain("followUp");
+  });
+
+  it("stores no AFP answer behind a value that decides", () => {
+    const patches: Partial<UsReportState>[] = [];
+    const press = (s: Partial<UsReportState>, id: string, value: string) => {
+      const row = examRows({ ...initialUsState(), ...s }, (p) => patches.push(p)).find((r) => r.id === id);
+      if (row && row.kind !== "multi") row.onChange(value);
+    };
+    press({ afpValue: "25" }, "afp", "negative");
+    expect(patches).toEqual([]);
+    press({ afp: "negative" }, "afpValue", "25");
+    expect(patches).toEqual([{ afpValue: "25", afp: "" }]);
   });
 });

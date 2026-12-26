@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generateTraImpression, generateTraReport } from "./reportTextGenerator";
+import { generateTraImpression, generateTraReport, scoreTraLesion, traLine } from "./reportTextGenerator";
 import { createTraLesion, initialTraState, type TraLesion, type TraReportState } from "./types";
 
 const state = (lesions: Partial<TraLesion>[], rest: Partial<TraReportState> = {}): TraReportState => ({
@@ -72,5 +72,25 @@ describe("LI-RADS TRA report", () => {
 
   it("names a treatment of another kind without calling it unknown", () => {
     expect(generateTraReport(state([{ treatment: "radiation_other", enhancement: "none" }]))).toContain("Treatment: Other radiation-based treatment.");
+  });
+
+  it("does not report a change of uncertain enhancement after radiation", () => {
+    expect(generateTraReport(state([{ treatment: "tare", enhancement: "uncertain", change: "increased" }]))).not.toContain("increased");
+  });
+
+  it("states systemic therapy without inventing a locoregional treatment", () => {
+    const s = state([{ treatment: "resection", enhancement: "none" }], { combinedSystemic: true });
+    expect(generateTraReport(s)).toContain("SYSTEMIC THERAPY: Yes");
+    expect(generateTraReport(s)).not.toContain("locoregional");
+    expect(traLine(scoreTraLesion(s, s.lesions[0]))).toContain("caution");
+  });
+
+  it("applies a reason that concerns the patient or the exam to every lesion", () => {
+    for (const exclusion of ["not_high_risk", "not_multiphase"] as const) {
+      const text = generateTraReport(state([{ treatment: "rfa", enhancement: "present" }, {}], { exclusion, otherFindings: "Ascites." }));
+      expect(text).not.toMatch(/LR-TR|RFA|Lesion|Classification/);
+      expect(text.match(/not applied/g)).toHaveLength(1);
+      expect(text).toContain("Ascites.");
+    }
   });
 });

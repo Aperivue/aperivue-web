@@ -60,4 +60,11 @@ describe("LI-RADS US surveillance report", () => {
     expect(text).not.toMatch(/AFP|12 mm|thrombus|VIS-|Classification/);
     expect(text).toContain("Other findings: Gallstones.");
   });
+
+  it("does not call an area below 10 mm distortion", () => {
+    const text = generateUsReport(state({ observation: "distortion", sizeMm: "8", vis: "A" }));
+    expect(text).toContain("Observation, not definitely benign, 8 mm");
+    expect(text).not.toContain("distortion");
+    expect(generateUsReport(state({ observation: "distortion", sizeMm: "12", vis: "A" }))).toContain("Area of parenchymal distortion, 12 mm");
+  });
 });

@@ -118,6 +118,7 @@ function categorize(input: UsSurveillanceInput): { category: UsCategory; rationa
 
   const size = sizeMm !== null && sizeMm > 0 ? sizeMm : null;
   // Distortion is ≥ 10 mm by definition (p. 16), so its size is needed only when it is smaller than that.
+  // A smaller one is handled as any observation < 10 mm.
   if (observation === "distortion" && (size === null || size >= 10)) {
     return { category: "US-3", rationale: "Area of parenchymal distortion." };
   }
@@ -160,15 +161,13 @@ export function scoreUsSurveillance(input: UsSurveillanceInput): UsSurveillanceR
   if (input.population === "not_high_risk") {
     return { kind: "not_applicable", reason: "LI-RADS US Surveillance applies only to patients at high risk for HCC." };
   }
-  // The follow-up is asked for a nodule only. An answer left over from one must not decide about distortion.
-  const current: UsSurveillanceInput = input.observation === "not_benign" ? input : { ...input, followUp: "" };
-  const result = categorize(current);
+  const result = categorize(input);
   if (!result) return null;
   return {
     kind: "category",
     ...result,
     level: LEVEL[result.category],
     vis: input.vis || null,
-    management: manage(result.category, current),
+    management: manage(result.category, input),
   };
 }

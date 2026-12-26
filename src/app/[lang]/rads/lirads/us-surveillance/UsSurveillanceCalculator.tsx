@@ -9,9 +9,9 @@ import type { UsSurveillanceResult } from "@/lib/rads/liradsUs";
 import DetailFields from "../DetailFields";
 import { generateUsImpression, generateUsLine, generateUsReport, scoreUsState } from "./report/reportTextGenerator";
 import { initialUsState, type UsReportState } from "./report/types";
-import { examRows } from "./sections/examRows";
+import { examRows, shownExam } from "./sections/examRows";
 
-const reducer = (state: UsReportState, patch: Partial<UsReportState>): UsReportState => ({ ...state, ...patch });
+const reducer = (state: UsReportState, patch: Partial<UsReportState>): UsReportState => shownExam({ ...state, ...patch });
 const SETTINGS = {};
 const english = (text: string) => text;
 

@@ -1,6 +1,6 @@
 import type { LiradsSegment } from "@/lib/rads/lirads";
 import type {
-  AncillaryState, EnhancementChange, MasslikeEnhancement, TraExclusion, TraModality, TraResult, TraTreatment,
+  AncillaryState, EnhancementChange, MasslikeEnhancement, TraExamExclusion, TraExclusion, TraModality, TraResult, TraTreatment,
 } from "@/lib/rads/liradsTra";
 
 export const PRETREATMENT_CATEGORIES = [
@@ -15,7 +15,8 @@ export interface TraLesion {
   pretreatmentSizeMm: string;
   treatment: TraTreatment;
   treatmentDate: string;
-  exclusion: TraExclusion;
+  /** A reason that concerns this lesion only. The others are kept once, for the exam. */
+  exclusion: Exclude<TraExclusion, TraExamExclusion>;
   enhancement: MasslikeEnhancement;
   change: EnhancementChange;
   /** Largest masslike enhancing component, one dimension, without nonenhancing areas. */
@@ -28,6 +29,8 @@ export interface TraLesion {
 }
 
 export interface TraReportState {
+  /** A reason that concerns the patient or the exam, and so every lesion. */
+  exclusion: "" | TraExamExclusion;
   modality: TraModality;
   comparison: string;
   combinedSystemic: boolean;
@@ -49,6 +52,6 @@ export function createTraLesion(id: string): TraLesion {
 }
 
 export const initialTraState = (): TraReportState => ({
-  modality: "", comparison: "", combinedSystemic: false, lesions: [createTraLesion("1")], activeLesionId: "1", otherFindings: "",
+  exclusion: "", modality: "", comparison: "", combinedSystemic: false, lesions: [createTraLesion("1")], activeLesionId: "1", otherFindings: "",
   impressionOverride: null,
 });

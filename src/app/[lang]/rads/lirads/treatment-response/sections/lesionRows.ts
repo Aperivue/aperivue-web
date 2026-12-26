@@ -2,10 +2,11 @@ import type { RadsRow } from "@/components/rads/workspace/types";
 import { LIRADS_SEGMENTS } from "@/lib/rads/lirads";
 import { checkMm } from "@/lib/rads/liradsExtRows";
 import {
-  CHANGE_OPTIONS, MASSLIKE_OPTIONS, TRA_EXCLUSIONS, TRA_TREATMENTS, traAlgorithm, traAncillaryApplies, traUpgradeEligible,
-  type AncillaryState, type TraTreatment,
+  CHANGE_OPTIONS, MASSLIKE_OPTIONS, TRA_EXCLUSIONS, TRA_TREATMENTS, isExamExclusion, traAlgorithm, traAncillaryApplies, traUpgradeEligible,
+  type AncillaryState, type TraExclusion, type TraTreatment,
 } from "@/lib/rads/liradsTra";
-import { PRETREATMENT_CATEGORIES, type TraLesion, type TraReportState } from "../report/types";
+import { keepShown } from "@/components/rads/workspace/keepShown";
+import { PRETREATMENT_CATEGORIES, createTraLesion, type TraLesion, type TraReportState } from "../report/types";
 
 const SEGMENTS = LIRADS_SEGMENTS.filter((s) => s.value).map((s) => ({ value: s.value, label: s.value }));
 
@@ -24,7 +25,8 @@ export function lesionRows(
   state: TraReportState,
   lesion: TraLesion,
   update: (patch: Partial<TraLesion>) => void,
-  setSystemic: (on: boolean) => void,
+  /** Changes what applies to the patient or the exam, and optionally the lesion with it. */
+  updateExam: (patch: Partial<TraReportState>, lesion?: Partial<TraLesion>) => void,
 ): RadsRow[] {
   const algorithm = traAlgorithm(lesion.treatment);
   const input = { ...lesion, modality: state.modality, combinedSystemic: state.combinedSystemic };
@@ -32,9 +34,18 @@ export function lesionRows(
   const set = <K extends keyof TraLesion>(key: K) => (value: string) => update({ [key]: value } as Partial<TraLesion>);
 
   const exclusion: RadsRow = {
-    kind: "choice", id: "exclusion", label: "Do not apply if", options: TRA_EXCLUSIONS, value: lesion.exclusion, onChange: set("exclusion"),
+    kind: "choice", id: "exclusion", label: "Do not apply if", options: TRA_EXCLUSIONS, value: state.exclusion || lesion.exclusion,
+    onChange: (value) => {
+      const reason = value as TraExclusion;
+      if (isExamExclusion(reason)) updateExam({ exclusion: reason }, { exclusion: "" });
+      else updateExam({ exclusion: "" }, { exclusion: reason });
+    },
   };
-  if (lesion.exclusion) return [exclusion];
+  const segment: RadsRow = {
+    kind: "choice", id: "segment", label: "Segment", options: SEGMENTS, value: lesion.segment, onChange: set("segment"),
+  };
+  if (state.exclusion) return [exclusion];
+  if (lesion.exclusion) return [exclusion, segment];
 
   const rows: RadsRow[] = [
     {
@@ -46,7 +57,7 @@ export function lesionRows(
         const keep = traAlgorithm(treatment) === algorithm;
         update({ treatment, ...(keep ? {} : { diffusionRestriction: "", t2Hyperintensity: "", applyUpgrade: false }) });
       },
-      toggles: [{ label: "On systemic therapy as well", checked: state.combinedSystemic, onChange: () => setSystemic(!state.combinedSystemic) }],
+      toggles: [{ label: "On systemic therapy as well", checked: state.combinedSystemic, onChange: () => updateExam({ combinedSystemic: !state.combinedSystemic }) }],
     },
     {
       kind: "choice", id: "enhancement", label: "Masslike enhancement", required: true,
@@ -57,12 +68,15 @@ export function lesionRows(
 
   if (lesion.enhancement === "present" || lesion.enhancement === "uncertain") {
     const decides = algorithm === "radiation" && lesion.enhancement === "present";
-    rows.push(
-      {
+    // After radiation, a change of enhancement that may not be there cannot be judged.
+    if (algorithm !== "radiation" || decides) {
+      rows.push({
         kind: "choice", id: "change", label: "Change since prior", required: decides, options: CHANGE_OPTIONS,
         value: lesion.change, onChange: set("change"),
         hint: decides ? "If unsure, or without an earlier exam after treatment, choose unsure." : undefined,
-      },
+      });
+    }
+    rows.push(
       {
         kind: "text", id: "size", label: "Enhancing size (mm)", placeholder: "e.g. 15", value: lesion.sizeMm, onChange: set("sizeMm"),
         hint: "Longest dimension, without the nonenhancing areas.", ...checkMm(lesion.sizeMm),
@@ -91,7 +105,7 @@ export function lesionRows(
   }
 
   rows.push(
-    { kind: "choice", id: "segment", label: "Segment", options: SEGMENTS, value: lesion.segment, onChange: set("segment") },
+    segment,
     {
       kind: "choice", id: "pretreatment", label: "Category before treatment", value: lesion.pretreatmentCategory,
       options: PRETREATMENT_CATEGORIES.map((c) => ({ value: c, label: c })), onChange: set("pretreatmentCategory"),
@@ -104,3 +118,15 @@ export function lesionRows(
   );
   return rows;
 }
+
+const noop = () => {};
+
+/**
+ * The lesion without answers to questions that are not on the screen. A reason not to apply the algorithm
+ * hides the whole form; the answers are kept for when it is taken back, and the report leaves them out.
+ */
+export const shownLesion = (state: TraReportState, lesion: TraLesion): TraLesion =>
+  keepShown(lesion, createTraLesion(lesion.id), (l) => lesionRows({ ...state, exclusion: "" }, { ...l, exclusion: "" }, noop, noop), {
+    change: ["change"], size: ["sizeMm"], diffusionRestriction: ["diffusionRestriction"], t2Hyperintensity: ["t2Hyperintensity"],
+    upgrade: ["applyUpgrade"],
+  });

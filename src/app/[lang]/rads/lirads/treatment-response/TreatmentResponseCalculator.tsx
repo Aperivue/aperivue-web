@@ -3,24 +3,19 @@
 import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
 import type { RadsResultView } from "@/components/rads/workspace/types";
 import { nextNumber, useRadsForm } from "@/components/rads/workspace/useRadsForm";
-import { TRA_MODALITIES, traAncillaryApplies, traUpgradeEligible, type TraModality, type TraResult } from "@/lib/rads/liradsTra";
+import { TRA_MODALITIES, traAncillaryApplies, type TraModality, type TraResult } from "@/lib/rads/liradsTra";
 import { koreanLiradsExtText } from "@/lib/rads/liradsExtKo";
 import { rowError, translateRows } from "@/lib/rads/liradsExtRows";
 import { maxSize } from "@/lib/rads/measure";
 import DetailFields from "../DetailFields";
-import { generateTraImpression, generateTraReport, scoreTraLesion, traImpressionLine } from "./report/reportTextGenerator";
+import { generateTraImpression, generateTraReport, scoreTraLesion, traLine } from "./report/reportTextGenerator";
 import { createTraLesion, initialTraState, type TraLesion, type TraReportState } from "./report/types";
-import { lesionRows } from "./sections/lesionRows";
+import { lesionRows, shownLesion } from "./sections/lesionRows";
 
 const noop = () => {};
 const reducer = (state: TraReportState, patch: Partial<TraReportState>): TraReportState => {
   const next = { ...state, ...patch };
-  // An upgrade that is no longer open is dropped, so that it cannot come back with a later answer.
-  const closed = (l: TraLesion) =>
-    l.applyUpgrade && !traUpgradeEligible({ ...l, modality: next.modality, combinedSystemic: next.combinedSystemic });
-  return next.lesions.some(closed)
-    ? { ...next, lesions: next.lesions.map((l) => (closed(l) ? { ...l, applyUpgrade: false } : l)) }
-    : next;
+  return { ...next, lesions: next.lesions.map((l) => shownLesion(next, l)) };
 };
 const SETTINGS = {};
 const english = (text: string) => text;
@@ -46,11 +41,14 @@ export default function TreatmentResponseCalculator({ lang }: { lang: "en" | "ko
   const { state, dispatch } = form;
   const { lesions } = state;
   const lesion = lesions.find((l) => l.id === state.activeLesionId) ?? lesions[0];
+  const excluded = state.exclusion || lesion.exclusion;
   const scored = lesions.map((l) => scoreTraLesion(state, l));
   const active = scored.find((s) => s.lesion === lesion)!;
 
   const update = (patch: Partial<TraLesion>) =>
     dispatch({ lesions: lesions.map((l) => (l === lesion ? { ...l, ...patch } : l)) });
+  const updateExam = (patch: Partial<TraReportState>, own: Partial<TraLesion> = {}) =>
+    dispatch({ ...patch, lesions: lesions.map((l) => (l === lesion ? { ...l, ...own } : l)) });
   const add = (from: Partial<TraLesion>) => {
     const fresh = createTraLesion(nextNumber(lesions));
     dispatch({ lesions: [...lesions, { ...fresh, ...from, id: fresh.id, label: fresh.label }], activeLesionId: fresh.id });
@@ -71,7 +69,7 @@ export default function TreatmentResponseCalculator({ lang }: { lang: "en" | "ko
       }]}
       items={scored.map(({ lesion: l, result }) => ({
         id: l.id,
-        title: [l.segment && `S${l.segment}`, !l.exclusion && maxSize(l.sizeMm, "mm") && `${maxSize(l.sizeMm, "mm")} mm`].filter(Boolean).join(", ") || l.label,
+        title: [!state.exclusion && l.segment && `S${l.segment}`, !state.exclusion && !l.exclusion && maxSize(l.sizeMm, "mm") && `${maxSize(l.sizeMm, "mm")} mm`].filter(Boolean).join(", ") || l.label,
         error: rowError(translateRows(lesionRows(state, l, noop, noop), t)),
         category: result?.kind === "category" ? result.category.replace("LR-TR ", "") : undefined,
       }))}
@@ -79,20 +77,20 @@ export default function TreatmentResponseCalculator({ lang }: { lang: "en" | "ko
       onSelect={(activeLesionId) => dispatch({ activeLesionId })}
       addLabel={t("+ Add lesion")}
       onAdd={() => add({})}
-      onDuplicate={() => add(lesion)}
+      onDuplicate={() => add({ ...lesion, segment: "", sizeMm: "", pretreatmentSizeMm: "", applyUpgrade: false })}
       onRemove={remove}
       name={{ value: lesion.label, onChange: (label) => update({ label }) }}
-      rows={translateRows(lesionRows(state, lesion, update, (combinedSystemic) => dispatch({ combinedSystemic })), t)}
+      rows={translateRows(lesionRows(state, lesion, update, updateExam), t)}
       result={resultView(active.result, state.modality === "" && traAncillaryApplies({ ...lesion, modality: "mri_eca" }), t)}
-      reports={{ line: traImpressionLine(active), impression: generateTraImpression(state), full: generateTraReport(state) }}
+      reports={{ line: traLine(active), impression: generateTraImpression(state), full: generateTraReport(state) }}
     >
       <DetailFields
         title={t("Lesion and exam details")}
         fields={[
-          ...(lesion.exclusion
+          ...(excluded
             ? []
             : [{ label: t("Treatment date"), value: lesion.treatmentDate, onChange: (treatmentDate: string) => update({ treatmentDate }) }]),
-          ...(lesion.enhancement === "not_assessable" && !lesion.exclusion
+          ...(lesion.enhancement === "not_assessable" && !excluded
             ? [{ label: t("Cause of the limitation"), value: lesion.limitation, onChange: (limitation: string) => update({ limitation }) }]
             : []),
           { label: t("Comparison"), value: state.comparison, onChange: (comparison) => dispatch({ comparison }) },
