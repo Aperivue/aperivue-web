@@ -200,18 +200,18 @@ function acrSizeRec(cat: string, sizeCm: number | null): { fna: string; followUp
   if (cat === "TR1" || cat === "TR2") return { fna: "No FNA", followUp: "No follow-up needed." };
   if (cat === "TR3") {
     if (sizeCm >= 2.5) return { fna: "FNA recommended", followUp: "" };
-    if (sizeCm >= 1.5) return { fna: "Not indicated at this size", followUp: "Follow-up US recommended." };
-    return { fna: "Not indicated", followUp: "No follow-up needed at this size." };
+    if (sizeCm >= 1.5) return { fna: "FNA not indicated at this size", followUp: "Follow-up US recommended." };
+    return { fna: "FNA not indicated", followUp: "No follow-up needed at this size." };
   }
   if (cat === "TR4") {
     if (sizeCm >= 1.5) return { fna: "FNA recommended", followUp: "" };
-    if (sizeCm >= 1.0) return { fna: "Not indicated at this size", followUp: "Follow-up US recommended." };
-    return { fna: "Not indicated", followUp: "No follow-up needed at this size." };
+    if (sizeCm >= 1.0) return { fna: "FNA not indicated at this size", followUp: "Follow-up US recommended." };
+    return { fna: "FNA not indicated", followUp: "No follow-up needed at this size." };
   }
   // TR5
   if (sizeCm >= 1.0) return { fna: "FNA recommended", followUp: "" };
-  if (sizeCm >= 0.5) return { fna: "Not indicated at this size", followUp: "Follow-up US recommended." };
-  return { fna: "Not indicated", followUp: "No follow-up needed at this size." };
+  if (sizeCm >= 0.5) return { fna: "FNA not indicated at this size", followUp: "Follow-up US recommended." };
+  return { fna: "FNA not indicated", followUp: "No follow-up needed at this size." };
 }
 
 // ── 2021 K-TIRADS (pattern-based, Ha et al. KJR 2021) ─────────────────────
@@ -225,6 +225,7 @@ export type KtiradsComposition =
   | "solid"
   | "predominantly_solid"
   | "predominantly_cystic"
+  | "comet_tail"
   | "cystic"
   | "spongiform";
 
@@ -250,6 +251,18 @@ export interface KtiradsResult {
   pattern: string;     // description of the US pattern match
 }
 
+/** K-TIRADS 2 patterns. The suspicious features are not asked for and do not count. */
+export function isKtiradsBenignPattern(
+  composition: KtiradsComposition | null,
+  echogenicity: KtiradsEchogenicity | null,
+): boolean {
+  return (
+    composition === "cystic" ||
+    composition === "comet_tail" ||
+    (composition === "spongiform" && (echogenicity === "isoechoic" || echogenicity === "hyperechoic"))
+  );
+}
+
 export function scoreKtirads(
   composition: KtiradsComposition | null,
   echogenicity: KtiradsEchogenicity | null,
@@ -266,8 +279,10 @@ export function scoreKtirads(
   ].filter(Boolean).length;
   const hasSusp = suspCount > 0;
 
+  const isCystic = composition === "cystic" || composition === "comet_tail";
+
   // --- Entirely calcified nodule → K-TIRADS 4 ---
-  if (entirelyCalcified) {
+  if (entirelyCalcified && !isCystic) {
     return makeKtirads("K-TIRADS 4", "Intermediate Suspicion", "10–40%",
       "Entirely calcified nodule",
       ktSizeRec("4", sizeCm));
@@ -278,14 +293,18 @@ export function scoreKtirads(
   // --- K-TIRADS 2: Benign ---
   // 1) Iso-/hyperechoic spongiform
   // 2) Partially cystic nodule with intracystic echogenic foci + comet-tail
-  //    (handled as "cystic" composition in our UI since user identifies this)
   // 3) Pure cyst
   if (composition === "cystic") {
     return makeKtirads("K-TIRADS 2", "Benign", "<3%",
       "Pure cyst",
       ktSizeRec("2", sizeCm));
   }
-  if (composition === "spongiform" && (echogenicity === "isoechoic" || echogenicity === "hyperechoic")) {
+  if (composition === "comet_tail") {
+    return makeKtirads("K-TIRADS 2", "Benign", "<3%",
+      "Partially cystic nodule with intracystic echogenic foci and comet-tail artifact",
+      ktSizeRec("2", sizeCm));
+  }
+  if (isKtiradsBenignPattern(composition, echogenicity)) {
     return makeKtirads("K-TIRADS 2", "Benign", "<3%",
       "Iso-/hyperechoic spongiform nodule",
       ktSizeRec("2", sizeCm));
@@ -378,12 +397,12 @@ function ktSizeRec(cat: string, sizeCm: number | null): { fna: string; followUp:
   }
   if (cat === "3") {
     if (sizeCm > 2.0) return { fna: "FNA recommended", followUp: "" };
-    return { fna: "Not indicated at this size", followUp: "US follow-up at 1, 3, and 5 years." };
+    return { fna: "FNA not indicated at this size", followUp: "US follow-up at 1, 3, and 5 years." };
   }
   if (cat === "4") {
     if (sizeCm > 1.5) return { fna: "FNA recommended", followUp: "" };
     if (sizeCm > 1.0) return { fna: "FNA may be considered (1.0\u20131.5 cm range)", followUp: "Consider clinical risk factors, location, and patient preference." };
-    return { fna: "Not indicated at this size", followUp: "US follow-up at 1, 3, and 5 years." };
+    return { fna: "FNA not indicated at this size", followUp: "US follow-up at 1, 3, and 5 years." };
   }
   // cat === "5"
   if (sizeCm > 1.0) return { fna: "FNA recommended", followUp: "" };
@@ -393,7 +412,7 @@ function ktSizeRec(cat: string, sizeCm: number | null): { fna: string; followUp:
       followUp: "If FNA is not done, US every 6 months for 1\u20132 years, then yearly.",
     };
   }
-  return { fna: "Not routinely indicated", followUp: "US follow-up every 6 months for 1\u20132 years." };
+  return { fna: "FNA not routinely indicated", followUp: "US follow-up every 6 months for 1\u20132 years." };
 }
 
 // ── EU-TIRADS (Russ et al. Eur Thyroid J 2017) ────────────────────────────
@@ -444,7 +463,7 @@ function makeEu(
 // The guideline sets FNA sizes but no US follow-up interval for nodules without FNA.
 function euSizeRec(cat: string, sizeCm: number | null): { fna: string; followUp: string } {
   if (cat === "2") {
-    return { fna: "Not indicated, except for treatment or relief of compression", followUp: "" };
+    return { fna: "FNA not indicated, except for treatment or relief of compression", followUp: "" };
   }
   const small5 = "Active surveillance if there is no abnormal lymph node and the patient accepts regular US; FNA is the alternative.";
   const cutoff = cat === "3" ? 2.0 : cat === "4" ? 1.5 : 1.0;
@@ -456,7 +475,7 @@ function euSizeRec(cat: string, sizeCm: number | null): { fna: string; followUp:
   }
   if (sizeCm > cutoff) return { fna: "FNA recommended", followUp: "" };
   if (cat === "5") return { fna: "Active surveillance or FNA", followUp: small5 };
-  return { fna: "Not usually indicated at this size", followUp: "" };
+  return { fna: "FNA not usually indicated at this size", followUp: "" };
 }
 
 // ── Feature description helpers (for report text generation) ──────────────
@@ -475,11 +494,13 @@ export function describeKtiradsFeatures(
   entirelyCalcified: boolean,
 ): string {
   const parts: string[] = [];
-  if (entirelyCalcified) return "Entirely calcified nodule";
+  const isCystic = composition === "cystic" || composition === "comet_tail";
+  if (entirelyCalcified && !isCystic) return "Entirely calcified nodule";
   const compMap: Record<string, string> = {
     solid: "Solid",
     predominantly_solid: "Predominantly solid",
     predominantly_cystic: "Predominantly cystic",
+    comet_tail: "Partially cystic with intracystic echogenic foci and comet-tail artifact",
     cystic: "Pure cyst",
     spongiform: "Spongiform",
   };
@@ -490,7 +511,9 @@ export function describeKtiradsFeatures(
     isoechoic: "isoechoic",
     hyperechoic: "hyperechoic",
   };
-  if (echogenicity) parts.push(echoMap[echogenicity] ?? echogenicity);
+  // The form keeps answers to questions that no longer apply; leave them out.
+  if (echogenicity && !isCystic) parts.push(echoMap[echogenicity] ?? echogenicity);
+  if (isKtiradsBenignPattern(composition, echogenicity)) return parts.join(", ");
   if (suspicious.punctateEchogenicFoci) parts.push("punctate echogenic foci");
   if (suspicious.nonparallelOrientation) parts.push("nonparallel orientation");
   if (suspicious.irregularMargin) parts.push("irregular margin");

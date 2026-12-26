@@ -1,4 +1,5 @@
 import type { OradsReportState, ScoredOradsLesion } from "./types";
+import type { OradsResult } from "@/lib/rads/orads";
 import { ORADS_INDICATIONS, ORADS_LATERALITY } from "./types";
 
 export function generateOradsReportText(
@@ -7,13 +8,18 @@ export function generateOradsReportText(
 ): string {
   const isUs = state.system === "us";
   const lines: string[] = [];
+  const noDce = scored.some(
+    ({ lesion: { mri } }) => mri.lesionType === "solid_tissue" && !mri.darkT2Dwi && mri.tic === "no_dce",
+  );
 
   lines.push(isUs ? "PELVIC ULTRASOUND — O-RADS US v2022" : "PELVIC MRI — O-RADS MRI 2022");
   lines.push("");
   lines.push(
     isUs
       ? "TECHNIQUE: Transvaginal ± transabdominal pelvic ultrasound with color Doppler."
-      : "TECHNIQUE: Pelvic MRI including T2-weighted, diffusion-weighted, and dynamic contrast-enhanced sequences.",
+      : noDce
+        ? "TECHNIQUE: Pelvic MRI including T2-weighted, diffusion-weighted, and contrast-enhanced sequences (no dynamic contrast-enhanced time-intensity curve)."
+        : "TECHNIQUE: Pelvic MRI including T2-weighted, diffusion-weighted, and dynamic contrast-enhanced sequences.",
   );
 
   const ind = formatIndication(state);
@@ -73,11 +79,17 @@ export function generateAutoImpression(
     const where = locationText(sn);
     const r = sn.result!;
     const indexTag = i === 0 && sorted.length > 1 ? " (highest score — drives management)" : "";
-    items.push(`${num}. ${sn.lesion.label}${where ? ` (${where})` : ""}${indexTag}: ${r.category}, ${r.riskCategory} (${r.riskPercent} risk of malignancy). ${r.management}`);
+    items.push(`${num}. ${sn.lesion.label}${where ? ` (${where})` : ""}${indexTag}: ${r.category}, ${riskText(r, " risk of malignancy")}. ${r.management}`);
     num++;
     if (r.note) {
       items.push(`   Note: ${r.note}`);
     }
+  });
+
+  scored.filter((s) => !s.result).forEach((sn) => {
+    const where = locationText(sn);
+    items.push(`${num}. ${sn.lesion.label}${where ? ` (${where})` : ""}: Category not assigned. Complete the lexicon descriptors.`);
+    num++;
   });
 
   items.push(
@@ -101,14 +113,19 @@ function formatLesionLine(sn: ScoredOradsLesion, num: number): string {
   const parts = [header];
   if (sn.featureDescription) parts.push(`   ${sn.featureDescription}.`);
   if (sn.result) {
-    parts.push(`   ${sn.result.category}, ${sn.result.riskCategory} (${sn.result.riskPercent}).`);
+    parts.push(`   ${sn.result.category}, ${riskText(sn.result)}.`);
     parts.push(`   Rationale: ${sn.result.rationale}`);
     if (sn.result.note) parts.push(`   Note: ${sn.result.note}`);
     parts.push(`   Management: ${sn.result.management}`);
   } else {
-    parts.push("   Incomplete input — select the lesion type and required descriptors to categorize.");
+    parts.push(`   Category not assigned. ${sn.pending}`);
   }
   return parts.join("\n");
+}
+
+// O-RADS 1 has no risk estimate.
+function riskText(r: OradsResult, suffix = ""): string {
+  return r.riskPercent === "N/A" ? r.riskCategory : `${r.riskCategory} (${r.riskPercent}${suffix})`;
 }
 
 function locationText(sn: ScoredOradsLesion): string {

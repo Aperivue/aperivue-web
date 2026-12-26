@@ -91,6 +91,8 @@ export type ScoredOradsLesion = {
   lesion: OradsLesion;
   sizeCmNum: number | null;
   result: OradsResult | null;
+  /** What to enter next; used while result is null. */
+  pending: string;
   featureDescription: string;
 };
 

@@ -46,7 +46,7 @@ export default function ModalityTechniqueSection() {
       <div>
         <p className="mb-1 block text-xs font-medium text-foreground/60">{t("Contrast agent")}</p>
         <div className="grid gap-1.5">
-          {CONTRAST_AGENTS.map((agent) => (
+          {CONTRAST_AGENTS.filter((a) => state.modality === "mri" || a.value === "eca").map((agent) => (
             <label
               key={agent.value}
               className={`flex cursor-pointer items-start gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${

@@ -8,9 +8,16 @@ export function generatePiradsReportText(
 ): string {
   const lines: string[] = [];
 
-  lines.push("MULTIPARAMETRIC MRI OF THE PROSTATE — PI-RADS v2.1");
+  const noDce =
+    scored.some((s) => s.lesion.dce === "unavailable") &&
+    !scored.some((s) => s.lesion.dce === "positive" || s.lesion.dce === "negative");
+  lines.push(`${noDce ? "" : "MULTIPARAMETRIC "}MRI OF THE PROSTATE — PI-RADS v2.1`);
   lines.push("");
-  lines.push("TECHNIQUE: Multiparametric MRI (T2-weighted, diffusion-weighted, and dynamic contrast-enhanced imaging).");
+  lines.push(
+    noDce
+      ? "TECHNIQUE: MRI with T2-weighted and diffusion-weighted imaging. Dynamic contrast-enhanced imaging unavailable or inadequate."
+      : "TECHNIQUE: Multiparametric MRI (T2-weighted, diffusion-weighted, and dynamic contrast-enhanced imaging).",
+  );
 
   const ind = formatIndication(state);
   if (ind) lines.push(`CLINICAL INDICATION: ${ind}`);
@@ -80,6 +87,12 @@ export function generateAutoImpression(
     return "No categorizable lesion. Complete the dominant-sequence scores to assign PI-RADS.";
   }
 
+  scored.filter((s) => !s.result).forEach((sn) => {
+    const where = locationText(sn);
+    items.push(`${num}. ${sn.lesion.label}${where ? ` (${where})` : ""}: Category not assigned. Complete the sequence scores.`);
+    num++;
+  });
+
   if (significant > 4) {
     items.push(
       `${num}. PI-RADS recommends reporting up to four findings with a score ≥3; ${significant} such findings were entered — confirm prioritization.`,
@@ -126,7 +139,7 @@ function formatLesionLine(sn: ScoredPiradsLesion, num: number): string {
     parts.push(`   Rationale: ${sn.result.rationale}`);
     parts.push(`   Clinical note: ${sn.result.clinicalNote}`);
   } else {
-    parts.push("   Incomplete input — select zone and the dominant-sequence score to categorize.");
+    parts.push("   Incomplete input — select the zone and the sequence scores it needs to categorize.");
   }
   return parts.join("\n");
 }

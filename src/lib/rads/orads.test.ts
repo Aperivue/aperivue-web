@@ -2,6 +2,9 @@ import { describe, it, expect } from "vitest";
 import {
   scoreOradsUs,
   scoreOradsMri,
+  pendingOradsUs,
+  pendingOradsMri,
+  describeOradsUsFeatures,
   type OradsUsInput,
   type OradsMriInput,
   type UsLesionType,
@@ -50,6 +53,7 @@ function us(overrides: Partial<OradsUsInput>): number | null {
 
 function mriBase(overrides: Partial<OradsMriInput> = {}): OradsMriInput {
   return {
+    sizeCm: null,
     lesionType: "",
     menopausal: "",
     locularity: "",
@@ -82,6 +86,77 @@ describe("O-RADS US — normal / physiologic", () => {
   });
   it("physiologic without type → null", () => {
     expect(us({ lesionType: "physiologic", physiologicType: "" })).toBeNull();
+  });
+});
+
+describe("O-RADS US v2022 — cysts ≤3 cm before menopause", () => {
+  const simple = { lesionType: "unilocular", solidComponent: "none", innerWall: "smooth", cystContent: "simple" } as const;
+  it("simple cyst: premenopausal ≤3 cm is a follicle → 1, otherwise 2", () => {
+    expect(us({ ...simple, menopausal: "pre", sizeCm: 3 })).toBe(1);
+    expect(us({ ...simple, menopausal: "pre", sizeCm: 3.1 })).toBe(2);
+    expect(us({ ...simple, menopausal: "post", sizeCm: 2 })).toBe(2);
+    expect(us({ ...simple, menopausal: "pre", sizeCm: 2, cystContent: "nonsimple" })).toBe(2);
+    const unknown = scoreOradsUs(usBase({ ...simple, menopausal: "", sizeCm: 2 }));
+    expect(unknown?.score).toBe(2);
+    expect(unknown?.note).toMatch(/O-RADS 1/);
+  });
+  it("a follicle >3 cm is not scored; a corpus luteum is only typically ≤3 cm", () => {
+    expect(us({ lesionType: "physiologic", physiologicType: "follicle", sizeCm: 3 })).toBe(1);
+    const big = usBase({ lesionType: "physiologic", physiologicType: "follicle", sizeCm: 4.5 });
+    expect(scoreOradsUs(big)).toBeNull();
+    expect(pendingOradsUs(big)).toMatch(/unilocular/);
+    expect(us({ lesionType: "physiologic", physiologicType: "corpus_luteum", sizeCm: 4 })).toBe(1);
+  });
+});
+
+// Management column of the assessment table and of the "Classic Benign Lesions" table.
+describe("O-RADS US v2022 — O-RADS 2 and 3 management", () => {
+  const NONE = "No imaging follow-up needed.";
+  const Y1 = "Follow-up US in 12 months.";
+  const M6 = "Follow-up US in 6 months.";
+  const Y1_KEPT = "If not surgically excised, follow-up US in 12 months.";
+  const smooth = { solidComponent: "none", innerWall: "smooth" } as const;
+  const simple = { ...smooth, lesionType: "unilocular", cystContent: "simple" } as const;
+  const nonsimple = { ...smooth, lesionType: "unilocular", cystContent: "nonsimple" } as const;
+  const bilocular = { ...smooth, lesionType: "bilocular" } as const;
+  const classic = (classicBenignType: ClassicBenignType) => ({ lesionType: "classic_benign", classicBenignType }) as const;
+  it.each([
+    [simple, "pre", 3.1, NONE], [simple, "pre", 5, NONE], [simple, "pre", 5.1, Y1], [simple, "pre", 9.9, Y1],
+    [simple, "post", 3, NONE], [simple, "post", 3.1, Y1], [simple, "post", 9.9, Y1],
+    [nonsimple, "pre", 3, NONE], [nonsimple, "post", 3, Y1], [nonsimple, "pre", 3.1, M6], [nonsimple, "post", 9.9, M6],
+    [bilocular, "pre", 3, NONE], [bilocular, "post", 3, Y1], [bilocular, "pre", 3.1, M6], [bilocular, "post", 9.9, M6],
+    [classic("hemorrhagic"), "pre", 5, NONE], [classic("hemorrhagic"), "pre", 5.1, "Follow-up US in 2–3 months."],
+    [classic("dermoid"), "pre", 3, "May consider follow-up US in 12 months."], [classic("dermoid"), "post", 3.1, Y1_KEPT],
+    [classic("endometrioma"), "pre", 6, Y1_KEPT],
+    [classic("paraovarian"), "post", 12, NONE], [classic("hydrosalpinx"), "", null, NONE],
+  ] as [Partial<OradsUsInput>, Menopausal, number | null, string][])("%o %s %s cm", (fields, menopausal, sizeCm, management) => {
+    const r = scoreOradsUs(usBase({ ...fields, menopausal, sizeCm }));
+    expect(r?.score).toBe(2);
+    expect(r?.management).toBe(management);
+  });
+  it("hemorrhagic cyst and endometrioma after menopause need confirmation", () => {
+    const m = (t: ClassicBenignType) => scoreOradsUs(usBase({ ...classic(t), menopausal: "post", sizeCm: 4 }))?.management;
+    expect(m("hemorrhagic")).toMatch(/<5 years.*2–3 months.*≥5 years.*recategorize/);
+    expect(m("endometrioma")).toMatch(/2–3 months.*12 months/);
+  });
+  it("gives no interval while the content or menopausal status is missing", () => {
+    for (const o of [{ ...simple, menopausal: "" }, { ...simple, cystContent: "" }] as Partial<OradsUsInput>[])
+      expect(scoreOradsUs(usBase({ sizeCm: 6, ...o }))?.management).toMatch(/depends/);
+  });
+  it("O-RADS 3 follow-up is within 6 months", () => {
+    expect(scoreOradsUs(usBase({ ...simple, sizeCm: 10 }))?.management).toMatch(/within 6 months/);
+  });
+});
+
+describe("O-RADS US — feature description", () => {
+  it("leaves out answers that do not belong to the lesion type", () => {
+    const left = { sizeCm: 5, outerContour: "irregular", colorScore: 4, solidComponent: "present", innerWall: "irregular" } as const;
+    expect(describeOradsUsFeatures(usBase({ ...left, lesionType: "classic_benign", classicBenignType: "dermoid" }))).toBe("typical dermoid cyst, 5 cm");
+  });
+  it("0 papillary projections reads as a solid component", () => {
+    expect(describeOradsUsFeatures(usBase({ lesionType: "unilocular", solidComponent: "present", papillaryProjections: 0 }))).toBe(
+      "unilocular cyst, solid component (not a papillary projection)",
+    );
   });
 });
 
@@ -240,6 +315,29 @@ describe("O-RADS MRI — cystic, no enhancing solid tissue", () => {
   });
 });
 
+describe("O-RADS MRI — cysts ≤3 cm before menopause are score 1", () => {
+  const cyst = { lesionType: "cystic_no_solid", locularity: "unilocular", menopausal: "pre" } as const;
+  it("hemorrhagic, whatever the wall does", () => {
+    for (const wallEnhancement of [false, true]) expect(mri({ ...cyst, fluid: "hemorrhagic", sizeCm: 3, wallEnhancement })).toBe(1);
+    expect(mri({ ...cyst, fluid: "hemorrhagic", sizeCm: 3.1, wallEnhancement: true })).toBe(3);
+    expect(mri({ ...cyst, fluid: "hemorrhagic", sizeCm: 2, wallEnhancement: true, menopausal: "post" })).toBe(3);
+  });
+  it("simple fluid is a follicle; other fluids are not affected", () => {
+    expect(mri({ ...cyst, fluid: "simple", sizeCm: 2 })).toBe(1);
+    expect(mri({ ...cyst, fluid: "endometriotic", sizeCm: 2 })).toBe(2);
+    expect(mri({ ...cyst, fluid: "proteinaceous", sizeCm: 2, wallEnhancement: true })).toBe(3);
+  });
+  it("points to score 1 while the size or menopausal status is missing", () => {
+    expect(scoreOradsMri(mriBase({ ...cyst, fluid: "hemorrhagic" }))?.note).toMatch(/O-RADS MRI 1/);
+    expect(scoreOradsMri(mriBase({ ...cyst, fluid: "simple", menopausal: "", sizeCm: 6 }))?.note).toBeUndefined();
+  });
+  it("a physiologic finding >3 cm is not scored", () => {
+    const big = mriBase({ lesionType: "physiologic", menopausal: "pre", sizeCm: 5 });
+    expect(scoreOradsMri(big)).toBeNull();
+    expect(pendingOradsMri(big)).toMatch(/cystic lesion/);
+  });
+});
+
 describe("O-RADS MRI — fat-containing", () => {
   it("no enhancing solid → MRI 2", () => {
     expect(mri({ lesionType: "fat", fatEnhancingSolid: false })).toBe(2);
@@ -323,6 +421,7 @@ function oracleUsLesion(i: OradsUsInput): number | null {
     case "no_lesion":
       return 1;
     case "physiologic":
+      if (i.physiologicType === "follicle" && i.sizeCm !== null && i.sizeCm > 3) return null;
       return i.physiologicType === "" ? null : 1;
     case "classic_benign": {
       if (i.classicBenignType === "") return null;
@@ -340,6 +439,7 @@ function oracleUsLesion(i: OradsUsInput): number | null {
       if (i.innerWall === "") return null;
       if (i.innerWall === "irregular") return 3;
       if (i.sizeCm === null) return null;
+      if (i.cystContent === "simple" && i.menopausal === "pre" && i.sizeCm <= 3) return 1;
       return i.sizeCm < 10 ? 2 : 3;
     }
     case "bilocular": {
@@ -395,11 +495,13 @@ function oracleMriLesion(i: OradsMriInput): number | null {
     case "physiologic":
       if (i.menopausal === "") return null;
       if (i.menopausal === "post") return null;
-      return 1;
+      return i.sizeCm !== null && i.sizeCm > 3 ? null : 1;
     case "cystic_no_solid": {
       if (i.locularity === "") return null;
       if (i.locularity === "multilocular") return 3;
       if (i.fluid === "") return null;
+      // Premenopausal follicle or hemorrhagic cyst ≤3 cm.
+      if (i.menopausal === "pre" && i.sizeCm !== null && i.sizeCm <= 3 && ["simple", "hemorrhagic"].includes(i.fluid)) return 1;
       // Simple and endometriotic fluid are MRI 2 regardless of wall enhancement.
       if (i.fluid === "simple" || i.fluid === "endometriotic") return 2;
       // Hemorrhagic or proteinaceous: wall enhancement → 3.
@@ -484,6 +586,7 @@ describe("fuzz invariants — O-RADS MRI (10,000 random lesions)", () => {
       const input: OradsMriInput = {
         lesionType: pick(lesionTypes),
         menopausal: pick(menos),
+        sizeCm: pick([null, 2, 3, 3.1, 8]),
         locularity: pick(locs),
         fluid: pick(fluids),
         wallEnhancement: rnd() < 0.5,

@@ -69,6 +69,7 @@ const PAGE_TEXT = {
       rulesHeading: "Key decision rules (US v2022)",
       rules: [
         "Lesion type (physiologic, cystic [uni-, bi-, multilocular], or solid) and the presence of any solid component protruding ≥3 mm are the primary branch points.",
+        "A simple cyst ≤3 cm in a premenopausal patient is a follicle (O-RADS 1). A larger or postmenopausal simple cyst <10 cm is O-RADS 2.",
         "Color score (1–4) grades vascularity and modifies the category for multilocular cysts and lesions with solid tissue.",
         "A unilocular cyst with a solid component and ≥4 papillary projections is O-RADS 5; fewer projections (or a non-papillary solid component) is O-RADS 4.",
         "A smooth solid lesion is O-RADS 3 with color score 1. With color score 2–3 it is O-RADS 3 if it shadows and O-RADS 4 if it does not. Color score 4 or an irregular outer contour is O-RADS 5.",
@@ -82,7 +83,7 @@ const PAGE_TEXT = {
       columnLabels: { category: "Score", risk: "Approx. PPV for malignancy", management: "Typical management" },
       categories: [
         { category: "O-RADS MRI 0", risk: "Incomplete", management: "Repeat or complete the MRI evaluation." },
-        { category: "O-RADS MRI 1", risk: "Normal ovaries", management: "No adnexal lesion; no follow-up." },
+        { category: "O-RADS MRI 1", risk: "Normal ovaries", management: "No adnexal lesion, or a premenopausal follicle, corpus luteum, or hemorrhagic cyst ≤3 cm; no follow-up." },
         { category: "O-RADS MRI 2", risk: "Almost certainly benign (PPV <0.5%)", management: "Usually none." },
         { category: "O-RADS MRI 3", risk: "Low risk (PPV ~5%)", management: "Management individualized by clinical context." },
         { category: "O-RADS MRI 4", risk: "Intermediate risk (PPV ~50%)", management: "Gynecologic specialist evaluation." },
@@ -139,6 +140,7 @@ const PAGE_TEXT = {
       rulesHeading: "핵심 결정 규칙 (US v2022)",
       rules: [
         "Lesion type(physiologic, cystic[unilocular·bilocular·multilocular], solid)과 ≥3 mm 돌출하는 solid component의 유무가 1차 분기점입니다.",
+        "폐경 전 ≤3 cm simple cyst는 follicle(O-RADS 1)입니다. 그보다 크거나 폐경 후인 <10 cm simple cyst는 O-RADS 2입니다.",
         "Color score(1–4)는 vascularity를 등급화하며 multilocular cyst와 solid tissue가 있는 병변의 카테고리를 조정합니다.",
         "Solid component와 ≥4개의 papillary projection이 있는 unilocular cyst는 O-RADS 5이며, 그보다 적거나 papillary projection이 아닌 solid component이면 O-RADS 4입니다.",
         "Smooth solid lesion은 color score 1이면 O-RADS 3입니다. Color score 2–3이면 acoustic shadowing이 있을 때 O-RADS 3, 없을 때 O-RADS 4입니다. Color score 4이거나 outer contour가 irregular하면 O-RADS 5입니다.",
@@ -152,7 +154,7 @@ const PAGE_TEXT = {
       columnLabels: { category: "점수", risk: "Malignancy에 대한 대략적 PPV", management: "일반적 관리" },
       categories: [
         { category: "O-RADS MRI 0", risk: "Incomplete", management: "MRI 평가를 재시행하거나 완료합니다." },
-        { category: "O-RADS MRI 1", risk: "Normal ovaries", management: "Adnexal lesion 없음; 추적 불필요." },
+        { category: "O-RADS MRI 1", risk: "Normal ovaries", management: "Adnexal lesion 없음, 또는 폐경 전 ≤3 cm follicle·corpus luteum·hemorrhagic cyst; 추적 불필요." },
         { category: "O-RADS MRI 2", risk: "Almost certainly benign (PPV <0.5%)", management: "대개 불필요." },
         { category: "O-RADS MRI 3", risk: "Low risk (PPV 약 5%)", management: "임상 상황에 따라 개별화." },
         { category: "O-RADS MRI 4", risk: "Intermediate risk (PPV 약 50%)", management: "부인과 전문의 평가." },

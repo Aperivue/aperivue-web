@@ -49,7 +49,7 @@ function state(overrides: Partial<OradsReportState> = {}): OradsReportState {
 }
 
 // A scored lesion mirrors what ReportContext computes; build it from the engine.
-import { scoreOradsUs, scoreOradsMri, describeOradsUsFeatures, describeOradsMriFeatures } from "@/lib/rads/orads";
+import { scoreOradsUs, scoreOradsMri, pendingOradsUs, pendingOradsMri, describeOradsUsFeatures, describeOradsMriFeatures } from "@/lib/rads/orads";
 import { buildUsInput, buildMriInput, parseCm } from "./ReportContext";
 import type { ScoredOradsLesion } from "./types";
 
@@ -57,10 +57,10 @@ function scoreAll(s: OradsReportState): ScoredOradsLesion[] {
   return s.lesions.map((l) => {
     if (s.system === "us") {
       const input = buildUsInput(l, s.clinicalInfo.menopausal);
-      return { lesion: l, sizeCmNum: parseCm(l.sizeCm), result: scoreOradsUs(input), featureDescription: describeOradsUsFeatures(input) };
+      return { lesion: l, sizeCmNum: parseCm(l.sizeCm), result: scoreOradsUs(input), pending: pendingOradsUs(input), featureDescription: describeOradsUsFeatures(input) };
     }
     const input = buildMriInput(l, s.clinicalInfo.menopausal);
-    return { lesion: l, sizeCmNum: parseCm(l.sizeCm), result: scoreOradsMri(input), featureDescription: describeOradsMriFeatures(input) };
+    return { lesion: l, sizeCmNum: parseCm(l.sizeCm), result: scoreOradsMri(input), pending: pendingOradsMri(input), featureDescription: describeOradsMriFeatures(input) };
   });
 }
 
@@ -99,5 +99,21 @@ describe("O-RADS report text", () => {
     const s = state({ lesions: [empty] });
     const imp = generateAutoImpression(s, scoreAll(s));
     expect(imp).toMatch(/No categorizable lesion/);
+  });
+
+  it("lists a lesion without a category, and gives no risk figure for O-RADS 1", () => {
+    const normal = lesion({ sizeCm: "2" });
+    const open = lesion({ id: "2", label: "Lesion 2", us: { ...lesion().us, lesionType: "" } });
+    const s = state({ lesions: [normal, open] });
+    const txt = generateOradsReportText(s, scoreAll(s));
+    expect(txt).toContain("O-RADS 1, Normal Ovary. No follow-up needed.");
+    expect(txt).not.toContain("N/A");
+    expect(txt).toContain("Lesion 2 (Right adnexa, 6 cm): Category not assigned.");
+  });
+
+  it("does not claim DCE when the time-intensity curve is not available", () => {
+    const mri = { ...lesion().mri, lesionType: "solid_tissue" as const, tic: "no_dce" as const, nonDce: "gt_myometrium" as const };
+    const s = state({ system: "mri", lesions: [lesion({ mri })] });
+    expect(generateOradsReportText(s, scoreAll(s))).toMatch(/TECHNIQUE: .*no dynamic contrast-enhanced time-intensity curve/);
   });
 });

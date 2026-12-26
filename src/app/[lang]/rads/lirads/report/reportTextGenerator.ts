@@ -22,11 +22,16 @@ export function generateLiradsReportText(
 
   const ind = formatIndication(state);
   if (ind) lines.push(`CLINICAL INDICATION: ${ind}`);
-  lines.push(
-    state.clinicalInfo.comparison
-      ? `COMPARISON: ${state.clinicalInfo.comparison}`
-      : "COMPARISON: None available.",
+  // Growth, stability and size reduction need a prior exam, so "none available" would contradict them.
+  const usesPrior = scored.some(
+    ({ observation: o }) =>
+      o.thresholdGrowth ||
+      o.ancillaryMalignancy.subthresholdGrowth ||
+      o.ancillaryBenign.sizeStabilityTwoYears ||
+      o.ancillaryBenign.sizeReduction,
   );
+  if (state.clinicalInfo.comparison) lines.push(`COMPARISON: ${state.clinicalInfo.comparison}`);
+  else if (!usesPrior) lines.push("COMPARISON: None available.");
 
   lines.push("");
   lines.push("FINDINGS:");
@@ -79,6 +84,14 @@ export function generateAutoImpression(
     num++;
   });
 
+  if (sorted.length > 0) {
+    scored.filter((s) => !s.result).forEach((sn) => {
+      const where = locationText(sn);
+      items.push(`${num}. ${sn.observation.label}${where ? ` (${where})` : ""}: Category not assigned. Complete the observation inputs.`);
+      num++;
+    });
+  }
+
   if (items.length === 0) {
     return "No categorizable LI-RADS observation. Correlate with clinical findings and complete the observation inputs.";
   }
@@ -116,7 +129,7 @@ function formatObservationLine(sn: ScoredLiradsObservation, num: number): string
     parts.push(`   Rationale: ${sn.result.rationale}`);
     parts.push(`   Recommendation: ${sn.result.management}`);
   } else {
-    parts.push("   Incomplete input — select APHE and enter size to categorize.");
+    parts.push("   Incomplete input — select APHE and washout, and enter size, to categorize.");
   }
   return parts.join("\n");
 }
