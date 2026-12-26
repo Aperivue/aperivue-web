@@ -4,21 +4,33 @@ import { hasLocale } from "../../dictionaries";
 import CadradsReportGenerator from "./CadradsReportGenerator";
 import RadsPageHeader from "@/components/rads/RadsPageHeader";
 import CriteriaSection from "@/components/rads/CriteriaSection";
+import RadsPageInfo from "@/components/rads/RadsPageInfo";
+import { JsonLd } from "@/components/JsonLd";
+import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo";
+import { RADS_BY_SLUG, radsBreadcrumbItems, DATE_MODIFIED } from "@/lib/rads/registry";
+import { RADS_KO_META, buildFaqJsonLd } from "@/lib/rads/pageCopy";
 
-/*
- * Unlisted until the rights holders' permission is settled: noindex, no structured data, and no entry
- * in RADS_REGISTRY, the /rads module list or the sitemap. To release it, follow "Registration" in
- * CLAUDE.md, add Korean metadata and a guide post, and remove `robots` below.
- */
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   return {
-    title: lang === "ko" ? "CAD-RADS 2.0 계산기: coronary CT angiography 판독문" : "CAD-RADS 2.0 Calculator & Report Generator",
+    title: "CAD-RADS 2.0 Calculator & Coronary CTA Report Generator",
     description:
-      lang === "ko"
-        ? "Coronary CT angiography를 위한 CAD-RADS 2.0 계산기. Stenosis, plaque burden, modifier를 고르면 code와 영문 판독문이 나옵니다."
-        : "CAD-RADS 2.0 calculator for coronary CT angiography: stenosis, plaque burden, modifiers and a structured report.",
-    robots: { index: false, follow: false },
+      "Free CAD-RADS 2.0 calculator for coronary CT angiography. Stenosis category, plaque burden P1–P4, modifiers in the right order, management for stable and acute chest pain, and a PACS-ready report.",
+    keywords: [
+      "CAD-RADS",
+      "CAD-RADS calculator",
+      "CAD-RADS 2.0",
+      "coronary CT angiography",
+      "CCTA",
+      "coronary stenosis",
+      "plaque burden",
+      "high-risk plaque",
+      "CT-FFR",
+      "radiology calculator",
+      "structured reporting",
+    ],
+    alternates: buildAlternates(lang, "/rads/cadrads"),
+    ...(lang === "ko" ? RADS_KO_META.cadrads : {}),
   };
 }
 
@@ -60,6 +72,24 @@ const PAGE_TEXT = {
         "S marks a stent, G a bypass graft and E a non-atherosclerotic abnormality.",
       ],
     },
+    faq: [
+      {
+        q: "What does a CAD-RADS 2.0 code contain?",
+        a: "The category of the most severe stenosis in the patient (0 to 5, or N), the overall plaque burden (P1 to P4), and any modifiers: N, HRP, I, S, G and E. An example is CAD-RADS 3/P2/HRP.",
+      },
+      {
+        q: "What is the difference between CAD-RADS 4A and 4B?",
+        a: "4A is a stenosis of 70–99% in one or two vessels. 4B is a left main stenosis of 50% or more, or a stenosis of 70% or more in three vessels. ICA is recommended for 4B, while 4A leaves a choice between ICA and functional testing.",
+      },
+      {
+        q: "When is N used in place of a number?",
+        a: "When at least one segment cannot be read and no stenosis of 50% or more is found elsewhere. If there is a stenosis of 50% or more, the number stays and N is added as a modifier.",
+      },
+      {
+        q: "Is this a medical device?",
+        a: "No. It is for educational and research purposes only, is not a regulatory-cleared medical device, and does not replace professional medical judgment.",
+      },
+    ],
   },
   ko: {
     title: "CAD-RADS Calculator",
@@ -95,6 +125,24 @@ const PAGE_TEXT = {
         "S는 stent, G는 bypass graft, E는 atherosclerosis가 아닌 이상을 뜻합니다.",
       ],
     },
+    faq: [
+      {
+        q: "CAD-RADS 2.0 code에는 무엇이 들어가나요?",
+        a: "환자에서 가장 심한 stenosis의 category(0–5 또는 N), 전체 plaque burden(P1–P4), 그리고 해당하는 modifier(N, HRP, I, S, G, E)가 들어갑니다. 예를 들면 CAD-RADS 3/P2/HRP입니다.",
+      },
+      {
+        q: "CAD-RADS 4A와 4B는 어떻게 다른가요?",
+        a: "4A는 1–2 vessel의 70–99% stenosis입니다. 4B는 left main의 50% 이상 stenosis이거나 3 vessel 모두 70% 이상인 경우입니다. 4B에서는 ICA를 권고하고, 4A에서는 ICA와 functional test 중에서 고려합니다.",
+      },
+      {
+        q: "숫자 대신 N을 쓰는 때는 언제인가요?",
+        a: "판독할 수 없는 segment가 하나 이상 있고 다른 곳에 50% 이상의 stenosis가 없을 때입니다. 50% 이상의 stenosis가 있으면 숫자를 그대로 두고 N을 modifier로 붙입니다.",
+      },
+      {
+        q: "의료기기인가요?",
+        a: "아닙니다. 교육 및 연구 목적의 도구이며, 규제 인증을 받은 의료기기가 아니고, 전문적인 의학적 판단을 대체하지 않습니다.",
+      },
+    ],
   },
 } as const;
 
@@ -104,12 +152,30 @@ export default async function CadradsPage({ params }: { params: Promise<{ lang: 
   const locale = lang as "en" | "ko";
   const t = PAGE_TEXT[locale];
 
+  const medicalWebPageJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "MedicalWebPage",
+    name: t.title,
+    description: t.subtitle,
+    url: ogUrl(lang, "/rads/cadrads"),
+    inLanguage: locale,
+    about: { "@type": "MedicalTest", name: "Coronary CT angiography CAD-RADS assessment" },
+    author: SITE_AUTHOR,
+    reviewedBy: SITE_AUTHOR,
+    datePublished: RADS_BY_SLUG["cadrads"].datePublished,
+    dateModified: DATE_MODIFIED,
+    citation: RADS_BY_SLUG["cadrads"].citation,
+  };
+
   return (
     <main className="flex-1 px-4 py-10 md:px-6 md:py-16">
+      <JsonLd data={medicalWebPageJsonLd} />
+      <JsonLd data={buildBreadcrumb(lang, radsBreadcrumbItems(lang, "cadrads"))} />
       <div className="mx-auto max-w-4xl">
         <RadsPageHeader slug="cadrads" lang={locale} title={t.title} subtitle={t.subtitle} />
         <CadradsReportGenerator locale={locale} />
         <CriteriaSection content={t.criteria} />
+        <RadsPageInfo lang={lang} slug="cadrads" faq={buildFaqJsonLd(t.faq, lang)} />
         <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
           <p>
             <strong>{t.disclaimerLabel}:</strong> {t.disclaimer}

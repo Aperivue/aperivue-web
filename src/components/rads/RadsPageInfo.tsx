@@ -11,12 +11,12 @@ type Faq = {
 const TEXT = {
   en: {
     faq: "Frequently asked questions",
-    guide: (name?: string) => (name ? `Read the ${name} guide` : "Read the guide to all six RADS systems"),
+    guide: (name?: string) => (name ? `Read the ${name} guide` : "Read the guide to the RADS systems"),
     author: "Made by Yoojin Nam, M.D., radiologist",
   },
   ko: {
     faq: "자주 묻는 질문",
-    guide: (name?: string) => (name ? `${name} 사용 안내 읽기` : "여섯 가지 RADS 체계 안내 읽기"),
+    guide: (name?: string) => (name ? `${name} 사용 안내 읽기` : "RADS 체계 안내 읽기"),
     author: "제작: 영상의학과 의사 남유진",
   },
 };

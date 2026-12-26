@@ -244,3 +244,19 @@ it("keeps its invariants over 10,000 random inputs", () => {
   }
   expect(scored).toBeGreaterThan(1000);
 });
+
+it("gives the code of the worked example in the guide post", () => {
+  const result = scoreCadrads({
+    ...EMPTY_CADRADS_INPUT,
+    presentation: "stable",
+    stenosis: "50-69",
+    nonDiagnosticSegment: "no",
+    leftMain: "no",
+    plaqueVisual: "P2",
+    cac: 210,
+    hrp: { ...EMPTY_CADRADS_INPUT.hrp, positiveRemodeling: true, spottyCalcification: true },
+    ischemiaTest: "ctffr",
+    ctffr: 0.73,
+  });
+  expect(result?.code).toBe("CAD-RADS 3/P2/HRP/I+");
+});

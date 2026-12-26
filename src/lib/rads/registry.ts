@@ -27,7 +27,7 @@ export type RadsEntry = {
 
 /** Shared review dates for all RADS MedicalWebPage schemas (kept in one place). */
 export const LAST_REVIEWED = "2026-06-03";
-export const DATE_MODIFIED = "2026-12-25";
+export const DATE_MODIFIED = "2026-12-26";
 
 export const RADS_REGISTRY: RadsEntry[] = [
   {
@@ -134,6 +134,21 @@ export const RADS_REGISTRY: RadsEntry[] = [
         "@type": "ScholarlyArticle",
         name: "O-RADS MRI Risk Stratification System: Guide for Assessing Adnexal Lesions from the ACR O-RADS Committee",
         publication: "Radiology",
+        datePublished: "2022",
+      },
+    ],
+  },
+  {
+    slug: "cadrads",
+    name: "CAD-RADS",
+    blurb:
+      "Coronary CT angiography reporting with CAD-RADS 2.0 (stenosis category, plaque burden P1-P4, modifiers, management for stable and acute chest pain).",
+    datePublished: "2026-12-26",
+    citation: [
+      {
+        "@type": "ScholarlyArticle",
+        name: "CAD-RADS 2.0 - 2022 Coronary Artery Disease - Reporting and Data System",
+        publication: "Radiology: Cardiothoracic Imaging",
         datePublished: "2022",
       },
     ],
