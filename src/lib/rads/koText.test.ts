@@ -41,6 +41,8 @@ import { BENIGN_COLONIC_FINDINGS, COLON_SEGMENTS, MEASURED_ON, POLYP_SIZE_RANGE 
 import * as bo from "./bosniak";
 import { BOSNIAK_SIZE_ERRORS } from "@/app/[lang]/rads/bosniak/report/form";
 import { KIDNEY_LEVELS, KIDNEY_SIDES } from "@/app/[lang]/rads/bosniak/report/types";
+import * as pe from "./perads";
+import { PERADS_EXAMS, PERADS_SIGNS, RV_LV_ERRORS } from "@/app/[lang]/rads/perads/report/types";
 import { PIRADS_INDICATIONS } from "@/app/[lang]/rads/pirads/report/types";
 import { LIRADS_APPLICABLE_CONTEXTS, LIRADS_INDICATIONS } from "@/app/[lang]/rads/lirads/report/types";
 import { ORADS_INDICATIONS, ORADS_LATERALITY } from "@/app/[lang]/rads/orads/report/types";
@@ -263,6 +265,16 @@ for (const { value: exam } of bo.BOSNIAK_EXAMS) {
 }
 add(...Object.values(BOSNIAK_SIZE_ERRORS), "No follow-up needed.");
 
+// PE-RADS: option lists and every result
+for (const o of [...PERADS_EXAMS, ...PERADS_SIGNS, ...pe.PERADS_EXCEPTIONS]) addWords(o.label);
+for (const o of [...pe.PERADS_LOCATIONS, ...pe.PERADS_QUALITIES, ...pe.PERADS_RV, ...pe.PERADS_THROMBUS]) addWords(o.label, o.desc);
+for (const { value: location } of pe.PERADS_LOCATIONS) for (const { value: quality } of pe.PERADS_QUALITIES) for (const { value: exception } of pe.PERADS_EXCEPTIONS)
+  for (const { value: rv } of pe.PERADS_RV) for (const { value: thrombus } of pe.PERADS_THROMBUS) for (const crossesPfo of ["", "yes", "no"] as const) {
+    const r = pe.scorePerads({ location, quality, exception, rv, thrombus, crossesPfo });
+    add(r?.meaning, ...(r?.rationale ?? []), ...(r?.management ?? []), ...(r?.investigations ?? []), ...(r?.notes ?? []));
+  }
+add(...Object.values(RV_LV_ERRORS));
+
 // Text written in the components
 add("One line", "Impression", "Full report", "Copied", "Copy failed", "Still needed:", "pt", "+ Add", "Why this category");
 add("The report text appears here.", "The findings changed after you edited the impression.", "Sizes are in mm. Please check the value.");
@@ -276,7 +288,7 @@ for (const o of SOLID_GREW_OPTIONS) add(o.label);
 add("Grew less than 2 mm, past a size threshold (Note 3)");
 add("LI-RADS does not apply to this patient, so no category is given.");
 add("Sizes are in cm. Please check the value.");
-const slugs = ["tirads", "lungrads", "pirads", "lirads", "orads", "birads", "virads", "cadrads", "fleischner", "crads", "bosniak"];
+const slugs = ["tirads", "lungrads", "pirads", "lirads", "orads", "birads", "virads", "cadrads", "fleischner", "crads", "bosniak", "perads"];
 const WORKSPACE = "src/components/rads/workspace";
 const files = readdirSync(WORKSPACE).map((f) => `${WORKSPACE}/${f}`).concat(slugs.flatMap((slug) => [
   ...readdirSync(`${RADS}/${slug}/sections`).map((f) => `${RADS}/${slug}/sections/${f}`),

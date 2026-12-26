@@ -10,7 +10,7 @@ export const RADS_KO_META: Record<string, Meta> = {
   index: {
     title: "RADS 계산기 모음: 영상의학 점수 계산과 구조화 판독문",
     description:
-      "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, VI-RADS, CAD-RADS, C-RADS, Bosniak 2019, Fleischner 2017 무료 계산기. 소견을 입력하면 카테고리와 PACS에 붙여 넣을 구조화 판독문을 만듭니다. 영상의학과 의사가 만들었습니다.",
+      "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, VI-RADS, CAD-RADS, C-RADS, PE-RADS, Bosniak 2019, Fleischner 2017 무료 계산기. 소견을 입력하면 카테고리와 PACS에 붙여 넣을 구조화 판독문을 만듭니다. 영상의학과 의사가 만들었습니다.",
   },
   tirads: {
     title: "TI-RADS 계산기: K-TIRADS·ACR·EU 갑상선 결절 판독문",
@@ -77,6 +77,12 @@ export const RADS_KO_META: Record<string, Meta> = {
     description:
       "신장 낭종과 낭성 종괴를 위한 Bosniak 2019 무료 계산기. CT와 MRI에서 벽, 격벽, 결절 소견으로 I, II, IIF, III, IV를 분류하고 추적 권고와 구조화 판독문을 제공합니다.",
     keywords: ["Bosniak 계산기", "Bosniak 2019", "보스니악 분류", "신장 낭종", "신낭종", "Bosniak IIF", "신장 낭성 종괴"],
+  },
+  perads: {
+    title: "PE-RADS 계산기: 폐색전증 CT 판독 (v2026)",
+    description:
+      "급성 폐색전증 CT·MR angiography 판독을 위한 PE-RADS v2026 무료 계산기. 가장 근위부 색전의 위치와 RV/LV 비율, 우심장 혈전에 따라 카테고리와 관리 고려 사항, 구조화 판독문을 제공합니다.",
+    keywords: ["PE-RADS 계산기", "PE-RADS 2026", "폐색전증 CT", "폐색전증 판독", "RV/LV ratio", "CT pulmonary angiography", "급성 폐색전증"],
   },
 };
 

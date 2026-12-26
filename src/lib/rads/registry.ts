@@ -27,7 +27,7 @@ export type RadsEntry = {
 
 /** Shared review dates for all RADS MedicalWebPage schemas (kept in one place). */
 export const LAST_REVIEWED = "2026-06-03";
-export const DATE_MODIFIED = "2026-12-26";
+export const DATE_MODIFIED = "2026-12-27";
 
 export const RADS_REGISTRY: RadsEntry[] = [
   {
@@ -210,6 +210,21 @@ export const RADS_REGISTRY: RadsEntry[] = [
         name: "Bosniak Classification of Cystic Renal Masses, Version 2019: An Update Proposal and Needs Assessment",
         publication: "Radiology",
         datePublished: "2019",
+      },
+    ],
+  },
+  {
+    slug: "perads",
+    name: "PE-RADS",
+    blurb:
+      "Acute pulmonary embolism on CT and MR angiography with PE-RADS v2026: grades 0 to 4 and N, with the L, E, RV+ and T+ modifiers.",
+    datePublished: "2026-12-27",
+    citation: [
+      {
+        "@type": "ScholarlyArticle",
+        name: "Pulmonary Embolism Reporting and Data System (PE-RADS) v2026 for the Diagnosis of Acute Pulmonary Embolism on CT and MR Angiography",
+        publication: "Radiology",
+        datePublished: "2026",
       },
     ],
   },

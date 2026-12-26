@@ -21,7 +21,7 @@ export async function generateMetadata({
   return {
     title: "Aperivue RADS — Radiology Scoring & Structured Reporting",
     description:
-      "Free structured radiology report generators for TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, VI-RADS, CAD-RADS, C-RADS, Bosniak 2019, and Fleischner 2017. Evidence-based scoring calculators with PACS-ready output.",
+      "Free structured radiology report generators for TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, VI-RADS, CAD-RADS, C-RADS, PE-RADS, Bosniak 2019, and Fleischner 2017. Evidence-based scoring calculators with PACS-ready output.",
     alternates: buildAlternates(lang, "/rads"),
     ...(lang === "ko" ? RADS_KO_META.index : {}),
   };
@@ -94,6 +94,12 @@ const modulesEn = [
     description:
       "Cystic renal masses on CT and MRI with the Bosniak classification, version 2019. Class I to IV from the wall, septa, protrusions, and attenuation or signal.",
   },
+  {
+    slug: "perads",
+    name: "PE-RADS",
+    description:
+      "Acute pulmonary embolism on CT and MR angiography with PE-RADS v2026. Grade by the most proximal clot, with modifiers for RV enlargement, right heart thrombus and other filling defects.",
+  },
 ];
 
 const modulesKo = [
@@ -163,6 +169,12 @@ const modulesKo = [
     description:
       "신장 cystic mass의 CT·MRI structured report. Bosniak v2019에 따라 wall, septa, protrusion, attenuation이나 signal로 class I–IV를 정합니다.",
   },
+  {
+    slug: "perads",
+    name: "PE-RADS",
+    description:
+      "Acute pulmonary embolism의 CT·MR angiography structured report. PE-RADS v2026에 따라 most proximal clot으로 grade를 정하고 RV+, T+, exception을 붙입니다.",
+  },
 ];
 
 const uiText = {
@@ -220,7 +232,7 @@ export default async function RadsLandingPage({
           },
           {
             q: "어떤 RADS 시스템을 지원하나요?",
-            a: "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, VI-RADS, CAD-RADS, C-RADS가 현재 운영 중입니다. RADS는 아니지만 우연히 발견된 폐결절을 위한 Fleischner 2017과 신장 cystic mass를 위한 Bosniak 2019 계산기도 있습니다.",
+            a: "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, VI-RADS, CAD-RADS, C-RADS, PE-RADS가 현재 운영 중입니다. RADS는 아니지만 우연히 발견된 폐결절을 위한 Fleischner 2017과 신장 cystic mass를 위한 Bosniak 2019 계산기도 있습니다.",
           },
           {
             q: "의료기기인가요?",
@@ -234,7 +246,7 @@ export default async function RadsLandingPage({
           },
           {
             q: "Which RADS systems are supported?",
-            a: "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, VI-RADS, CAD-RADS, and C-RADS are live. There are also calculators for two systems that are not a RADS: Fleischner 2017 for incidental pulmonary nodules and Bosniak 2019 for cystic renal masses.",
+            a: "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, VI-RADS, CAD-RADS, C-RADS, and PE-RADS are live. There are also calculators for two systems that are not a RADS: Fleischner 2017 for incidental pulmonary nodules and Bosniak 2019 for cystic renal masses.",
           },
           {
             q: "Is this a medical device?",

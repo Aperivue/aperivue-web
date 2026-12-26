@@ -20,7 +20,8 @@ No credit is required.
 | fleischner.svg | lungs.svg |
 | crads.svg | colon.svg |
 | bosniak.svg | kidneys.svg |
+| perads.svg | blood-vessel.svg |
 
-cadrads.svg comes from the same set in the npm package `healthicons` 3.1.0 (`public/icons/svg/outline/body`), also CC0 1.0.
+cadrads.svg and perads.svg come from the same set in the npm package `healthicons` 3.1.0 (`public/icons/svg/outline/body`), also CC0 1.0.
 
 The files are unchanged apart from their names. The page sets the colour.
