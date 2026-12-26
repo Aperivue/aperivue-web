@@ -1,0 +1,103 @@
+---
+title: "CAD-RADS 계산기: 관상동맥 CT를 위한 CAD-RADS 2.0 안내"
+description: "CAD-RADS 2.0 code를 만드는 순서를 설명합니다. Stenosis category, plaque burden P1–P4, N·HRP·I·S·G·E modifier와 stable 및 acute chest pain의 권고를 다룹니다."
+date: "2026-12-26"
+tags: ["CAD-RADS", "관상동맥CT", "CCTA", "심장영상", "영상의학", "계산기", "구조화보고"]
+---
+
+CAD-RADS는 coronary CT angiography(CCTA)의 보고 체계입니다. 첫 판은 2016년에 나왔고, 2022년에 Cury 등이 발표한 2.0판에서 plaque burden과 CT 기반 ischemia 검사의 modifier가 추가되었습니다. 검사 결과를 CAD-RADS 3/P2/HRP 같은 하나의 code로 정리하고, code마다 다음 단계를 제안합니다.
+
+이 글은 code를 만드는 순서와 헷갈리기 쉬운 부분을 설명합니다. [CAD-RADS 계산기](/rads/cadrads)도 같은 규칙을 씁니다.
+
+## 환자마다 code 하나
+
+TI-RADS와 PI-RADS는 병변마다 점수를 매기지만 CAD-RADS는 환자 단위로 평가합니다. 숫자는 관상동맥 전체에서 가장 심한 stenosis로 정하므로, plaque가 여러 개여도 code는 하나입니다. 병변의 위치와 범위는 code에 나타나지 않으므로 판독문 본문에 적어야 합니다.
+
+## 1단계: Stenosis category
+
+| Category | 가장 심한 stenosis |
+| --- | --- |
+| 0 | 0%, plaque 없음 |
+| 1 | 1–24%, 또는 stenosis 없는 plaque |
+| 2 | 25–49% |
+| 3 | 50–69% |
+| 4A | 1–2 vessel에서 70–99% |
+| 4B | Left main ≥ 50%, 또는 3 vessel ≥ 70% |
+| 5 | 100% (occlusion) |
+| N | Non-diagnostic segment가 있고 stenosis ≥ 50% 없음 |
+
+두 가지를 주의해야 합니다. Category 0은 stenosis뿐 아니라 plaque도 없다는 뜻이며, 좁아지지 않았어도 plaque가 있으면 category 1입니다. 또 left main은 기준이 다릅니다. 55% stenosis는 right coronary artery에서는 category 3이지만 left main에서는 4B입니다.
+
+## 2단계: Plaque burden
+
+P는 관상동맥 전체의 plaque 양을 P1(mild)부터 P4(extensive)까지 나타냅니다. 평가 방법은 세 가지입니다.
+
+| Category | Calcium score | Segment involvement score | Visual estimate |
+| --- | --- | --- | --- |
+| P1 | 1–100 | ≤ 2 | 1–2 vessel에 mild |
+| P2 | 101–300 | 3–4 | 1–2 vessel에 moderate, 또는 3 vessel에 mild |
+| P3 | 301–999 | 5–7 | 3 vessel에 moderate, 또는 1 vessel에 severe |
+| P4 | > 1000 | ≥ 8 | 2–3 vessel에 severe |
+
+여러 방법을 함께 썼다면 가장 높은 결과를 따릅니다. Calcium score는 non-calcified plaque를 반영하지 못하므로 단독으로 쓰지 않습니다. 그래서 계산기는 visual estimate나 segment involvement score를 함께 입력하도록 합니다. 예외는 하나이며 저희의 해석입니다. 전체 plaque를 평가할 수 없고 score가 1000을 넘으면 P4로 봅니다. Non-calcified plaque를 더해도 P는 같거나 올라갈 뿐이기 때문입니다. Category 0이 이미 plaque가 없다는 뜻이므로 P0은 없습니다.
+
+기준표에는 calcium score가 정확히 1000인 경우가 빠져 있습니다. 계산기는 이 값을 P4로 읽습니다.
+
+## 3단계: Modifier와 순서
+
+Modifier는 P 뒤에 slash로 구분해 다음 순서로 적습니다.
+
+1. **N**: 일부 segment를 판독할 수 없지만 다른 곳에 50% 이상의 stenosis가 있음
+2. **HRP**: High-risk plaque. 한 plaque에 positive remodeling, low attenuation (< 30 HU), spotty calcification, napkin-ring sign 중 두 가지 이상
+3. **I+, I-, I+/-**: CT-FFR 또는 stress CT perfusion을 했다면 그 결과
+4. **S**: Coronary stent
+5. **G**: Bypass graft
+6. **E**: Dissection이나 anomalous origin처럼 atherosclerosis가 아닌 이상
+
+N은 category로도, modifier로도 쓰입니다. 판독할 수 없는 segment가 있고 나머지에서 stenosis가 50% 미만이면 숫자 대신 N을 씁니다. 의미 있는 stenosis를 배제하지 못했기 때문입니다. 이미 50% 이상의 stenosis가 있으면 숫자를 그대로 두고 P 뒤에 N을 붙입니다.
+
+CT-FFR은 병변의 값이 0.75 이하이면 I+, 0.76–0.80이면 I+/-, 0.80을 넘으면 I-입니다. I+는 percutaneous coronary intervention(PCI)이 가능한 크기의 vessel에 적용합니다. 값은 stenosis에서 1–2 cm 원위부에서 읽습니다. 혈관 끝의 가장 낮은 값으로 catheterization 여부를 정하지 않습니다. CT perfusion에서는 reversible defect나 peri-infarct ischemia가 I+이고, fixed defect만 있으면 I-입니다.
+
+## 예시
+
+Stable chest pain 환자의 mid left circumflex artery에 60% stenosis가 있고 calcium score는 210입니다. Visual estimate로는 두 vessel에 moderate 정도의 plaque가 보입니다. Circumflex의 plaque에는 positive remodeling과 spotty calcification이 있습니다. Stenosis 원위부의 CT-FFR은 0.73입니다.
+
+- Stenosis가 50–69%이고 left main이 아님: **3**
+- 두 가지 plaque 평가 결과가 같음: **P2**
+- High-risk feature 두 가지: **HRP**
+- CT-FFR 0.75 이하: **I+**
+
+Code는 **CAD-RADS 3/P2/HRP/I+** 입니다.
+
+## Stable chest pain과 acute chest pain
+
+두 상황에서 code는 같지만 제안하는 다음 단계는 다릅니다.
+
+Stable chest pain에서 category 0–2는 추가 심장 검사가 필요하지 않습니다. Category 3은 functional test를, 4A는 invasive coronary angiography(ICA)나 functional test를 고려하고, 4B는 ICA를 권고합니다. Category 5에서는 ICA, functional test, viability 평가를 고려할 수 있습니다.
+
+Acute chest pain에서는 증상이 acute coronary syndrome 때문인지가 중요합니다. Category 0이면 가능성이 매우 낮고 category 5이면 매우 높습니다. Category 4A, 4B, 5에서는 입원과 심장내과 협진을 권고합니다. Category 3에서는 입원을 고려할 수 있고, category 2에서도 임상적으로 강하게 의심되거나 troponin이 양성이거나 high-risk plaque가 있으면 고려합니다.
+
+Plaque burden은 주로 예방 치료에 영향을 줍니다. Category 1이나 2라도 P3 또는 P4이면 추가 검사는 필요하지 않지만 적극적인 위험 인자 조절과 예방적 약물 치료를 권합니다.
+
+이 권고는 전문가 합의에 따른 것입니다. 의뢰한 의사의 결정을 돕기 위한 것이며 판독문의 impression을 대신하지 않습니다.
+
+## 계산기 사용법
+
+임상 상황, 가장 심한 stenosis, plaque burden을 입력하고 해당하는 modifier를 고릅니다. [계산기](/rads/cadrads)가 순서에 맞춰 code를 만들고, 선택한 상황의 권고와 PACS에 붙여 넣을 영문 판독문을 보여 줍니다. 필요한 항목이 빠졌거나 입력이 서로 모순되면 code가 나오지 않습니다. 모든 계산은 브라우저에서 이루어지며 환자 정보는 밖으로 전송되지 않습니다.
+
+다른 체계는 [RADS 체계 안내](/blog/rads-reporting-systems-complete-guide)에서 볼 수 있습니다.
+
+## 한계
+
+- 4B 규칙을 빼면 code만으로는 병변의 위치나 침범한 vessel의 수를 알 수 없습니다.
+- 같은 환자에서도 세 가지 plaque 평가 방법의 결과가 다를 수 있고, P의 기준값에 대한 확립된 합의는 아직 없습니다.
+- E는 atherosclerosis가 아닌 이상이 있다는 표시일 뿐이므로, 어떤 이상인지 판독문에 적어야 합니다.
+- 소프트웨어로 잰 plaque volume은 2.0판에 포함되지 않습니다.
+
+## 참고문헌
+
+Cury RC, Leipsic J, Abbara S, et al. CAD-RADS 2.0 – 2022 Coronary Artery Disease – Reporting and Data System. *Radiol Cardiothorac Imaging*. 2022;4(5):e220183. [doi:10.1148/ryct.220183](https://doi.org/10.1148/ryct.220183)
+
+## 면책 조항
+
+이 글과 Aperivue CAD-RADS 계산기는 의료 전문가를 위한 교육 및 참고 자료입니다. 의학적 조언, 진단, 치료 권고가 아니며, 계산기는 규제 기관의 허가를 받은 의료기기가 아닙니다. 검사와 치료는 자격을 갖춘 의사가 전체 임상 상황을 바탕으로 결정해야 합니다. 기준은 Aperivue가 다시 정리한 것이며, CAD-RADS를 발행하는 학회들이 만들거나 검토하거나 보증한 내용이 아닙니다.

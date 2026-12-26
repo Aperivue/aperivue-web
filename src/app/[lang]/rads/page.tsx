@@ -6,6 +6,7 @@ import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo"
 import { LAST_REVIEWED, DATE_MODIFIED } from "@/lib/rads/registry";
 import { JsonLd } from "@/components/JsonLd";
 import { RADS_LISTING } from "@/lib/rads/listing";
+import { LIRADS_EXTENSIONS } from "@/lib/rads/liradsPages";
 import OrganIcon from "@/components/rads/OrganIcon";
 import CategoryScale from "@/components/rads/CategoryScale";
 import RadsPageInfo from "@/components/rads/RadsPageInfo";
@@ -20,7 +21,7 @@ export async function generateMetadata({
   return {
     title: "Aperivue RADS — Radiology Scoring & Structured Reporting",
     description:
-      "Free structured radiology report generators for TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, C-RADS, and Fleischner 2017. Evidence-based scoring calculators with PACS-ready output.",
+      "Free structured radiology report generators for TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, CAD-RADS, C-RADS, and Fleischner 2017. Evidence-based scoring calculators with PACS-ready output.",
     alternates: buildAlternates(lang, "/rads"),
     ...(lang === "ko" ? RADS_KO_META.index : {}),
   };
@@ -62,6 +63,12 @@ const modulesEn = [
     name: "O-RADS",
     description:
       "Ovarian-adnexal reporting with O-RADS US v2022 and MRI 2022. Lexicon-based risk stratification with color score, time-intensity curve, and multi-lesion support.",
+  },
+  {
+    slug: "cadrads",
+    name: "CAD-RADS",
+    description:
+      "Coronary CT angiography reporting with CAD-RADS 2.0. Stenosis category, plaque burden P1–P4 and modifiers in one code, with management for stable and acute chest pain.",
   },
   {
     slug: "fleischner",
@@ -113,6 +120,12 @@ const modulesKo = [
     name: "O-RADS",
     description:
       "난소·adnexa structured report. O-RADS US v2022와 MRI 2022 lexicon으로 여러 병변의 위험도를 분류하며, color score와 time-intensity curve를 씁니다.",
+  },
+  {
+    slug: "cadrads",
+    name: "CAD-RADS",
+    description:
+      "Coronary CT angiography structured report. CAD-RADS 2.0에 따라 stenosis, plaque burden P1–P4, modifier를 한 code로 정리하고 stable 및 acute chest pain의 권고를 보여 줍니다.",
   },
   {
     slug: "fleischner",
@@ -183,7 +196,7 @@ export default async function RadsLandingPage({
           },
           {
             q: "어떤 RADS 시스템을 지원하나요?",
-            a: "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, C-RADS가 현재 운영 중입니다. RADS는 아니지만 우연히 발견된 폐결절을 위한 Fleischner 2017 계산기도 있습니다.",
+            a: "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, CAD-RADS, C-RADS가 현재 운영 중입니다. RADS는 아니지만 우연히 발견된 폐결절을 위한 Fleischner 2017 계산기도 있습니다.",
           },
           {
             q: "의료기기인가요?",
@@ -197,7 +210,7 @@ export default async function RadsLandingPage({
           },
           {
             q: "Which RADS systems are supported?",
-            a: "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, and C-RADS are live. There is also a calculator for Fleischner 2017, a guideline for incidental pulmonary nodules that is not a RADS.",
+            a: "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, CAD-RADS, and C-RADS are live. There is also a calculator for Fleischner 2017, a guideline for incidental pulmonary nodules that is not a RADS.",
           },
           {
             q: "Is this a medical device?",
@@ -244,6 +257,17 @@ export default async function RadsLandingPage({
                 {t.open} &rarr;
               </p>
             </Link>
+            {mod.slug === "lirads" && (
+              <ul className="-mt-4 flex flex-wrap gap-x-6 pb-4 text-sm sm:pl-28 lg:pl-[18rem]">
+                {Object.values(LIRADS_EXTENSIONS).map((page) => (
+                  <li key={page.path}>
+                    <Link href={`/${lang}${page.path}`} className="flex min-h-11 items-center font-medium text-primary hover:underline">
+                      {page.name} &rarr;
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </li>
         ))}
       </ul>
