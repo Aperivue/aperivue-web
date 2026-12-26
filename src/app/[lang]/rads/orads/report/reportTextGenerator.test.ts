@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { shownMri, shownUs } from "../sections/lesionRows";
 import { generateOradsReportText, generateAutoImpression } from "./reportTextGenerator";
 import type { OradsReportState, OradsLesion } from "./types";
 
@@ -109,6 +110,20 @@ describe("O-RADS report text", () => {
     expect(txt).toContain("O-RADS 1, Normal Ovary. No follow-up needed.");
     expect(txt).not.toContain("N/A");
     expect(txt).toContain("Lesion 2 (Right adnexa, 6 cm): Category not assigned.");
+  });
+
+  it("states no technique or comparison that was not entered", () => {
+    for (const s of [state(), state({ system: "mri" })])
+      expect(generateOradsReportText(s, scoreAll(s))).not.toMatch(/TECHNIQUE|COMPARISON/);
+  });
+
+  it("drops answers to questions that are no longer on the screen", () => {
+    const blankUs = { ...lesion().us, lesionType: "" as const, innerWall: "" as const, cystContent: "" as const, solidComponent: "" as const };
+    const us = shownUs({ ...lesion().us, lesionType: "solid", outerContour: "smooth", colorScore: "4", shadowing: true, papillaryProjections: "5" }, blankUs);
+    expect(us).toMatchObject({ lesionType: "solid", outerContour: "smooth", colorScore: "4", shadowing: false, solidComponent: "", papillaryProjections: "" });
+    const blankMri = { ...lesion().mri, lesionType: "" as const, locularity: "" as const, fluid: "" as const };
+    const mri = shownMri({ ...blankMri, lesionType: "cystic_no_solid", locularity: "multilocular", fluid: "hemorrhagic", wallEnhancement: true, tic: "high" }, blankMri);
+    expect(mri).toMatchObject({ locularity: "multilocular", fluid: "", wallEnhancement: false, tic: "" });
   });
 
   it("does not claim DCE when the time-intensity curve is not available", () => {

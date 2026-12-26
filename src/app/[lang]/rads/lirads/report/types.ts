@@ -101,10 +101,9 @@ export type ScoredLiradsObservation = {
 // ── Reducer actions ────────────────────────────────────────────────────────
 
 export type LiradsReportAction =
-  | { type: "SET_MODALITY"; value: LiradsModality }
-  | { type: "SET_CONTRAST_AGENT"; value: LiradsContrastAgent }
   | { type: "SET_CLINICAL_INFO"; payload: Partial<LiradsReportState["clinicalInfo"]> }
   | { type: "ADD_OBSERVATION" }
+  | { type: "DUPLICATE_OBSERVATION"; id: string }
   | { type: "REMOVE_OBSERVATION"; id: string }
   | { type: "SET_ACTIVE_OBSERVATION"; id: string }
   | { type: "UPDATE_OBSERVATION"; id: string; payload: Partial<LiradsObservation> }
