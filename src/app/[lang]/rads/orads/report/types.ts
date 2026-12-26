@@ -12,6 +12,8 @@ import type {
   MriLesionType,
   MriLocularity,
   MriFluid,
+  MriTubeFluid,
+  MriTubeWall,
   MriTic,
   MriNonDce,
 } from "@/lib/rads/orads";
@@ -71,6 +73,8 @@ export interface MriLesionFields {
   locularity: MriLocularity;
   fluid: MriFluid;
   wallEnhancement: boolean;
+  tubeFluid: MriTubeFluid;
+  tubeWall: MriTubeWall;
   fatEnhancingSolid: boolean;
   darkT2Dwi: boolean;
   tic: MriTic;

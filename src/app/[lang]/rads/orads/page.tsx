@@ -93,6 +93,7 @@ const PAGE_TEXT = {
       rules: [
         "The presence and dynamic enhancement of solid tissue drive the score.",
         "Lesions without enhancing solid tissue (simple or benign-type fluid, fat, or fibrous tissue) fall in O-RADS MRI 1–3.",
+        "Without enhancing solid tissue, a dilated fallopian tube with simple fluid and thin, smooth wall or folds is O-RADS MRI 2; non-simple fluid with thin wall or folds, or simple fluid with thick, smooth wall or folds, is O-RADS MRI 3. A para-ovarian cyst with a thin, smooth wall is O-RADS MRI 2 with any fluid.",
         "Solid tissue that is homogeneously dark on T2 and on high-b-value DWI (fibrous) is O-RADS MRI 2 (benign).",
         "Enhancing solid tissue is scored by its dynamic contrast-enhanced time-intensity curve: a low-risk curve is O-RADS MRI 3, an intermediate-risk curve is O-RADS MRI 4, and a high-risk curve is O-RADS MRI 5. Without DCE, enhancement at 30–40 s at or below the myometrium is O-RADS MRI 4, and above it is O-RADS MRI 5.",
         "Peritoneal, mesenteric, or omental nodularity or irregular thickening is O-RADS MRI 5.",
@@ -164,6 +165,7 @@ const PAGE_TEXT = {
       rules: [
         "Solid tissue의 유무와 dynamic enhancement가 점수를 결정합니다.",
         "Enhancing solid tissue가 없는 병변(simple 또는 benign-type fluid, fat, fibrous tissue)은 O-RADS MRI 1–3에 해당합니다.",
+        "Enhancing solid tissue가 없는 dilated fallopian tube는 simple fluid이고 wall이나 folds가 thin, smooth이면 O-RADS MRI 2, non-simple fluid에 thin wall / folds이거나 simple fluid에 thick, smooth wall / folds이면 O-RADS MRI 3입니다. Para-ovarian cyst는 wall이 thin, smooth하면 fluid 종류와 상관없이 O-RADS MRI 2입니다.",
         "T2와 high b-value DWI에서 모두 homogeneously dark인 solid tissue(fibrous)는 O-RADS MRI 2(benign)입니다.",
         "Enhancing solid tissue는 DCE time-intensity curve로 점수를 매깁니다: low-risk curve는 O-RADS MRI 3, intermediate-risk curve는 O-RADS MRI 4, high-risk curve는 O-RADS MRI 5입니다. DCE가 없으면 30–40초에서 myometrium 이하로 enhance되면 O-RADS MRI 4, myometrium보다 강하면 O-RADS MRI 5입니다.",
         "Peritoneum, mesentery, omentum의 nodularity 또는 irregular thickening은 O-RADS MRI 5입니다.",

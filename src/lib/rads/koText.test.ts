@@ -149,9 +149,9 @@ for (const lesionType of ["", ...or.US_LESION_TYPES.map((o) => o.value)] as or.U
 for (const lesionType of ["", ...or.MRI_LESION_TYPES.map((o) => o.value)] as or.MriLesionType[]) for (const flag of bools)
   for (const locularity of ["unilocular", "multilocular"] as const) for (const fluid of ["simple", "endometriotic", "hemorrhagic", "proteinaceous"] as const)
     for (const tic of ["low", "intermediate", "high", "no_dce"] as const) for (const nonDce of ["le_myometrium", "gt_myometrium"] as const)
-      for (const peritonealImplants of bools) for (const sizeCm of [null, 2.5, 6]) {
+      for (const peritonealImplants of bools) for (const sizeCm of [null, 2.5, 6]) for (const tubeFluid of ["simple", "nonsimple"] as const) {
         const input: or.OradsMriInput = {
-          lesionType, menopausal: "pre", sizeCm, locularity, fluid, wallEnhancement: flag, fatEnhancingSolid: flag, darkT2Dwi: flag, tic, nonDce, peritonealImplants,
+          lesionType, menopausal: "pre", sizeCm, locularity, fluid, wallEnhancement: flag, tubeFluid, tubeWall: flag ? "thick" : "thin", fatEnhancingSolid: flag, darkT2Dwi: flag, tic, nonDce, peritonealImplants,
         };
         const r = or.scoreOradsMri(input);
         if (!r) addWords(or.pendingOradsMri(input));

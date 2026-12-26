@@ -459,6 +459,8 @@ export type MriLesionType =
   | "no_lesion"
   | "physiologic"
   | "cystic_no_solid"
+  | "fallopian_tube"
+  | "paraovarian"
   | "fat"
   | "solid_tissue";
 
@@ -466,6 +468,8 @@ export const MRI_LESION_TYPES: { value: Exclude<MriLesionType, "">; label: strin
   { value: "no_lesion", label: "No adnexal lesion", desc: "Normal ovaries." },
   { value: "physiologic", label: "Physiologic finding (premenopausal)", desc: "Follicle, corpus luteum, or hemorrhagic cyst ≤3 cm." },
   { value: "cystic_no_solid", label: "Cystic, no enhancing solid tissue", desc: "Uni- or multilocular; assess fluid and wall enhancement." },
+  { value: "fallopian_tube", label: "Dilated fallopian tube", desc: "No enhancing solid tissue; assess fluid and wall / folds." },
+  { value: "paraovarian", label: "Para-ovarian cyst", desc: "Any fluid, thin smooth wall, no enhancing solid tissue." },
   { value: "fat", label: "Fat-containing lesion", desc: "Mature teratoma / dermoid." },
   { value: "solid_tissue", label: "Enhancing solid tissue", desc: "Non-fatty enhancing solid tissue present." },
 ];
@@ -479,6 +483,10 @@ export type MriLocularity = "" | "unilocular" | "multilocular";
 // Whether a unilocular non-simple cyst's wall enhances (only changes the score
 // for hemorrhagic / proteinaceous fluid).
 export const MRI_WALL_ENHANCEMENT_RELEVANT: MriFluid[] = ["hemorrhagic", "proteinaceous"];
+
+// Dilated fallopian tube without enhancing solid tissue.
+export type MriTubeFluid = "" | "simple" | "nonsimple";
+export type MriTubeWall = "" | "thin" | "thick"; // smooth wall / endosalpingeal folds
 
 // Time-intensity curve type of the enhancing solid tissue, or a non-DCE path.
 export type MriTic = "" | "low" | "intermediate" | "high" | "no_dce";
@@ -496,6 +504,10 @@ export interface OradsMriInput {
   locularity: MriLocularity;
   fluid: MriFluid;
   wallEnhancement: boolean; // wall/septal enhancement
+
+  // fallopian_tube
+  tubeFluid: MriTubeFluid;
+  tubeWall: MriTubeWall;
 
   // fat
   fatEnhancingSolid: boolean; // large-volume enhancing solid tissue within fat
@@ -562,6 +574,8 @@ export function scoreOradsMri(input: OradsMriInput): OradsResult | null {
     locularity,
     fluid,
     wallEnhancement,
+    tubeFluid,
+    tubeWall,
     fatEnhancingSolid,
     darkT2Dwi,
     tic,
@@ -647,6 +661,26 @@ export function scoreOradsMri(input: OradsMriInput): OradsResult | null {
       return makeMri(3, `Unilocular cyst with ${fluidLabel} fluid and smooth wall enhancement, no solid tissue → O-RADS MRI 3.`, note);
     }
 
+    // Dilated fallopian tube. The table has no row for non-simple fluid with a thick
+    // wall or folds, so that combination is not scored (see pendingOradsMri).
+    if (lesionType === "fallopian_tube") {
+      if (tubeFluid === "" || tubeWall === "") return null;
+      if (tubeFluid === "simple" && tubeWall === "thin") {
+        return makeMri(2, "Dilated fallopian tube, simple fluid, thin smooth wall / folds, no enhancing solid tissue → O-RADS MRI 2.");
+      }
+      if (tubeFluid === "simple") {
+        return makeMri(3, "Dilated fallopian tube, simple fluid, thick smooth wall / folds, no enhancing solid tissue → O-RADS MRI 3.");
+      }
+      if (tubeWall === "thin") {
+        return makeMri(3, "Dilated fallopian tube, non-simple fluid, thin wall / folds, no enhancing solid tissue → O-RADS MRI 3.");
+      }
+      return null;
+    }
+
+    if (lesionType === "paraovarian") {
+      return makeMri(2, "Para-ovarian cyst, any fluid, thin smooth wall, no enhancing solid tissue → O-RADS MRI 2.");
+    }
+
     // Fat-containing lesion (mature teratoma / dermoid).
     if (lesionType === "fat") {
       if (!fatEnhancingSolid) {
@@ -686,6 +720,9 @@ export function scoreOradsMri(input: OradsMriInput): OradsResult | null {
 export function pendingOradsMri(input: OradsMriInput): string {
   if (input.lesionType === "physiologic" && input.menopausal === "pre" && input.sizeCm !== null && input.sizeCm > 3) {
     return "A physiologic finding is ≤3 cm. Score a larger cyst as a cystic lesion.";
+  }
+  if (input.lesionType === "fallopian_tube" && input.tubeFluid === "nonsimple" && input.tubeWall === "thick") {
+    return "The O-RADS MRI table has no score for non-simple fluid with a thick wall or folds.";
   }
   return PENDING_DEFAULT;
 }
@@ -752,6 +789,12 @@ export function describeOradsMriFeatures(input: OradsMriInput): string {
       parts.push(input.wallEnhancement ? "wall enhancement" : "no wall enhancement");
     }
   }
+  if (input.lesionType === "fallopian_tube") {
+    if (input.tubeFluid) parts.push(input.tubeFluid === "simple" ? "simple fluid" : "non-simple fluid");
+    if (input.tubeWall) parts.push(`${input.tubeWall} smooth wall/folds`);
+    parts.push("no enhancing solid tissue");
+  }
+  if (input.lesionType === "paraovarian") parts.push("thin smooth wall", "no enhancing solid tissue");
   if (input.lesionType === "fat") parts.push(input.fatEnhancingSolid ? "large enhancing solid tissue" : "no enhancing solid tissue");
   if (input.lesionType === "solid_tissue") {
     if (input.darkT2Dwi) parts.push("dark T2 / dark DWI");

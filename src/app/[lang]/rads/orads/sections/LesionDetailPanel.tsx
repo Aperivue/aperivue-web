@@ -45,6 +45,14 @@ const MRI_FLUID = [
   { value: "hemorrhagic", label: "Hemorrhagic" },
   { value: "proteinaceous", label: "Proteinaceous / mucinous" },
 ] as const;
+const MRI_TUBE_FLUID = [
+  { value: "simple", label: "Simple fluid" },
+  { value: "nonsimple", label: "Non-simple fluid" },
+] as const;
+const MRI_TUBE_WALL = [
+  { value: "thin", label: "Thin, smooth" },
+  { value: "thick", label: "Thick, smooth" },
+] as const;
 const MRI_TIC = [
   { value: "low", label: "Low-risk time-intensity curve" },
   { value: "intermediate", label: "Intermediate-risk time-intensity curve" },
@@ -222,6 +230,25 @@ function MriFields({ l, updateMri }: { l: { mri: MriLesionFields }; updateMri: (
       {m.lesionType === "cystic_no_solid" && m.locularity === "unilocular" && (m.fluid === "hemorrhagic" || m.fluid === "proteinaceous") && (
         <Checkbox label="Smooth wall enhancement present (upgrades to O-RADS MRI 3)" checked={m.wallEnhancement}
           onChange={() => updateMri({ wallEnhancement: !m.wallEnhancement })} />
+      )}
+
+      {(m.lesionType === "fallopian_tube" || m.lesionType === "paraovarian") && (
+        <p className="rounded-lg border border-dashed border-border px-3 py-2 text-xs text-foreground/60">
+          {m.lesionType === "fallopian_tube"
+            ? t("Applies when there is no enhancing solid tissue. If there is, select Enhancing solid tissue.")
+            : t("Applies to a thin, smooth wall with any fluid and no enhancing solid tissue. If there is solid tissue, select Enhancing solid tissue.")}
+        </p>
+      )}
+
+      {m.lesionType === "fallopian_tube" && (
+        <>
+          <Select label="Fluid content" value={m.tubeFluid} placeholder="Select..."
+            options={MRI_TUBE_FLUID.map((x) => ({ value: x.value, label: x.label }))}
+            onChange={(v) => updateMri({ tubeFluid: v as MriLesionFields["tubeFluid"] })} />
+          <Select label="Wall / endosalpingeal folds" value={m.tubeWall} placeholder="Select..."
+            options={MRI_TUBE_WALL.map((x) => ({ value: x.value, label: x.label }))}
+            onChange={(v) => updateMri({ tubeWall: v as MriLesionFields["tubeWall"] })} />
+        </>
       )}
 
       {m.lesionType === "fat" && (

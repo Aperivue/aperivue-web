@@ -26,6 +26,8 @@ function lesion(overrides: Partial<OradsLesion> = {}): OradsLesion {
       locularity: "unilocular",
       fluid: "simple",
       wallEnhancement: false,
+      tubeFluid: "",
+      tubeWall: "",
       fatEnhancingSolid: false,
       darkT2Dwi: false,
       tic: "",

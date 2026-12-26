@@ -59,6 +59,8 @@ function mriBase(overrides: Partial<OradsMriInput> = {}): OradsMriInput {
     locularity: "",
     fluid: "",
     wallEnhancement: false,
+    tubeFluid: "",
+    tubeWall: "",
     fatEnhancingSolid: false,
     darkT2Dwi: false,
     tic: "",
@@ -338,6 +340,29 @@ describe("O-RADS MRI — cysts ≤3 cm before menopause are score 1", () => {
   });
 });
 
+describe("O-RADS MRI — dilated fallopian tube and para-ovarian cyst", () => {
+  const tube = { lesionType: "fallopian_tube" } as const;
+  it("tube: fluid and wall / folds", () => {
+    expect(mri({ ...tube, tubeFluid: "simple", tubeWall: "thin" })).toBe(2);
+    expect(mri({ ...tube, tubeFluid: "simple", tubeWall: "thick" })).toBe(3);
+    expect(mri({ ...tube, tubeFluid: "nonsimple", tubeWall: "thin" })).toBe(3);
+  });
+  it("tube: a combination that the table does not list is not scored", () => {
+    const input = mriBase({ ...tube, tubeFluid: "nonsimple", tubeWall: "thick" });
+    expect(scoreOradsMri(input)).toBeNull();
+    expect(pendingOradsMri(input)).toMatch(/no score/);
+    expect(mri({ ...tube, tubeFluid: "nonsimple", tubeWall: "thick", peritonealImplants: true })).toBe(5);
+  });
+  it("tube: incomplete input → null", () => {
+    expect(mri({ ...tube, tubeFluid: "simple" })).toBeNull();
+    expect(mri({ ...tube, tubeWall: "thin" })).toBeNull();
+  });
+  it("para-ovarian cyst → 2 whatever a left-over cyst answer says", () => {
+    expect(mri({ lesionType: "paraovarian" })).toBe(2);
+    expect(mri({ lesionType: "paraovarian", locularity: "unilocular", fluid: "hemorrhagic", wallEnhancement: true })).toBe(2);
+  });
+});
+
 describe("O-RADS MRI — fat-containing", () => {
   it("no enhancing solid → MRI 2", () => {
     expect(mri({ lesionType: "fat", fatEnhancingSolid: false })).toBe(2);
@@ -507,6 +532,11 @@ function oracleMriLesion(i: OradsMriInput): number | null {
       // Hemorrhagic or proteinaceous: wall enhancement → 3.
       return i.wallEnhancement ? 3 : 2;
     }
+    case "fallopian_tube":
+      // Score 2 row: simple + thin. Score 3 row: non-simple + thin, simple + thick.
+      return new Map([["simple/thin", 2], ["simple/thick", 3], ["nonsimple/thin", 3]]).get(`${i.tubeFluid}/${i.tubeWall}`) ?? null;
+    case "paraovarian":
+      return 2;
     case "fat":
       return i.fatEnhancingSolid ? 4 : 2;
     case "solid_tissue": {
@@ -575,7 +605,7 @@ describe("fuzz invariants — O-RADS MRI (10,000 random lesions)", () => {
   it("matches the independent oracle and holds structural invariants", () => {
     const rnd = mulberry32(0x5151);
     const pick = <T,>(arr: readonly T[]): T => arr[Math.floor(rnd() * arr.length)];
-    const lesionTypes: MriLesionType[] = ["", "no_lesion", "physiologic", "cystic_no_solid", "fat", "solid_tissue"];
+    const lesionTypes: MriLesionType[] = ["", "no_lesion", "physiologic", "cystic_no_solid", "fallopian_tube", "paraovarian", "fat", "solid_tissue"];
     const menos: Menopausal[] = ["", "pre", "post"];
     const locs: MriLocularity[] = ["", "unilocular", "multilocular"];
     const fluids: MriFluid[] = ["", "simple", "endometriotic", "hemorrhagic", "proteinaceous"];
@@ -590,6 +620,8 @@ describe("fuzz invariants — O-RADS MRI (10,000 random lesions)", () => {
         locularity: pick(locs),
         fluid: pick(fluids),
         wallEnhancement: rnd() < 0.5,
+        tubeFluid: pick(["", "simple", "nonsimple"] as const),
+        tubeWall: pick(["", "thin", "thick"] as const),
         fatEnhancingSolid: rnd() < 0.5,
         darkT2Dwi: rnd() < 0.5,
         tic: pick(tics),

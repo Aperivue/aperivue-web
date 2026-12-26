@@ -508,6 +508,20 @@ export const RADS_KO_TEXT: Record<string, string> = {
     "Proteinaceous/mucinous fluid가 찬 unilocular cyst, wall enhancement 없음 → O-RADS MRI 2.",
   "Unilocular cyst with proteinaceous/mucinous fluid and smooth wall enhancement, no solid tissue → O-RADS MRI 3.":
     "Proteinaceous/mucinous fluid가 찬 unilocular cyst, smooth wall enhancement 있음, solid tissue 없음 → O-RADS MRI 3.",
+  "Dilated fallopian tube, simple fluid, thin smooth wall / folds, no enhancing solid tissue → O-RADS MRI 2.":
+    "Simple fluid가 찬 dilated fallopian tube, thin smooth wall / folds, enhancing solid tissue 없음 → O-RADS MRI 2.",
+  "Dilated fallopian tube, simple fluid, thick smooth wall / folds, no enhancing solid tissue → O-RADS MRI 3.":
+    "Simple fluid가 찬 dilated fallopian tube, thick smooth wall / folds, enhancing solid tissue 없음 → O-RADS MRI 3.",
+  "Dilated fallopian tube, non-simple fluid, thin wall / folds, no enhancing solid tissue → O-RADS MRI 3.":
+    "Non-simple fluid가 찬 dilated fallopian tube, thin wall / folds, enhancing solid tissue 없음 → O-RADS MRI 3.",
+  "Para-ovarian cyst, any fluid, thin smooth wall, no enhancing solid tissue → O-RADS MRI 2.":
+    "Para-ovarian cyst, fluid 종류 무관, thin smooth wall, enhancing solid tissue 없음 → O-RADS MRI 2.",
+  "The O-RADS MRI table has no score for non-simple fluid with a thick wall or folds.":
+    "Non-simple fluid와 thick wall / folds가 함께 있는 경우는 O-RADS MRI 표에 점수가 없습니다.",
+  "Applies when there is no enhancing solid tissue. If there is, select Enhancing solid tissue.":
+    "Enhancing solid tissue가 없을 때 고릅니다. 있으면 Enhancing solid tissue를 고르세요.",
+  "Applies to a thin, smooth wall with any fluid and no enhancing solid tissue. If there is solid tissue, select Enhancing solid tissue.":
+    "Wall이 thin, smooth하고 enhancing solid tissue가 없을 때 고릅니다. Fluid 종류는 상관없습니다. Solid tissue가 있으면 Enhancing solid tissue를 고르세요.",
   "Fat-containing lesion with no (or minimal Rokitansky) enhancing solid tissue → O-RADS MRI 2.":
     "Enhancing solid tissue가 없거나 소량(Rokitansky)인 fat-containing lesion → O-RADS MRI 2.",
   "Fat-containing lesion with a large volume of enhancing solid tissue → O-RADS MRI 4.":
