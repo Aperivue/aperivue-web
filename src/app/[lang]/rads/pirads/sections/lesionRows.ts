@@ -8,6 +8,7 @@ import {
   T2W_PZ_SCORES,
   T2W_TZ_SCORES,
 } from "@/lib/rads/pirads";
+import type { SizeCheck } from "@/components/rads/workspace/useSizeCheck";
 import { needsDce } from "../report/ReportContext";
 import type { PiradsLesion, PiradsReportState } from "../report/types";
 
@@ -21,7 +22,7 @@ export function lesionRows(
   l: PiradsLesion,
   protocol: PiradsReportState["protocol"],
   update: (patch: Partial<PiradsLesion>) => void,
-  sizeNote: string | undefined,
+  size: SizeCheck,
 ): RadsRow[] {
   const pz = l.zone === "pz";
   const tz = l.zone === "tz";
@@ -36,7 +37,7 @@ export function lesionRows(
       onChange: (v) => update({ level: v as PiradsLesion["level"] }),
     },
     {
-      kind: "text", id: "size", label: "Size (mm)", placeholder: "e.g. 12", value: l.sizeMm, note: sizeNote,
+      kind: "text", id: "size", label: "Size (mm)", placeholder: "e.g. 12", value: l.sizeMm, ...size,
       onChange: (sizeMm) => update({ sizeMm }),
       toggles: [{ label: "Extraprostatic extension (EPE)", checked: l.epe, onChange: () => update({ epe: !l.epe }) }],
     },

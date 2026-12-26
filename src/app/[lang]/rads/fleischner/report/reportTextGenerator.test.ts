@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { editForm, generateFleischnerReportText as report } from "./reportTextGenerator";
+import { editForm } from "../sections/noduleRows";
+import { generateFleischnerReportText as report } from "./reportTextGenerator";
 import { createBlankForm, type FleischnerForm } from "./types";
 
 const form = (o: Partial<FleischnerForm>): FleischnerForm => ({
@@ -49,7 +50,7 @@ describe("Fleischner report text", () => {
     expect(report({ ...createBlankForm(), applicability: "known_cancer" })).not.toContain("FINDINGS");
   });
 
-  it.each(["7 x 3 x 9", "0.4", "40"])("gives no recommendation for the size %s and does not print it", (size) => {
+  it.each(["7 x 3 x 9", "0.4", "40", "1.5 cm", "-9", "<6", "1,200", "8,6"])("gives no recommendation for the size %s and does not print it", (size) => {
     const text = report(form({ size }));
     expect(text).toContain("Incomplete input.");
     expect(text).not.toContain(" mm");
@@ -59,11 +60,16 @@ describe("Fleischner report text", () => {
     expect(report(form({ count: "multiple", size: "5", otherSixMm: "no" }))).toContain("Multiple nodules, all <6 mm, most suspicious nodule solid, high risk.");
   });
 
-  it("drops an edited impression when the findings change it, and keeps it otherwise", () => {
-    const edited = form({ size: "5", impressionOverride: "Edited." });
-    expect(editForm(edited, { size: "12" }).impressionOverride).toBeNull();
-    expect(editForm(edited, { comparison: "Prior CT" }).impressionOverride).toBe("Edited.");
-    expect(editForm(edited, { impressionOverride: "Again." }).impressionOverride).toBe("Again.");
+  it("gives no recommendation for a solid component that cannot be read or is larger than the nodule", () => {
+    for (const solidSize of ["0.7 cm", "-7", "6 5 4", "20"])
+      expect(report(form({ type: "part_solid", size: "14", solidSize }))).toContain("Incomplete input.");
+  });
+
+  it("clears the answers whose row has gone", () => {
+    const part = form({ type: "part_solid", size: "14 x 10", solidSize: "8 x 6", suspicious: "yes", risk: "" });
+    expect(editForm(part, { solidSize: "9" })).toMatchObject({ solidSize: "9", suspicious: "" });
+    expect(editForm(part, { type: "solid" })).toMatchObject({ solidSize: "", suspicious: "", size: "14 x 10" });
+    expect(editForm(form({}), { size: "12" }).risk).toBe("");
   });
 
   it("keeps an edited impression", () => {

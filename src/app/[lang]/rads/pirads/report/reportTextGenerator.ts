@@ -8,27 +8,28 @@ export function generatePiradsReportText(
 ): string {
   const lines: string[] = [];
 
+  const bp = state.protocol === "bp";
+  // The reader chooses the protocol; a DCE answer other than "unavailable" shows that DCE was read.
   const noDce =
-    state.protocol === "bp" ||
-    (scored.some((s) => s.input.dce === "unavailable") &&
-      !scored.some((s) => s.input.dce === "positive" || s.input.dce === "negative"));
-  lines.push(`${noDce ? "" : "MULTIPARAMETRIC "}MRI OF THE PROSTATE — PI-RADS v2.1`);
+    !bp &&
+    scored.some((s) => s.input.dce === "unavailable") &&
+    !scored.some((s) => s.input.dce === "positive" || s.input.dce === "negative");
+  lines.push(`${bp ? "BIPARAMETRIC " : noDce ? "" : "MULTIPARAMETRIC "}MRI OF THE PROSTATE — PI-RADS v2.1`);
   lines.push("");
   lines.push(
-    noDce
-      ? "TECHNIQUE: MRI with T2-weighted and diffusion-weighted imaging. Dynamic contrast-enhanced imaging unavailable or inadequate."
-      : "TECHNIQUE: Multiparametric MRI (T2-weighted, diffusion-weighted, and dynamic contrast-enhanced imaging).",
+    bp
+      ? "TECHNIQUE: Biparametric MRI (T2-weighted and diffusion-weighted imaging, without dynamic contrast-enhanced imaging)."
+      : noDce
+        ? "TECHNIQUE: MRI with T2-weighted and diffusion-weighted imaging. Dynamic contrast-enhanced imaging unavailable or inadequate."
+        : "TECHNIQUE: Multiparametric MRI (T2-weighted, diffusion-weighted, and dynamic contrast-enhanced imaging).",
   );
 
   const ind = formatIndication(state);
   if (ind) lines.push(`CLINICAL INDICATION: ${ind}`);
   const psaLine = formatPsa(state);
   if (psaLine) lines.push(psaLine);
-  lines.push(
-    state.clinicalInfo.comparison
-      ? `COMPARISON: ${state.clinicalInfo.comparison}`
-      : "COMPARISON: None available.",
-  );
+  // Nothing entered is not the same as no prior exam.
+  if (state.clinicalInfo.comparison) lines.push(`COMPARISON: ${state.clinicalInfo.comparison}`);
 
   lines.push("");
   lines.push("FINDINGS:");

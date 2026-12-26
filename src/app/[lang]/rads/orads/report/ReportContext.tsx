@@ -21,6 +21,7 @@ import {
   type Menopausal,
 } from "@/lib/rads/orads";
 import { maxSize } from "@/lib/rads/measure";
+import { shownMri, shownUs } from "../sections/lesionRows";
 
 function createLesion(id: string): OradsLesion {
   return {
@@ -56,13 +57,11 @@ function createLesion(id: string): OradsLesion {
 }
 
 export function parseCm(val: string): number | null {
-  return maxSize(val);
+  return maxSize(val, "cm");
 }
 
 function parseCount(val: string): number | null {
-  if (val.trim() === "") return null;
-  const n = parseInt(val, 10);
-  return isNaN(n) || n < 0 ? null : n;
+  return /^\d+$/.test(val.trim()) ? Number(val) : null;
 }
 
 function parseColorScore(val: string): ColorScore {
@@ -118,14 +117,14 @@ function reducer(state: OradsReportState, action: OradsReportAction): OradsRepor
       return {
         ...state,
         lesions: state.lesions.map((l) =>
-          l.id === action.id ? { ...l, us: { ...l.us, ...action.payload } } : l,
+          l.id === action.id ? { ...l, us: shownUs({ ...l.us, ...action.payload }, createLesion(l.id).us) } : l,
         ),
       };
     case "UPDATE_MRI":
       return {
         ...state,
         lesions: state.lesions.map((l) =>
-          l.id === action.id ? { ...l, mri: { ...l.mri, ...action.payload } } : l,
+          l.id === action.id ? { ...l, mri: shownMri({ ...l.mri, ...action.payload }, createLesion(l.id).mri) } : l,
         ),
       };
     case "SET_OTHER_FINDINGS":

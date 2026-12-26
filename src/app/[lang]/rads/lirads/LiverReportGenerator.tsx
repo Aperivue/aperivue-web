@@ -6,9 +6,9 @@ import OtherFindingsSection from "./sections/OtherFindingsSection";
 import ImpressionSection from "./sections/ImpressionSection";
 import { observationRows } from "./sections/observationRows";
 import { generateAutoImpression, generateLiradsReportText } from "./report/reportTextGenerator";
-import type { LiradsObservation, LiradsReportState, ScoredLiradsObservation } from "./report/types";
+import type { LiradsObservation } from "./report/types";
 import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
-import { useSizeNote } from "@/components/rads/workspace/useSizeNote";
+import { useSizeCheck } from "@/components/rads/workspace/useSizeCheck";
 import { firstItem } from "@/lib/rads/reportLine";
 import type { LiradsContrastAgent, LiradsModality } from "@/lib/rads/lirads";
 
@@ -21,18 +21,8 @@ const AGENTS = [
   { value: "hba", label: "HBA", desc: "Hepatobiliary agent" },
 ];
 
-/** The warning that LI-RADS does not apply stays with a single observation. */
-function lineReport(state: LiradsReportState, scored: ScoredLiradsObservation): string {
-  if (!scored.result) return "";
-  const applicable = { ...state, clinicalInfo: { ...state.clinicalInfo, applicableContext: "" as const } };
-  const line = firstItem(generateAutoImpression(applicable, [scored]));
-  return state.clinicalInfo.applicableContext === "not_applicable"
-    ? `${line}\n${firstItem(generateAutoImpression(state, [scored]))}`
-    : line;
-}
-
 function ReportContent() {
-  const sizeNote = useSizeNote("mm", 300);
+  const checkSize = useSizeCheck("mm", 300);
   const { state, dispatch, form, activeObservation, scoredObservations, activeScored } = useLiradsReport();
   const id = activeObservation.id;
   const update = (payload: Partial<LiradsObservation>) => dispatch({ type: "UPDATE_OBSERVATION", id, payload });
@@ -62,6 +52,7 @@ function ReportContent() {
         id: o.id,
         title: [o.segment && `S${o.segment}`, sizeMmNum && `${sizeMmNum} mm`].filter(Boolean).join(", ") || o.label,
         category: r?.category,
+        error: checkSize(o.sizeMm).error,
       }))}
       activeId={id}
       onSelect={(next) => dispatch({ type: "SET_ACTIVE_OBSERVATION", id: next })}
@@ -70,15 +61,17 @@ function ReportContent() {
       onDuplicate={() => dispatch({ type: "DUPLICATE_OBSERVATION", id })}
       onRemove={() => dispatch({ type: "REMOVE_OBSERVATION", id })}
       name={{ value: activeObservation.label, onChange: (label) => update({ label }) }}
-      rows={observationRows(activeObservation, state.modality, state.contrastAgent, update, sizeNote(activeObservation.sizeMm))}
+      rows={observationRows(activeObservation, state.modality, state.contrastAgent, update, checkSize(activeObservation.sizeMm))}
       result={result && {
         category: result.category,
-        level: state.clinicalInfo.applicableContext === "not_applicable" ? "provisional only" : undefined,
         advice: [result.management],
         why: result.rationale,
       }}
+      pending={state.clinicalInfo.applicableContext === "not_applicable"
+        ? "LI-RADS does not apply to this patient, so no category is given."
+        : undefined}
       reports={{
-        line: lineReport(state, activeScored),
+        line: result ? firstItem(generateAutoImpression(state, [activeScored])) : "",
         impression: state.impressionOverride ?? generateAutoImpression(state, scoredObservations),
         full: generateLiradsReportText(state, scoredObservations),
       }}

@@ -45,7 +45,8 @@ export interface LungReportNodule {
   priorCategory: PriorCategory; // for stable solid and part-solid nodules
   sizeMm: string;          // total mean diameter in mm
   priorSizeMm: string;     // prior size for comparison
-  solidComponentMm: string; // for part-solid
+  solidComponentMm: string;
+  priorSolidMm: string; // for part-solid
   suspicious: SuspiciousFeatures;
 }
 

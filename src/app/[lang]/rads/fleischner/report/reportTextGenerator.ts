@@ -15,13 +15,6 @@ export function generateFleischnerReportText(form: FleischnerForm): string {
   return lines.join("\n");
 }
 
-/** An edited impression is dropped once new findings change what it was based on. */
-export function editForm(state: FleischnerForm, patch: Partial<FleischnerForm>): FleischnerForm {
-  const next = { ...state, ...patch };
-  const outdated = state.impressionOverride !== null && generateFleischnerImpression(next) !== generateFleischnerImpression(state);
-  return outdated ? { ...next, impressionOverride: null } : next;
-}
-
 export function generateFleischnerImpression(form: FleischnerForm): string {
   const result = scoreForm(form);
   if (!result) return "Incomplete input. No Fleischner Society 2017 recommendation is given.";
@@ -35,9 +28,9 @@ export function generateFleischnerImpression(form: FleischnerForm): string {
 
 /** "8 x 6 mm (mean 7 mm)", or "mean diameter 7 mm" when only one number was typed. */
 function sizeText(text: string): string {
-  const mean = meanSize(text);
+  const mean = meanSize(text, "mm");
   if (mean === null) return "";
-  const axes = parseSizes(text).slice(0, 2);
+  const axes = parseSizes(text, "mm", 2);
   return axes.length === 2 ? `${axes.join(" x ")} mm (mean ${roundMm(mean)} mm)` : `mean diameter ${roundMm(mean)} mm`;
 }
 

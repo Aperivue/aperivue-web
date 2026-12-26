@@ -1,6 +1,9 @@
 import type { RadsRow } from "@/components/rads/workspace/types";
+import type { SizeCheck } from "@/components/rads/workspace/useSizeCheck";
+import { keepShown } from "@/components/rads/workspace/keepShown";
 import type { EutiradsComposition, TiradsSystem } from "@/lib/rads/tirads";
 import {
+  EMPTY_COMPARE_INPUT,
   applicableFindings,
   neededFindings,
   toggleFocus,
@@ -45,6 +48,9 @@ const SHAPES = [
   { value: "other_non_oval", label: "Other non-oval shape" },
 ];
 
+/** ACR shape with 0 points, for a round or other non-oval nodule. */
+export const NOT_TALLER = "Not taller-than-wide";
+
 const MARGINS = [
   { value: "smooth", label: "Smooth" },
   { value: "ill_defined", label: "Ill-defined" },
@@ -67,12 +73,12 @@ export const EU_WHY: Record<EutiradsComposition, string> = {
   markedly_hypo: "High-suspicion feature: non-oval shape, irregular margin, microcalcification or marked hypoechogenicity",
 };
 
-/** Input rows of one nodule. `sizeNote` tells how the typed size was read. */
+/** Input rows of one nodule. `size` tells how the typed size was read. */
 export function noduleRows(
   nodule: ReportNodule,
   system: TiradsSystem,
   update: (patch: Partial<ReportNodule>) => void,
-  sizeNote: string | undefined,
+  size: SizeCheck,
 ): RadsRow[] {
   const f = applicableFindings(nodule.findings);
   const set = (patch: Partial<CompareInput>) => update({ findings: { ...f, ...patch } });
@@ -94,7 +100,7 @@ export function noduleRows(
     },
     {
       kind: "text", id: "size", label: "Size (cm)", placeholder: "e.g. 1.6 or 1.6 1.2 1.1", value: nodule.size,
-      onChange: (size) => update({ size }), note: sizeNote,
+      onChange: (text) => update({ size: text }), ...size,
     },
     {
       kind: "choice", id: "composition", label: "Composition", options: COMPOSITIONS, required: true,
@@ -103,14 +109,14 @@ export function noduleRows(
       toggles: [
         ...(cystic
           ? [{
-              label: "Intracystic echogenic foci with comet-tail (K-TIRADS)", checked: !!f.intracysticCometTail,
-              onChange: () => set({ intracysticCometTail: !f.intracysticCometTail }),
+              id: "cometTail", label: "Intracystic echogenic foci with comet-tail (K-TIRADS)", checked: !!f.intracysticCometTail,
+              onChange: () => set({ intracysticCometTail: !f.intracysticCometTail, entirelyCalcified: false }),
             }]
           : []),
         ...(f.composition && f.composition !== "cyst" && (usesK || f.entirelyCalcified || f.foci.includes("macro"))
           ? [{
-              label: "Entirely calcified nodule (K-TIRADS)", checked: !!f.entirelyCalcified,
-              onChange: () => set({ entirelyCalcified: !f.entirelyCalcified }),
+              id: "calcified", label: "Entirely calcified nodule (K-TIRADS)", checked: !!f.entirelyCalcified,
+              onChange: () => set({ entirelyCalcified: !f.entirelyCalcified, intracysticCometTail: false }),
             }]
           : []),
       ],
@@ -127,7 +133,7 @@ export function noduleRows(
       : acr && !f.echogenicity ? "If calcification hides it, choose isoechoic." : undefined,
     toggles: needs.mixedEcho
       ? [{
-          label: "Some hypoechoic tissue (EU-TIRADS)", checked: f.someHypoechoicTissue,
+          id: "mixedEcho", label: "Some hypoechoic tissue (EU-TIRADS)", checked: f.someHypoechoicTissue,
           onChange: () => set({ someHypoechoicTissue: !f.someHypoechoicTissue }),
         }]
       : [],
@@ -144,7 +150,7 @@ export function noduleRows(
       hint: acr && !f.margin ? "If the margin cannot be determined, choose ill-defined." : undefined,
       toggles: acr || f.extrathyroidal
         ? [{
-            label: "Extra-thyroidal extension (ACR)", checked: !!f.extrathyroidal,
+            id: "extrathyroidal", label: "Extra-thyroidal extension (ACR)", checked: !!f.extrathyroidal,
             onChange: () => set({ extrathyroidal: !f.extrathyroidal }),
           }]
         : [],
@@ -155,4 +161,17 @@ export function noduleRows(
     },
   );
   return rows;
+}
+
+/** The findings without answers to questions that are not on the screen. */
+export function shownFindings(nodule: ReportNodule, system: TiradsSystem): CompareInput {
+  return keepShown(
+    applicableFindings(nodule.findings),
+    { ...EMPTY_COMPARE_INPUT, extrathyroidal: false, entirelyCalcified: false, intracysticCometTail: false },
+    (findings) => noduleRows({ ...nodule, findings }, system, () => {}, {}),
+    {
+      echogenicity: ["echogenicity"], mixedEcho: ["someHypoechoicTissue"], shape: ["shape"], margin: ["margin"],
+      extrathyroidal: ["extrathyroidal"], foci: ["foci"], cometTail: ["intracysticCometTail"], calcified: ["entirelyCalcified"],
+    },
+  );
 }

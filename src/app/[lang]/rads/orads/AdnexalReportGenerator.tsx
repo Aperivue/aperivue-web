@@ -4,11 +4,11 @@ import { OradsReportProvider, useOradsReport } from "./report/ReportContext";
 import ClinicalInfoSection from "./sections/ClinicalInfoSection";
 import OtherFindingsSection from "./sections/OtherFindingsSection";
 import ImpressionSection from "./sections/ImpressionSection";
-import { lesionRows } from "./sections/lesionRows";
+import { countError, lesionRows } from "./sections/lesionRows";
 import { generateAutoImpression, generateOradsReportText } from "./report/reportTextGenerator";
 import { ORADS_LATERALITY, type MriLesionFields, type OradsLesion, type OradsSystem, type UsLesionFields } from "./report/types";
 import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
-import { useSizeNote } from "@/components/rads/workspace/useSizeNote";
+import { useSizeCheck } from "@/components/rads/workspace/useSizeCheck";
 import { useRadsText } from "@/components/rads/useRadsText";
 import { ORADS_PENDING_DEFAULT } from "@/lib/rads/orads";
 import { firstItem } from "@/lib/rads/reportLine";
@@ -20,7 +20,7 @@ const SYSTEMS = [
 
 function ReportContent() {
   const t = useRadsText();
-  const sizeNote = useSizeNote("cm", 40);
+  const checkSize = useSizeCheck("cm", 40);
   const { state, dispatch, form, activeLesion, scoredLesions, activeScored } = useOradsReport();
   const id = activeLesion.id;
   const update = (payload: Partial<Omit<OradsLesion, "us" | "mri">>) => dispatch({ type: "UPDATE_LESION", id, payload });
@@ -44,6 +44,7 @@ function ReportContent() {
         title: [l.laterality && t(ORADS_LATERALITY.find((x) => x.value === l.laterality)?.label ?? ""), sizeCmNum && `${sizeCmNum} cm`]
           .filter(Boolean).join(", ") || l.label,
         category: r?.category,
+        error: checkSize(l.sizeCm).error ?? (state.system === "us" ? countError(l.us.papillaryProjections) : undefined),
       }))}
       activeId={id}
       onSelect={(next) => dispatch({ type: "SET_ACTIVE_LESION", id: next })}
@@ -62,7 +63,7 @@ function ReportContent() {
         update,
         (payload: Partial<UsLesionFields>) => dispatch({ type: "UPDATE_US", id, payload }),
         (payload: Partial<MriLesionFields>) => dispatch({ type: "UPDATE_MRI", id, payload }),
-        sizeNote(activeLesion.sizeCm),
+        checkSize(activeLesion.sizeCm),
       )}
       result={result && {
         category: result.category,

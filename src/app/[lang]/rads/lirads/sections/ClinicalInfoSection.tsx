@@ -31,9 +31,7 @@ export default function ClinicalInfoSection() {
           </LabeledSelect>
           {notApplicable && (
             <div className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-800 dark:bg-red-950/30 dark:text-red-400">
-              {t("LI-RADS applies only to patients at high risk for HCC (cirrhosis, chronic HBV, or current/prior HCC). For this context the categories below are")}{" "}
-              <strong>{t("provisional only")}</strong>
-              {" "}{t("and should not be reported as LI-RADS.")}
+              {t("LI-RADS applies only to patients at high risk for HCC (cirrhosis, chronic HBV, or current/prior HCC). No category is given for other patients.")}
             </div>
           )}
         </div>

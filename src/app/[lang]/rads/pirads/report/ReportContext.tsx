@@ -32,7 +32,7 @@ export function parseScore(val: string): number | null {
 }
 
 export function parseMm(val: string): number | null {
-  return maxSize(val);
+  return maxSize(val, "mm");
 }
 
 const createBlank = (): PiradsReportState => ({
@@ -77,7 +77,11 @@ function reducer(state: PiradsReportState, action: PiradsReportAction): PiradsRe
     case "UPDATE_LESION":
       return {
         ...state,
-        lesions: state.lesions.map((l) => (l.id === action.id ? { ...l, ...action.payload } : l)),
+        lesions: state.lesions.map((l) => {
+          if (l.id !== action.id) return l;
+          const next = { ...l, ...action.payload };
+          return needsDce(next) ? next : { ...next, dce: "" as const };
+        }),
       };
     case "SET_OTHER_FINDINGS":
       return { ...state, otherFindings: action.value };

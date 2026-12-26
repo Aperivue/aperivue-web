@@ -75,7 +75,8 @@ export type SpecialCategory =
   | "" // not applicable
   | "incomplete_no_prior"
   | "incomplete_lung_not_imaged"
-  | "infectious_inflammatory"
+  | "infectious_consolidation"
+  | "infectious_nodule"
   | "negative_no_nodule"
   | "benign_calcification"
   | "benign_fat";
@@ -84,7 +85,8 @@ export const SPECIAL_CATEGORIES: { value: SpecialCategory; label: string; catego
   { value: "", label: "None (proceed to nodule assessment)", category: "" },
   { value: "incomplete_no_prior", label: "Prior CT being located for comparison", category: "0" },
   { value: "incomplete_lung_not_imaged", label: "Lung(s) not fully imaged", category: "0" },
-  { value: "infectious_inflammatory", label: "Segmental or lobar consolidation, or solid nodule ≥ 8 mm highly suspicious for infection or inflammation", category: "0" },
+  { value: "infectious_consolidation", label: "Segmental or lobar consolidation, suspected infection or inflammation", category: "0" },
+  { value: "infectious_nodule", label: "Solid nodule ≥ 8 mm, suspected infection or inflammation", category: "0" },
   { value: "negative_no_nodule", label: "No pulmonary nodules", category: "1" },
   { value: "benign_calcification", label: "Completely calcified nodule (benign)", category: "1" },
   { value: "benign_fat", label: "Nodule with fat density (hamartoma)", category: "1" },
@@ -213,8 +215,48 @@ export function toWholeMm(mm: number | null): number | null {
  * before averaging, and the mean is rounded again (Note 2). One number is taken as the mean.
  */
 export function meanDiameterMm(text: string): number | null {
-  const axes = parseSizes(text).slice(0, 2).map(Math.round);
+  const axes = parseSizes(text, "mm", 2).map(Math.round);
   return axes.length > 0 ? toWholeMm(axes.reduce((a, b) => a + b, 0) / axes.length) : null;
+}
+
+// ── Current and prior sizes against the scan context (Notes 3 and 8) ─────
+
+export interface LungSizes {
+  noduleType: NoduleType;
+  scanType: ScanType;
+  sizeMm: number | null;
+  priorSizeMm: number | null;
+  solidComponentMm: number | null;
+  priorSolidMm: number | null;
+}
+
+/** Growth is an increase of 2 mm or more in mean diameter (Note 3). */
+const GROWTH_MM = 2;
+
+/** Why the entered sizes and the scan context cannot both be right. The reader has to correct one of them. */
+export function sizeConflict(s: LungSizes): string | undefined {
+  if (!["stable", "slow_growing", "growing"].includes(s.scanType)) return undefined;
+  const partSolid = s.noduleType === "part_solid";
+  if (partSolid && s.priorSizeMm !== null && s.priorSolidMm !== null && s.priorSolidMm > s.priorSizeMm)
+    return "The prior solid component cannot be larger than the whole prior nodule.";
+
+  const change = (now: number | null, before: number | null) => (now === null || before === null ? null : now - before);
+  const changes = [
+    change(s.sizeMm, s.priorSizeMm),
+    ...(partSolid ? [change(s.solidComponentMm, s.priorSolidMm)] : []),
+  ];
+  const known = changes.filter((c) => c !== null);
+  if (s.scanType === "stable")
+    return known.some((c) => c >= GROWTH_MM)
+      ? "The sizes show growth of 2 mm or more, so the nodule is not stable. Check the sizes or the scan context."
+      : undefined;
+  // Growth can be in either diameter, so it is ruled out only when every one of them is known.
+  if (known.length < changes.length) return undefined;
+  if (s.scanType === "growing" && known.every((c) => c < GROWTH_MM))
+    return "The sizes show growth of less than 2 mm. Check the sizes or the scan context.";
+  if (s.scanType === "slow_growing" && known.every((c) => c <= 0) && known.some((c) => c < 0))
+    return "The sizes show a decrease. Check the sizes or the scan context.";
+  return undefined;
 }
 
 // ── Solid nodules ────────────────────────────────────────────────────────
@@ -329,6 +371,11 @@ const LEVELS: Record<LungRadsCategory, string> = {
   "4X": "Very High Suspicion for Malignancy",
 };
 
+const SHORT_FOLLOW_UP: Management = {
+  recommendation: "LDCT in 1–3 months.",
+  followUpInterval: "LDCT in 1–3 months.",
+};
+
 const CATEGORY_0_MANAGEMENT: Record<string, Management> = {
   incomplete_no_prior: {
     recommendation: "Comparison to prior chest CT.",
@@ -338,10 +385,8 @@ const CATEGORY_0_MANAGEMENT: Record<string, Management> = {
     recommendation: "Additional lung cancer screening CT imaging needed.",
     followUpInterval: "Requires complete lung imaging.",
   },
-  infectious_inflammatory: {
-    recommendation: "LDCT in 1–3 months.",
-    followUpInterval: "LDCT in 1–3 months.",
-  },
+  infectious_consolidation: SHORT_FOLLOW_UP,
+  infectious_nodule: SHORT_FOLLOW_UP,
 };
 
 const ANNUAL_SCREENING: Management = {

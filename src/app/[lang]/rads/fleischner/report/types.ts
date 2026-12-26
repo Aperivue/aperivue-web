@@ -3,7 +3,7 @@ import {
   type Applicability, type FleischnerInput, type FleischnerNoduleType, type FleischnerResult, type FleischnerRisk,
   type NoduleCount, type YesNo,
 } from "@/lib/rads/fleischner";
-import { meanSize, parseSizes } from "@/lib/rads/measure";
+import { meanSize, readSizes } from "@/lib/rads/measure";
 
 export const FLEISCHNER_LOCATIONS = [
   { value: "rul", label: "Right upper lobe" },
@@ -40,10 +40,10 @@ export const createBlankForm = (): FleischnerForm => ({
 /** Findings that the guideline uses for this nodule. The screen shows only these, and the report states only these. */
 export function usedFindings(form: FleischnerForm) {
   const assessed = form.applicability === "" || form.applicability === "applies";
-  const size = meanSize(form.size);
+  const size = meanSize(form.size, "mm");
   const mm = size === null ? null : roundMm(size);
   const partSolid = form.type === "part_solid" && (mm === null || mm >= 6 || !assessed);
-  const solid = partSolid ? meanSize(form.solidSize) : null;
+  const solid = partSolid ? meanSize(form.solidSize, "mm") : null;
   const solidMm = solid === null ? null : roundMm(solid);
   const single = form.count === "single";
   return {
@@ -55,19 +55,20 @@ export function usedFindings(form: FleischnerForm) {
 }
 
 export const FLEISCHNER_SIZE_PROBLEMS = {
-  axes: "Enter the long and short axes only.",
   range: "The size must be 1 to 30 mm. A larger lesion is a mass, and this guideline does not cover it.",
   solid: "The solid component is larger than the nodule. Please check the sizes.",
 };
 
-/** Why the typed sizes cannot be used, or null. A third number has no place in this guideline and is not dropped silently. */
+/** Why the typed sizes cannot be used, or null. No result or report is given until they are corrected. */
 export function sizeProblem(form: FleischnerForm): { field: "size" | "solidSize"; text: string } | null {
-  const size = meanSize(form.size);
-  if (parseSizes(form.size).length > 2) return { field: "size", text: FLEISCHNER_SIZE_PROBLEMS.axes };
+  const unread = readSizes(form.size, "mm", 2).error;
+  if (unread) return { field: "size", text: unread };
+  const size = meanSize(form.size, "mm");
   if (size !== null && !isNoduleSize(size)) return { field: "size", text: FLEISCHNER_SIZE_PROBLEMS.range };
   if (!usedFindings(form).solidSize) return null;
-  if (parseSizes(form.solidSize).length > 2) return { field: "solidSize", text: FLEISCHNER_SIZE_PROBLEMS.axes };
-  const solid = meanSize(form.solidSize);
+  const unreadSolid = readSizes(form.solidSize, "mm", 2).error;
+  if (unreadSolid) return { field: "solidSize", text: unreadSolid };
+  const solid = meanSize(form.solidSize, "mm");
   return size !== null && solid !== null && solid > size ? { field: "solidSize", text: FLEISCHNER_SIZE_PROBLEMS.solid } : null;
 }
 
@@ -77,8 +78,8 @@ export function toFleischnerInput(form: FleischnerForm): FleischnerInput {
     applicability: form.applicability,
     count: form.count,
     type: form.type,
-    sizeMm: meanSize(form.size),
-    solidMm: used.solidSize ? meanSize(form.solidSize) : null,
+    sizeMm: meanSize(form.size, "mm"),
+    solidMm: used.solidSize ? meanSize(form.solidSize, "mm") : null,
     risk: used.risk ? form.risk : "",
     otherSixMm: used.otherSixMm ? form.otherSixMm : "",
     suspicious: used.suspicious ? form.suspicious : "",
@@ -86,6 +87,5 @@ export function toFleischnerInput(form: FleischnerForm): FleischnerInput {
 }
 
 export function scoreForm(form: FleischnerForm): FleischnerResult | null {
-  const result = scoreFleischner(toFleischnerInput(form));
-  return result?.applies && sizeProblem(form) ? null : result;
+  return sizeProblem(form) ? null : scoreFleischner(toFleischnerInput(form));
 }

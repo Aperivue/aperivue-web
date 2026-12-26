@@ -3,13 +3,14 @@
 import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
 import type { RadsResultView } from "@/components/rads/workspace/types";
 import { useRadsForm } from "@/components/rads/workspace/useRadsForm";
+import { useSizeCheck } from "@/components/rads/workspace/useSizeCheck";
 import { LabeledInput } from "@/components/rads/LabeledField";
 import { useRadsText } from "@/components/rads/useRadsText";
-import { meanSize, parseSizes } from "@/lib/rads/measure";
+import { meanSize } from "@/lib/rads/measure";
 import { roundMm, type FleischnerResult } from "@/lib/rads/fleischner";
 import CollapsibleSection from "../tirads/sections/CollapsibleSection";
-import { noduleRows } from "./sections/noduleRows";
-import { editForm, generateFleischnerImpression, generateFleischnerReportText } from "./report/reportTextGenerator";
+import { editForm, noduleRows } from "./sections/noduleRows";
+import { generateFleischnerImpression, generateFleischnerReportText } from "./report/reportTextGenerator";
 import { createBlankForm, scoreForm, sizeProblem } from "./report/types";
 
 const NO_SETTINGS = {};
@@ -22,11 +23,9 @@ export default function FleischnerReportGenerator() {
   const result = scoreForm(state);
   const problem = sizeProblem(state);
 
-  const note = (field: "size" | "solidSize") => {
-    if (problem?.field === field) return t(problem.text);
-    const mean = meanSize(state[field]);
-    return mean !== null && parseSizes(state[field]).length > 1 ? `${t("Mean diameter:")} ${roundMm(mean)} mm` : undefined;
-  };
+  const checkSize = useSizeCheck("mm", 100, (text) => `${t("Mean diameter:")} ${roundMm(meanSize(text, "mm")!)} mm`, 2);
+  const check = (field: "size" | "solidSize") =>
+    problem?.field === field ? { error: problem.text } : checkSize(state[field]);
   const autoImpression = generateFleischnerImpression(state);
   const impression = state.impressionOverride ?? autoImpression;
 
@@ -34,12 +33,11 @@ export default function FleischnerReportGenerator() {
     <RadsWorkspace
       slug="fleischner"
       form={form}
-      items={[{ id: "1", title: "" }]}
+      items={[{ id: "1", title: "", error: problem?.text }]}
       activeId="1"
       onSelect={() => {}}
-      rows={noduleRows(state, dispatch, { size: note("size"), solidSize: note("solidSize") })}
+      rows={noduleRows(state, dispatch, { size: check("size"), solidSize: check("solidSize") })}
       result={result && resultView(result, t)}
-      pending={problem?.text}
       reports={{
         line: autoImpression.replace(/\n/g, " "),
         impression,

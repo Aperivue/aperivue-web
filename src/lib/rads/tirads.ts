@@ -528,8 +528,8 @@ export function describeEutiradsFeatures(
     cystic: "Purely cystic",
     spongiform: "Spongiform",
     solid_iso_hyper: "Isoechoic/hyperechoic",
-    mildly_hypo: "Mildly hypoechoic",
-    markedly_hypo: "Solid, markedly hypoechoic",
+    mildly_hypo: "Hypoechoic",
+    markedly_hypo: "Markedly hypoechoic",
   };
   const parts: string[] = [];
   if (composition) parts.push(compMap[composition] ?? composition);

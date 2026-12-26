@@ -8,6 +8,8 @@ export const REPORT_FORMATS = ["line", "impression", "full"] as const;
 export type ReportFormat = (typeof REPORT_FORMATS)[number];
 const FORMAT_LABEL: Record<ReportFormat, string> = { line: "One line", impression: "Impression", full: "Full report" };
 
+const CHOICE = "min-h-11 flex-1 rounded-lg border border-border px-2 text-sm font-medium hover:bg-muted lg:min-h-9";
+
 export default function ResultPanel({
   result,
   pending,
@@ -15,6 +17,8 @@ export default function ResultPanel({
   reports,
   format,
   onFormat,
+  notice,
+  staleImpression,
   copyButton,
 }: {
   result: RadsResultView | null;
@@ -24,6 +28,10 @@ export default function ResultPanel({
   reports: RadsReports;
   format: ReportFormat;
   onFormat: (format: ReportFormat) => void;
+  /** Already translated: why there is no report text yet. */
+  notice?: string;
+  /** Set when the findings changed after the impression was edited; the reader keeps or drops the text. */
+  staleImpression?: (keep: boolean) => void;
   copyButton: ReactNode;
 }) {
   const t = useRadsText();
@@ -93,8 +101,14 @@ export default function ResultPanel({
           aria-label={t("Report")}
           className="max-h-56 overflow-auto whitespace-pre-wrap rounded-lg bg-muted p-3 font-mono text-xs leading-relaxed text-foreground/80"
         >
-          {reports[format] || t("The report text appears here.")}
+          {reports[format] || notice || t(staleImpression ? "The findings changed after you edited the impression." : "The report text appears here.")}
         </pre>
+        {staleImpression && (
+          <div role="group" aria-label={t("Impression")} className="flex gap-2">
+            <button type="button" onClick={() => staleImpression(false)} className={CHOICE}>{t("Use generated text")}</button>
+            <button type="button" onClick={() => staleImpression(true)} className={CHOICE}>{t("Keep my text")}</button>
+          </div>
+        )}
         {copyButton}
       </div>
     </section>

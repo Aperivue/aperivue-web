@@ -134,6 +134,14 @@ export function getCategoryInfo(category: BiRadsCategory, modality: BiRadsModali
   return getCategories(modality).find((c) => c.category === category)!;
 }
 
+export const CATEGORY_CONFLICT =
+  "No finding is selected together with a category that needs a finding (3, 4 or 5). Correct the finding type or the category.";
+
+/** Categories 3 to 5 assess a finding, so they contradict "no finding". 0 and 6 can stand without a visible one. */
+export function hasCategoryConflict(findingType: string, category: BiRadsCategory | ""): boolean {
+  return findingType === "no_finding" && ["3", "4A", "4B", "4C", "5"].includes(category);
+}
+
 // ── Risk color helpers ────────────────────────────────────────────────────
 
 export function biRadsRiskBg(category: BiRadsCategory): string {
@@ -975,7 +983,7 @@ export function describeLocation(location: FindingLocation): string {
     pick(LATERALITY_OPTIONS, location.laterality),
     pick(BREAST_LOCATIONS, location.position),
     pick(DEPTHS, location.depth),
-    location.distanceFromNippleCm && `${location.distanceFromNippleCm} cm from nipple`,
+    location.distanceFromNippleCm && `${location.distanceFromNippleCm.replace(/\s*cm\s*$/i, "")} cm from nipple`,
   ]
     .filter(Boolean)
     .join(", ");

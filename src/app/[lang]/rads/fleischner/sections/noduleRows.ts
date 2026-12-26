@@ -1,17 +1,19 @@
 import type { RadsRow } from "@/components/rads/workspace/types";
+import { keepShown } from "@/components/rads/workspace/keepShown";
+import type { SizeCheck } from "@/components/rads/workspace/useSizeCheck";
 import { APPLICABILITY_OPTIONS, FLEISCHNER_NODULE_TYPES, FLEISCHNER_RISKS, NODULE_COUNTS } from "@/lib/rads/fleischner";
-import { FLEISCHNER_LOCATIONS, usedFindings, type FleischnerForm } from "../report/types";
+import { createBlankForm, FLEISCHNER_LOCATIONS, usedFindings, type FleischnerForm } from "../report/types";
 
 const YES_NO = [
   { value: "yes", label: "Yes" },
   { value: "no", label: "No" },
 ];
 
-/** Input rows. The notes tell how the typed sizes were read. */
+/** Input rows. The checks tell how the typed sizes were read, or why they cannot be used. */
 export function noduleRows(
   form: FleischnerForm,
   update: (patch: Partial<FleischnerForm>) => void,
-  notes: { size?: string; solidSize?: string },
+  checks: { size?: SizeCheck; solidSize?: SizeCheck } = {},
 ): RadsRow[] {
   const used = usedFindings(form);
   const excluded = form.applicability !== "" && form.applicability !== "applies";
@@ -33,13 +35,13 @@ export function noduleRows(
     { kind: "choice", id: "location", label: "Location", options: FLEISCHNER_LOCATIONS, value: form.location, onChange: pick("location") },
     {
       kind: "text", id: "size", label: "Size (mm)", placeholder: "e.g. 7 or 8 6", required: !excluded, value: form.size,
-      onChange: pick("size"), note: notes.size,
+      onChange: pick("size"), ...checks.size,
     },
   ];
   if (used.solidSize)
     rows.push({
       kind: "text", id: "solidSize", label: "Solid component (mm)", placeholder: "e.g. 7 or 8 6",
-      required: !excluded && form.count === "single", value: form.solidSize, onChange: pick("solidSize"), note: notes.solidSize,
+      required: !excluded && form.count === "single", value: form.solidSize, onChange: pick("solidSize"), ...checks.solidSize,
     });
   if (used.suspicious)
     rows.push({
@@ -58,3 +60,9 @@ export function noduleRows(
     });
   return rows;
 }
+
+/** Reducer of the form. An answer whose row has gone is cleared. */
+export const editForm = (form: FleischnerForm, patch: Partial<FleischnerForm>): FleischnerForm =>
+  keepShown({ ...form, ...patch }, createBlankForm(), (f) => noduleRows(f, () => {}), {
+    solidSize: ["solidSize"], suspicious: ["suspicious"], otherSixMm: ["otherSixMm"], risk: ["risk"],
+  });

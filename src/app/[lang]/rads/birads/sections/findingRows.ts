@@ -1,11 +1,14 @@
 import type { RadsRow } from "@/components/rads/workspace/types";
+import type { SizeCheck } from "@/components/rads/workspace/useSizeCheck";
 import {
   BREAST_LOCATIONS,
+  CATEGORY_CONFLICT,
   DEPTHS,
   FINDINGS,
   LATERALITY_OPTIONS,
   TISSUE_FIELDS,
   getCategories,
+  hasCategoryConflict,
   type BiRadsCategory,
   type BiRadsModality,
   type LexiconField,
@@ -50,7 +53,8 @@ export function findingRows(
   tissue: LexiconValues,
   setTissue: (key: string, value: string) => void,
   update: (patch: Partial<BiRadsLesion>) => void,
-  sizeNote: string | undefined,
+  size: SizeCheck,
+  distanceError?: string,
 ): RadsRow[] {
   const values = l.descriptors[modality];
   const finding = FINDINGS[modality].find((f) => f.value === l.findingType[modality]);
@@ -76,12 +80,13 @@ export function findingRows(
     },
     {
       kind: "text", id: "distance", label: "Distance from nipple (cm)", placeholder: "e.g. 3", value: l.distanceFromNippleCm,
+      error: distanceError,
       onChange: (distanceFromNippleCm) => update({ distanceFromNippleCm }),
     },
     {
-      kind: "text", id: "size", label: modality === "us" ? "Size (mm)" : "Size (cm)", value: l.size, note: sizeNote,
+      kind: "text", id: "size", label: modality === "us" ? "Size (mm)" : "Size (cm)", value: l.size[modality], ...size,
       placeholder: modality === "us" ? "e.g. 12 or 12 8 6" : "e.g. 1.6 or 1.6 1.2 1.1",
-      onChange: (size) => update({ size }),
+      onChange: (text) => update({ size: { ...l.size, [modality]: text } }),
     },
     {
       kind: "choice", id: "type", label: "Finding type", options: plain(FINDINGS[modality]), value: l.findingType[modality],
@@ -89,9 +94,10 @@ export function findingRows(
     },
     ...(finding?.fields ?? []).map((field) => fieldRow(field, values, (v) => setField(field, v))),
     {
-      kind: "choice", id: "category", label: "BI-RADS category", required: true, value: l.selectedCategory,
+      kind: "choice", id: "category", label: "BI-RADS category", required: true, value: l.selectedCategory[modality],
+      hint: hasCategoryConflict(l.findingType[modality], l.selectedCategory[modality]) ? CATEGORY_CONFLICT : undefined,
       options: getCategories(modality).map((c) => ({ value: c.category, label: c.button, key: CATEGORY_KEYS[c.category] })),
-      onChange: (v) => update({ selectedCategory: v as BiRadsCategory | "" }),
+      onChange: (v) => update({ selectedCategory: { ...l.selectedCategory, [modality]: v as BiRadsCategory | "" } }),
     },
     {
       kind: "text", id: "notes", label: "Notes (optional)", placeholder: "Additional notes for this finding...", prose: true,
