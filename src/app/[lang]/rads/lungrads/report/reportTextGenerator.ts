@@ -29,11 +29,12 @@ export function generateLungReportText(state: LungReportState, scored: ScoredLun
   if (ind) lines.push(`CLINICAL INDICATION: ${ind}`);
   const smoking = formatSmoking(state);
   if (smoking) lines.push(`SMOKING HISTORY: ${smoking}`);
-  if (state.clinicalInfo.comparison) {
-    lines.push(`COMPARISON: ${state.clinicalInfo.comparison}`);
-  } else {
-    lines.push("COMPARISON: None available.");
-  }
+  // A follow-up nodule or a prior being located means a prior exists, so "none available" would contradict it.
+  const usesPrior = state.specialCategory
+    ? state.specialCategory === "incomplete_no_prior"
+    : scored.some((sn) => sn.nodule.scanType !== "baseline");
+  if (state.clinicalInfo.comparison) lines.push(`COMPARISON: ${state.clinicalInfo.comparison}`);
+  else if (!usesPrior) lines.push("COMPARISON: None available.");
   lines.push("");
   lines.push("FINDINGS:");
   lines.push("");
@@ -57,8 +58,11 @@ export function generateLungReportText(state: LungReportState, scored: ScoredLun
   }
 
   // Mediastinum
-  lines.push(formatMediastinum(state));
-  lines.push("");
+  const mediastinum = formatMediastinum(state, scored);
+  if (mediastinum) {
+    lines.push(mediastinum);
+    lines.push("");
+  }
 
   // Other findings
   if (state.otherFindings.trim()) {
@@ -124,7 +128,7 @@ export function generateAutoImpression(state: LungReportState, scored: ScoredLun
     });
   }
 
-  if (state.mediastinum.lymphadenopathy) {
+  if (state.mediastinum.lymphNodeStatus === "abnormal") {
     items.push(`${num}. Mediastinal/hilar lymphadenopathy. Correlate clinically.`);
     num++;
   }
@@ -171,6 +175,9 @@ function formatNoduleLine(sn: ScoredLungNodule, num: number): string {
   const desc = sn.featureDescription;
   const parts = [header];
   if (desc) parts.push(`   ${desc}.`);
+  if (n.priorSizeMm && ["growing", "slow_growing", "stable"].includes(n.scanType)) {
+    parts.push(`   Prior size: ${n.priorSizeMm} mm.`);
+  }
   if (sn.result) {
     const r = sn.result;
     parts.push(`   ${r.displayCategory} (${r.level}).`);
@@ -180,17 +187,21 @@ function formatNoduleLine(sn: ScoredLungNodule, num: number): string {
   return parts.join("\n");
 }
 
-function formatMediastinum(state: LungReportState): string {
+/** Empty when nothing was entered: an unopened section is not a negative finding. */
+function formatMediastinum(state: LungReportState, scored: ScoredLungNodule[]): string {
   const m = state.mediastinum;
-  const parts = ["Mediastinum:"];
-  if (m.lymphadenopathy) {
+  const parts: string[] = [];
+  const nodule4x = !state.specialCategory && scored.some((sn) => sn.nodule.suspicious.lymphadenopathy);
+  if (m.lymphNodeStatus === "abnormal") {
     parts.push("Mediastinal/hilar lymphadenopathy noted.");
     if (m.lymphNodes.trim()) parts.push(m.lymphNodes.trim());
-  } else {
+  } else if (nodule4x) {
+    parts.push("Lymphadenopathy, recorded as a suspicious feature above.");
+  } else if (m.lymphNodeStatus === "normal") {
     parts.push("No significant mediastinal or hilar lymphadenopathy.");
   }
   if (m.other.trim()) parts.push(m.other.trim());
-  return parts.join("\n");
+  return parts.length > 0 ? ["Mediastinum:", ...parts].join("\n") : "";
 }
 
 function locLabel(loc: string): string {

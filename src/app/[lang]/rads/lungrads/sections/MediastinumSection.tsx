@@ -16,20 +16,28 @@ export default function MediastinumSection() {
   return (
     <CollapsibleSection title={t("Mediastinum / Lymph Nodes")} defaultOpen={false}>
       <div className="space-y-3">
-        <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-border px-4 py-3 text-sm transition-colors hover:bg-muted">
-          <input
-            type="checkbox"
-            checked={m.lymphadenopathy}
-            onChange={() => set({ lymphadenopathy: !m.lymphadenopathy })}
-            className="accent-primary"
-          />
-          <div>
-            <span className="font-medium">{t("Mediastinal / hilar lymphadenopathy")}</span>
-            <p className="text-xs text-foreground/60">{t("Short-axis diameter > 10 mm")}</p>
-          </div>
-        </label>
+        <div className="flex flex-wrap gap-3">
+          {(["normal", "abnormal"] as const).map((status) => (
+            <label
+              key={status}
+              className={`flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-colors ${
+                m.lymphNodeStatus === status ? "border-primary bg-primary/10" : "border-border hover:bg-muted"
+              }`}
+            >
+              <input
+                type="radio"
+                name="mediastinal-ln"
+                checked={m.lymphNodeStatus === status}
+                onChange={() => set({ lymphNodeStatus: status })}
+                className="accent-primary"
+              />
+              {status === "normal" ? t("No mediastinal / hilar lymphadenopathy") : t("Mediastinal / hilar lymphadenopathy")}
+            </label>
+          ))}
+        </div>
+        <p className="text-xs text-foreground/60">{t("Short-axis diameter > 10 mm")}</p>
 
-        {m.lymphadenopathy && (
+        {m.lymphNodeStatus === "abnormal" && (
           <LabeledTextarea
             label={t("Lymph node description")}
             rows={2}

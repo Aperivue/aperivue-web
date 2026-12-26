@@ -98,4 +98,12 @@ describe("PI-RADS report text — required lines", () => {
     expect(text({ side: "" })).toContain("Lesion 1 (Base, peripheral zone, 12 mm)");
     expect(text({ side: "", level: "" })).not.toMatch(/not specified/i);
   });
+
+  it("does not claim DCE when it is unavailable, and lists lesions without a category", () => {
+    const state = makeState({ lesions: [lesion({ dwi: "3", dce: "unavailable" }), lesion({ id: "2", label: "Lesion 2", dwi: "" })] });
+    const text = generatePiradsReportText(state, scoreAll(state));
+    expect(text).toContain("Dynamic contrast-enhanced imaging unavailable or inadequate.");
+    expect(text).not.toMatch(/multiparametric/i);
+    expect(text).toMatch(/Lesion 2 .*Category not assigned/);
+  });
 });

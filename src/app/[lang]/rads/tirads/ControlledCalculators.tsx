@@ -9,6 +9,7 @@ import {
   type KtiradsComposition,
   type KtiradsEchogenicity,
   type KtiradsSuspiciousFeatures,
+  isKtiradsBenignPattern,
   scoreKtirads,
   type KtiradsResult,
   type EutiradsComposition,
@@ -179,7 +180,8 @@ const K_COMP_OPTIONS: { value: KtiradsComposition; label: string; desc: string }
   { value: "solid", label: "Solid", desc: "No obvious cystic component" },
   { value: "predominantly_solid", label: "Predominantly solid", desc: "Cystic portion \u2264 50%" },
   { value: "predominantly_cystic", label: "Predominantly cystic", desc: "Cystic portion > 50%" },
-  { value: "cystic", label: "Pure cyst", desc: "No solid component; or partially cystic with intracystic echogenic foci + comet-tail" },
+  { value: "cystic", label: "Pure cyst", desc: "No solid component" },
+  { value: "comet_tail", label: "Partially cystic with comet-tail artifact", desc: "Intracystic echogenic foci with comet-tail artifact" },
   { value: "spongiform", label: "Spongiform", desc: "Microcystic changes > 50% of solid component" },
 ];
 
@@ -220,11 +222,9 @@ export function KtiradsCalculatorControlled({
   const t = useRadsText();
   const result: KtiradsResult | null = scoreKtirads(composition, echogenicity, suspicious, entirelyCalcified, sizeCm);
 
-  const needsEcho = composition !== null && composition !== "cystic" && !entirelyCalcified;
-  const isBenignPattern =
-    composition === "cystic" ||
-    (composition === "spongiform" && (echogenicity === "isoechoic" || echogenicity === "hyperechoic"));
-  const needsSusp = needsEcho && !isBenignPattern;
+  const isCystic = composition === "cystic" || composition === "comet_tail";
+  const needsEcho = composition !== null && !isCystic && !entirelyCalcified;
+  const needsSusp = needsEcho && !isKtiradsBenignPattern(composition, echogenicity);
 
   return (
     <div className="space-y-3">
@@ -237,7 +237,7 @@ export function KtiradsCalculatorControlled({
         />
       </Fieldset>
 
-      {composition && composition !== "cystic" && (
+      {composition && !isCystic && (
         <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-sm hover:bg-muted">
           <input type="checkbox" checked={entirelyCalcified} onChange={() => onEntirelyCalcifiedChange(!entirelyCalcified)} className="accent-primary" />
           <div>

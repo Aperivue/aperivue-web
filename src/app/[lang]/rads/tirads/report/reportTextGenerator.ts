@@ -42,8 +42,11 @@ export function generateReportText(state: ReportState, scored: ScoredNodule[]): 
   lines.push("");
 
   // Lymph nodes
-  lines.push(formatLymphNodes(state));
-  lines.push("");
+  const lymphNodes = formatLymphNodes(state);
+  if (lymphNodes) {
+    lines.push(lymphNodes);
+    lines.push("");
+  }
 
   // Other findings
   if (state.otherFindings.trim()) {
@@ -76,8 +79,11 @@ export function generateAutoImpression(state: ReportState, scored: ScoredNodule[
     }
     const cat = sn.result.category;
     const level = sn.result.level;
-    const fna = sn.result.fna;
-    items.push(`${num}. ${sn.nodule.label}${where ? ` (${where})` : ""}: ${cat} (${level}). ${fna}`);
+    const advice = [sn.result.fna, sn.result.followUp]
+      .filter(Boolean)
+      .map((s) => (s.endsWith(".") ? s : `${s}.`))
+      .join(" ");
+    items.push(`${num}. ${sn.nodule.label}${where ? ` (${where})` : ""}: ${cat} (${level}). ${advice}`);
     num++;
   });
 
@@ -93,7 +99,7 @@ export function generateAutoImpression(state: ReportState, scored: ScoredNodule[
     num++;
   }
 
-  if (state.lymphNodes.status === "abnormal" && state.lymphNodes.nodes.length > 0) {
+  if (state.lymphNodes.status === "abnormal") {
     const levels = state.lymphNodes.nodes
       .filter((n) => n.level)
       .map((n) => `level ${n.level}`)
@@ -164,8 +170,13 @@ function formatNoduleLine(sn: ScoredNodule, num: number, system: string): string
   return parts.join("\n");
 }
 
+/** Empty when nothing was entered: an unopened section is not a negative finding. */
 function formatLymphNodes(state: ReportState): string {
   const ln = state.lymphNodes;
+  if (ln.status === "") {
+    const text = ln.additionalDescription.trim();
+    return text && `Cervical Lymph Nodes: ${text}`;
+  }
   if (ln.status === "normal") {
     const extra = ln.additionalDescription.trim();
     return `Cervical Lymph Nodes: No suspicious cervical lymphadenopathy.${extra ? " " + extra : ""}`;
@@ -184,6 +195,7 @@ function formatLymphNodes(state: ReportState): string {
     ].filter(Boolean).join(", ");
     if (desc) parts.push(`- ${desc}`);
   });
+  if (parts.length === 1) parts.push("Abnormal or suspicious cervical lymph node(s).");
   if (ln.additionalDescription.trim()) parts.push(ln.additionalDescription.trim());
 
   return parts.join("\n");
