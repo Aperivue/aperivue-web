@@ -1,5 +1,5 @@
 import type { OradsReportState, ScoredOradsLesion } from "./types";
-import type { OradsResult } from "@/lib/rads/orads";
+import { ORADS_PENDING_DEFAULT, type OradsResult } from "@/lib/rads/orads";
 import { ORADS_INDICATIONS, ORADS_LATERALITY } from "./types";
 
 export function generateOradsReportText(
@@ -69,7 +69,7 @@ export function generateAutoImpression(
       return (b.sizeCmNum ?? 0) - (a.sizeCmNum ?? 0);
     });
 
-  if (sorted.length === 0) {
+  if (sorted.length === 0 && scored.every((s) => s.pending === ORADS_PENDING_DEFAULT)) {
     return "No categorizable lesion. Complete the lexicon descriptors to assign an O-RADS score.";
   }
 
@@ -86,7 +86,7 @@ export function generateAutoImpression(
 
   scored.filter((s) => !s.result).forEach((sn) => {
     const where = locationText(sn);
-    items.push(`${num}. ${sn.lesion.label}${where ? ` (${where})` : ""}: Category not assigned. Complete the lexicon descriptors.`);
+    items.push(`${num}. ${sn.lesion.label}${where ? ` (${where})` : ""}: Category not assigned. ${sn.pending === ORADS_PENDING_DEFAULT ? "Complete the lexicon descriptors." : sn.pending}`);
     num++;
   });
 
