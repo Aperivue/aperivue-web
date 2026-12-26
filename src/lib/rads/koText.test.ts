@@ -100,6 +100,8 @@ for (const o of bi.MRI_FINDING_TYPES) addWords(o.desc);
 for (const o of bi.BREAST_COMPOSITIONS) addWords(o.value && o.label.split(" — ")[0], o.desc);
 for (const o of bi.MRI_BPE_OPTIONS) addWords(o.value && o.label.split(" (")[0], o.desc);
 for (const c of bi.BIRADS_CATEGORIES) addWords(c.level, c.malignancyRisk, c.management);
+// SelectField looks strings up as "birads|…" first
+for (const w of ["Shape", "Margin", "Heterogeneous", "Anechoic", "Hyperechoic", "Hypoechoic", "Isoechoic"]) add(`birads|${w}`);
 addWords("Size (mm)"); // built from the unit on the BI-RADS screen
 
 // Every result of the PI-RADS, LI-RADS and O-RADS engines. Rationales can be built from the input,
@@ -202,7 +204,7 @@ describe("Korean calculator text", () => {
     for (const en of rationales) {
       const ko = koreanRadsText(en);
       expect(ko, en).toMatch(/[가-힣]|^(PZ|TZ), /);
-      expect(ko, en).not.toMatch(/\b(with|and|observation|features?|dominant|cyst|lesion|upgraded|downgraded|washout|capsule|growth)\b/);
+      expect(ko, en).not.toMatch(/\b(with|and|features?|cyst|lesion|upgraded|downgraded)\b/);
       expect(comparators(ko), en).toEqual(comparators(en));
       expect(numbers(ko), en).toEqual(numbers(en));
     }

@@ -76,14 +76,14 @@ function SelectField<T extends string>({
     >
       {options.map((o) => (
         <option key={o.value} value={o.value}>
-          {t(o.label)}
+          {t(o.label, "birads")}
         </option>
       ))}
     </select>
   );
   return label ? (
     <div>
-      <FieldLabel htmlFor={id}>{t(label)}</FieldLabel>
+      <FieldLabel htmlFor={id}>{t(label, "birads")}</FieldLabel>
       {select}
     </div>
   ) : (
