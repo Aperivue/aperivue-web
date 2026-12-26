@@ -81,10 +81,10 @@ const PAGE_TEXT = {
     disclaimer:
       "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 임상적 진단이나 치료 결정에 사용될 수 없으며, 전문적인 의학적 판단을 대체하지 않습니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
     criteria: {
-      heading: "Lung-RADS v2026 — 평가 카테고리",
+      heading: "Lung-RADS v2026 — assessment categories",
       caption:
         "ACR Lung-RADS v2026 카테고리별 명칭과 관리입니다. 관리 내용은 ACR 원표를 따릅니다.",
-      columnLabels: { category: "카테고리", risk: "명칭", management: "관리" },
+      columnLabels: { category: "Category", risk: "Descriptor", management: "Management" },
       categories: [
         { category: "Lung-RADS 0", risk: "Inconclusive", management: "비교할 prior CT 확인 또는 추가 검진 CT 영상. 감염·염증이 의심되면 1–3개월 후 LDCT." },
         { category: "Lung-RADS 1", risk: "Negative", management: "12개월 후 검진 CT." },
@@ -94,7 +94,7 @@ const PAGE_TEXT = {
         { category: "Lung-RADS 4B", risk: "High Suspicion for Malignancy", management: "≥8 mm solid 결절 또는 solid component가 있으면 PET/CT, 조직 검사 및/또는 추가 임상 평가 의뢰. ≥30 mm growing ground-glass 결절은 추가 임상 평가 의뢰." },
         { category: "Lung-RADS 4X", risk: "Very High Suspicion for Malignancy", management: "카테고리 4B 관리를 따름." },
       ],
-      rulesHeading: "핵심 결정 규칙 (v2026)",
+      rulesHeading: "Key decision rules (v2026)",
       rules: [
         "크기는 장축과 단축의 평균 직경이며 정수 mm로 표시합니다. Part-solid 결절은 전체 평균 직경과 solid component 평균 직경이 모두 필요합니다.",
         "Growth는 12개월 이내에 평균 직경이 ≥2 mm 증가한 경우입니다. Slow growth는 여러 검진에 걸쳐 자라지만 이 기준에 이르지 않는 경우입니다.",
@@ -201,7 +201,7 @@ export default async function LungRadsPage({
               <strong>{t.disclaimerLabel}:</strong> {t.disclaimer}
             </p>
             <p>
-              <strong>{locale === "ko" ? "참고문헌" : "Reference"}:</strong> ACR Lung-RADS v2026 — American College
+              <strong>Reference:</strong> ACR Lung-RADS v2026 — American College
               of Radiology. Lung CT Screening Reporting &amp; Data System
               (Lung-RADS).
             </p>

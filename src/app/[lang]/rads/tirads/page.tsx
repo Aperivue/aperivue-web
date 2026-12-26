@@ -122,10 +122,10 @@ const PAGE_TEXT = {
     disclaimer:
       "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 임상적 진단이나 치료 결정에 사용될 수 없으며, 전문적인 의학적 판단을 대체하지 않습니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
     criteriaAcr: {
-      heading: "ACR TI-RADS (2017) — 점수 기반 카테고리",
+      heading: "ACR TI-RADS (2017) — point-based categories",
       caption:
         "ACR TI-RADS 카테고리별 악성 위험도 및 크기 기반 관리로, 본 계산기의 채점 엔진과 동일합니다. 임계값은 계산기가 적용하는 FNA / 추적 크기 기준을 반영합니다.",
-      columnLabels: { category: "카테고리", risk: "악성 위험도", management: "크기 기반 관리" },
+      columnLabels: { category: "Category", risk: "Malignancy risk", management: "Size-based management" },
       categories: [
         { category: "ACR TR1 (Benign)", risk: "≤2%", management: "FNA 불필요; 추적 불필요." },
         { category: "ACR TR2 (Not Suspicious)", risk: "≤2%", management: "FNA 불필요; 추적 불필요." },
@@ -133,7 +133,7 @@ const PAGE_TEXT = {
         { category: "ACR TR4 (Moderately Suspicious)", risk: "5–20%", management: "≥ 1.5 cm이면 FNA; ≥ 1.0 cm이면 추적." },
         { category: "ACR TR5 (Highly Suspicious)", risk: "≥20%", management: "≥ 1.0 cm이면 FNA; ≥ 0.5 cm이면 추적." },
       ],
-      rulesHeading: "핵심 결정 규칙 (ACR TI-RADS)",
+      rulesHeading: "Key decision rules (ACR TI-RADS)",
       rules: [
         "다섯 가지 feature 카테고리(composition, echogenicity, shape, margin, echogenic foci)의 점수를 합산합니다.",
         "Composition(0–2), echogenicity(0–3), shape(wider-than-tall 0, taller-than-wide 3), margin(0–3)은 각각 한 값씩 기여합니다. Echogenic foci는 해당하는 소견을 모두 선택해 점수를 더합니다(macrocalcification 1점, peripheral calcification 2점, punctate echogenic foci 3점).",
@@ -144,10 +144,10 @@ const PAGE_TEXT = {
       ],
     },
     criteriaK: {
-      heading: "2021 K-TIRADS — 패턴 기반 카테고리",
+      heading: "2021 K-TIRADS — pattern-based categories",
       caption:
         "2021 K-TIRADS 카테고리별 악성 위험도 및 관리(Ha et al., Korean J Radiol 2021)로, 본 계산기의 채점 엔진과 동일합니다. 계산기는 K-TIRADS 2부터 채점하며, 카테고리 1(결절 없음)은 완전성을 위해 표기합니다.",
-      columnLabels: { category: "카테고리", risk: "악성 위험도", management: "크기 기반 관리" },
+      columnLabels: { category: "Category", risk: "Malignancy risk", management: "Size-based management" },
       categories: [
         { category: "K-TIRADS 1 (No nodule)", risk: "결절 없음(평가 안 함)", management: "해당 없음." },
         { category: "K-TIRADS 2 (Benign)", risk: "<3%", management: "생검은 통상 권장되지 않음; 크기에 따라 2–5년 후 US 추적." },
@@ -155,7 +155,7 @@ const PAGE_TEXT = {
         { category: "K-TIRADS 4 (Intermediate Suspicion)", risk: "10–40%", management: "> 1.0–1.5 cm이면 FNA; 1, 3, 5년에 US." },
         { category: "K-TIRADS 5 (High Suspicion)", risk: ">60%", management: "> 1.0 cm이면 FNA; 1–2년간 6개월마다 US 후 매년." },
       ],
-      rulesHeading: "핵심 결정 규칙 (2021 K-TIRADS)",
+      rulesHeading: "Key decision rules (2021 K-TIRADS)",
       rules: [
         "Composition과 echogenicity가 먼저 기본 패턴을 정의하며, pure cyst와 iso-/hyperechoic spongiform 결절은 K-TIRADS 2(benign)입니다.",
         "세 가지 suspicious US feature를 평가합니다: punctate echogenic foci, nonparallel orientation(taller-than-wide), irregular margin.",
@@ -166,10 +166,10 @@ const PAGE_TEXT = {
       ],
     },
     criteriaEu: {
-      heading: "EU-TIRADS — feature 기반 카테고리",
+      heading: "EU-TIRADS — feature-based categories",
       caption:
         "EU-TIRADS 카테고리별 악성 위험도 및 크기 기반 관리(Russ et al., Eur Thyroid J 2017)로, 본 계산기의 채점 엔진과 동일합니다.",
-      columnLabels: { category: "카테고리", risk: "악성 위험도", management: "크기 기반 관리" },
+      columnLabels: { category: "Category", risk: "Malignancy risk", management: "Size-based management" },
       categories: [
         { category: "EU-TIRADS 1 (Normal)", risk: "결절 없음", management: "해당 없음." },
         { category: "EU-TIRADS 2 (Benign)", risk: "약 0%", management: "치료 목적이나 압박 증상 완화가 아니면 FNA 적응증 아님." },
@@ -177,7 +177,7 @@ const PAGE_TEXT = {
         { category: "EU-TIRADS 4 (Intermediate Risk)", risk: "6–17%", management: "> 1.5 cm이면 FNA." },
         { category: "EU-TIRADS 5 (High Risk)", risk: "26–87%", management: "> 1.0 cm이면 FNA; ≤ 1.0 cm이면 active surveillance 또는 FNA." },
       ],
-      rulesHeading: "핵심 결정 규칙 (EU-TIRADS)",
+      rulesHeading: "Key decision rules (EU-TIRADS)",
       rules: [
         "카테고리는 composition, echogenicity와 네 가지 high-suspicion feature(non-oval shape, irregular margin, microcalcification, marked hypoechogenicity)로 결정됩니다.",
         "Pure cyst와 전체가 spongiform인 결절은 EU-TIRADS 2(benign)입니다. EU-TIRADS 1은 결절이 없는 정상 갑상선이므로 계산기가 부여하지 않습니다.",
@@ -288,7 +288,7 @@ export default async function TiradsPage({
               <strong>{t.disclaimerLabel}:</strong> {t.disclaimer}
             </p>
             <p>
-              <strong>{locale === "ko" ? "참고문헌" : "References"}:</strong> ACR TI-RADS — Tessler et al., JACR
+              <strong>References:</strong> ACR TI-RADS — Tessler et al., JACR
               2017. K-TIRADS — Ha et al., Korean J Radiol 2021;22(12):2094-2123.
               EU-TIRADS — Russ et al., Eur Thyroid J 2017.
             </p>

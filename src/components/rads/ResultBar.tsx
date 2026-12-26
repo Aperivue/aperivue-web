@@ -14,12 +14,12 @@ const TEXT = {
     failed: "Copy failed",
   },
   ko: {
-    region: "결과",
+    region: "Result",
     empty: "소견을 입력하면 여기에 카테고리가 나옵니다.",
     incomplete: "아직 입력하지 않은 소견이 있습니다.",
-    copy: "판독문 복사",
-    copied: "복사했습니다",
-    failed: "복사하지 못했습니다",
+    copy: "Copy report",
+    copied: "Copied",
+    failed: "Copy failed",
   },
 } as const;
 
