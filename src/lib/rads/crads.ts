@@ -162,6 +162,19 @@ const C2B_ADVICE = {
   uncertain: "Repeat CTC within 3 years.",
 } as const;
 
+/** Findings that call for colonoscopy referral. With one of them, only a mass can still change the category. */
+export function cradsC3Findings(raw: CradsInput): string[] {
+  const { polypMm, polypCount, grownC2a, subepithelial } = visibleCradsInput(raw);
+  const mm = polypMm !== null && isCradsPolypSize(polypMm) ? polypMm : 0;
+  const found: string[] = [];
+  if (mm >= 30) found.push("Flat lesion ≥30 mm.");
+  else if (mm >= 10) found.push("Polyp ≥10 mm.");
+  if (polypCount === "3+") found.push("Three or more polyps of 6–9 mm.");
+  if (grownC2a === "yes") found.push("Growth of a polyp previously categorized as C2a.");
+  if (subepithelial === "yes") found.push("Subepithelial lesion ≥10 mm.");
+  return found;
+}
+
 export function scoreCrads(raw: CradsInput): CradsResult {
   return { colonic: scoreColonic(visibleCradsInput(raw)), extracolonic: scoreExtracolonic(raw.extracolonic) };
 }
@@ -186,13 +199,7 @@ function scoreColonic(input: CradsInput): CradsColonicResult | null {
   // A lesion this large is C4 or C3, depending on its shape.
   if (mm >= 30 && morphology === "") return null;
 
-  const c3: string[] = [];
-  if (mm >= 30) c3.push("Flat lesion ≥30 mm.");
-  else if (mm >= 10) c3.push("Polyp ≥10 mm.");
-  if (polypCount === "3+") c3.push("Three or more polyps of 6–9 mm.");
-  if (grownC2a === "yes") c3.push("Growth of a polyp previously categorized as C2a.");
-  if (subepithelial === "yes") c3.push("Subepithelial lesion ≥10 mm.");
-
+  const c3 = cradsC3Findings(input);
   if (c3.length === 0 && limited)
     return {
       category: "C0", meaning: quality === "awaiting_prior" ? "Awaiting prior comparisons" : "Inadequate study",

@@ -10,7 +10,7 @@ export const RADS_KO_META: Record<string, Meta> = {
   index: {
     title: "RADS 계산기 모음: 영상의학 점수 계산과 구조화 판독문",
     description:
-      "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS 무료 계산기. 소견을 입력하면 카테고리와 PACS에 붙여 넣을 구조화 판독문을 만듭니다. 영상의학과 의사가 만들었습니다.",
+      "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, C-RADS 무료 계산기. 소견을 입력하면 카테고리와 PACS에 붙여 넣을 구조화 판독문을 만듭니다. 영상의학과 의사가 만들었습니다.",
   },
   tirads: {
     title: "TI-RADS 계산기: K-TIRADS·ACR·EU 갑상선 결절 판독문",
@@ -47,6 +47,12 @@ export const RADS_KO_META: Record<string, Meta> = {
     description:
       "난소와 부속기 병변을 위한 O-RADS 무료 계산기. 초음파와 MRI 기준을 모두 지원하며 다중 병변 구조화 판독문을 제공합니다.",
     keywords: ["O-RADS 계산기", "O-RADS", "난소 낭종", "부속기 종괴", "골반 초음파", "골반 MRI"],
+  },
+  crads: {
+    title: "C-RADS 계산기: CT colonography 판독과 추적 권고",
+    description:
+      "CT colonography(가상 대장내시경) 판독을 위한 C-RADS v2023 무료 계산기. 대장 용종의 크기와 개수에 따른 C 카테고리, 대장 외 소견의 E 카테고리, 추적 권고와 구조화 판독문을 제공합니다.",
+    keywords: ["C-RADS 계산기", "C-RADS 2023", "CT colonography", "가상 대장내시경", "대장 용종 크기", "대장 CT"],
   },
 };
 

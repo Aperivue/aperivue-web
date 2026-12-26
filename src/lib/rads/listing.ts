@@ -37,4 +37,9 @@ export const RADS_LISTING: Record<string, RadsListing> = {
     version: "US v2022, MRI 2022",
     scale: { ordered: ["1", "2", "3", "4", "5"], other: ["0"] },
   },
+  crads: {
+    organ: { ko: "CT colonography", en: "CT colonography" },
+    version: "v2023",
+    scale: { ordered: ["C1", "C2a", "C2b", "C3", "C4"], other: ["C0"] },
+  },
 };

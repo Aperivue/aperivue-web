@@ -30,6 +30,8 @@ import { DCE_OPTIONS, DWI_SCORES, PROSTATE_LEVELS, PROSTATE_SIDES, PROSTATE_ZONE
 import * as li from "./lirads";
 import * as or from "./orads";
 import * as bi from "./birads";
+import * as cr from "./crads";
+import { BENIGN_COLONIC_FINDINGS, COLON_SEGMENTS, MEASURED_ON, POLYP_SIZE_RANGE } from "@/app/[lang]/rads/crads/report/types";
 import { PIRADS_INDICATIONS } from "@/app/[lang]/rads/pirads/report/types";
 import { LIRADS_APPLICABLE_CONTEXTS, LIRADS_INDICATIONS } from "@/app/[lang]/rads/lirads/report/types";
 import { ORADS_INDICATIONS, ORADS_LATERALITY } from "@/app/[lang]/rads/orads/report/types";
@@ -167,6 +169,21 @@ for (const r of rationales) {
   for (const part of r.split(/(?<=\.) (?=Ancillary|Suspicious|Peritoneal)/)) if (part in RADS_KO_TEXT) add(part);
 }
 
+// C-RADS: option lists and every result
+for (const o of [...BENIGN_COLONIC_FINDINGS, ...COLON_SEGMENTS, ...MEASURED_ON, ...cr.CRADS_POLYPS, ...cr.CRADS_POLYP_COUNTS]) addWords(o.label);
+for (const o of [...cr.CRADS_QUALITIES, ...cr.CRADS_MORPHOLOGIES, ...cr.CRADS_DIVERTICULAR, ...cr.CRADS_EXTRACOLONIC]) addWords(o.label, o.desc);
+const yesNo = ["yes", "no"] as const;
+for (const { value: quality } of cr.CRADS_QUALITIES) for (const malignantMass of yesNo) for (const { value: diverticular } of cr.CRADS_DIVERTICULAR)
+  for (const { value: polyps } of cr.CRADS_POLYPS) for (const polypMm of [7, 12, 35]) for (const { value: polypCount } of cr.CRADS_POLYP_COUNTS)
+    for (const { value: morphology } of cr.CRADS_MORPHOLOGIES) for (const grownC2a of yesNo) for (const subepithelial of yesNo)
+      for (const { value: extracolonic } of cr.CRADS_EXTRACOLONIC) {
+        const { colonic, extracolonic: e } = cr.scoreCrads({
+          quality, malignantMass, diverticular, polyps, polypMm, polypCount, morphology, grownC2a, subepithelial, extracolonic,
+        });
+        add(colonic?.meaning, colonic?.management, ...(colonic?.rationale ?? []), ...(colonic?.notes ?? []), e ? `${e.meaning}.` : undefined, e?.management);
+      }
+add(POLYP_SIZE_RANGE, "Choose the extracolonic category as well.");
+
 // Text written in the components
 add("One line", "Impression", "Full report", "Copied", "Copy failed", "Still needed:", "pt", "+ Add", "Why this category");
 add("The report text appears here.", "The findings changed after you edited the impression.", "Sizes are in mm. Please check the value.");
@@ -180,7 +197,7 @@ for (const o of SOLID_GREW_OPTIONS) add(o.label);
 add("Grew less than 2 mm, past a size threshold (Note 3)");
 add("LI-RADS does not apply to this patient, so no category is given.");
 add("Sizes are in cm. Please check the value.", "Physiologic findings are premenopausal. Choose another lesion type.");
-const slugs = ["tirads", "lungrads", "pirads", "lirads", "orads", "birads"];
+const slugs = ["tirads", "lungrads", "pirads", "lirads", "orads", "birads", "crads"];
 const WORKSPACE = "src/components/rads/workspace";
 const files = readdirSync(WORKSPACE).map((f) => `${WORKSPACE}/${f}`).concat(slugs.flatMap((slug) => [
   ...readdirSync(`${RADS}/${slug}/sections`).map((f) => `${RADS}/${slug}/sections/${f}`),

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { generateCradsReportText as text } from "./reportTextGenerator";
-import { createBlankReport, type CradsReportInput } from "./types";
+import { editForm, examRows } from "../sections/examRows";
+import { createBlankForm, createBlankReport, polypSizeError, toReport, type CradsForm, type CradsReportInput } from "./types";
 
 const report = (o: Partial<CradsReportInput>): string => text({
   ...createBlankReport(), quality: "adequate", malignantMass: "no", diverticular: "none", polyps: "none", subepithelial: "no",
@@ -44,5 +45,28 @@ describe("C-RADS report text", () => {
 
   it("uses an edited impression as it stands", () => {
     expect(report({ impressionOverride: "Edited." })).toMatch(/IMPRESSION:\nEdited\.$/);
+  });
+});
+
+describe("C-RADS form", () => {
+  const form = (...patches: Partial<CradsForm>[]) => patches.reduce(editForm, createBlankForm());
+
+  it("clears answers whose row has gone", () => {
+    const f = form({ quality: "adequate", polyps: "present" }, { polypSize: "8" }, { polypCount: "3+", morphology: "flat", polypSegment: "cecum" }, { polyps: "none" }, { polyps: "present" });
+    expect(f).toMatchObject({ polypSize: "", polypCount: "", morphology: "", polypSegment: "" });
+    expect(form({ malignantMass: "yes" }, { massSegment: "cecum" }, { malignantMass: "no" }).massSegment).toBe("");
+  });
+
+  it.each(["1.2", "1.2 cm", "<6", "8 6", "1,200", "-8", "5"])("refuses the size %s", (polypSize) => {
+    const f = form({ quality: "adequate", malignantMass: "no", diverticular: "none", subepithelial: "no", polyps: "present" }, { polypSize });
+    expect(polypSizeError(f)).toBeTruthy();
+    expect(text(toReport(f))).toContain("No C-RADS category is given.");
+  });
+
+  it("asks only for what can still change the category", () => {
+    const needed = (f: CradsForm) => examRows(f, () => {}).filter((r) => r.required && r.kind === "choice" && r.value === "").map((r) => r.id);
+    expect(needed(form({ quality: "adequate", polyps: "present" }, { polypSize: "12" }))).toEqual(["malignantMass", "diverticular"]);
+    expect(needed(form({ quality: "adequate", malignantMass: "no", diverticular: "none", subepithelial: "no", polyps: "present" }, { polypSize: "8" }))).toEqual(["polypCount", "grownC2a"]);
+    expect(needed(form({ quality: "adequate", malignantMass: "no", diverticular: "none", polyps: "present" }, { polypSize: "35" }))).toEqual(["morphology"]);
   });
 });

@@ -49,6 +49,14 @@ export const RADS_NOTICE: Record<string, RadsNoticeEntry> = {
     marks: [{ mark: "O-RADS™", owner: ACR }],
     sources: [{ label: "ACR O-RADS", href: `${ACR_RADS}/o-rads` }],
   },
+  crads: {
+    bodies: [ACR],
+    marks: [{ mark: "C-RADS®", owner: ACR }],
+    sources: [
+      { label: "ACR C-RADS", href: `${ACR_RADS}/c-rads` },
+      { label: "C-RADS v2023 update", href: "https://doi.org/10.1148/radiol.232007" },
+    ],
+  },
 };
 
 const unique = (values: string[]) => [...new Set(values)];

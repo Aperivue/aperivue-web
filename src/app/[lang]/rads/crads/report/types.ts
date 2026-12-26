@@ -1,4 +1,5 @@
-import { createBlankCradsInput, type CradsInput } from "@/lib/rads/crads";
+import { createBlankCradsInput, isCradsPolypSize, type CradsInput } from "@/lib/rads/crads";
+import { maxSize, readSizes } from "@/lib/rads/measure";
 
 export const COLON_SEGMENTS = [
   { value: "rectum", label: "Rectum" },
@@ -45,3 +46,26 @@ export const createBlankReport = (): CradsReportInput => ({
   ...createBlankCradsInput(), massSegment: "", diverticularSegment: "", polypSegment: "", measuredOn: "",
   subepithelialSegment: "", benign: [], extracolonicFindings: "", comparison: "", impressionOverride: null,
 });
+
+/** State of the screen. The size is kept as typed. */
+export interface CradsForm extends Omit<CradsReportInput, "polypMm"> {
+  polypSize: string;
+}
+
+export const createBlankForm = (): CradsForm => {
+  const blank: Partial<CradsReportInput> = createBlankReport();
+  delete blank.polypMm;
+  return { ...(blank as Omit<CradsReportInput, "polypMm">), polypSize: "" };
+};
+
+export const toReport = ({ polypSize, ...rest }: CradsForm): CradsReportInput => ({ ...rest, polypMm: maxSize(polypSize, "mm") });
+
+export const POLYP_SIZE_RANGE = "Type 6 to 300 mm. For smaller polyps, select “No polyp ≥6 mm”.";
+
+/** Why the typed size cannot be used. No category or report is given until it is corrected. */
+export function polypSizeError(form: CradsForm): string | undefined {
+  if (form.polyps !== "present") return undefined;
+  const { sizes, error } = readSizes(form.polypSize, "mm", 1);
+  if (error) return error;
+  return sizes.length > 0 && !isCradsPolypSize(sizes[0]) ? POLYP_SIZE_RANGE : undefined;
+}
