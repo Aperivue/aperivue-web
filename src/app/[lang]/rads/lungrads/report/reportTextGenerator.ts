@@ -1,6 +1,6 @@
 import type { LungReportState, ScoredLungNodule } from "./types";
 import { LUNG_INDICATIONS } from "./types";
-import { LUNG_NODULE_LOCATIONS, NO_SUSPICIOUS_FEATURES, SPECIAL_CATEGORIES, scoreLungRads } from "@/lib/rads/lungrads";
+import { LUNG_NODULE_LOCATIONS, NO_SUSPICIOUS_FEATURES, SPECIAL_CATEGORIES, meanDiameterMm, scoreLungRads } from "@/lib/rads/lungrads";
 
 /**
  * A report needs a category 0 or 1 choice, or a scored result for every nodule.
@@ -29,12 +29,8 @@ export function generateLungReportText(state: LungReportState, scored: ScoredLun
   if (ind) lines.push(`CLINICAL INDICATION: ${ind}`);
   const smoking = formatSmoking(state);
   if (smoking) lines.push(`SMOKING HISTORY: ${smoking}`);
-  // A follow-up nodule or a prior being located means a prior exists, so "none available" would contradict it.
-  const usesPrior = state.specialCategory
-    ? state.specialCategory === "incomplete_no_prior"
-    : scored.some((sn) => sn.nodule.scanType !== "baseline");
+  // Nothing entered is not the same as no prior exam.
   if (state.clinicalInfo.comparison) lines.push(`COMPARISON: ${state.clinicalInfo.comparison}`);
-  else if (!usesPrior) lines.push("COMPARISON: None available.");
   lines.push("");
   lines.push("FINDINGS:");
   lines.push("");
@@ -98,6 +94,8 @@ export function generateAutoImpression(state: LungReportState, scored: ScoredLun
         sizeMm: null,
         solidComponentMm: null,
         priorCategory: "",
+        priorSizeMm: null,
+        priorSolidMm: null, solidGrew: "",
         suspicious: NO_SUSPICIOUS_FEATURES,
         significantFinding: state.significantFinding,
       });
@@ -114,6 +112,13 @@ export function generateAutoImpression(state: LungReportState, scored: ScoredLun
       const bi = order.indexOf(b.result?.category ?? "1");
       return bi - ai; // highest first
     });
+
+    // The exam has one category: that of the nodule with the highest suspicion (Note 1).
+    const highest = sortedScored[0]?.result;
+    if (highest && sortedScored.length > 1) {
+      items.push(`${num}. Exam category: ${highest.displayCategory} (${highest.level}), from the nodule with the highest category.`);
+      num++;
+    }
 
     sortedScored.forEach((sn) => {
       if (!sn.result) return;
@@ -175,9 +180,12 @@ function formatNoduleLine(sn: ScoredLungNodule, num: number): string {
   const desc = sn.featureDescription;
   const parts = [header];
   if (desc) parts.push(`   ${desc}.`);
-  if (n.priorSizeMm && ["growing", "slow_growing", "stable"].includes(n.scanType)) {
-    parts.push(`   Prior size: ${n.priorSizeMm} mm.`);
+  const prior = meanDiameterMm(n.priorSizeMm);
+  if (prior && ["growing", "slow_growing", "stable"].includes(n.scanType)) {
+    parts.push(`   Prior size: ${prior} mm.`);
   }
+  const priorSolid = meanDiameterMm(n.priorSolidMm);
+  if (priorSolid) parts.push(`   Prior solid component: ${priorSolid} mm.`);
   if (sn.result) {
     const r = sn.result;
     parts.push(`   ${r.displayCategory} (${r.level}).`);

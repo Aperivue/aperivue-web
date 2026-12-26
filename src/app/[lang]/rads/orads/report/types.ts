@@ -99,9 +99,9 @@ export type ScoredOradsLesion = {
 // ── Reducer actions ────────────────────────────────────────────────────────
 
 export type OradsReportAction =
-  | { type: "SET_SYSTEM"; system: OradsSystem }
   | { type: "SET_CLINICAL_INFO"; payload: Partial<OradsReportState["clinicalInfo"]> }
   | { type: "ADD_LESION" }
+  | { type: "DUPLICATE_LESION"; id: string }
   | { type: "REMOVE_LESION"; id: string }
   | { type: "SET_ACTIVE_LESION"; id: string }
   | { type: "UPDATE_LESION"; id: string; payload: Partial<Omit<OradsLesion, "us" | "mri">> }

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { generatePiradsReportText, generateAutoImpression } from "./reportTextGenerator";
-import { buildPiradsInput, parseMm } from "./ReportContext";
+import { buildPiradsInput, parseMm, reducer } from "./ReportContext";
 import { scorePirads } from "@/lib/rads/pirads";
 import type { PiradsLesion, PiradsReportState, ScoredPiradsLesion } from "./types";
 
@@ -22,6 +22,7 @@ function lesion(overrides: Partial<PiradsLesion> = {}): PiradsLesion {
 
 function makeState(overrides: Partial<PiradsReportState> = {}): PiradsReportState {
   return {
+    protocol: "mp",
     clinicalInfo: { indication: "elevated_psa", customIndication: "", comparison: "", psa: "8", prostateVolumeMl: "40" },
     lesions: [lesion()],
     activeLesionId: "1",
@@ -33,7 +34,7 @@ function makeState(overrides: Partial<PiradsReportState> = {}): PiradsReportStat
 
 function scoreAll(state: PiradsReportState): ScoredPiradsLesion[] {
   return state.lesions.map((l) => {
-    const input = buildPiradsInput(l);
+    const input = buildPiradsInput(l, state.protocol);
     return { lesion: l, sizeMmNum: parseMm(l.sizeMm), input, result: scorePirads(input), featureDescription: "" };
   });
 }
@@ -99,11 +100,28 @@ describe("PI-RADS report text — required lines", () => {
     expect(text({ side: "", level: "" })).not.toMatch(/not specified/i);
   });
 
+  it("takes the technique from the protocol, whether or not DCE was needed", () => {
+    for (const dwi of ["3", "4"]) {
+      const bp = makeState({ protocol: "bp", lesions: [lesion({ dwi })] });
+      expect(generatePiradsReportText(bp, scoreAll(bp))).toContain("TECHNIQUE: Biparametric MRI");
+      expect(generatePiradsReportText(bp, scoreAll(bp))).not.toContain("COMPARISON");
+    }
+  });
+
   it("does not claim DCE when it is unavailable, and lists lesions without a category", () => {
     const state = makeState({ lesions: [lesion({ dwi: "3", dce: "unavailable" }), lesion({ id: "2", label: "Lesion 2", dwi: "" })] });
     const text = generatePiradsReportText(state, scoreAll(state));
     expect(text).toContain("Dynamic contrast-enhanced imaging unavailable or inadequate.");
     expect(text).not.toMatch(/multiparametric/i);
     expect(text).toMatch(/Lesion 2 .*Category not assigned/);
+  });
+
+  it("asks for the T2W score again when the zone changes", () => {
+    const change = (from: PiradsLesion["zone"], to: PiradsLesion["zone"]) =>
+      reducer(makeState({ lesions: [lesion({ zone: from, t2w: "3", dwi: "4" })] }), { type: "UPDATE_LESION", id: "1", payload: { zone: to } }).lesions[0];
+    expect(change("pz", "tz")).toMatchObject({ t2w: "", dwi: "4" });
+    expect(change("tz", "pz").t2w).toBe("");
+    expect(change("", "tz").t2w).toBe("");
+    expect(change("", "pz").t2w).toBe("3");
   });
 });

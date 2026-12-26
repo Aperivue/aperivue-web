@@ -1,27 +1,28 @@
 "use client";
 
-import { createContext, useContext, useReducer, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 import {
   type LungReportState,
   type LungReportAction,
   type LungReportNodule,
   type ScoredLungNodule,
 } from "./types";
+import { nextNumber, useRadsForm, type RadsSettings } from "@/components/rads/workspace/useRadsForm";
 import {
   scoreLungRads,
   describeLungRadsFeatures,
-  toWholeMm,
+  meanDiameterMm,
+  crossedThreshold,
+  sizeConflict,
   LUNG_NODULE_LOCATIONS,
   NO_SUSPICIOUS_FEATURES,
   type LungRadsInput,
 } from "@/lib/rads/lungrads";
+import { shownNodule } from "../sections/noduleRows";
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 
-let _nextId = 1;
-
-function createLungNodule(): LungReportNodule {
-  const id = String(_nextId++);
+function createLungNodule(id: string): LungReportNodule {
   return {
     id,
     label: `Nodule ${id}`,
@@ -31,20 +32,21 @@ function createLungNodule(): LungReportNodule {
     sizeMm: "",
     priorSizeMm: "",
     solidComponentMm: "",
+    priorSolidMm: "",
+    solidGrew: "",
     priorCategory: "",
     suspicious: { ...NO_SUSPICIOUS_FEATURES },
   };
 }
 
+/** Mean of the axes typed in the field, in whole millimetres. */
 export function parseMm(val: string): number | null {
-  return toWholeMm(parseFloat(val));
+  return meanDiameterMm(val);
 }
 
 // ── Initial state ─────────────────────────────────────────────────────────
 
-const firstNodule = createLungNodule();
-
-const initialState: LungReportState = {
+const createBlank = (): LungReportState => ({
   clinicalInfo: {
     indication: "",
     customIndication: "",
@@ -53,8 +55,8 @@ const initialState: LungReportState = {
     smokingStatus: "",
   },
   specialCategory: "",
-  nodules: [firstNodule],
-  activeNoduleId: firstNodule.id,
+  nodules: [createLungNodule("1")],
+  activeNoduleId: "1",
   mediastinum: {
     lymphNodeStatus: "",
     lymphNodes: "",
@@ -63,7 +65,9 @@ const initialState: LungReportState = {
   otherFindings: "",
   significantFinding: false,
   impressionOverride: null,
-};
+});
+
+const SETTINGS: RadsSettings<LungReportState> = {};
 
 // ── Reducer ───────────────────────────────────────────────────────────────
 
@@ -76,14 +80,22 @@ function reducer(state: LungReportState, action: LungReportAction): LungReportSt
       return { ...state, specialCategory: action.value };
 
     case "ADD_NODULE": {
-      const n = createLungNodule();
+      const n = createLungNodule(nextNumber(state.nodules));
       return { ...state, nodules: [...state.nodules, n], activeNoduleId: n.id };
+    }
+
+    case "DUPLICATE_NODULE": {
+      const source = state.nodules.find((x) => x.id === action.id);
+      if (!source) return state;
+      const { id, label } = createLungNodule(nextNumber(state.nodules));
+      const copy = { ...source, id, label, location: "", sizeMm: "", priorSizeMm: "", solidComponentMm: "", priorSolidMm: "", solidGrew: "" } satisfies LungReportNodule;
+      return { ...state, nodules: [...state.nodules, copy], activeNoduleId: id };
     }
 
     case "REMOVE_NODULE": {
       const next = state.nodules.filter((n) => n.id !== action.id);
       if (next.length === 0) {
-        const fresh = createLungNodule();
+        const fresh = createLungNodule("1");
         return { ...state, nodules: [fresh], activeNoduleId: fresh.id };
       }
       const activeId = state.activeNoduleId === action.id ? next[0].id : state.activeNoduleId;
@@ -97,7 +109,7 @@ function reducer(state: LungReportState, action: LungReportAction): LungReportSt
       return {
         ...state,
         nodules: state.nodules.map((n) =>
-          n.id === action.id ? { ...n, ...action.payload } : n,
+          n.id === action.id ? shownNodule({ ...n, ...action.payload }, createLungNodule(n.id)) : n,
         ),
       };
 
@@ -120,9 +132,19 @@ function reducer(state: LungReportState, action: LungReportAction): LungReportSt
 
 // ── Score a single nodule ─────────────────────────────────────────────────
 
-function scoreNodule(nodule: LungReportNodule, state: LungReportState): ScoredLungNodule {
+export function scoreNodule(nodule: LungReportNodule, state: LungReportState): ScoredLungNodule {
   const sizeMmNum = parseMm(nodule.sizeMm);
   const solidComponentMmNum = parseMm(nodule.solidComponentMm);
+
+  const sizes = {
+    noduleType: nodule.noduleType,
+    scanType: nodule.scanType,
+    sizeMm: sizeMmNum,
+    priorSizeMm: parseMm(nodule.priorSizeMm),
+    solidComponentMm: solidComponentMmNum,
+    priorSolidMm: parseMm(nodule.priorSolidMm),
+    solidGrew: nodule.solidGrew,
+  };
 
   // If special category is set (Cat 0 or 1), nodule scoring doesn't apply
   if (state.specialCategory) {
@@ -130,6 +152,7 @@ function scoreNodule(nodule: LungReportNodule, state: LungReportState): ScoredLu
       nodule,
       sizeMmNum,
       solidComponentMmNum,
+      crossedThreshold: false,
       result: null,
       featureDescription: "",
     };
@@ -142,6 +165,9 @@ function scoreNodule(nodule: LungReportNodule, state: LungReportState): ScoredLu
     sizeMm: sizeMmNum,
     solidComponentMm: solidComponentMmNum,
     priorCategory: nodule.priorCategory,
+    priorSizeMm: sizes.priorSizeMm,
+    priorSolidMm: sizes.priorSolidMm,
+    solidGrew: nodule.solidGrew,
     suspicious: nodule.suspicious,
     significantFinding: state.significantFinding,
   };
@@ -150,7 +176,8 @@ function scoreNodule(nodule: LungReportNodule, state: LungReportState): ScoredLu
     nodule,
     sizeMmNum,
     solidComponentMmNum,
-    result: scoreLungRads(input),
+    crossedThreshold: crossedThreshold(input) !== null,
+    result: sizeConflict(sizes) ? null : scoreLungRads(input),
     featureDescription: describeLungRadsFeatures(input),
   };
 }
@@ -159,7 +186,8 @@ function scoreNodule(nodule: LungReportNodule, state: LungReportState): ScoredLu
 
 interface LungReportContextValue {
   state: LungReportState;
-  dispatch: React.Dispatch<LungReportAction>;
+  dispatch: (action: LungReportAction) => void;
+  form: ReturnType<typeof useRadsForm<LungReportState, LungReportAction>>;
   activeNodule: LungReportNodule;
   scoredNodules: ScoredLungNodule[];
   activeScored: ScoredLungNodule;
@@ -168,7 +196,8 @@ interface LungReportContextValue {
 const LungReportContext = createContext<LungReportContextValue | null>(null);
 
 export function LungReportProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, initialState);
+  const form = useRadsForm("lungrads", reducer, createBlank, SETTINGS);
+  const { state, dispatch } = form;
 
   const activeNodule = state.nodules.find((n) => n.id === state.activeNoduleId) ?? state.nodules[0];
 
@@ -179,12 +208,11 @@ export function LungReportProvider({ children }: { children: ReactNode }) {
 
   const activeScored = scoredNodules.find((s) => s.nodule.id === state.activeNoduleId) ?? scoredNodules[0];
 
-  const value = useMemo(
-    () => ({ state, dispatch, activeNodule, scoredNodules, activeScored }),
-    [state, activeNodule, scoredNodules, activeScored],
+  return (
+    <LungReportContext value={{ state, dispatch, form, activeNodule, scoredNodules, activeScored }}>
+      {children}
+    </LungReportContext>
   );
-
-  return <LungReportContext value={value}>{children}</LungReportContext>;
 }
 
 export function useLungReport() {
