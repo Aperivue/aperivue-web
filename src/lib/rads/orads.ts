@@ -296,19 +296,16 @@ export function scoreOradsUs(input: OradsUsInput): OradsResult | null {
     if (lesionType === "physiologic") {
       if (physiologicType === "") return null;
       // A follicle is ≤3 cm by definition. A larger one is a simple cyst (pendingOradsUs).
-      // After menopause the table scores a simple cyst ≤3 cm as O-RADS 2, not as a follicle.
-      if (physiologicType === "follicle" && ((sizeCm !== null && sizeCm > 3) || menopausal === "post")) return null;
-      const note =
-        menopausal === "post"
-          ? "Physiologic cysts are not expected after menopause; if present, recharacterize with lexicon descriptors."
-          : undefined;
+      // Premenopausal findings. After menopause the table scores a simple cyst ≤3 cm as
+      // O-RADS 2 and has no row for a corpus luteum, so both are recharacterized.
+      if (menopausal === "post") return null;
+      if (physiologicType === "follicle" && sizeCm !== null && sizeCm > 3) return null;
       return makeUs(
         1,
         physiologicType === "follicle"
           ? "Follicle (physiologic, ≤3 cm) → O-RADS 1."
           : "Corpus luteum (physiologic, typically ≤3 cm) → O-RADS 1.",
         input,
-        note,
       );
     }
 
@@ -443,6 +440,9 @@ export const PENDING_DEFAULT = "Select the lesion type and the required descript
 export function pendingOradsUs(input: OradsUsInput): string {
   if (input.lesionType === "physiologic" && input.physiologicType === "follicle" && input.menopausal === "post") {
     return "A follicle is a premenopausal finding. After menopause, score a simple cyst as a unilocular cyst.";
+  }
+  if (input.lesionType === "physiologic" && input.physiologicType === "corpus_luteum" && input.menopausal === "post") {
+    return "A corpus luteum is a premenopausal finding. After menopause, score the lesion with other lexicon descriptors.";
   }
   if (input.lesionType === "physiologic" && input.physiologicType === "follicle" && input.sizeCm !== null && input.sizeCm > 3) {
     return "A follicle is ≤3 cm. Score a larger simple cyst as a unilocular cyst.";

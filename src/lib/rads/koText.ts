@@ -445,8 +445,6 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Ascites and/or peritoneal nodules: exclude other malignant and non-malignant etiologies before attributing to this lesion.":
     "Ascites 및/또는 peritoneal nodule: 이 병변 때문이라고 판단하기 전에 다른 악성·비악성 원인을 배제해야 함.",
   "Suspicious ascites and/or peritoneal nodules present → O-RADS 5.": "Suspicious ascites 및/또는 peritoneal nodule 있음 → O-RADS 5.",
-  "Physiologic cysts are not expected after menopause; if present, recharacterize with lexicon descriptors.":
-    "폐경 후에는 physiologic cyst가 생기지 않는 것이 보통임. 보이면 lexicon descriptor로 다시 평가.",
   "No ovarian lesion → O-RADS 1 (normal ovary).": "Ovarian lesion 없음 → O-RADS 1 (normal ovary).",
   "Follicle (physiologic, ≤3 cm) → O-RADS 1.": "Follicle (폐경 전 physiologic, ≤3 cm) → O-RADS 1.",
   "Typical paraovarian cyst (extraovarian, classic benign), any size → O-RADS 2.":
@@ -523,6 +521,8 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "The O-RADS MRI table has no score for a para-ovarian cyst with a thick wall.":
     "Wall이 두꺼운 para-ovarian cyst는 O-RADS MRI 표에 점수가 없습니다.",
   "O-RADS MRI assumes an average-risk patient with no acute symptoms.": "O-RADS MRI는 급성 증상이 없는 average-risk 환자를 전제로 합니다.",
+  "A corpus luteum is a premenopausal finding. After menopause, score the lesion with other lexicon descriptors.":
+    "Corpus luteum은 폐경 전 소견입니다. 폐경 후에는 다른 lexicon descriptor로 다시 평가하세요.",
   "A follicle is a premenopausal finding. After menopause, score a simple cyst as a unilocular cyst.":
     "Follicle은 폐경 전 소견입니다. 폐경 후 simple cyst는 unilocular cyst로 평가하세요.",
   "The O-RADS MRI table has no score for non-simple fluid with a thick wall or folds.":

@@ -169,6 +169,14 @@ describe("O-RADS — unanswered findings", () => {
     expect(describeOradsMriFeatures(mriBase(cyst))).not.toMatch(/enhancement/);
     expect(describeOradsMriFeatures(mriBase({ lesionType: "fat" }))).toBe("fat-containing lesion");
   });
+  it("US: a corpus luteum after menopause is not scored", () => {
+    const c = { lesionType: "physiologic", physiologicType: "corpus_luteum", sizeCm: 2 } as const;
+    expect(us({ ...c, menopausal: "" })).toBe(1);
+    expect(us({ ...c, menopausal: "pre" })).toBe(1);
+    expect(us({ ...c, menopausal: "post" })).toBeNull();
+    expect(pendingOradsUs(usBase({ ...c, menopausal: "post" }))).toMatch(/other lexicon descriptors/);
+    expect(us({ ...c, menopausal: "post", ascitesNodules: true })).toBe(5);
+  });
   it("US: a follicle after menopause is not scored", () => {
     const f = { lesionType: "physiologic", physiologicType: "follicle", sizeCm: 2 } as const;
     expect(us({ ...f, menopausal: "pre" })).toBe(1);
@@ -486,7 +494,7 @@ function oracleUsLesion(i: OradsUsInput): number | null {
     case "no_lesion":
       return 1;
     case "physiologic":
-      if (i.physiologicType === "follicle" && (i.menopausal === "post" || (i.sizeCm !== null && i.sizeCm > 3))) return null;
+      if (i.menopausal === "post" || (i.physiologicType === "follicle" && i.sizeCm !== null && i.sizeCm > 3)) return null;
       return i.physiologicType === "" ? null : 1;
     case "classic_benign": {
       if (i.classicBenignType === "") return null;
