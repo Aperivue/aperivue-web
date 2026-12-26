@@ -10,7 +10,7 @@ export const RADS_KO_META: Record<string, Meta> = {
   index: {
     title: "RADS 계산기 모음: 영상의학 점수 계산과 구조화 판독문",
     description:
-      "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, CAD-RADS와 Fleischner 2017 무료 계산기. 소견을 입력하면 카테고리와 PACS에 붙여 넣을 구조화 판독문을 만듭니다. 영상의학과 의사가 만들었습니다.",
+      "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, VI-RADS, CAD-RADS와 Fleischner 2017 무료 계산기. 소견을 입력하면 카테고리와 PACS에 붙여 넣을 구조화 판독문을 만듭니다. 영상의학과 의사가 만들었습니다.",
   },
   tirads: {
     title: "TI-RADS 계산기: K-TIRADS·ACR·EU 갑상선 결절 판독문",
@@ -47,6 +47,12 @@ export const RADS_KO_META: Record<string, Meta> = {
     description:
       "난소와 부속기 병변을 위한 O-RADS 무료 계산기. 초음파와 MRI 기준을 모두 지원하며 다중 병변 구조화 판독문을 제공합니다.",
     keywords: ["O-RADS 계산기", "O-RADS", "난소 낭종", "부속기 종괴", "골반 초음파", "골반 MRI"],
+  },
+  virads: {
+    title: "VI-RADS 계산기: 방광 MRI 판독문",
+    description:
+      "방광암 MRI를 위한 VI-RADS 무료 계산기. T2W, DWI, DCE 카테고리로 근육 침범 가능성을 1~5점으로 평가하고, 여러 종양의 구조화 판독문을 제공합니다.",
+    keywords: ["VI-RADS 계산기", "VI-RADS", "방광 MRI", "방광암", "근육 침범", "방광암 병기"],
   },
   cadrads: {
     title: "CAD-RADS 계산기: 관상동맥 CT 판독문",

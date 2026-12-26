@@ -49,6 +49,14 @@ export const RADS_NOTICE: Record<string, RadsNoticeEntry> = {
     marks: [{ mark: "O-RADS™", owner: ACR }],
     sources: [{ label: "ACR O-RADS", href: `${ACR_RADS}/o-rads` }],
   },
+  virads: {
+    bodies: [ACR],
+    marks: [{ mark: "VI-RADS™", owner: ACR }],
+    sources: [
+      { label: "ACR VI-RADS", href: "https://www.acr.org/clinical-resources/clinical-tools-and-reference/reporting-and-data-systems/vi-rads" },
+      { label: "VI-RADS 2018 (Panebianco et al.)", href: "https://doi.org/10.1016/j.eururo.2018.04.029" },
+    ],
+  },
   cadrads: {
     bodies: [
       "Society of Cardiovascular Computed Tomography (SCCT)",

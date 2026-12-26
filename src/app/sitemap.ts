@@ -35,6 +35,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...Object.values(LIRADS_EXTENSIONS).map(({ path }) => ({ path, priority: 0.9, changeFrequency: "monthly" as const })),
     { path: "/rads/pirads", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/rads/orads", priority: 0.9, changeFrequency: "monthly" as const },
+    { path: "/rads/virads", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/rads/cadrads", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/rads/fleischner", priority: 0.9, changeFrequency: "monthly" as const },
   ];
