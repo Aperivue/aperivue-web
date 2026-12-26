@@ -2,6 +2,7 @@
 
 import { useOradsReport } from "../report/ReportContext";
 import type { OradsSystem } from "../report/types";
+import { useRadsText } from "@/components/rads/useRadsText";
 
 const SYSTEMS: { value: OradsSystem; label: string; sub: string }[] = [
   { value: "us", label: "O-RADS US", sub: "v2022 · ultrasound" },
@@ -9,6 +10,7 @@ const SYSTEMS: { value: OradsSystem; label: string; sub: string }[] = [
 ];
 
 export default function SystemSelector() {
+  const t = useRadsText();
   const { state, dispatch } = useOradsReport();
 
   return (
@@ -24,7 +26,7 @@ export default function SystemSelector() {
             }`}
           >
             <span className="block text-sm font-semibold">{s.label}</span>
-            <span className="block text-xs text-foreground/50">{s.sub}</span>
+            <span className="block text-xs text-foreground/50">{t(s.sub)}</span>
           </button>
         );
       })}

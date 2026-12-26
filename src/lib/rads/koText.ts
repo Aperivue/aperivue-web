@@ -1,7 +1,8 @@
 /**
- * Korean display text for the TI-RADS and Lung-RADS calculators, keyed by the English string.
- * Display only: the scoring engines and the generated report stay in English. koText.test.ts
- * fails when a string on these screens has no entry here.
+ * Korean display text for the RADS calculators, keyed by the English string. Instructions, rationales
+ * and advice are Korean sentences with the medical terms left in English; a term on its own stays in
+ * English and is listed in koTextEnglish.ts. Display only: the scoring engines and the generated
+ * report stay in English. koText.test.ts fails when a string on these screens is in neither list.
  */
 export const RADS_KO_TEXT: Record<string, string> = {
   // ── Shared form text ──
@@ -21,7 +22,6 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Other": "기타",
   "Other / Incidental Findings": "기타 / 우연 소견",
   "Other findings": "기타 소견",
-  "Impression": "결론 (Impression)",
   "Manually edited": "직접 수정함",
   "Auto-generated from findings": "입력한 소견으로 자동 작성",
   "Reset to auto": "자동 작성으로 되돌리기",
@@ -34,149 +34,65 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Palpable thyroid nodule": "만져지는 갑상선 결절",
   "Abnormal thyroid function (TSH)": "갑상선 기능 이상 (TSH)",
   "Follow-up of known thyroid nodule(s)": "알려진 갑상선 결절의 추적",
-  "Thyroid incidentaloma": "우연히 발견된 갑상선 결절",
   "Screening": "검진",
   "Post-thyroidectomy surveillance": "갑상선 절제술 후 추적",
   "History of thyroid cancer": "갑상선암 병력",
-  "Neck enlargement / goiter": "경부 종대 / 갑상선종",
+  "Neck enlargement / goiter": "경부 종대 / goiter",
   "Radiation exposure history": "방사선 노출 병력",
   "e.g. Prior thyroid US dated 2024-01-15": "예: Prior thyroid US dated 2024-01-15",
-  "Thyroid Gland": "갑상선 실질",
-  "Right lobe": "우엽",
-  "Left lobe": "좌엽",
   "length (cm)": "길이 (cm)",
   "width (cm)": "폭 (cm)",
   "height (cm)": "높이 (cm)",
   "Length (cm)": "길이 (cm)",
   "Width (cm)": "폭 (cm)",
   "Height (cm)": "높이 (cm)",
-  "Isthmus AP (cm)": "협부 전후 직경 (cm)",
   "e.g. 0.3": "예: 0.3",
-  "Echotexture": "에코 결 (echotexture)",
-  "Normal (homogeneous)": "정상 (균질)",
-  "Heterogeneous": "불균질",
-  "Diffusely hypoechoic": "미만성 저에코",
-  "Vascularity": "혈류",
-  "Normal": "정상",
-  "Increased": "증가",
-  "Decreased": "감소",
-  "Thyroiditis": "갑상선염",
   "None": "없음",
-  "Hashimoto": "하시모토 갑상선염",
-  "Subacute (de Quervain)": "아급성 (de Quervain)",
-  "Graves": "그레이브스병",
   "Additional gland findings": "그 밖의 갑상선 소견",
   "e.g. Diffuse gland enlargement, fibrous septae...": "예: Diffuse gland enlargement, fibrous septae...",
 
   // ── TI-RADS: nodule location and size ──
-  "Right lobe — upper": "우엽 상부",
-  "Right lobe — mid": "우엽 중부",
-  "Right lobe — lower": "우엽 하부",
-  "Left lobe — upper": "좌엽 상부",
-  "Left lobe — mid": "좌엽 중부",
-  "Left lobe — lower": "좌엽 하부",
-  "Isthmus": "협부",
-  "Pyramidal lobe": "추체엽",
   "Size (cm)": "크기 (cm)",
   "max diameter:": "최대 직경:",
 
   // ── ACR TI-RADS ──
-  "Composition": "구성 (composition)",
-  "If calcification hides the composition, choose solid.": "석회화 때문에 구성을 알 수 없으면 고형을 고릅니다.",
-  "Cystic or almost completely cystic": "낭성 또는 거의 완전 낭성",
-  "Spongiform": "해면상 (spongiform)",
-  "Mixed cystic and solid": "낭성·고형 혼합",
-  "Solid or almost completely solid": "고형 또는 거의 완전 고형",
-  "Echogenicity": "에코도 (echogenicity)",
+  "If calcification hides the composition, choose solid.": "Calcification 때문에 composition을 알 수 없으면 solid를 고릅니다.",
   "Relative to thyroid parenchyma. For a mixed nodule, rate the solid part. If calcification hides it, choose isoechoic.":
-    "갑상선 실질과 비교합니다. 혼합 결절은 고형 부분을 평가합니다. 석회화 때문에 알 수 없으면 등에코를 고릅니다.",
-  "Anechoic": "무에코 (anechoic)",
-  "Hyperechoic or isoechoic": "고에코 또는 등에코",
-  "Hypoechoic": "저에코 (hypoechoic)",
-  "Very hypoechoic (darker than strap muscles)": "매우 저에코 (띠근육보다 어두움)",
-  "Shape": "모양 (shape)",
-  "Assessed on transverse image": "횡단면 영상에서 평가합니다",
-  "Wider-than-tall": "폭이 더 긺 (wider-than-tall)",
-  "Taller-than-wide": "높이가 더 긺 (taller-than-wide)",
-  "Margin": "경계 (margin)",
-  "If the margin cannot be determined, choose ill-defined.": "경계를 판단할 수 없으면 불명확을 고릅니다.",
-  "Smooth": "매끈함 (smooth)",
-  "Ill-defined": "불명확 (ill-defined)",
-  "Lobulated or irregular": "소엽상 또는 불규칙",
-  "Extra-thyroidal extension": "갑상선 외 침범",
-  "Echogenic Foci": "에코성 초점 (echogenic foci)",
+    "Thyroid parenchyma와 비교합니다. Mixed nodule은 solid 부분을 평가합니다. Calcification 때문에 알 수 없으면 isoechoic을 고릅니다.",
+  "Assessed on transverse image": "Transverse image에서 평가합니다",
+  "If the margin cannot be determined, choose ill-defined.": "Margin을 판단할 수 없으면 ill-defined를 고릅니다.",
   "Select all that apply. Points are added.": "해당하는 것을 모두 고릅니다. 점수를 더합니다.",
-  "None or large comet-tail artifacts": "없음 또는 큰 혜성꼬리 허상",
-  "Macrocalcifications": "거대석회화 (macrocalcification)",
-  "Peripheral (rim) calcifications": "가장자리 (rim) 석회화",
-  "Punctate echogenic foci": "점상 에코성 초점 (punctate echogenic foci)",
   "pt": "점",
   " points": "점",
   "Select a finding in every category to see results.": "모든 항목에서 소견을 고르면 결과가 나옵니다.",
 
   // ── K-TIRADS ──
-  "Solid": "고형 (solid)",
-  "No obvious cystic component": "뚜렷한 낭성 부분 없음",
-  "Predominantly solid": "고형 우세 (predominantly solid)",
-  "Cystic portion ≤ 50%": "낭성 부분 ≤ 50%",
-  "Predominantly cystic": "낭성 우세 (predominantly cystic)",
-  "Cystic portion > 50%": "낭성 부분 > 50%",
-  "Pure cyst": "순수 낭종 (pure cyst)",
+  "No obvious cystic component": "뚜렷한 cystic component 없음",
   "No solid component; or partially cystic with intracystic echogenic foci + comet-tail":
-    "고형 부분 없음. 낭 안의 에코성 초점에 혜성꼬리 허상이 있는 부분 낭성 결절도 포함",
-  "Microcystic changes > 50% of solid component": "미세낭성 변화가 고형 부분의 > 50%",
-  "Entirely calcified nodule": "전체가 석회화된 결절",
-  "Complete posterior acoustic shadowing, no soft tissue": "완전한 후방 음향 음영, 연부조직이 보이지 않음",
-  "Relative to thyroid parenchyma and anterior neck muscles": "갑상선 실질 및 전경부 근육과 비교합니다",
-  "Marked hypoechogenicity": "현저한 저에코 (marked)",
-  "Relative to anterior neck muscles": "전경부 근육 기준",
-  "Mild hypoechogenicity": "경도 저에코 (mild)",
-  "Hypoechoic to thyroid, hyperechoic to muscles": "갑상선 실질보다 어둡고 근육보다 밝음",
-  "Isoechoic": "등에코 (isoechoic)",
-  "Same as thyroid parenchyma": "갑상선 실질과 같음",
-  "Hyperechoic": "고에코 (hyperechoic)",
-  "Brighter than thyroid parenchyma": "갑상선 실질보다 밝음",
-  "Suspicious US Features": "의심 초음파 소견",
+    "Solid component 없음. Intracystic echogenic foci에 comet-tail artifact가 있는 partially cystic 결절도 포함",
+  "Microcystic changes > 50% of solid component": "Microcystic change가 solid component의 > 50%",
+  "Complete posterior acoustic shadowing, no soft tissue": "완전한 posterior acoustic shadowing, soft tissue가 보이지 않음",
+  "Relative to thyroid parenchyma and anterior neck muscles": "Thyroid parenchyma 및 anterior neck muscle과 비교합니다",
+  "Relative to anterior neck muscles": "Anterior neck muscle 기준",
+  "Hypoechoic to thyroid, hyperechoic to muscles": "Thyroid parenchyma보다 어둡고 근육보다 밝음",
+  "Same as thyroid parenchyma": "Thyroid parenchyma와 같음",
+  "Brighter than thyroid parenchyma": "Thyroid parenchyma보다 밝음",
   "The 3 features per 2021 K-TIRADS algorithm": "2021 K-TIRADS 알고리즘의 소견 3가지",
-  "Punctate echogenic foci (PEF)": "점상 에코성 초점 (PEF)",
-  "≤ 1 mm hyperechoic foci within solid component": "고형 부분 안의 ≤ 1 mm 고에코 초점",
-  "Nonparallel orientation": "비평행 방향 (nonparallel)",
-  "Taller-than-wide (AP > transverse on axial)": "높이가 더 긺 (횡단면에서 전후 직경 > 횡직경)",
-  "Irregular margin": "불규칙한 경계 (irregular margin)",
-  "Spiculated, microlobulated, or non-smooth edges": "침상, 미세소엽상 또는 매끈하지 않은 경계",
-  "Select composition to see results.": "구성을 고르면 결과가 나옵니다.",
-  "Select echogenicity to see results.": "에코도를 고르면 결과가 나옵니다.",
+  "≤ 1 mm hyperechoic foci within solid component": "Solid component 안의 ≤ 1 mm hyperechoic foci",
+  "Select composition to see results.": "Composition을 고르면 결과가 나옵니다.",
+  "Select echogenicity to see results.": "Echogenicity를 고르면 결과가 나옵니다.",
 
   // ── EU-TIRADS ──
-  "Composition & Echogenicity": "구성과 에코도",
-  "Purely cystic": "순수 낭성 (purely cystic)",
-  "Anechoic, no solid component": "무에코, 고형 부분 없음",
-  "Aggregation of microcystic components": "미세낭성 성분의 집합",
-  "Isoechoic or hyperechoic": "등에코 또는 고에코",
-  "No hypoechoic tissue": "저에코 조직 없음",
-  "Mildly hypoechoic": "경도 저에코 (mildly hypoechoic)",
-  "Hypoechoic relative to thyroid; any hypoechoic tissue counts": "갑상선 실질보다 어두움. 저에코 조직이 조금이라도 있으면 해당",
-  "Markedly hypoechoic (solid)": "현저한 저에코 (고형)",
+  "Anechoic, no solid component": "Anechoic, solid component 없음",
+  "No hypoechoic tissue": "Hypoechoic tissue 없음",
+  "Hypoechoic relative to thyroid; any hypoechoic tissue counts": "Thyroid parenchyma보다 어두움. Hypoechoic tissue가 조금이라도 있으면 해당",
   "Hypoechoic relative to muscles; EU-TIRADS 5 on its own": "근육보다 어두움. 이 소견만으로 EU-TIRADS 5",
-  "High-Suspicion Features": "고위험 의심 소견",
   "If present, upgrades to EU-TIRADS 5": "있으면 EU-TIRADS 5가 됩니다",
   "Any: non-oval shape (including taller-than-wide), irregular margins, or microcalcifications":
-    "하나라도 해당: 타원형이 아닌 모양(높이가 더 긴 경우 포함), 불규칙한 경계, 미세석회화",
+    "하나라도 해당: non-oval shape (taller-than-wide 포함), irregular margin, microcalcification",
 
   // ── TI-RADS results ──
   "Risk": "악성 위험도",
-  "FNA:": "FNA:",
-  "Benign": "양성",
-  "Not Suspicious": "의심되지 않음",
-  "Mildly Suspicious": "경도 의심",
-  "Moderately Suspicious": "중등도 의심",
-  "Highly Suspicious": "고도 의심",
-  "Low Suspicion": "낮은 의심",
-  "Intermediate Suspicion": "중간 의심",
-  "High Suspicion": "높은 의심",
-  "Low Risk": "저위험",
-  "Intermediate Risk": "중간 위험",
-  "High Risk": "고위험",
   "No FNA": "FNA 불필요",
   "No follow-up needed.": "추적 불필요.",
   "FNA if ≥ 2.5 cm": "≥ 2.5 cm이면 FNA",
@@ -190,13 +106,13 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Not indicated at this size": "이 크기에서는 적응증 아님",
   "Follow-up US recommended.": "추적 초음파 권고.",
   "No follow-up needed at this size.": "이 크기에서는 추적 불필요.",
-  "Iso-/hyperechoic spongiform nodule": "등에코/고에코 해면상 결절",
-  "Solid hypoechoic with suspicious US feature(s)": "의심 소견이 있는 고형 저에코 결절",
-  "Solid hypoechoic without suspicious features": "의심 소견이 없는 고형 저에코 결절",
-  "Partially cystic or iso-/hyperechoic with suspicious US feature(s)": "의심 소견이 있는 부분 낭성 또는 등에코/고에코 결절",
-  "Partially cystic or iso-/hyperechoic without suspicious features": "의심 소견이 없는 부분 낭성 또는 등에코/고에코 결절",
-  "Hypoechoic spongiform with suspicious feature(s)": "의심 소견이 있는 저에코 해면상 결절",
-  "Hypoechoic spongiform without suspicious features": "의심 소견이 없는 저에코 해면상 결절",
+  "Iso-/hyperechoic spongiform nodule": "Iso-/hyperechoic spongiform 결절",
+  "Solid hypoechoic with suspicious US feature(s)": "Suspicious US feature가 있는 solid hypoechoic 결절",
+  "Solid hypoechoic without suspicious features": "Suspicious US feature가 없는 solid hypoechoic 결절",
+  "Partially cystic or iso-/hyperechoic with suspicious US feature(s)": "Suspicious US feature가 있는 partially cystic 또는 iso-/hyperechoic 결절",
+  "Partially cystic or iso-/hyperechoic without suspicious features": "Suspicious US feature가 없는 partially cystic 또는 iso-/hyperechoic 결절",
+  "Hypoechoic spongiform with suspicious feature(s)": "Suspicious US feature가 있는 hypoechoic spongiform 결절",
+  "Hypoechoic spongiform without suspicious features": "Suspicious US feature가 없는 hypoechoic spongiform 결절",
   "Biopsy not routinely indicated": "생검은 통상 권장되지 않음",
   "US follow-up at 2–5 years depending on size.": "크기에 따라 2–5년 후 초음파 추적.",
   "US follow-up may be performed at 2–5 years.": "2–5년 후 초음파 추적을 할 수 있음.",
@@ -210,36 +126,25 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "FNA may be considered (1.0–1.5 cm range)": "FNA를 고려할 수 있음 (1.0–1.5 cm 구간)",
   "Consider clinical risk factors, location, and patient preference.": "임상 위험 인자, 위치, 환자 선호를 고려.",
   "FNA recommended with high-risk features (attached to the trachea, or posteromedial along the recurrent laryngeal nerve); otherwise may be considered in adults":
-    "고위험 소견(기관에 붙어 있거나, 되돌이후두신경 경로인 후내측에 위치)이 있으면 FNA 권고. 없으면 성인에서 고려할 수 있음",
+    "고위험 소견(trachea에 붙어 있거나, recurrent laryngeal nerve 경로인 posteromedial에 위치)이 있으면 FNA 권고. 없으면 성인에서 고려할 수 있음",
   "If FNA is not done, US every 6 months for 1–2 years, then yearly.": "FNA를 하지 않으면 1–2년간 6개월마다 초음파, 이후 매년.",
   "Not routinely indicated": "통상 적응증 아님",
   "US follow-up every 6 months for 1–2 years.": "1–2년간 6개월마다 초음파 추적.",
   "Not indicated, except for treatment or relief of compression": "치료 목적이나 압박 증상 완화가 아니면 적응증 아님",
   "If ≤ 1.0 cm: Active surveillance if there is no abnormal lymph node and the patient accepts regular US; FNA is the alternative.":
-    "≤ 1.0 cm: 비정상 림프절이 없고 환자가 정기 초음파에 동의하면 적극적 감시. 다른 선택지는 FNA.",
-  "Active surveillance or FNA": "적극적 감시 또는 FNA",
+    "≤ 1.0 cm: 비정상 림프절이 없고 환자가 정기 초음파에 동의하면 active surveillance. 다른 선택지는 FNA.",
+  "Active surveillance or FNA": "Active surveillance 또는 FNA",
   "Active surveillance if there is no abnormal lymph node and the patient accepts regular US; FNA is the alternative.":
-    "비정상 림프절이 없고 환자가 정기 초음파에 동의하면 적극적 감시. 다른 선택지는 FNA.",
+    "비정상 림프절이 없고 환자가 정기 초음파에 동의하면 active surveillance. 다른 선택지는 FNA.",
   "Not usually indicated at this size": "이 크기에서는 보통 적응증 아님",
 
   // ── TI-RADS: lymph nodes ──
-  "Cervical Lymph Nodes": "경부 림프절",
-  "Abnormal / Suspicious": "비정상 / 의심",
-  "Abnormal Node": "비정상 림프절",
   "Remove": "삭제",
-  "Level": "구역 (level)",
-  "Short diameter (mm)": "단경 (mm)",
   "Features": "소견",
-  "Loss of echogenic hilum": "고에코 림프절문 소실",
-  "Round shape": "둥근 모양",
-  "Cystic change": "낭성 변화",
-  "Calcification": "석회화",
-  "Cortical hyperechogenicity": "피질 고에코",
-  "Abnormal vascularity": "비정상 혈류",
   "Additional description...": "추가 설명",
-  "Abnormal node additional description": "비정상 림프절 추가 설명",
-  "+ Add Abnormal Node": "+ 비정상 림프절 추가",
-  "Additional LN description": "림프절 추가 설명",
+  "Abnormal node additional description": "Abnormal node 추가 설명",
+  "+ Add Abnormal Node": "+ Abnormal node 추가",
+  "Additional LN description": "LN 추가 설명",
   "e.g. Bilateral benign-appearing reactive LNs in levels II-III...": "예: Bilateral benign-appearing reactive LNs in levels II-III...",
   "e.g. Parathyroid adenoma, submandibular gland calculus, vascular variants...":
     "예: Parathyroid adenoma, submandibular gland calculus, vascular variants...",
@@ -254,117 +159,69 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Current smoker": "현재 흡연",
   "Former smoker": "과거 흡연",
   "Never smoker": "비흡연",
-  "Pack-years": "갑년 (pack-years)",
   "e.g. 30": "예: 30",
   "e.g. Prior LDCT dated 2025-04-01": "예: Prior LDCT dated 2025-04-01",
   "Pre-assessment": "사전 평가",
   "Select if the study is incomplete (Cat 0) or if there are no nodules / only benign findings (Cat 1). Otherwise, leave as \"None\" to proceed to nodule assessment.":
-    "카테고리 0에 해당하는 상황이거나, 결절이 없거나 양성 소견뿐이면(카테고리 1) 고릅니다. 그 밖에는 \"없음\"으로 두고 결절 평가로 넘어갑니다.",
+    "카테고리 0에 해당하는 상황이거나, 결절이 없거나 benign 소견뿐이면(카테고리 1) 고릅니다. 그 밖에는 \"없음\"으로 두고 결절 평가로 넘어갑니다.",
   "None (proceed to nodule assessment)": "없음 (결절 평가로 진행)",
   "Prior CT not available for comparison": "비교할 이전 CT를 아직 확보하지 못함",
   "Lung(s) not fully imaged": "폐가 완전히 촬영되지 않음",
   "Segmental or lobar consolidation, or solid nodule ≥ 8 mm highly suspicious for infection or inflammation":
-    "분절성·대엽성 경화, 또는 감염·염증이 강하게 의심되는 ≥ 8 mm 고형 결절",
+    "Segmental 또는 lobar consolidation, 또는 감염·염증이 강하게 의심되는 ≥ 8 mm solid nodule",
   "No pulmonary nodules": "폐결절 없음",
-  "Completely calcified nodule (benign)": "완전히 석회화된 결절 (양성)",
-  "Nodule with fat density (hamartoma)": "지방 음영이 있는 결절 (과오종)",
 
   // ── Lung-RADS: nodule ──
-  "Right upper lobe": "우상엽 (RUL)",
-  "Right middle lobe": "우중엽 (RML)",
-  "Right lower lobe": "우하엽 (RLL)",
-  "Left upper lobe": "좌상엽 (LUL)",
-  "Lingula": "설상엽 (lingula)",
-  "Left lower lobe": "좌하엽 (LLL)",
-  "Nodule Type": "결절 유형",
-  "Completely solid attenuation": "전체가 고형 음영",
-  "Part-solid": "부분 고형 (part-solid)",
-  "Both ground-glass and solid components": "간유리 부분과 고형 부분이 모두 있음",
-  "Ground-glass (GGN)": "간유리 (GGN)",
-  "Pure ground-glass attenuation": "순수 간유리 음영",
+  "Completely solid attenuation": "전체가 solid attenuation",
+  "Both ground-glass and solid components": "Ground-glass와 solid component가 모두 있음",
   "Scan Context": "이전 검사와의 비교",
-  "Is this nodule seen on a baseline scan, a new finding, stable, or growing?":
-    "첫 검사에서 보인 결절인지, 새로 생겼는지, 변화가 없는지, 자라는지 고릅니다.",
-  "Baseline": "첫 검사 (baseline)",
+  "Is this nodule seen on a baseline scan, a new finding, stable, or growing?": "첫 검사에서 보인 결절인지, 새로 생겼는지, 변화가 없는지, 자라는지 고릅니다.",
   "First LDCT scan, no prior comparison": "첫 LDCT, 비교할 이전 검사 없음",
-  "New": "새로 생김 (new)",
   "Not seen on prior LDCT": "이전 LDCT에서 보이지 않음",
-  "New at category 0 follow-up": "카테고리 0 추적에서 새로 보임",
   "First seen on the 1–3 month LDCT that follows a category 0 exam": "카테고리 0 검사 후 1–3개월 LDCT에서 처음 보임",
-  "Stable": "변화 없음 (stable)",
   "Stable or decreased in size at follow-up LDCT": "추적 LDCT에서 크기가 같거나 감소",
-  "Slow-growing": "천천히 자람 (slow-growing)",
-  "Growth over multiple screening exams, never 2 mm or more within 12 months":
-    "여러 검진에 걸쳐 자라지만 12개월 안에 2 mm 이상 증가한 적은 없음",
-  "Growing": "자람 (growing)",
+  "Growth over multiple screening exams, never 2 mm or more within 12 months": "여러 검진에 걸쳐 자라지만 12개월 안에 2 mm 이상 증가한 적은 없음",
   "Mean diameter increased by 2 mm or more within 12 months": "12개월 안에 평균 직경이 2 mm 이상 증가",
   "Previous Lung-RADS category": "이전 Lung-RADS 카테고리",
   "Select previous category...": "이전 카테고리 선택",
   "Category 2": "카테고리 2",
   "Category 3, stable or decreased at 6-month CT": "카테고리 3, 6개월 CT에서 변화 없거나 감소",
   "Category 4A, stable or decreased at 3-month CT": "카테고리 4A, 3개월 CT에서 변화 없거나 감소",
-  "Category 4B, stable or decreased at 3-month CT, no diagnostic evaluation":
-    "카테고리 4B, 3개월 CT에서 변화 없거나 감소, 진단적 평가 안 함",
-  "Category 2 to 4X, proven benign after workup": "카테고리 2–4X, 정밀 검사에서 양성으로 확인",
-  "A stable or decreased nodule steps down from its previous category.":
-    "변화가 없거나 감소한 결절은 이전 카테고리에서 단계적으로 내려갑니다.",
-  "Mean of the long and short axes, in whole millimetres. Decimals are rounded.":
-    "장축과 단축의 평균이며 정수 mm로 적습니다. 소수는 반올림합니다.",
+  "Category 4B, stable or decreased at 3-month CT, no diagnostic evaluation": "카테고리 4B, 3개월 CT에서 변화 없거나 감소, 진단적 평가 안 함",
+  "Category 2 to 4X, proven benign after workup": "카테고리 2–4X, 정밀 검사에서 benign으로 확인",
+  "A stable or decreased nodule steps down from its previous category.": "변화가 없거나 감소한 결절은 이전 카테고리에서 단계적으로 내려갑니다.",
+  "Mean of the long and short axes, in whole millimetres. Decimals are rounded.": "장축과 단축의 평균이며 정수 mm로 적습니다. 소수는 반올림합니다.",
   "Total mean diameter (mm)": "전체 평균 직경 (mm)",
   "e.g. 12": "예: 12",
   "Prior size (mm)": "이전 크기 (mm)",
   "e.g. 8": "예: 8",
-  "Solid component mean diameter (mm)": "고형 부분 평균 직경 (mm)",
+  "Solid component mean diameter (mm)": "Solid component 평균 직경 (mm)",
   "e.g. 5": "예: 5",
-  "Additional Suspicious Features (4X)": "추가 의심 소견 (4X)",
-  "Any of these features turns a category 3 or 4 nodule into category 4X.":
-    "하나라도 있으면 카테고리 3 또는 4 결절이 4X가 됩니다.",
-  "Spiculation": "침상 (spiculation)",
-  "Irregular or spiculated margins": "불규칙하거나 침상인 경계",
-  "Lymphadenopathy": "림프절 비대 (lymphadenopathy)",
-  "Suspicious mediastinal or hilar lymph nodes": "의심스러운 종격동 또는 폐문 림프절",
-  "Direct invasion": "직접 침범",
-  "Chest wall, mediastinal, or vascular invasion": "흉벽, 종격동 또는 혈관 침범",
-  "Pleural effusion": "흉수",
-  "New or increasing pleural effusion": "새로 생기거나 증가하는 흉수",
-  "Other suspicious finding": "기타 의심 소견",
-  "e.g. overt metastatic disease, or a GGN that doubles in size within 1 year":
-    "예: 명백한 전이, 1년 안에 크기가 두 배가 된 GGN",
-  "Select nodule type to begin.": "결절 유형을 먼저 고르세요.",
+  "Any of these features turns a category 3 or 4 nodule into category 4X.": "하나라도 있으면 카테고리 3 또는 4 결절이 4X가 됩니다.",
+  "New or increasing pleural effusion": "새로 생기거나 증가하는 pleural effusion",
+  "e.g. overt metastatic disease, or a GGN that doubles in size within 1 year": "예: 명백한 metastasis, 1년 안에 크기가 두 배가 된 GGN",
+  "Select nodule type to begin.": "Nodule type을 먼저 고르세요.",
   "Enter nodule size to see results.": "결절 크기를 입력하면 결과가 나옵니다.",
-  "Enter the solid component size to see results.": "고형 부분 크기를 입력하면 결과가 나옵니다.",
-  "The solid component cannot be larger than the whole nodule.": "고형 부분은 결절 전체보다 클 수 없습니다.",
+  "Enter the solid component size to see results.": "Solid component 크기를 입력하면 결과가 나옵니다.",
+  "The solid component cannot be larger than the whole nodule.": "Solid component는 결절 전체보다 클 수 없습니다.",
   "Lung-RADS v2026 gives no category for a slow-growing part-solid nodule with a solid component under 4 mm.":
-    "고형 부분이 4 mm 미만인 천천히 자라는 부분 고형 결절에는 Lung-RADS v2026 카테고리가 없습니다.",
+    "Solid component가 4 mm 미만인 slow-growing part-solid nodule에는 Lung-RADS v2026 카테고리가 없습니다.",
   "Select the previous Lung-RADS category to see results.": "이전 Lung-RADS 카테고리를 고르면 결과가 나옵니다.",
 
   // ── Lung-RADS: other findings ──
-  "Mediastinum / Lymph Nodes": "종격동 / 림프절",
-  "Mediastinal / hilar lymphadenopathy": "종격동 / 폐문 림프절 비대",
-  "Short-axis diameter > 10 mm": "단경 > 10 mm",
-  "Lymph node description": "림프절 설명",
+  "Lymph node description": "Lymph node 설명",
   "e.g. Station 7 subcarinal node, 14 mm short axis...": "예: Station 7 subcarinal node, 14 mm short axis...",
-  "Other mediastinal findings": "그 밖의 종격동 소견",
+  "Other mediastinal findings": "그 밖의 mediastinum 소견",
   "e.g. Coronary calcifications, pericardial effusion, thyroid abnormality...":
     "예: Coronary calcifications, pericardial effusion, thyroid abnormality...",
   "e.g. Emphysema, interstitial lung disease, pleural abnormality, bone lesion, coronary calcification...":
     "예: Emphysema, interstitial lung disease, pleural abnormality, bone lesion, coronary calcification...",
-  "S modifier": "S modifier",
-  "Clinically significant or potentially significant finding unrelated to lung cancer":
-    "폐암과 무관하지만 임상적으로 유의하거나 유의할 수 있는 소견",
+  "Clinically significant or potentially significant finding unrelated to lung cancer": "폐암과 무관하지만 임상적으로 유의하거나 유의할 수 있는 소견",
   "Appears when every nodule has a category.": "모든 결절의 카테고리가 정해지면 나옵니다.",
-  "Complete the nodule assessment, or select a category 0 or 1 finding, to generate the report.":
-    "결절 평가를 마치거나 카테고리 0 또는 1 소견을 고르면 판독문이 만들어집니다.",
+  "Complete the nodule assessment, or select a category 0 or 1 finding, to generate the report.": "결절 평가를 마치거나 카테고리 0 또는 1 소견을 고르면 판독문이 만들어집니다.",
 
   // ── Lung-RADS results ──
   "Recommendation:": "권고:",
-  "Inconclusive": "결론 불가",
-  "Negative": "음성",
-  "Likely Benign or Indolent Behavior": "양성 또는 완만한 경과 가능성 높음",
-  "Low Suspicion for Malignancy": "악성 의심 낮음",
-  "Moderate Suspicion for Malignancy": "중등도 악성 의심",
-  "High Suspicion for Malignancy": "악성 의심 높음",
-  "Very High Suspicion for Malignancy": "악성 의심 매우 높음",
   "Comparison to prior chest CT.": "이전 흉부 CT와 비교.",
   "Temporary until the prior CT is available.": "이전 CT를 확보할 때까지의 임시 분류.",
   "Additional lung cancer screening CT imaging needed.": "추가 폐암 검진 CT 촬영 필요.",
@@ -379,4 +236,361 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Referral for further clinical evaluation.": "추가 임상 평가 의뢰.",
   "PET/CT, tissue sampling, and/or referral for further clinical evaluation.": "PET/CT, 조직 검사 및/또는 추가 임상 평가 의뢰.",
   "Tissue sampling, and/or referral for further clinical evaluation.": "조직 검사 및/또는 추가 임상 평가 의뢰.",
+
+  // ── Shared by PI-RADS, LI-RADS, O-RADS and BI-RADS ──
+  "Lesion Assessment": "병변 평가",
+  "Lesions": "병변",
+  "+ Add Lesion": "+ 병변 추가",
+  "Remove lesion": "병변 삭제:",
+  "Other Findings": "기타 소견",
+  "Auto-generated from lesions": "입력한 병변으로 자동 작성",
+  "Size (mm)": "크기 (mm)",
+  "Rationale:": "판정 근거:",
+  "Management:": "권고:",
+  "Note:": "참고:",
+
+  // ── PI-RADS ──
+  "Elevated PSA": "PSA 상승",
+  "Prior negative biopsy, ongoing suspicion": "이전 생검 음성, 암 의심 지속",
+  "Staging of known prostate cancer": "진단된 전립선암의 병기 결정",
+  "e.g. 6.5": "예: 6.5",
+  "e.g. 45": "예: 45",
+  "e.g. Prior mpMRI dated 2024-09-01": "예: Prior mpMRI dated 2024-09-01",
+  "Select zone...": "Zone 선택",
+  "Select a zone — DWI is the dominant sequence in the peripheral zone, T2W in the transition zone.":
+    "Zone을 고르세요. PZ에서는 DWI, TZ에서는 T2W가 dominant sequence입니다.",
+  "Extraprostatic extension (EPE) — used for index-lesion tie-break": "Extraprostatic extension (EPE). 점수가 같을 때 index lesion을 정하는 데 씁니다",
+  "Sequence Scores (1–5)": "Sequence별 점수 (1–5)",
+  " — dominant (TZ)": " (TZ의 dominant sequence)",
+  " — dominant (PZ)": " (PZ의 dominant sequence)",
+  " — required (PZ, DWI 3)": " (필수: PZ, DWI 3)",
+  "Not scored": "점수 없음",
+  "Select DCE...": "DCE 선택",
+  "DCE only changes the category for a peripheral-zone DWI score of 3 (positive → 4, negative → 3).":
+    "DCE는 PZ의 DWI가 3점일 때만 카테고리를 바꿉니다 (positive → 4, negative → 3).",
+  "T2W is 2 in the transition zone — DWI ≥4 upgrades to PI-RADS 3.": "TZ T2W 2점입니다. DWI ≥4이면 PI-RADS 3으로 올라갑니다.",
+  "T2W is 3 in the transition zone — DWI 5 upgrades to PI-RADS 4, otherwise PI-RADS 3.": "TZ T2W 3점입니다. DWI 5이면 PI-RADS 4로 올라가고, 아니면 PI-RADS 3입니다.",
+  "Select a zone to begin.": "Zone을 먼저 고르세요.",
+  "Enter the dominant-sequence score (and DCE if PZ DWI 3) to see the category.": "Dominant sequence 점수를 입력하면 카테고리가 나옵니다 (PZ DWI 3이면 DCE도 필요).",
+  "Other / Staging Findings": "기타 / staging 소견",
+  "e.g. Extraprostatic extension, seminal vesicle invasion, lymphadenopathy, bone lesions...":
+    "예: Extraprostatic extension, seminal vesicle invasion, lymphadenopathy, bone lesions...",
+  "Clinical note:": "임상 참고:",
+  "Clinically significant cancer is highly unlikely.": "Clinically significant cancer의 가능성이 매우 낮음.",
+  "Clinically significant cancer is unlikely.": "Clinically significant cancer의 가능성이 낮음.",
+  "The presence of clinically significant cancer is equivocal (intermediate).": "Clinically significant cancer의 유무가 equivocal (intermediate).",
+  "Clinically significant cancer is likely.": "Clinically significant cancer의 가능성이 높음.",
+  "Clinically significant cancer is highly likely.": "Clinically significant cancer의 가능성이 매우 높음.",
+  "PI-RADS is a risk category; manage per clinical risk factors and local protocol.": "PI-RADS는 위험도 분류입니다. 임상 위험 인자와 기관 프로토콜에 따라 결정합니다.",
+  "Equivocal; correlate with PSA density and clinical risk factors per local protocol.": "Equivocal. 기관 프로토콜에 따라 PSA density와 임상 위험 인자를 함께 고려합니다.",
+  "Correlate with PSA density and clinical risk factors; targeted biopsy may be considered per local protocol.":
+    "PSA density와 임상 위험 인자를 함께 고려합니다. 기관 프로토콜에 따라 targeted biopsy를 고려할 수 있습니다.",
+  "PZ, DWI 3 with positive DCE → upgraded to PI-RADS 4.": "PZ, DWI 3, DCE positive → PI-RADS 4로 상향.",
+  "PZ, DWI 3 with negative DCE → PI-RADS 3 (DWI category is final).": "PZ, DWI 3, DCE negative → PI-RADS 3 (DWI 카테고리로 확정).",
+  "PZ, DWI 3 with unavailable/inadequate DCE → PI-RADS 3 (DWI category is final).":
+    "PZ, DWI 3, DCE unavailable/inadequate → PI-RADS 3 (DWI 카테고리로 확정).",
+
+  // ── LI-RADS: technique and clinical information ──
+  "Technique": "검사 방법",
+  "Set the modality and contrast agent for the whole study. Diagnostic adequacy (the LR-NC gate) is assessed per observation below.":
+    "검사 전체에 적용할 modality와 조영제를 고릅니다. 영상이 진단에 충분한지(LR-NC 여부)는 아래에서 observation마다 평가합니다.",
+  "Contrast agent": "조영제",
+  "Nonperipheral washout assessed in the portal venous or delayed phase.": "Nonperipheral washout을 portal venous phase 또는 delayed phase에서 평가합니다.",
+  "Major washout assessed in the portal venous phase only; hepatobiliary-phase hypointensity is an ancillary feature, not washout.":
+    "Major feature인 washout은 portal venous phase에서만 평가합니다. Hepatobiliary phase hypointensity는 washout이 아니라 ancillary feature입니다.",
+  "LI-RADS clinical context": "LI-RADS 적용 대상",
+  "Select high-risk context...": "고위험군 선택",
+  "Cirrhosis (LI-RADS applicable)": "Cirrhosis (LI-RADS 적용)",
+  "Chronic hepatitis B without cirrhosis (applicable)": "Cirrhosis가 없는 chronic hepatitis B (적용)",
+  "Current or prior HCC (applicable)": "현재 또는 과거 HCC (적용)",
+  "Other LI-RADS high-risk context (applicable)": "그 밖의 LI-RADS 고위험군 (적용)",
+  "Not an LI-RADS high-risk patient (NOT applicable)": "LI-RADS 고위험군 아님 (적용 안 됨)",
+  "LI-RADS applies only to patients at high risk for HCC (cirrhosis, chronic HBV, or current/prior HCC). For this context the categories below are":
+    "LI-RADS는 HCC 고위험군(cirrhosis, chronic HBV, 현재 또는 과거 HCC)에만 적용합니다. 이 환자에서 아래 카테고리는",
+  "provisional only": "임시 결과일 뿐이며",
+  "and should not be reported as LI-RADS.": "LI-RADS로 보고하면 안 됩니다.",
+  "HCC surveillance": "HCC 감시 검사",
+  "Work-up of a known liver observation": "알려진 liver observation의 정밀 검사",
+  "Staging of known HCC": "진단된 HCC의 병기 결정",
+  "Pre-transplant evaluation": "간이식 전 평가",
+  "e.g. Prior CT/MRI dated 2025-04-01": "예: Prior CT/MRI dated 2025-04-01",
+  "e.g. Portal hypertension, varices, ascites, biliary dilatation, extrahepatic findings...":
+    "예: Portal hypertension, varices, ascites, biliary dilatation, extrahepatic findings...",
+  "Auto-generated from observations": "입력한 observation으로 자동 작성",
+
+  // ── LI-RADS: observation ──
+  "Observation Assessment": "Observation 평가",
+  "+ Add Observation": "+ Observation 추가",
+  "Remove observation": "Observation 삭제:",
+  "e.g. 18": "예: 18",
+  "Diagnostic quality (LR-NC gate)": "Diagnostic quality (LR-NC 여부)",
+  "Adequate": "적합",
+  "Limited but categorizable": "제한적이지만 분류 가능",
+  "Nondiagnostic (omitted/degraded)": "진단 불가 (영상 누락 또는 질 저하)",
+  "No nonrim arterial phase hyperenhancement.": "Nonrim APHE가 없음.",
+  "Peripheral/rim arterial hyperenhancement — a targetoid feature → LR-M.": "Peripheral/rim arterial hyperenhancement. Targetoid feature → LR-M.",
+  "Select washout...": "Washout 선택",
+  "Not a definite/probable benign entity": "Definite/probable benign 아님",
+  "A benign diagnosis is assigned before LR-M and the diagnostic table, so it overrides APHE, washout, and LR-M features.":
+    "Benign diagnosis는 LR-M과 진단표보다 먼저 적용되므로 APHE, washout, LR-M feature보다 우선합니다.",
+  "Rim APHE is selected above. Any targetoid feature assigns LR-M. Nontargetoid features assign LR-M only when LR-5 criteria are not met.":
+    "Rim APHE는 위에서 고릅니다. Targetoid feature가 하나라도 있으면 LR-M입니다. Nontargetoid feature는 LR-5 기준을 충족하지 않을 때만 LR-M이 됩니다.",
+  "Targetoid — peripheral washout appearance.": "Targetoid. Peripheral washout이 보임.",
+  "Targetoid — progressive central enhancement.": "Targetoid. Progressive central enhancement가 보임.",
+  "Peripheral restriction with central sparing.": "Peripheral restriction, 중심부는 sparing.",
+  "Targetoid appearance on transitional/hepatobiliary phase.": "Transitional phase 또는 hepatobiliary phase에서 targetoid로 보임.",
+  "Nontargetoid — infiltrative mass; does not override LR-5.": "Nontargetoid. Infiltrative mass. LR-5보다 우선하지 않음.",
+  "Nontargetoid — marked, non-targetoid restriction; does not override LR-5.": "Nontargetoid. Targetoid가 아닌 marked restriction. LR-5보다 우선하지 않음.",
+  "Nontargetoid — marked necrosis or ischemia; does not override LR-5.": "Nontargetoid. Marked necrosis 또는 ischemia. LR-5보다 우선하지 않음.",
+  "Favoring malignancy can upgrade by one category (never to LR-5); favoring benignity downgrades by one, LR-5 included. Both present → no adjustment.":
+    "Favoring malignancy는 한 단계 올릴 수 있으나 LR-5로는 올리지 못합니다. Favoring benignity는 LR-5를 포함해 한 단계 내립니다. 둘 다 있으면 조정하지 않습니다.",
+  "Complete APHE, size, and washout to categorize.": "APHE, 크기, washout을 모두 입력하면 카테고리가 나옵니다.",
+  "Select APHE and enter observation size to see the LI-RADS category.": "APHE를 고르고 크기를 입력하면 LI-RADS 카테고리가 나옵니다.",
+
+  // ── LI-RADS results ──
+  "Category cannot be assigned due to image omission or degradation. Repeat or alternative imaging, generally within 3 months.":
+    "영상 누락 또는 질 저하로 분류할 수 없음. 대개 3개월 안에 재검사 또는 다른 영상 검사.",
+  "Definitely benign. Return to routine surveillance (e.g., 6-month imaging).": "Definitely benign. 통상적인 surveillance로 복귀 (예: 6개월 간격 영상).",
+  "Probably benign. Surveillance imaging, generally in 6 months.": "Probably benign. 대개 6개월 후 surveillance 영상.",
+  "Intermediate probability of malignancy. Repeat or alternative diagnostic imaging in 3–6 months.": "악성 가능성 중간. 3–6개월 후 재검사 또는 다른 진단 영상.",
+  "Probably HCC. Multidisciplinary discussion; consider biopsy or repeat/alternative imaging.": "Probably HCC. 다학제 논의. 생검, 재검사 또는 다른 영상 검사를 고려.",
+  "Definitely HCC. Biopsy not required; multidisciplinary management.": "Definitely HCC. 생검 불필요. 다학제 진료.",
+  "Probably or definitely malignant, not HCC-specific. Multidisciplinary discussion; biopsy usually required.":
+    "Probably 또는 definitely malignant, HCC에 특이적이지 않음. 다학제 논의. 대개 생검 필요.",
+  "Definite tumor in vein. Multidisciplinary discussion; treat as malignant.": "Definite tumor in vein. 다학제 논의. 악성으로 보고 치료.",
+  "Observation is nondiagnostic; it cannot be categorized because of image omission or degradation.": "Nondiagnostic. 영상 누락 또는 질 저하로 분류할 수 없음.",
+  "Definite enhancing soft tissue in vein (tumor in vein).": "Vein 안에 definite enhancing soft tissue가 있음 (tumor in vein).",
+  "Observation has a definitely benign imaging diagnosis.": "영상에서 definitely benign으로 진단됨.",
+  "Observation has a probably benign imaging appearance.": "영상에서 probably benign으로 보임.",
+  "Ancillary features favoring malignancy upgraded the category to LR-4 (ancillary features cannot upgrade to LR-5).":
+    "Favoring malignancy ancillary feature로 LR-4로 상향 (ancillary feature로는 LR-5로 올릴 수 없음).",
+  "Ancillary features favoring benignity downgraded the category to LR-4 (ancillary features cannot upgrade to LR-5).":
+    "Favoring benignity ancillary feature로 LR-4로 하향 (ancillary feature로는 LR-5로 올릴 수 없음).",
+  "Ancillary features favoring benignity downgraded the category to LR-3 (ancillary features cannot upgrade to LR-5).":
+    "Favoring benignity ancillary feature로 LR-3으로 하향 (ancillary feature로는 LR-5로 올릴 수 없음).",
+  "Ancillary features favoring benignity downgraded the category to LR-2 (ancillary features cannot upgrade to LR-5).":
+    "Favoring benignity ancillary feature로 LR-2로 하향 (ancillary feature로는 LR-5로 올릴 수 없음).",
+  "Ancillary features favoring both malignancy and benignity were present, so no adjustment was applied.":
+    "Favoring malignancy와 favoring benignity ancillary feature가 모두 있어 조정하지 않음.",
+
+  // ── O-RADS: form ──
+  "Incidental adnexal lesion": "우연히 발견된 adnexal lesion",
+  "Pelvic pain": "골반 통증",
+  "Palpable / known pelvic mass": "만져지거나 이미 알려진 pelvic mass",
+  "Characterization of indeterminate adnexal lesion": "Indeterminate adnexal lesion의 감별",
+  "Surveillance of known adnexal lesion": "알려진 adnexal lesion의 추적",
+  "Menopausal status (affects O-RADS US management)": "폐경 여부 (O-RADS US 권고에 영향)",
+  "Menopausal status (required for physiologic findings)": "폐경 여부 (physiologic finding에 필요)",
+  "Premenopausal": "폐경 전",
+  "Postmenopausal (amenorrhea ≥1 year)": "폐경 후 (무월경 ≥1년)",
+  "e.g. Prior pelvic US dated 2024-09-01": "예: Prior pelvic US dated 2024-09-01",
+  "e.g. Uterus, free fluid, lymphadenopathy, other pelvic findings...": "예: Uterus, free fluid, lymphadenopathy, other pelvic findings...",
+  "largest diameter": "최대 직경",
+  "Select lesion type...": "Lesion type 선택",
+  "Select...": "선택",
+  "Select type...": "유형 선택",
+  "Select CS...": "CS 선택",
+  "Select TIC...": "TIC 선택",
+  "Optional...": "선택 사항",
+  "Papillary projections (count)": "Papillary projections (개수)",
+  "e.g. 2": "예: 2",
+  "≥ 4 papillary projections → O-RADS 5; fewer (or a non-pp solid component) → O-RADS 4.":
+    "Papillary projection ≥ 4개 → O-RADS 5. 그보다 적거나 papillary projection이 아닌 solid component → O-RADS 4.",
+  "Ascites and/or peritoneal nodules (not otherwise explained)": "Ascites 및/또는 peritoneal nodule (다른 원인으로 설명되지 않음)",
+  "Applies to a premenopausal follicle, corpus luteum, or hemorrhagic cyst ≤ 3 cm → O-RADS MRI 1. Set the menopausal status above (premenopausal). A normal postmenopausal ovary should be scored as \"No adnexal lesion\".":
+    "폐경 전 여성의 ≤ 3 cm follicle, corpus luteum, hemorrhagic cyst에 적용합니다 → O-RADS MRI 1. 위에서 폐경 여부를 \"폐경 전\"으로 고르세요. 폐경 후의 정상 난소는 \"No adnexal lesion\"으로 채점합니다.",
+  "Smooth wall enhancement present (upgrades to O-RADS MRI 3)": "Smooth wall enhancement 있음 (O-RADS MRI 3으로 상향)",
+  "Large volume of enhancing solid tissue within the fatty lesion": "Fatty lesion 안에 large volume의 enhancing solid tissue가 있음",
+  "Solid tissue homogeneously dark on T2 AND high-b DWI (fibrous)": "Solid tissue가 T2와 high-b DWI 모두에서 homogeneously dark (fibrous)",
+  "Select the lesion type and the required descriptors to assign an O-RADS score.": "Lesion type과 필요한 descriptor를 고르면 O-RADS 점수가 나옵니다.",
+
+  // ── O-RADS results ──
+  "Benign; follow-up ultrasound may be indicated depending on lesion type and size (see report).": "Benign. 병변 유형과 크기에 따라 추적 초음파가 필요할 수 있음 (판독문 참고).",
+  "Benign; routine follow-up only as indicated by lesion type and size (see report).": "Benign. 병변 유형과 크기에 따라 필요한 경우에만 통상 추적 (판독문 참고).",
+  "Low risk. If not surgically excised, consider follow-up ultrasound; for a solid lesion consider an ultrasound specialist or MRI. Manage with gynecology.":
+    "Low risk. 수술로 제거하지 않으면 추적 초음파를 고려. Solid lesion은 초음파 전문가 또는 MRI를 고려. 부인과 진료.",
+  "Intermediate risk. Options: ultrasound specialist, MRI (with O-RADS MRI score), or management per gyn-oncology protocol. Gynecology with gyn-oncology consultation.":
+    "Intermediate risk. 초음파 전문가, MRI(O-RADS MRI 점수 포함), 또는 부인종양 프로토콜에 따른 진료 중 선택. 부인종양 전문의 자문을 받아 부인과 진료.",
+  "High risk. Manage per gyn-oncology protocol; refer to gyn-oncology.": "High risk. 부인종양 프로토콜에 따라 진료. 부인종양 전문의에게 의뢰.",
+  "Normal ovaries; no further imaging on this basis.": "정상 난소. 이 소견만으로는 추가 영상 불필요.",
+  "Almost certainly benign; manage per clinical context.": "Almost certainly benign. 임상 상황에 따라 결정.",
+  "Low risk; manage with gynecology.": "Low risk. 부인과 진료.",
+  "Intermediate risk; gynecologic oncology consultation is recommended.": "Intermediate risk. 부인종양 전문의 자문 권고.",
+  "High risk; refer to gynecologic oncology.": "High risk. 부인종양 전문의에게 의뢰.",
+  "Ascites and/or peritoneal nodules: exclude other malignant and non-malignant etiologies before attributing to this lesion.":
+    "Ascites 및/또는 peritoneal nodule: 이 병변 때문이라고 판단하기 전에 다른 악성·비악성 원인을 배제해야 함.",
+  "Suspicious ascites and/or peritoneal nodules present → O-RADS 5.": "Suspicious ascites 및/또는 peritoneal nodule 있음 → O-RADS 5.",
+  "Physiologic cysts are not expected after menopause; if present, recharacterize with lexicon descriptors.":
+    "폐경 후에는 physiologic cyst가 생기지 않는 것이 보통임. 보이면 lexicon descriptor로 다시 평가.",
+  "No ovarian lesion → O-RADS 1 (normal ovary).": "Ovarian lesion 없음 → O-RADS 1 (normal ovary).",
+  "Follicle (physiologic, ≤3 cm) → O-RADS 1.": "Follicle (폐경 전 physiologic, ≤3 cm) → O-RADS 1.",
+  "Corpus luteum (physiologic, ≤3 cm) → O-RADS 1.": "Corpus luteum (폐경 전 physiologic, ≤3 cm) → O-RADS 1.",
+  "Typical paraovarian cyst (extraovarian, classic benign), any size → O-RADS 2.":
+    "Typical paraovarian cyst (extraovarian, classic benign), 크기 무관 → O-RADS 2.",
+  "Typical peritoneal inclusion cyst (extraovarian, classic benign), any size → O-RADS 2.":
+    "Typical peritoneal inclusion cyst (extraovarian, classic benign), 크기 무관 → O-RADS 2.",
+  "Typical hydrosalpinx (extraovarian, classic benign), any size → O-RADS 2.":
+    "Typical hydrosalpinx (extraovarian, classic benign), 크기 무관 → O-RADS 2.",
+  "Typical hemorrhagic cyst (classic benign), <10 cm → O-RADS 2.": "Typical hemorrhagic cyst (classic benign), 크기 <10 cm → O-RADS 2.",
+  "Typical hemorrhagic cyst (classic benign), ≥10 cm → O-RADS 3.": "Typical hemorrhagic cyst (classic benign), 크기 ≥10 cm → O-RADS 3.",
+  "Typical dermoid cyst (classic benign), <10 cm → O-RADS 2.": "Typical dermoid cyst (classic benign), 크기 <10 cm → O-RADS 2.",
+  "Typical dermoid cyst (classic benign), ≥10 cm → O-RADS 3.": "Typical dermoid cyst (classic benign), 크기 ≥10 cm → O-RADS 3.",
+  "Typical endometrioma (classic benign), <10 cm → O-RADS 2.": "Typical endometrioma (classic benign), 크기 <10 cm → O-RADS 2.",
+  "Typical endometrioma (classic benign), ≥10 cm → O-RADS 3.": "Typical endometrioma (classic benign), 크기 ≥10 cm → O-RADS 3.",
+  "Unilocular cyst with ≥4 papillary projections, any size → O-RADS 5.": "Papillary projection이 ≥4개인 unilocular cyst, 크기 무관 → O-RADS 5.",
+  "Unilocular cyst with solid component(s) (<4 papillary projections or non-pp solid component), any size → O-RADS 4.":
+    "Solid component가 있는 unilocular cyst (papillary projection <4개 또는 papillary projection이 아닌 solid component), 크기 무관 → O-RADS 4.",
+  "Unilocular cyst with irregular inner wall, any size → O-RADS 3.": "Inner wall이 irregular한 unilocular cyst, 크기 무관 → O-RADS 3.",
+  "Unilocular smooth cyst, <10 cm → O-RADS 2.": "Smooth unilocular cyst, 크기 <10 cm → O-RADS 2.",
+  "Unilocular smooth cyst, ≥10 cm → O-RADS 3.": "Smooth unilocular cyst, 크기 ≥10 cm → O-RADS 3.",
+  "Bilocular cyst with solid component(s), CS 1–2, any size → O-RADS 4.": "Solid component가 있는 bilocular cyst, CS 1–2, 크기 무관 → O-RADS 4.",
+  "Bilocular cyst with solid component(s), CS 3–4, any size → O-RADS 5.": "Solid component가 있는 bilocular cyst, CS 3–4, 크기 무관 → O-RADS 5.",
+  "Bilocular cyst, irregular, no solid component, any size, any CS → O-RADS 4.":
+    "Irregular bilocular cyst, solid component 없음, 크기와 CS 무관 → O-RADS 4.",
+  "Multilocular cyst with solid component(s), CS 1–2, any size → O-RADS 4.": "Solid component가 있는 multilocular cyst, CS 1–2, 크기 무관 → O-RADS 4.",
+  "Multilocular cyst with solid component(s), CS 3–4, any size → O-RADS 5.": "Solid component가 있는 multilocular cyst, CS 3–4, 크기 무관 → O-RADS 5.",
+  "Multilocular cyst, irregular, no solid component, any size, any CS → O-RADS 4.":
+    "Irregular multilocular cyst, solid component 없음, 크기와 CS 무관 → O-RADS 4.",
+  "Bilocular smooth cyst, no solid component, <10 cm → O-RADS 2.": "Smooth bilocular cyst, solid component 없음, <10 cm → O-RADS 2.",
+  "Bilocular smooth cyst, no solid component, ≥10 cm → O-RADS 3.": "Smooth bilocular cyst, solid component 없음, ≥10 cm → O-RADS 3.",
+  "Multilocular smooth cyst, no solid component, CS 4, any size → O-RADS 4.": "Smooth multilocular cyst, solid component 없음, CS 4, 크기 무관 → O-RADS 4.",
+  "Multilocular smooth cyst, no solid component, <10 cm, CS <4 → O-RADS 3.":
+    "Smooth multilocular cyst, solid component 없음, <10 cm, CS <4 → O-RADS 3.",
+  "Multilocular smooth cyst, no solid component, ≥10 cm, CS <4 → O-RADS 4.":
+    "Smooth multilocular cyst, solid component 없음, ≥10 cm, CS <4 → O-RADS 4.",
+  "Solid lesion with irregular outer contour, any size, any CS → O-RADS 5.": "Outer contour가 irregular한 solid lesion, 크기와 CS 무관 → O-RADS 5.",
+  "Solid lesion, smooth, CS 1, ± shadowing, any size → O-RADS 3.": "Smooth solid lesion, CS 1, shadowing 유무와 크기 무관 → O-RADS 3.",
+  "Solid lesion, smooth, CS 4, ± shadowing, any size → O-RADS 5.": "Smooth solid lesion, CS 4, shadowing 유무와 크기 무관 → O-RADS 5.",
+  "Solid lesion, smooth, CS 2–3, with shadowing, any size → O-RADS 3.": "Smooth solid lesion, CS 2–3, shadowing 있음, 크기 무관 → O-RADS 3.",
+  "Solid lesion, smooth, CS 2–3, non-shadowing, any size → O-RADS 4.": "Smooth solid lesion, CS 2–3, shadowing 없음, 크기 무관 → O-RADS 4.",
+  "Peritoneal, mesenteric, or omental nodularity / irregular thickening present.":
+    "Peritoneal, mesenteric 또는 omental nodularity / irregular thickening 있음.",
+  "Peritoneal/omental disease present → O-RADS MRI 5.": "Peritoneal/omental disease 있음 → O-RADS MRI 5.",
+  "No adnexal lesion → O-RADS MRI 1 (normal ovaries).": "Adnexal lesion 없음 → O-RADS MRI 1 (normal ovaries).",
+  "Premenopausal physiologic finding (follicle, corpus luteum, or hemorrhagic cyst ≤3 cm) → O-RADS MRI 1.":
+    "폐경 전 physiologic finding (follicle, corpus luteum 또는 hemorrhagic cyst ≤3 cm) → O-RADS MRI 1.",
+  "Multilocular cyst, no enhancing solid tissue → O-RADS MRI 3.": "Multilocular cyst, enhancing solid tissue 없음 → O-RADS MRI 3.",
+  "Unilocular cyst with simple fluid, no enhancing solid tissue → O-RADS MRI 2.":
+    "Simple fluid가 찬 unilocular cyst, enhancing solid tissue 없음 → O-RADS MRI 2.",
+  "Unilocular cyst with endometriotic fluid, no enhancing solid tissue → O-RADS MRI 2 (regardless of wall enhancement).":
+    "Endometriotic fluid가 찬 unilocular cyst, enhancing solid tissue 없음 → O-RADS MRI 2 (wall enhancement와 무관).",
+  "Unilocular cyst with hemorrhagic fluid and no wall enhancement → O-RADS MRI 2.":
+    "Hemorrhagic fluid가 찬 unilocular cyst, wall enhancement 없음 → O-RADS MRI 2.",
+  "Unilocular cyst with hemorrhagic fluid and smooth wall enhancement, no solid tissue → O-RADS MRI 3.":
+    "Hemorrhagic fluid가 찬 unilocular cyst, smooth wall enhancement 있음, solid tissue 없음 → O-RADS MRI 3.",
+  "Unilocular cyst with proteinaceous/mucinous fluid and no wall enhancement → O-RADS MRI 2.":
+    "Proteinaceous/mucinous fluid가 찬 unilocular cyst, wall enhancement 없음 → O-RADS MRI 2.",
+  "Unilocular cyst with proteinaceous/mucinous fluid and smooth wall enhancement, no solid tissue → O-RADS MRI 3.":
+    "Proteinaceous/mucinous fluid가 찬 unilocular cyst, smooth wall enhancement 있음, solid tissue 없음 → O-RADS MRI 3.",
+  "Fat-containing lesion with no (or minimal Rokitansky) enhancing solid tissue → O-RADS MRI 2.":
+    "Enhancing solid tissue가 없거나 소량(Rokitansky)인 fat-containing lesion → O-RADS MRI 2.",
+  "Fat-containing lesion with a large volume of enhancing solid tissue → O-RADS MRI 4.":
+    "Large volume의 enhancing solid tissue가 있는 fat-containing lesion → O-RADS MRI 4.",
+  "Solid tissue homogeneously dark on T2 and high-b DWI (fibrous) → O-RADS MRI 2.":
+    "T2와 high-b DWI에서 homogeneously dark인 solid tissue (fibrous) → O-RADS MRI 2.",
+  "Enhancing solid tissue with a low-risk time-intensity curve → O-RADS MRI 3.":
+    "Low-risk time-intensity curve를 보이는 enhancing solid tissue → O-RADS MRI 3.",
+  "Enhancing solid tissue with an intermediate-risk time-intensity curve → O-RADS MRI 4.":
+    "Intermediate-risk time-intensity curve를 보이는 enhancing solid tissue → O-RADS MRI 4.",
+  "Enhancing solid tissue with a high-risk time-intensity curve → O-RADS MRI 5.":
+    "High-risk time-intensity curve를 보이는 enhancing solid tissue → O-RADS MRI 5.",
+  "Enhancing solid tissue (no DCE), enhancing ≤ myometrium at 30–40 s → O-RADS MRI 4.":
+    "Enhancing solid tissue (DCE 없음), 30–40초에 ≤ myometrium → O-RADS MRI 4.",
+  "Enhancing solid tissue (no DCE), enhancing > myometrium at 30–40 s → O-RADS MRI 5.":
+    "Enhancing solid tissue (DCE 없음), 30–40초에 > myometrium → O-RADS MRI 5.",
+
+  // ── BI-RADS: study ──
+  "— Select —": "선택",
+  "Routine screening": "정기 검진",
+  "Palpable mass": "만져지는 종괴",
+  "Nipple discharge": "유두 분비물",
+  "Skin change": "피부 변화",
+  "Follow-up of BI-RADS 3 lesion": "BI-RADS 3 병변의 추적",
+  "Post-treatment surveillance": "치료 후 추적",
+  "High-risk screening": "고위험군 검진",
+  "Heterogeneously dense (may obscure small masses)": "Heterogeneously dense (작은 mass가 가려질 수 있음)",
+  "Extremely dense (lowers sensitivity of mammography)": "Extremely dense (mammography의 민감도가 낮아짐)",
+  "Very little normal parenchymal enhancement": "정상 parenchymal enhancement가 매우 적음",
+  "Moderate; may obscure findings": "Moderate. 소견이 가려질 수 있음",
+  "Extensive; reduces sensitivity": "Extensive. 민감도가 낮아짐",
+
+  // ── BI-RADS: finding ──
+  "Add finding": "소견 추가",
+  "Remove active": "선택한 소견 삭제",
+  "Finding label": "소견 이름",
+  "e.g. Finding 1, Right breast mass": "예: Finding 1, Right breast mass",
+  "Select finding type": "Finding type 선택",
+  "Not selected": "선택 안 함",
+
+  // ── BI-RADS: mammography ──
+  "No finding (BI-RADS 1)": "이상 소견 없음 (BI-RADS 1)",
+
+  // ── BI-RADS: ultrasound ──
+  "No abnormality (BI-RADS 1)": "이상 없음 (BI-RADS 1)",
+
+  // ── BI-RADS: MRI ──
+  "No abnormal enhancement (BI-RADS 1)": "Abnormal enhancement 없음 (BI-RADS 1)",
+  "<5 mm punctate enhancing dot, too small to characterize": "<5 mm punctate enhancement. 너무 작아 특징을 평가하기 어려움",
+  "3D space-occupying lesion with convex outward borders": "바깥으로 볼록한 경계를 가진 3D space-occupying lesion",
+  "Enhancement not a mass; described by distribution and internal pattern": "Mass가 아닌 enhancement. Distribution과 internal enhancement pattern으로 기술",
+  "Finding identified on non-contrast sequences (e.g., T2 hyperintense cyst, fat-containing lesion)":
+    "조영 전 sequence에서 보이는 소견 (예: T2 hyperintense cyst, fat-containing lesion)",
+  "Type III (Washout) — suspicious pattern, consider biopsy": "Type III (washout): suspicious pattern, 생검 고려",
+  "Type I (Persistent) — favors benign etiology": "Type I (persistent): benign 시사",
+
+  // ── BI-RADS: assessment and report ──
+  "Malignancy risk:": "악성 위험도:",
+  "Essentially 0%": "사실상 0%",
+  ">0% but ≤2%": ">0%, ≤2%",
+  ">2% to ≤10%": ">2%, ≤10%",
+  ">10% to ≤50%": ">10%, ≤50%",
+  ">50% to <95%": ">50%, <95%",
+  "Additional imaging evaluation needed and/or prior mammograms for comparison.": "추가 영상 검사 및/또는 비교할 이전 mammogram 필요.",
+  "Routine screening.": "정기 검진.",
+  "Short-interval follow-up (6-month).": "단기 추적 (6개월).",
+  "Tissue sampling.": "조직 검사.",
+  "Surgical excision when clinically appropriate.": "임상적으로 적절하면 수술적 절제.",
+  "Notes (optional)": "메모 (선택 사항)",
+  "Additional notes for this finding...": "이 소견에 대한 추가 메모",
+  "Copy Impression": "Impression 복사",
+  "Impression (editable — clear to auto-generate)": "Impression (수정 가능. 지우면 자동으로 다시 작성)",
+  "1 o'clock": "1시",
+  "2 o'clock": "2시",
+  "3 o'clock": "3시",
+  "4 o'clock": "4시",
+  "5 o'clock": "5시",
+  "6 o'clock": "6시",
+  "7 o'clock": "7시",
+  "8 o'clock": "8시",
+  "9 o'clock": "9시",
+  "10 o'clock": "10시",
+  "11 o'clock": "11시",
+  "12 o'clock": "12시",
 };
+
+/** Rationale sentences that the engines build from the input, such as a size or a list of features. */
+const PATTERNS: [RegExp, (...groups: string[]) => string][] = [
+  [/^TZ, T2W (\d) with DWI (≥?\d) → (PI-RADS \d)\.$/, (t2w, dwi, cat) => `TZ, T2W ${t2w}, DWI ${dwi} → ${cat}.`],
+  [/^TZ, T2W (\d) with DWI (≥?\d) → upgraded to (PI-RADS \d)\.$/, (t2w, dwi, cat) => `TZ, T2W ${t2w}, DWI ${dwi} → 상향하여 ${cat}.`],
+  [/^Targetoid or nontargetoid malignant feature\(s\): (.+)\.$/, (list) => `Targetoid 또는 nontargetoid malignant feature: ${list}.`],
+  [
+    /^(\S+) mm observation with (.+?) → (LR-\d) by the CT\/MRI v2018 diagnostic table\.(?: (.+))?$/,
+    (size, list, cat, ancillary) =>
+      `${size} mm observation, ${list} → CT/MRI v2018 진단표에서 ${cat}.${ancillary ? ` ${koreanRadsText(ancillary)}` : ""}`,
+  ],
+  [
+    /^(.+) (Suspicious ascites and\/or peritoneal nodules present → O-RADS 5\.|Peritoneal\/omental disease present → O-RADS MRI 5\.)$/,
+    (lesion, peritoneal) => `${koreanRadsText(lesion)} ${koreanRadsText(peritoneal)}`,
+  ],
+];
+
+/** Korean text for a calculator string. Falls back to the English string when there is none. */
+export function koreanRadsText(text: string): string {
+  const exact = RADS_KO_TEXT[text];
+  if (exact) return exact;
+  for (const [pattern, korean] of PATTERNS) {
+    const match = pattern.exec(text);
+    if (match) return korean(...match.slice(1));
+  }
+  return text;
+}

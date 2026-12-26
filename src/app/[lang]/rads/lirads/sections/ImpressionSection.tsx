@@ -4,8 +4,10 @@ import { useMemo } from "react";
 import { useLiradsReport } from "../report/ReportContext";
 import { generateAutoImpression } from "../report/reportTextGenerator";
 import CollapsibleSection from "./CollapsibleSection";
+import { useRadsText } from "@/components/rads/useRadsText";
 
 export default function ImpressionSection() {
+  const t = useRadsText();
   const { state, dispatch, scoredObservations } = useLiradsReport();
 
   const autoImpression = useMemo(
@@ -17,11 +19,11 @@ export default function ImpressionSection() {
   const displayText = state.impressionOverride ?? autoImpression;
 
   return (
-    <CollapsibleSection title="Impression" defaultOpen={true}>
+    <CollapsibleSection title={t("Impression")} defaultOpen={true}>
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <p className="text-xs text-foreground/50">
-            {isOverridden ? "Manually edited" : "Auto-generated from observations"}
+            {isOverridden ? t("Manually edited") : t("Auto-generated from observations")}
           </p>
           {isOverridden && (
             <button
@@ -29,12 +31,12 @@ export default function ImpressionSection() {
               onClick={() => dispatch({ type: "SET_IMPRESSION_OVERRIDE", value: null })}
               className="text-xs text-primary hover:underline"
             >
-              Reset to auto
+              {t("Reset to auto")}
             </button>
           )}
         </div>
         <textarea
-          aria-label="Impression"
+          aria-label={t("Impression")}
           rows={5}
           value={displayText}
           onChange={(e) => dispatch({ type: "SET_IMPRESSION_OVERRIDE", value: e.target.value })}

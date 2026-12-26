@@ -19,8 +19,10 @@ import {
   type DiagnosticQuality,
   type LrmFeatures,
 } from "@/lib/rads/lirads";
+import { useRadsText } from "@/components/rads/useRadsText";
 
 export default function ObservationDetailPanel() {
+  const t = useRadsText();
   const { dispatch, activeObservation, activeScored } = useLiradsReport();
   const o = activeObservation;
 
@@ -34,36 +36,36 @@ export default function ObservationDetailPanel() {
     <div className="flex-1 space-y-3">
       {/* Label + segment + size */}
       <div className="grid grid-cols-3 gap-3">
-        <LabeledInput label="Label" type="text" value={o.label}
+        <LabeledInput label={t("Label")} type="text" value={o.label}
           onChange={(e) => update({ label: e.target.value })} />
-        <LabeledSelect label="Segment" value={o.segment}
+        <LabeledSelect label={t("Segment")} value={o.segment}
           onChange={(e) => update({ segment: e.target.value as LiradsSegment })}>
           {LIRADS_SEGMENTS.map((s) => (
-            <option key={s.value} value={s.value}>{s.label}</option>
+            <option key={s.value} value={s.value}>{t(s.label)}</option>
           ))}
         </LabeledSelect>
-        <LabeledInput label="Size (mm)" type="number" step="1" min="0" placeholder="e.g. 18"
+        <LabeledInput label={t("Size (mm)")} type="number" step="1" min="0" placeholder={t("e.g. 18")}
           value={o.sizeMm}
           onChange={(e) => update({ sizeMm: e.target.value })} />
       </div>
 
       {/* Diagnostic quality (LR-NC gate, per observation) */}
       <LabeledSelect
-        label="Diagnostic quality (LR-NC gate)"
+        label={t("Diagnostic quality (LR-NC gate)")}
         value={o.diagnosticQuality}
         onChange={(e) => update({ diagnosticQuality: e.target.value as DiagnosticQuality })}
       >
         {DIAGNOSTIC_QUALITY_OPTIONS.map((q) => (
-          <option key={q.value} value={q.value}>{q.label}</option>
+          <option key={q.value} value={q.value}>{t(q.label)}</option>
         ))}
       </LabeledSelect>
 
       {/* Major features */}
       <fieldset className="rounded-xl border border-border bg-surface p-4">
-        <legend className="px-2 text-sm font-semibold">Major Features</legend>
+        <legend className="px-2 text-sm font-semibold">{t("Major Features")}</legend>
 
         <p className="mb-1 block text-xs font-medium text-foreground/60">
-          Arterial phase hyperenhancement (APHE)
+          {t("Arterial phase hyperenhancement (APHE)")}
         </p>
         <div className="mb-3 grid gap-1.5">
           {APHE_OPTIONS.map((opt) => (
@@ -77,18 +79,18 @@ export default function ObservationDetailPanel() {
                 onChange={() => update({ aphe: opt.value as Aphe })}
                 className="mt-0.5 accent-primary" />
               <div>
-                <span>{opt.label}</span>
-                <p className="text-xs text-foreground/60">{opt.desc}</p>
+                <span>{t(opt.label)}</span>
+                <p className="text-xs text-foreground/60">{t(opt.desc)}</p>
               </div>
             </label>
           ))}
         </div>
 
-        <LabeledSelect label="Nonperipheral washout" wrapperClassName="mb-3" value={o.washout}
+        <LabeledSelect label={t("Nonperipheral washout")} wrapperClassName="mb-3" value={o.washout}
           onChange={(e) => update({ washout: e.target.value as WashoutPhase })}>
-          <option value="">Select washout...</option>
+          <option value="">{t("Select washout...")}</option>
           {WASHOUT_OPTIONS.map((w) => (
-            <option key={w.value} value={w.value}>{w.label}</option>
+            <option key={w.value} value={w.value}>{t(w.label)}</option>
           ))}
         </LabeledSelect>
 
@@ -102,30 +104,29 @@ export default function ObservationDetailPanel() {
 
       {/* Override categories */}
       <fieldset className="rounded-xl border border-border bg-surface p-4">
-        <legend className="px-2 text-sm font-semibold">Tumor in Vein / Benignity</legend>
+        <legend className="px-2 text-sm font-semibold">{t("Tumor in Vein / Benignity")}</legend>
         <div className="grid gap-1.5">
           <CheckRow label="Definite tumor in vein (LR-TIV)" checked={o.tumorInVein}
             onChange={() => update({ tumorInVein: !o.tumorInVein })} />
         </div>
-        <LabeledSelect label="Benign diagnosis" wrapperClassName="mt-3" value={o.benignity}
+        <LabeledSelect label={t("Benign diagnosis")} wrapperClassName="mt-3" value={o.benignity}
           onChange={(e) => update({ benignity: e.target.value as LiradsBenignity })}>
-          <option value="">Not a definite/probable benign entity</option>
-          <option value="definite">Definitely benign (LR-1)</option>
-          <option value="probable">Probably benign (LR-2)</option>
+          <option value="">{t("Not a definite/probable benign entity")}</option>
+          <option value="definite">{t("Definitely benign (LR-1)")}</option>
+          <option value="probable">{t("Probably benign (LR-2)")}</option>
         </LabeledSelect>
         {o.benignity !== "" && (
           <p className="mt-1 text-xs text-foreground/60">
-            A benign diagnosis is assigned before LR-M and the diagnostic table, so it overrides
-            APHE, washout, and LR-M features.
+            {t("A benign diagnosis is assigned before LR-M and the diagnostic table, so it overrides APHE, washout, and LR-M features.")}
           </p>
         )}
       </fieldset>
 
       {/* LR-M features */}
       <fieldset className="rounded-xl border border-border bg-surface p-4">
-        <legend className="px-2 text-sm font-semibold">LR-M Features (probably/definitely malignant, not HCC-specific)</legend>
+        <legend className="px-2 text-sm font-semibold">{t("LR-M Features (probably/definitely malignant, not HCC-specific)")}</legend>
         <p className="mb-2 text-xs text-foreground/60">
-          Rim APHE is selected above. Any targetoid feature assigns LR-M. Nontargetoid features assign LR-M only when LR-5 criteria are not met.
+          {t("Rim APHE is selected above. Any targetoid feature assigns LR-M. Nontargetoid features assign LR-M only when LR-5 criteria are not met.")}
         </p>
         <div className="grid gap-1.5">
           {LRM_FEATURE_OPTIONS.map((feat) => (
@@ -138,14 +139,13 @@ export default function ObservationDetailPanel() {
 
       {/* Ancillary features */}
       <fieldset className="rounded-xl border border-border bg-surface p-4">
-        <legend className="px-2 text-sm font-semibold">Ancillary Features</legend>
+        <legend className="px-2 text-sm font-semibold">{t("Ancillary Features")}</legend>
         <p className="mb-2 text-xs text-foreground/60">
-          Favoring malignancy can upgrade by one category (never to LR-5); favoring benignity
-          downgrades by one, LR-5 included. Both present → no adjustment.
+          {t("Favoring malignancy can upgrade by one category (never to LR-5); favoring benignity downgrades by one, LR-5 included. Both present → no adjustment.")}
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <p className="mb-1 text-xs font-medium text-foreground/60">Favoring malignancy</p>
+            <p className="mb-1 text-xs font-medium text-foreground/60">{t("Favoring malignancy")}</p>
             <div className="grid gap-1.5">
               {ANCILLARY_MALIGNANCY_OPTIONS.map((feat) => (
                 <CheckRow key={feat.key} label={feat.label}
@@ -155,7 +155,7 @@ export default function ObservationDetailPanel() {
             </div>
           </div>
           <div>
-            <p className="mb-1 text-xs font-medium text-foreground/60">Favoring benignity</p>
+            <p className="mb-1 text-xs font-medium text-foreground/60">{t("Favoring benignity")}</p>
             <div className="grid gap-1.5">
               {ANCILLARY_BENIGN_OPTIONS.map((feat) => (
                 <CheckRow key={feat.key} label={feat.label}
@@ -173,8 +173,8 @@ export default function ObservationDetailPanel() {
       ) : (
         <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-foreground/60">
           {isOverride
-            ? "Complete APHE, size, and washout to categorize."
-            : "Select APHE and enter observation size to see the LI-RADS category."}
+            ? t("Complete APHE, size, and washout to categorize.")
+            : t("Select APHE and enter observation size to see the LI-RADS category.")}
         </div>
       )}
     </div>
@@ -196,6 +196,7 @@ function CheckRow({
   checked: boolean;
   onChange: () => void;
 }) {
+  const t = useRadsText();
   return (
     <label
       className={`flex cursor-pointer items-start gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
@@ -204,21 +205,22 @@ function CheckRow({
     >
       <input type="checkbox" checked={checked} onChange={onChange} className="mt-0.5 accent-primary" />
       <div>
-        <span>{label}</span>
-        {desc && <p className="text-xs text-foreground/60">{desc}</p>}
+        <span>{t(label)}</span>
+        {desc && <p className="text-xs text-foreground/60">{t(desc)}</p>}
       </div>
     </label>
   );
 }
 
 function ResultBanner({ result }: { result: LiradsResult }) {
+  const t = useRadsText();
   const bg = liradsRiskBg(result.category);
   return (
     <div className={`rounded-xl border p-4 ${bg}`}>
       <span className="text-lg font-bold">{result.category}</span>
       <div className="mt-2 border-t border-current/10 pt-2 text-sm">
-        <p><span className="font-medium">Rationale:</span> {result.rationale}</p>
-        <p className="mt-1 text-foreground/70"><span className="font-medium">Management:</span> {result.management}</p>
+        <p><span className="font-medium">{t("Rationale:")}</span> {t(result.rationale)}</p>
+        <p className="mt-1 text-foreground/70"><span className="font-medium">{t("Management:")}</span> {t(result.management)}</p>
       </div>
     </div>
   );

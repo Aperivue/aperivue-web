@@ -2,8 +2,10 @@
 
 import { useBiRadsReport } from "../report/ReportContext";
 import { getCategoryInfo, biRadsRiskBg, type BiRadsCategory } from "@/lib/rads/birads";
+import { useRadsText } from "@/components/rads/useRadsText";
 
 export default function LesionSidebar() {
+  const t = useRadsText();
   const { state, dispatch, activeLesion } = useBiRadsReport();
 
   return (
@@ -42,7 +44,7 @@ export default function LesionSidebar() {
         <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
         </svg>
-        Add finding
+        {t("Add finding")}
       </button>
 
       {state.lesions.length > 1 && (
@@ -50,7 +52,7 @@ export default function LesionSidebar() {
           onClick={() => dispatch({ type: "REMOVE_LESION", id: activeLesion.id })}
           className="rounded-lg border border-dashed border-red-200 px-3 py-2 text-sm text-red-700 transition-colors hover:border-red-400 hover:text-red-700 dark:border-red-800 dark:text-red-500"
         >
-          Remove active
+          {t("Remove active")}
         </button>
       )}
     </div>
