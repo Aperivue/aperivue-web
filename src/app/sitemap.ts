@@ -3,6 +3,7 @@ import { getAllPostSlugs, getPostBySlug } from "@/lib/blog";
 import { getAllLectureSlugs } from "@/lib/lectures";
 import { lastModifiedOf, postModified } from "@/lib/lastmod";
 import { DATE_MODIFIED } from "@/lib/rads/registry";
+import { LIRADS_EXTENSIONS } from "@/lib/rads/liradsPages";
 import skillsEn from "@/content/data/skills.en.json";
 
 const BASE_URL = "https://aperivue.com";
@@ -31,6 +32,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/rads/lungrads", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/rads/birads", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/rads/lirads", priority: 0.9, changeFrequency: "monthly" as const },
+    ...Object.values(LIRADS_EXTENSIONS).map(({ path }) => ({ path, priority: 0.9, changeFrequency: "monthly" as const })),
     { path: "/rads/pirads", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/rads/orads", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/rads/fleischner", priority: 0.9, changeFrequency: "monthly" as const },

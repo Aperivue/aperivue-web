@@ -1,5 +1,6 @@
 import { BASE, SKILL_COUNT, DETECTOR_COUNT, GUIDELINE_COUNT } from "@/lib/seo";
 import { RADS_REGISTRY } from "@/lib/rads/registry";
+import { LIRADS_EXTENSIONS } from "@/lib/rads/liradsPages";
 
 // Served at /llms.txt as a static text file (Next.js route handler, Non-UI Response).
 export const dynamic = "force-static";
@@ -8,6 +9,9 @@ export function GET() {
   const radsLines = RADS_REGISTRY.map(
     (r) => `- [${r.name} calculator](${BASE}/en/rads/${r.slug}): ${r.blurb}`,
   ).join("\n");
+  const liradsLines = Object.values(LIRADS_EXTENSIONS)
+    .map((p) => `- [${p.name} calculator](${BASE}/en${p.path}): ${p.blurb}`)
+    .join("\n");
 
   const body = `# Aperivue
 
@@ -19,6 +23,7 @@ export function GET() {
 ## RADS calculators
 ${radsLines}
 - [K-TIRADS comparison](${BASE}/en/rads/tirads/k-tirads): One set of thyroid nodule findings scored in K-TIRADS 2021, ACR TI-RADS and EU-TIRADS side by side.
+${liradsLines}
 
 ## Sections
 - [RADS portal](${BASE}/en/rads): Index of all radiology reporting and data system (RADS) calculators.
