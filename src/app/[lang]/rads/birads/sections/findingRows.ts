@@ -1,4 +1,5 @@
 import type { RadsRow } from "@/components/rads/workspace/types";
+import type { SizeCheck } from "@/components/rads/workspace/useSizeCheck";
 import {
   BREAST_LOCATIONS,
   DEPTHS,
@@ -50,7 +51,7 @@ export function findingRows(
   tissue: LexiconValues,
   setTissue: (key: string, value: string) => void,
   update: (patch: Partial<BiRadsLesion>) => void,
-  sizeNote: string | undefined,
+  size: SizeCheck,
 ): RadsRow[] {
   const values = l.descriptors[modality];
   const finding = FINDINGS[modality].find((f) => f.value === l.findingType[modality]);
@@ -79,9 +80,9 @@ export function findingRows(
       onChange: (distanceFromNippleCm) => update({ distanceFromNippleCm }),
     },
     {
-      kind: "text", id: "size", label: modality === "us" ? "Size (mm)" : "Size (cm)", value: l.size, note: sizeNote,
+      kind: "text", id: "size", label: modality === "us" ? "Size (mm)" : "Size (cm)", value: l.size, ...size,
       placeholder: modality === "us" ? "e.g. 12 or 12 8 6" : "e.g. 1.6 or 1.6 1.2 1.1",
-      onChange: (size) => update({ size }),
+      onChange: (text) => update({ size: text }),
     },
     {
       kind: "choice", id: "type", label: "Finding type", options: plain(FINDINGS[modality]), value: l.findingType[modality],

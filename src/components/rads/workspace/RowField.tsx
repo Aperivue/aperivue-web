@@ -56,6 +56,8 @@ export default function RowField({
               inputMode={row.prose ? "text" : "decimal"}
               autoComplete="off"
               aria-label={t(row.label)}
+              aria-invalid={!!row.error}
+              aria-describedby={row.error ? `${row.id}-error` : undefined}
               placeholder={t(row.placeholder)}
               value={row.value}
               onChange={(e) => row.onChange(e.target.value)}
@@ -95,6 +97,9 @@ export default function RowField({
           ))}
         </div>
         {row.hint && !folded && <p className="mt-1 text-xs text-foreground/70">{t(row.hint)}</p>}
+        {row.kind === "text" && row.error && (
+          <p id={`${row.id}-error`} className="mt-1 text-xs font-medium text-red-700 dark:text-red-400">{t(row.error)}</p>
+        )}
         {row.kind === "text" && row.note && <p className="mt-1 text-xs text-foreground/70">{row.note}</p>}
       </div>
     </div>

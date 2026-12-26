@@ -18,11 +18,8 @@ export function generateReportText(state: ReportState, scored: ScoredNodule[]): 
   // Clinical info
   const ind = formatIndication(state);
   if (ind) lines.push(`CLINICAL INDICATION: ${ind}`);
-  if (state.clinicalInfo.comparison) {
-    lines.push(`COMPARISON: ${state.clinicalInfo.comparison}`);
-  } else {
-    lines.push("COMPARISON: None available.");
-  }
+  // Nothing entered is not the same as no prior exam.
+  if (state.clinicalInfo.comparison) lines.push(`COMPARISON: ${state.clinicalInfo.comparison}`);
   lines.push("");
   lines.push("FINDINGS:");
   lines.push("");
@@ -153,7 +150,7 @@ function formatGland(state: ReportState): string {
 function formatNoduleLine(sn: ScoredNodule, num: number, system: string): string {
   const n = sn.nodule;
   const loc = locLabel(n.location);
-  const sizes = parseSizes(n.size);
+  const sizes = parseSizes(n.size, "cm");
   const sizeStr = sizes.length > 0 ? sizes.join(" x ") + " cm" : "";
   const where = [loc, sizeStr].filter(Boolean).join(", ");
   const header = `${num}. ${n.label}${where ? ` (${where})` : ""}:`;

@@ -8,30 +8,28 @@ export function generateOradsReportText(
 ): string {
   const isUs = state.system === "us";
   const lines: string[] = [];
-  const noDce = scored.some(
-    ({ lesion: { mri } }) => mri.lesionType === "solid_tissue" && !mri.darkT2Dwi && mri.tic === "no_dce",
+  // A time-intensity curve answer tells whether DCE was read; without one the technique is left out.
+  const curves = isUs ? [] : scored.flatMap(({ lesion: { mri } }) =>
+    mri.lesionType === "solid_tissue" && !mri.darkT2Dwi && mri.tic ? [mri.tic] : [],
   );
 
   lines.push(isUs ? "PELVIC ULTRASOUND — O-RADS US v2022" : "PELVIC MRI — O-RADS MRI 2022");
   lines.push("");
-  lines.push(
-    isUs
-      ? "TECHNIQUE: Transvaginal ± transabdominal pelvic ultrasound with color Doppler."
-      : noDce
-        ? "TECHNIQUE: Pelvic MRI including T2-weighted, diffusion-weighted, and contrast-enhanced sequences (no dynamic contrast-enhanced time-intensity curve)."
-        : "TECHNIQUE: Pelvic MRI including T2-weighted, diffusion-weighted, and dynamic contrast-enhanced sequences.",
-  );
+  if (curves.length > 0) {
+    lines.push(
+      curves.every((tic) => tic === "no_dce")
+        ? "TECHNIQUE: Pelvic MRI with contrast-enhanced sequences (no dynamic contrast-enhanced time-intensity curve)."
+        : "TECHNIQUE: Pelvic MRI with dynamic contrast-enhanced sequences.",
+    );
+  }
 
   const ind = formatIndication(state);
   if (ind) lines.push(`CLINICAL INDICATION: ${ind}`);
   if (state.clinicalInfo.menopausal) {
     lines.push(`MENOPAUSAL STATUS: ${state.clinicalInfo.menopausal === "pre" ? "Premenopausal" : "Postmenopausal"}.`);
   }
-  lines.push(
-    state.clinicalInfo.comparison
-      ? `COMPARISON: ${state.clinicalInfo.comparison}`
-      : "COMPARISON: None available.",
-  );
+  // Nothing entered is not the same as no prior exam.
+  if (state.clinicalInfo.comparison) lines.push(`COMPARISON: ${state.clinicalInfo.comparison}`);
 
   lines.push("");
   lines.push("FINDINGS:");

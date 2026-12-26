@@ -1,4 +1,5 @@
 import type { RadsRow } from "@/components/rads/workspace/types";
+import type { SizeCheck } from "@/components/rads/workspace/useSizeCheck";
 import {
   ANCILLARY_BENIGN_OPTIONS,
   ANCILLARY_MALIGNANCY_OPTIONS,
@@ -33,7 +34,7 @@ export function observationRows(
   modality: LiradsModality,
   agent: LiradsContrastAgent,
   update: (patch: Partial<LiradsObservation>) => void,
-  sizeNote: string | undefined,
+  size: SizeCheck,
 ): RadsRow[] {
   /** Options of a feature group, and the row fields that read and switch them. */
   function features<K extends string>(
@@ -57,7 +58,7 @@ export function observationRows(
       onChange: (v) => update({ segment: v as LiradsObservation["segment"] }),
     },
     {
-      kind: "text", id: "size", label: "Size (mm)", placeholder: "e.g. 18", required: !settled, value: o.sizeMm, note: sizeNote,
+      kind: "text", id: "size", label: "Size (mm)", placeholder: "e.g. 18", required: !settled, value: o.sizeMm, ...size,
       onChange: (sizeMm) => update({ sizeMm }),
     },
     {

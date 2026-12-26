@@ -199,7 +199,8 @@ describe("management", () => {
   it("follows the category 0 rows", () => {
     expect(rec({ specialCategory: "incomplete_no_prior" })).toMatch(/prior chest CT/);
     expect(rec({ specialCategory: "incomplete_lung_not_imaged" })).toMatch(/Additional/);
-    expect(rec({ specialCategory: "infectious_inflammatory" })).toBe("LDCT in 1–3 months.");
+    expect(rec({ specialCategory: "infectious_consolidation" })).toBe("LDCT in 1–3 months.");
+    expect(rec({ specialCategory: "infectious_nodule" })).toBe("LDCT in 1–3 months.");
   });
   it("never mentions PET/CT for 4A", () => {
     expect(rec({ sizeMm: 10 })).toBe("LDCT in 3 months and/or referral for further clinical evaluation.");

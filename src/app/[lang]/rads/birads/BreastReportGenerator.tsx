@@ -8,7 +8,7 @@ import { findingRows } from "./sections/findingRows";
 import { generateAutoImpression, generateBiRadsReportText } from "./report/reportTextGenerator";
 import type { BiRadsLesion } from "./report/types";
 import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
-import { useSizeNote } from "@/components/rads/workspace/useSizeNote";
+import { useSizeCheck } from "@/components/rads/workspace/useSizeCheck";
 import { useRadsText } from "@/components/rads/useRadsText";
 import { BREAST_LOCATIONS, LATERALITY_OPTIONS, describeFinding, getCategoryInfo, type BiRadsModality } from "@/lib/rads/birads";
 import { parseSizes } from "@/lib/rads/measure";
@@ -25,7 +25,7 @@ function ReportContent() {
   const { state, dispatch, form, activeLesion } = useBiRadsReport();
   const { modality } = state;
   const unit = modality === "us" ? "mm" : "cm";
-  const sizeNote = useSizeNote(unit, unit === "mm" ? 200 : 20);
+  const checkSize = useSizeCheck(unit, unit === "mm" ? 200 : 20);
   const id = activeLesion.id;
   const update = (payload: Partial<BiRadsLesion>) => dispatch({ type: "UPDATE_LESION", id, payload });
   const info = activeLesion.selectedCategory ? getCategoryInfo(activeLesion.selectedCategory, modality) : null;
@@ -42,7 +42,7 @@ function ReportContent() {
       }]}
       items={state.lesions.map((l) => ({
         id: l.id,
-        title: [label(LATERALITY_OPTIONS, l.laterality), label(BREAST_LOCATIONS, l.position), l.size && `${parseSizes(l.size).join(" x ")} ${unit}`]
+        title: [label(LATERALITY_OPTIONS, l.laterality), label(BREAST_LOCATIONS, l.position), l.size && `${parseSizes(l.size, unit).join(" x ")} ${unit}`]
           .filter(Boolean).join(", ") || l.label,
         category: l.selectedCategory ? getCategoryInfo(l.selectedCategory, modality).label : undefined,
       }))}
@@ -59,7 +59,7 @@ function ReportContent() {
         state.tissue[modality],
         (key, value) => dispatch({ type: "SET_TISSUE", key, value }),
         update,
-        sizeNote(activeLesion.size),
+        checkSize(activeLesion.size),
       )}
       result={info && {
         category: info.label,

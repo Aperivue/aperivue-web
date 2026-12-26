@@ -8,14 +8,26 @@ interface Form<S> {
   /** The untouched form. The state is the same object until something is entered. */
   blank: S;
   /** What the last reset removed, until something new is entered. */
-  removed: S | null;
+  removed: Pick<Form<S>, "state" | "stale"> | null;
+  /** The findings changed after the reader edited the impression, so its text may no longer fit. */
+  stale: boolean;
 }
 
 type FormAction<S, A> =
   | { type: "edit"; action: A }
   | { type: "settings"; patch: Partial<S> }
   | { type: "reset"; blank: S }
-  | { type: "undo" };
+  | { type: "undo" }
+  | { type: "impression"; keep: boolean };
+
+/** Every calculator lets the reader replace the generated impression. */
+type WithImpression = { impressionOverride: string | null };
+
+/** Whether an edited impression has to be checked again. Moving between lesions changes no finding. */
+function isStale<S extends WithImpression>(before: S, after: S, stale: boolean): boolean {
+  if (after.impressionOverride === null || after.impressionOverride !== before.impressionOverride) return false;
+  return stale || (Object.keys(after) as (keyof S)[]).some((k) => after[k] !== before[k] && !/^active\w*Id$/.test(String(k)));
+}
 
 /** Allowed values of each state field that is a setting of the calculator, not a finding. */
 export type RadsSettings<S> = { [K in keyof S]?: readonly S[K][] };
@@ -25,7 +37,7 @@ export type RadsSettings<S> = { [K in keyof S]?: readonly S[K][] };
  * guideline in use, survive the reset and are remembered in this browser; findings are never stored.
  * `reducer`, `createBlank` and `settings` must be defined outside the component.
  */
-export function useRadsForm<S extends object, A>(
+export function useRadsForm<S extends WithImpression, A>(
   slug: string,
   reducer: (state: S, action: A) => S,
   createBlank: () => S,
@@ -34,22 +46,27 @@ export function useRadsForm<S extends object, A>(
   const [form, send] = useReducer(
     (f: Form<S>, a: FormAction<S, A>): Form<S> => {
       switch (a.type) {
-        case "edit":
-          return { ...f, state: reducer(f.state, a.action), removed: null };
+        case "edit": {
+          const state = reducer(f.state, a.action);
+          return { ...f, state, removed: null, stale: isStale(f.state, state, f.stale) };
+        }
         case "settings": {
           const blank = { ...f.blank, ...a.patch };
-          return { ...f, blank, state: f.state === f.blank ? blank : { ...f.state, ...a.patch } };
+          const state = f.state === f.blank ? blank : { ...f.state, ...a.patch };
+          return { ...f, blank, state, stale: isStale(f.state, state, f.stale) };
         }
         case "reset":
-          return { state: a.blank, blank: a.blank, removed: f.state === f.blank ? f.removed : f.state };
+          return { state: a.blank, blank: a.blank, stale: false, removed: f.state === f.blank ? f.removed : { state: f.state, stale: f.stale } };
         case "undo":
-          return f.removed ? { ...f, state: f.removed, removed: null } : f;
+          return f.removed ? { ...f, ...f.removed, removed: null } : f;
+        case "impression":
+          return { ...f, stale: false, state: a.keep ? f.state : { ...f.state, impressionOverride: null } };
       }
     },
     undefined,
     () => {
       const blank = createBlank();
-      return { state: blank, blank, removed: null };
+      return { state: blank, blank, removed: null, stale: false };
     },
   );
 
@@ -72,6 +89,8 @@ export function useRadsForm<S extends object, A>(
   const dispatch = useCallback((action: A) => send({ type: "edit", action }), []);
   const undo = useCallback(() => send({ type: "undo" }), []);
 
+  const settleImpression = useCallback((keep: boolean) => send({ type: "impression", keep }), []);
+
   function setSettings(patch: Partial<S>) {
     const kept: Partial<S> = {};
     for (const k of Object.keys(settings) as (keyof S)[]) kept[k] = k in patch ? patch[k] : state[k];
@@ -85,7 +104,10 @@ export function useRadsForm<S extends object, A>(
     send({ type: "reset", blank: next });
   }
 
-  return { state, dispatch, setSettings, reset, undo, canUndo: form.removed !== null, touched: state !== blank };
+  return {
+    state, dispatch, setSettings, reset, undo, canUndo: form.removed !== null, touched: state !== blank,
+    impressionStale: form.stale, settleImpression,
+  };
 }
 
 /** Number for a new lesion: one more than the highest in the list. */

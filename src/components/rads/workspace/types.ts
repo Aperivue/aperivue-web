@@ -15,6 +15,8 @@ export function shortcutOf(options: readonly RadsOption[], index: number): strin
 }
 
 export interface RadsToggle {
+  /** Needed where keepShown clears the finding once the toggle is hidden. */
+  id?: string;
   label: string;
   checked: boolean;
   onChange: () => void;
@@ -59,6 +61,8 @@ export interface TextRow extends RowBase {
   prose?: boolean;
   /** Already translated: how the value was read, for example the mean of two axes. */
   note?: string;
+  /** Why the text cannot be read. No category or report is given until it is corrected. */
+  error?: string;
 }
 
 export type RadsRow = ChoiceRow | MultiRow | TextRow;
@@ -68,6 +72,8 @@ export interface RadsItem {
   /** Already translated: location and size. */
   title: string;
   category?: string;
+  /** A field of this item that cannot be read. */
+  error?: string;
 }
 
 /** Texts are English except where noted; the workspace translates them. */

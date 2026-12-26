@@ -27,11 +27,8 @@ export function generateBiRadsReportText(state: BiRadsReportState): string {
   // Clinical info
   const ind = formatIndication(state);
   if (ind) lines.push(`CLINICAL INDICATION: ${ind}`);
-  if (state.clinicalInfo.comparison) {
-    lines.push(`COMPARISON: ${state.clinicalInfo.comparison}`);
-  } else {
-    lines.push("COMPARISON: None available.");
-  }
+  // Nothing entered is not the same as no prior exam.
+  if (state.clinicalInfo.comparison) lines.push(`COMPARISON: ${state.clinicalInfo.comparison}`);
   lines.push("");
   lines.push("FINDINGS:");
   lines.push("");
@@ -109,7 +106,7 @@ function formatIndication(state: BiRadsReportState): string {
 function formatSize(lesion: BiRadsLesion, modality: BiRadsReportState["modality"]): string {
   // US: mm. Mammo and MRI: cm.
   const unit = modality === "us" ? "mm" : "cm";
-  const dims = parseSizes(lesion.size);
+  const dims = parseSizes(lesion.size, unit);
   if (dims.length === 0) return "";
   return dims.join(" x ") + " " + unit;
 }

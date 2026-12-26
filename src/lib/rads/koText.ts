@@ -7,6 +7,42 @@
  */
 export const RADS_KO_TEXT: Record<string, string> = {
   // ── Shared form text ──
+  "Use a point for decimals and a space between sizes.":
+    "소수점은 점(.)으로, 크기 사이는 띄어쓰기로 입력해 주세요.",
+  "This field is in mm. Please type the size in mm.":
+    "mm로 입력하는 칸입니다. mm 단위로 다시 입력해 주세요.",
+  "This field is in cm. Please type the size in cm.":
+    "cm로 입력하는 칸입니다. cm 단위로 다시 입력해 주세요.",
+  "Type numbers only, without signs or words.":
+    "부호나 글자 없이 숫자만 입력해 주세요.",
+  "A size must be larger than 0.":
+    "크기는 0보다 커야 합니다.",
+  "Type one number.":
+    "숫자 하나만 입력해 주세요.",
+  "Type one or two sizes.":
+    "크기는 두 개까지 입력할 수 있습니다.",
+  "Type up to three sizes.":
+    "크기는 세 개까지 입력할 수 있습니다.",
+  "Type one whole number.":
+    "정수 하나만 입력해 주세요.",
+  "Correct the size first:":
+    "크기를 먼저 고쳐 주세요:",
+  "The findings changed after you edited the impression.":
+    "Impression을 직접 고친 뒤 소견이 바뀌었습니다.",
+  "The sizes show growth of 2 mm or more, so the nodule is not stable. Check the sizes or the scan context.":
+    "크기가 2 mm 이상 커져 stable이 아닙니다. 크기나 scan context를 확인해 주세요.",
+  "The sizes show growth of less than 2 mm. Check the sizes or the scan context.":
+    "크기 증가가 2 mm 미만입니다. 크기나 scan context를 확인해 주세요.",
+  "The sizes show a decrease. Check the sizes or the scan context.":
+    "크기가 줄었습니다. 크기나 scan context를 확인해 주세요.",
+  "The prior solid component cannot be larger than the whole prior nodule.":
+    "이전 solid component는 이전 결절 전체보다 클 수 없습니다.",
+  "Without it, growth of the solid component is not checked.":
+    "입력하지 않으면 solid component의 성장은 확인하지 않습니다.",
+  "LI-RADS applies only to patients at high risk for HCC (cirrhosis, chronic HBV, or current/prior HCC). No category is given for other patients.":
+    "LI-RADS는 HCC 고위험 환자(cirrhosis, chronic HBV, current/prior HCC)에게만 적용합니다. 그 밖의 환자에게는 카테고리를 제시하지 않습니다.",
+  "LI-RADS does not apply to this patient, so no category is given.":
+    "이 환자에게는 LI-RADS를 적용하지 않으므로 카테고리를 제시하지 않습니다.",
 
   // ── ACR TI-RADS ──
   "If calcification hides the composition, choose solid.": "Calcification 때문에 composition을 알 수 없으면 solid를 고릅니다.",
@@ -42,10 +78,6 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Nonperipheral washout assessed in the portal venous or delayed phase.": "Nonperipheral washout을 portal venous phase 또는 delayed phase에서 평가합니다.",
   "Major washout assessed in the portal venous phase only; hepatobiliary-phase hypointensity is an ancillary feature, not washout.":
     "Major feature인 washout은 portal venous phase에서만 평가합니다. Hepatobiliary phase hypointensity는 washout이 아니라 ancillary feature입니다.",
-  "LI-RADS applies only to patients at high risk for HCC (cirrhosis, chronic HBV, or current/prior HCC). For this context the categories below are":
-    "LI-RADS는 HCC 고위험군(cirrhosis, chronic HBV, 현재 또는 과거 HCC)에만 적용합니다. 이 환자에서 아래 카테고리는",
-  "provisional only": "임시 결과일 뿐이며",
-  "and should not be reported as LI-RADS.": "LI-RADS로 보고하면 안 됩니다.",
 
   // ── LI-RADS: observation ──
   "A benign diagnosis is assigned before LR-M and the diagnostic table, so it overrides APHE, washout, and LR-M features.":

@@ -9,6 +9,7 @@ import { noCategoryReason, noduleRows } from "./sections/noduleRows";
 import { generateAutoImpression, generateLungReportText } from "./report/reportTextGenerator";
 import type { LungReportNodule, ScoredLungNodule } from "./report/types";
 import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
+import { useSizeCheck } from "@/components/rads/workspace/useSizeCheck";
 import type { RadsResultView } from "@/components/rads/workspace/types";
 import { useRadsText } from "@/components/rads/useRadsText";
 import {
@@ -20,7 +21,6 @@ import {
   scoreLungRads,
   type LungRadsResult,
 } from "@/lib/rads/lungrads";
-import { parseSizes } from "@/lib/rads/measure";
 import { firstItem } from "@/lib/rads/reportLine";
 
 function ReportContent() {
@@ -29,12 +29,7 @@ function ReportContent() {
   const id = activeNodule.id;
   const exam = state.specialCategory;
   const update = (payload: Partial<LungReportNodule>) => dispatch({ type: "UPDATE_NODULE", id, payload });
-  const mean = (field: string) => {
-    const mm = parseMm(field);
-    if (mm === null) return undefined;
-    if (mm > 100) return t("Sizes are in mm. Please check the value.");
-    return parseSizes(field).length > 1 ? `${t("Mean diameter:")} ${mm} mm` : undefined;
-  };
+  const checkSize = useSizeCheck("mm", 100, (field) => `${t("Mean diameter:")} ${parseMm(field)} mm`, 2);
 
   // Category 0 and 1 belong to the exam, so no nodule is involved.
   const examResult = exam
@@ -63,11 +58,13 @@ function ReportContent() {
         title: [nodule.location === "lingula" ? "Lingula" : nodule.location, sizeMmNum && `${sizeMmNum} mm`]
           .filter(Boolean).join(", ") || nodule.label,
         category: result?.displayCategory,
+        error: [nodule.sizeMm, nodule.solidComponentMm, nodule.priorSizeMm, nodule.priorSolidMm]
+          .map((field) => checkSize(field).error).find(Boolean),
       }))}
       activeId={id}
       onSelect={(next) => dispatch({ type: "SET_ACTIVE_NODULE", id: next })}
       {...nodules}
-      rows={noduleRows(activeNodule, exam, (value) => dispatch({ type: "SET_SPECIAL_CATEGORY", value }), update, mean)}
+      rows={noduleRows(activeNodule, exam, (value) => dispatch({ type: "SET_SPECIAL_CATEGORY", value }), update, checkSize)}
       result={examResult ? view(examResult, examReason) : activeScored.result && view(activeScored.result, findings(activeScored))}
       pending={noCategoryReason(activeNodule)}
       reports={{
