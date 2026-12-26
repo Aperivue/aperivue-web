@@ -154,6 +154,21 @@ export const RADS_REGISTRY: RadsEntry[] = [
     ],
   },
   {
+    slug: "cadrads",
+    name: "CAD-RADS",
+    blurb:
+      "Coronary CT angiography reporting with CAD-RADS 2.0 (stenosis category, plaque burden P1-P4, modifiers, management for stable and acute chest pain).",
+    datePublished: "2026-12-26",
+    citation: [
+      {
+        "@type": "ScholarlyArticle",
+        name: "CAD-RADS 2.0 - 2022 Coronary Artery Disease - Reporting and Data System",
+        publication: "Radiology: Cardiothoracic Imaging",
+        datePublished: "2022",
+      },
+    ],
+  },
+  {
     slug: "fleischner",
     name: "Fleischner",
     blurb:

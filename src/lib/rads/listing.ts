@@ -42,6 +42,11 @@ export const RADS_LISTING: Record<string, RadsListing> = {
     version: "2018",
     scale: { ordered: ["1", "2", "3", "4", "5"], other: [] },
   },
+  cadrads: {
+    organ: { ko: "Coronary CT angiography", en: "Coronary CT angiography" },
+    version: "2.0 (2022)",
+    scale: { ordered: ["0", "1", "2", "3", "4A", "4B", "5"], other: ["N"] },
+  },
   fleischner: {
     organ: { ko: "우연히 발견된 폐결절 CT", en: "Incidental lung nodule CT" },
     version: "2017",

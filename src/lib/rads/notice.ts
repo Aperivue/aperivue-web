@@ -57,6 +57,16 @@ export const RADS_NOTICE: Record<string, RadsNoticeEntry> = {
       { label: "VI-RADS 2018 (Panebianco et al.)", href: "https://doi.org/10.1016/j.eururo.2018.04.029" },
     ],
   },
+  cadrads: {
+    bodies: [
+      "Society of Cardiovascular Computed Tomography (SCCT)",
+      "American College of Cardiology (ACC)",
+      ACR,
+      "North America Society of Cardiovascular Imaging (NASCI)",
+    ],
+    marks: [],
+    sources: [{ label: "CAD-RADS 2.0 (2022)", href: "https://doi.org/10.1148/ryct.220183" }],
+  },
   fleischner: {
     bodies: ["Fleischner Society"],
     marks: [],
