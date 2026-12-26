@@ -3,7 +3,7 @@ import Link from "next/link";
 const faqs = [
   {
     q: "Claude 구독이 반드시 필요한가요?",
-    a: "대부분 필요합니다. claude.ai 계정으로 쓰려면 유료 요금제(Pro 이상)가 있어야 하고, 무료 계정으로는 사용할 수 없습니다. 사용량만큼 내는 Anthropic Console(API) 계정으로도 Claude Code를 쓸 수 있습니다. MedSci Skills 자체는 무료이며, 별도 요금제가 있는 Codex, Cursor, GitHub Copilot에서도 동작합니다.",
+    a: "이 가이드처럼 Claude Code에서 쓰려면 claude.ai 유료 요금제(Pro 이상)가 필요합니다. 무료 계정으로는 브라우저의 Claude에 플러그인으로 추가해 보고지침 점검 같은 일부 기능을 쓸 수 있습니다. 사용량만큼 내는 Anthropic Console(API) 계정으로도 Claude Code를 쓸 수 있습니다. MedSci Skills 자체는 무료이며, 별도 요금제가 있는 Codex, Cursor, GitHub Copilot에서도 동작합니다.",
   },
   {
     q: "내 데이터가 외부로 유출되지는 않나요?",

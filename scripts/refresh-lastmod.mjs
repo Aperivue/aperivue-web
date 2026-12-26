@@ -125,6 +125,7 @@ for (const lang of ["en", "ko"]) {
     dict("skills"),
     valueDate(skillsFile, (d) => d),
   );
+  set("/skills/paper-check", fileDate(`${MAIN}/skills/paper-check/content.ts`));
   for (const page of ["", "/install", "/first-pipeline", "/skills", "/customize", "/faq"]) {
     set(
       `/skills/guide${page}`,

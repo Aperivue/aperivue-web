@@ -55,6 +55,13 @@ export default function GuideContentKo({ lang }: { lang: string }) {
         </p>
       </section>
 
+      <p className="mt-6 text-sm text-foreground/80">
+        설치하기 전에 먼저 써 보고 싶다면:{" "}
+        <Link href={`/${lang}/skills/paper-check`} className="font-medium text-primary underline">
+          브라우저에서 첫 원고 점검하기
+        </Link>
+      </p>
+
       {/* Prerequisites */}
       <section className="mt-10 rounded-2xl border border-border bg-muted p-6">
         <h2 className="font-semibold">시작 전 준비물</h2>

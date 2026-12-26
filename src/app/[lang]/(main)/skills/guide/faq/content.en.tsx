@@ -3,7 +3,7 @@ import Link from "next/link";
 const faqs = [
   {
     q: "Do I need a Claude subscription?",
-    a: "Usually, yes. With a claude.ai account you need a paid plan (Pro or higher); a free account is not enough. Claude Code can also run on an Anthropic Console (API) account, which is billed by usage. MedSci Skills itself is free, and it also runs in Codex, Cursor and GitHub Copilot, which have their own plans.",
+    a: "To work in Claude Code, as this guide does, a claude.ai account needs a paid plan (Pro or higher). With a free account you can add the skills as a plugin to Claude in the browser and use some of them, such as the reporting-guideline check. Claude Code can also run on an Anthropic Console (API) account, which is billed by usage. MedSci Skills itself is free, and it also runs in Codex, Cursor and GitHub Copilot, which have their own plans.",
   },
   {
     q: "Is my data safe from leakage?",
