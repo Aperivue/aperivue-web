@@ -57,6 +57,8 @@ export type ScoredLungNodule = {
   sizeMmNum: number | null;
   solidComponentMmNum: number | null;
   result: LungRadsResult | null;
+  /** Entered as stable, but classified by size because it passed a threshold (Note 3). */
+  crossedThreshold: boolean;
   featureDescription: string;
 };
 

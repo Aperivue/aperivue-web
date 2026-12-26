@@ -24,6 +24,8 @@ function base(overrides: Partial<LungRadsInput> = {}): LungRadsInput {
     sizeMm: 10,
     solidComponentMm: null,
     priorCategory: "",
+    priorSizeMm: null,
+    priorSolidMm: null,
     suspicious: NO_SUSPICIOUS_FEATURES,
     significantFinding: false,
     ...overrides,
@@ -124,6 +126,55 @@ describe("ground-glass nodule", () => {
     for (const scanType of ["stable", "slow_growing", "growing"] as const) {
       expect(cat({ noduleType: "ground_glass", scanType, sizeMm: 5 })).toBe("1");
     }
+  });
+});
+
+describe("growth under 2 mm past a size threshold (Note 3)", () => {
+  it.each([
+    // [previous category, prior mm, current mm, expected]
+    ["2", 5, 6, "3"],
+    ["3", 7, 8, "4A"],
+    ["2", 7, 8, "4A"], // stepped down before
+    ["4A", 14, 15, "4B"],
+    ["3", 6, 7, "2"], // no threshold passed
+    ["3", 7, 7, "2"],
+    ["4A", 8, 7, "3"], // decreased
+    ["4A", 8, 9, "3"],
+    ["4B", 7, 8, "4A"], // never below the stepped category
+    ["benign", 7, 8, "1"],
+    ["3", null, 8, "2"], // prior size unknown
+  ] as [PriorCategory, number | null, number, string][])("solid, previous %s, %s to %s mm: %s", (priorCategory, priorSizeMm, sizeMm, expected) => {
+    expect(cat({ scanType: "stable", priorCategory, priorSizeMm, sizeMm })).toBe(expected);
+  });
+
+  it.each([
+    // [previous category, prior total, prior solid, total, solid, expected]
+    ["2", 5, 3, 6, 3, "3"],
+    ["2", 5, null, 6, 3, "3"],
+    ["3", 9, 5, 9, 6, "4A"],
+    ["4A", 9, 7, 9, 8, "4B"],
+    ["3", 9, null, 9, 6, "2"], // prior solid component unknown
+    ["3", 9, 4, 10, 5, "2"],
+    ["4B", 5, 4, 6, 4, "4A"], // by size alone it would be 3
+  ] as [PriorCategory, number, number | null, number, number, string][])(
+    "part-solid, previous %s, %s/%s to %s/%s mm: %s",
+    (priorCategory, priorSizeMm, priorSolidMm, sizeMm, solidComponentMm, expected) => {
+      expect(cat({ noduleType: "part_solid", scanType: "stable", priorCategory, priorSizeMm, priorSolidMm, sizeMm, solidComponentMm })).toBe(expected);
+    },
+  );
+
+  it("keeps a stable ground-glass nodule of 30 mm or more in category 2, as the table states", () => {
+    expect(cat({ noduleType: "ground_glass", scanType: "stable", priorSizeMm: 29, sizeMm: 30 })).toBe("2");
+  });
+
+  it("follows Note 8, not this rule, for slow-growing nodules", () => {
+    expect(cat({ scanType: "slow_growing", priorSizeMm: 5, sizeMm: 6 })).toBe("2");
+  });
+
+  it("does not call the nodule stable", () => {
+    const text = describeLungRadsFeatures(base({ scanType: "stable", priorCategory: "3", priorSizeMm: 7, sizeMm: 8 }));
+    expect(text).toContain("grown by less than 2 mm, past a size threshold");
+    expect(text).not.toContain("stable");
   });
 });
 
@@ -265,6 +316,8 @@ describe("fuzz", () => {
         sizeMm: mm(40),
         solidComponentMm: mm(20),
         priorCategory: pick<PriorCategory>(["", "2", "3", "4A", "4B", "benign"]),
+        priorSizeMm: rand() < 0.5 ? null : mm(40),
+        priorSolidMm: rand() < 0.5 ? null : mm(20),
         suspicious: { ...NO_SUSPICIOUS_FEATURES, other: rand() < 0.3 },
         significantFinding: rand() < 0.3,
       });

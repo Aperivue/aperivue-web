@@ -12,6 +12,7 @@ import {
   scoreLungRads,
   describeLungRadsFeatures,
   meanDiameterMm,
+  crossedThreshold,
   sizeConflict,
   LUNG_NODULE_LOCATIONS,
   NO_SUSPICIOUS_FEATURES,
@@ -149,6 +150,7 @@ export function scoreNodule(nodule: LungReportNodule, state: LungReportState): S
       nodule,
       sizeMmNum,
       solidComponentMmNum,
+      crossedThreshold: false,
       result: null,
       featureDescription: "",
     };
@@ -161,6 +163,8 @@ export function scoreNodule(nodule: LungReportNodule, state: LungReportState): S
     sizeMm: sizeMmNum,
     solidComponentMm: solidComponentMmNum,
     priorCategory: nodule.priorCategory,
+    priorSizeMm: sizes.priorSizeMm,
+    priorSolidMm: sizes.priorSolidMm,
     suspicious: nodule.suspicious,
     significantFinding: state.significantFinding,
   };
@@ -169,6 +173,7 @@ export function scoreNodule(nodule: LungReportNodule, state: LungReportState): S
     nodule,
     sizeMmNum,
     solidComponentMmNum,
+    crossedThreshold: crossedThreshold(input) !== null,
     result: sizeConflict(sizes) ? null : scoreLungRads(input),
     featureDescription: describeLungRadsFeatures(input),
   };

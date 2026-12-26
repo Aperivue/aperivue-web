@@ -57,7 +57,9 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Hypoechoic spongiform without suspicious features": "Suspicious US feature가 없는 hypoechoic spongiform 결절",
 
   // ── Lung-RADS: nodule ──
-  "A stable or decreased nodule steps down from its previous category.": "변화가 없거나 감소한 결절은 이전 카테고리에서 단계적으로 내려갑니다.",
+  "A stable or decreased nodule steps down from its previous category, unless it grew past a size threshold.":
+    "변화가 없거나 감소한 결절은 이전 카테고리에서 단계적으로 내려갑니다. 커져서 크기 기준을 넘은 결절은 예외입니다.",
+  "Without it, growth past a size threshold is not checked.": "입력하지 않으면 크기 기준을 넘었는지 확인하지 않습니다.",
   "Any of these features turns a category 3 or 4 nodule into category 4X.": "하나라도 있으면 카테고리 3 또는 4 결절이 4X가 됩니다.",
   "The solid component cannot be larger than the whole nodule.": "Solid component는 결절 전체보다 클 수 없습니다.",
   "Lung-RADS v2026 gives no category for a slow-growing part-solid nodule with a solid component under 4 mm.":

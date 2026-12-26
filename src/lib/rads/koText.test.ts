@@ -76,7 +76,7 @@ for (const special of SPECIAL_CATEGORIES) for (const type of NODULE_TYPES) for (
       const r = scoreLungRads({
         specialCategory: special.value, noduleType: type.value, scanType: scan.value, sizeMm,
         solidComponentMm: solid, priorCategory: prior.value,
-        suspicious: { ...NO_SUSPICIOUS_FEATURES, spiculation }, significantFinding: false,
+        priorSizeMm: null, priorSolidMm: null, suspicious: { ...NO_SUSPICIOUS_FEATURES, spiculation }, significantFinding: false,
       });
       add(r?.level, r?.recommendation, r?.followUpInterval);
     }
@@ -172,6 +172,7 @@ for (const unit of ["mm", "cm"] as const) for (const max of [1, 2, 3])
   for (const text of ["1,2", "5 mm", "5 cm", "<5", "0", "1 2 3 4"]) add(readSizes(text, unit, max).error);
 for (const scanType of ["stable", "slow_growing", "growing"] as const) for (const now of [4, 8]) for (const before of [4, 5, 8]) for (const priorSolidMm of [null, 3, 9])
   add(sizeConflict({ noduleType: priorSolidMm ? "part_solid" : "solid", scanType, sizeMm: now, priorSizeMm: before, solidComponentMm: 3, priorSolidMm }));
+add("Grew less than 2 mm, past a size threshold (Note 3)");
 add("LI-RADS does not apply to this patient, so no category is given.");
 add("Sizes are in cm. Please check the value.", "Physiologic findings are premenopausal. Choose another lesion type.");
 const slugs = ["tirads", "lungrads", "pirads", "lirads", "orads", "birads"];

@@ -80,7 +80,7 @@ export function noduleRows(
     rows.push({
       kind: "choice", id: "prior", label: "Previous Lung-RADS category", required: true, value: n.priorCategory,
       options: PRIORS,
-      hint: "A stable or decreased nodule steps down from its previous category.",
+      hint: "A stable or decreased nodule steps down from its previous category, unless it grew past a size threshold.",
       onChange: (v) => update({ priorCategory: v as LungReportNodule["priorCategory"] }),
     });
   }
@@ -99,6 +99,9 @@ export function noduleRows(
   if (followed) {
     rows.push({
       kind: "text", id: "priorSize", label: "Prior size (mm)", placeholder: "e.g. 7 or 8 6", value: n.priorSizeMm,
+      hint: n.scanType === "stable" && n.noduleType !== "ground_glass" && !n.priorSizeMm
+        ? "Without it, growth past a size threshold is not checked."
+        : undefined,
       ...size(n.priorSizeMm), onChange: (priorSizeMm) => update({ priorSizeMm }),
     });
     if (n.noduleType === "part_solid") {

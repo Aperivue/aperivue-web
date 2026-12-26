@@ -26,10 +26,12 @@ function nodule(sizeMm: number | null): ScoredLungNodule {
     sizeMm,
     solidComponentMm: null,
     priorCategory: "",
+    priorSizeMm: null,
+    priorSolidMm: null,
     suspicious: entry.suspicious,
     significantFinding: false,
   });
-  return { nodule: entry, sizeMmNum: sizeMm, solidComponentMmNum: null, result, featureDescription: "" };
+  return { nodule: entry, sizeMmNum: sizeMm, solidComponentMmNum: null, result, crossedThreshold: false, featureDescription: "" };
 }
 
 function state(overrides: Partial<LungReportState> = {}): LungReportState {
@@ -89,7 +91,8 @@ describe("Lung-RADS report text", () => {
   it("gives no category while the sizes contradict the scan context", () => {
     const n: LungReportNodule = { ...nodule(8).nodule, scanType: "stable", priorCategory: "3", priorSizeMm: "6" };
     expect(scoreNodule(n, state()).result).toBeNull();
-    expect(scoreNodule({ ...n, priorSizeMm: "7" }, state()).result?.category).toBe("2");
+    expect(scoreNodule({ ...n, priorSizeMm: "7" }, state()).result?.category).toBe("4A");
+    expect(scoreNodule({ ...n, priorSizeMm: "8" }, state()).result?.category).toBe("2");
     const ps: LungReportNodule = { ...n, noduleType: "part_solid", sizeMm: "9", priorSizeMm: "9", solidComponentMm: "4", priorSolidMm: "2" };
     expect(scoreNodule(ps, state()).result).toBeNull();
     expect(scoreNodule({ ...ps, priorSolidMm: "3" }, state()).result?.category).toBe("2");

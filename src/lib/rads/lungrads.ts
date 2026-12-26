@@ -64,7 +64,7 @@ export const SCAN_TYPES: { value: ScanType; label: string; desc: string }[] = [
   { value: "baseline", label: "Baseline", desc: "First LDCT scan, no prior comparison" },
   { value: "new", label: "New", desc: "Not seen on prior LDCT" },
   { value: "new_after_0", label: "New at category 0 follow-up", desc: "First seen on the 1–3 month LDCT that follows a category 0 exam" },
-  { value: "stable", label: "Stable", desc: "Stable or decreased in size at follow-up LDCT" },
+  { value: "stable", label: "Stable", desc: "Stable, decreased, or grown by less than 2 mm at follow-up LDCT" },
   { value: "slow_growing", label: "Slow-growing", desc: "Growth over multiple screening exams, never 2 mm or more within 12 months" },
   { value: "growing", label: "Growing", desc: "Mean diameter increased by 2 mm or more within 12 months" },
 ];
@@ -144,6 +144,8 @@ export interface LungRadsInput {
   sizeMm: number | null; // total mean diameter
   solidComponentMm: number | null; // part-solid only: mean diameter of the solid component
   priorCategory: PriorCategory; // stable solid and part-solid nodules only
+  priorSizeMm: number | null; // followed nodules: total mean diameter on the prior exam
+  priorSolidMm: number | null; // followed part-solid nodules only
   suspicious: SuspiciousFeatures;
   significantFinding: boolean; // S modifier: significant finding unrelated to lung cancer
 }
@@ -187,6 +189,8 @@ export function scoreLungRads(input: LungRadsInput): LungRadsResult | null {
     sizeCategory = scoreGroundGlass(sizeMm, scanType);
   }
   if (sizeCategory === null) return null;
+  const crossed = crossedThreshold(input);
+  if (crossed && RANK.indexOf(crossed) > RANK.indexOf(sizeCategory)) sizeCategory = crossed;
 
   // 4X applies to category 3 and 4 nodules only (Note 14).
   const hasSuspiciousFeature = Object.values(input.suspicious).some(Boolean);
@@ -257,6 +261,38 @@ export function sizeConflict(s: LungSizes): string | undefined {
   if (s.scanType === "slow_growing" && known.every((c) => c <= 0) && known.some((c) => c < 0))
     return "The sizes show a decrease. Check the sizes or the scan context.";
   return undefined;
+}
+
+const RANK: SizeCategory[] = ["1", "2", "3", "4A", "4B"];
+
+/**
+ * Category by size of a nodule entered as stable that grew by less than 2 mm and still passed a size
+ * threshold (Note 3), or null. The thresholds are those of first detection, read for both exams.
+ * The table names ground-glass nodules >= 30 mm that are stable, so they stay in category 2, and a
+ * nodule proven benign stays in category 1.
+ */
+export function crossedThreshold(input: LungRadsInput): SizeCategory | null {
+  const { noduleType, scanType, priorCategory } = input;
+  if (scanType !== "stable" || priorCategory === "benign") return null;
+  const size = toWholeMm(input.sizeMm);
+  const priorSize = toWholeMm(input.priorSizeMm);
+  if (size === null || priorSize === null) return null;
+
+  let now: SizeCategory | null;
+  let before: SizeCategory | null;
+  if (noduleType === "solid") {
+    now = scoreSolid(size, "baseline", "");
+    before = scoreSolid(priorSize, "baseline", "");
+  } else if (noduleType === "part_solid") {
+    const solid = toWholeMm(input.solidComponentMm);
+    const priorSolid = toWholeMm(input.priorSolidMm);
+    if (solid === null) return null;
+    now = scorePartSolid(size, solid, "baseline", "");
+    // Under 6 mm in total the prior solid component does not change the category.
+    if (priorSolid === null && priorSize >= 6) return null;
+    before = scorePartSolid(priorSize, priorSolid ?? 0, "baseline", "");
+  } else return null;
+  return now && before && RANK.indexOf(now) > RANK.indexOf(before) ? now : null;
 }
 
 // ── Solid nodules ────────────────────────────────────────────────────────
@@ -453,7 +489,8 @@ export function describeLungRadsFeatures(input: LungRadsInput): string {
     slow_growing: "slow-growing",
     growing: "growing",
   };
-  if (scanType) parts.push(scanMap[scanType] ?? scanType);
+  if (crossedThreshold(input)) parts.push("grown by less than 2 mm, past a size threshold");
+  else if (scanType) parts.push(scanMap[scanType] ?? scanType);
   if (scanType === "stable" && noduleType !== "ground_glass" && priorCategory) {
     parts.push(
       priorCategory === "benign" ? "proven benign after workup" : `previously category ${priorCategory}`,

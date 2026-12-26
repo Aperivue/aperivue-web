@@ -94,6 +94,8 @@ export function generateAutoImpression(state: LungReportState, scored: ScoredLun
         sizeMm: null,
         solidComponentMm: null,
         priorCategory: "",
+        priorSizeMm: null,
+        priorSolidMm: null,
         suspicious: NO_SUSPICIOUS_FEATURES,
         significantFinding: state.significantFinding,
       });
