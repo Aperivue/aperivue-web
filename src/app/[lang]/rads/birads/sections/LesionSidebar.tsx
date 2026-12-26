@@ -13,7 +13,7 @@ export default function LesionSidebar() {
       {state.lesions.map((lesion) => {
         const isActive = lesion.id === activeLesion.id;
         const cat = lesion.selectedCategory as BiRadsCategory | "";
-        const info = cat ? getCategoryInfo(cat) : null;
+        const info = cat ? getCategoryInfo(cat, state.modality) : null;
 
         return (
           <button
