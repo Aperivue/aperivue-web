@@ -862,6 +862,8 @@ export const RADS_KO_ENGLISH: readonly string[] = [
   "Three or more locules.",
   "Typical hemorrhagic cyst, dermoid, endometrioma, paraovarian, peritoneal inclusion, or hydrosalpinx.",
   "Uni- or multilocular; assess fluid and wall enhancement.",
+  "Dilated fallopian tube, no enhancing solid tissue",
+  "Para-ovarian cyst, no enhancing solid tissue",
   "Assess fluid and wall / folds.",
   "Any fluid; assess the wall.",
   "Follicle, corpus luteum, or hemorrhagic cyst ≤3 cm.",

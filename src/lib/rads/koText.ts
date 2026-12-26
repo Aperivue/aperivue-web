@@ -197,8 +197,6 @@ export const RADS_KO_TEXT: Record<string, string> = {
     "Non-simple fluid가 찬 dilated fallopian tube, thin wall / folds, enhancing solid tissue 없음 → O-RADS MRI 3.",
   "Para-ovarian cyst, any fluid, thin smooth wall, no enhancing solid tissue → O-RADS MRI 2.":
     "Para-ovarian cyst, fluid 종류 무관, thin smooth wall, enhancing solid tissue 없음 → O-RADS MRI 2.",
-  "Dilated fallopian tube, no enhancing solid tissue": "Dilated fallopian tube, enhancing solid tissue 없음",
-  "Para-ovarian cyst, no enhancing solid tissue": "Para-ovarian cyst, enhancing solid tissue 없음",
   "No shadowing": "Shadowing 없음",
   "No wall enhancement": "Wall enhancement 없음",
   "None, or minimal in a Rokitansky nodule": "없거나 Rokitansky nodule에 소량",
