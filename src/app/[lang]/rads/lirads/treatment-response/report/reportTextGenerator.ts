@@ -8,7 +8,7 @@ export function scoreTraLesion(state: TraReportState, lesion: TraLesion): Scored
 }
 
 const mm = (value: string): string => {
-  const n = maxSize(value);
+  const n = maxSize(value, "mm");
   return n === null ? "" : `${n} mm`;
 };
 

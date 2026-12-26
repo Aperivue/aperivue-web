@@ -4,7 +4,7 @@ import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
 import type { RadsResultView } from "@/components/rads/workspace/types";
 import { useRadsForm } from "@/components/rads/workspace/useRadsForm";
 import { koreanLiradsExtText } from "@/lib/rads/liradsExtKo";
-import { translateRows } from "@/lib/rads/liradsExtRows";
+import { rowError, translateRows } from "@/lib/rads/liradsExtRows";
 import type { UsSurveillanceResult } from "@/lib/rads/liradsUs";
 import DetailFields from "../DetailFields";
 import { generateUsImpression, generateUsLine, generateUsReport, scoreUsState } from "./report/reportTextGenerator";
@@ -13,7 +13,6 @@ import { examRows } from "./sections/examRows";
 
 const reducer = (state: UsReportState, patch: Partial<UsReportState>): UsReportState => ({ ...state, ...patch });
 const SETTINGS = {};
-const STUDY = [{ id: "study", title: "" }];
 const english = (text: string) => text;
 
 function resultView(result: UsSurveillanceResult | null, t: (text: string) => string): RadsResultView | null {
@@ -31,6 +30,7 @@ export default function UsSurveillanceCalculator({ lang }: { lang: "en" | "ko" }
   const t = lang === "ko" ? koreanLiradsExtText : english;
   const form = useRadsForm("lirads-us", reducer, initialUsState, SETTINGS);
   const { state, dispatch } = form;
+  const rows = translateRows(examRows(state, dispatch), t);
   const applies = state.population !== "not_high_risk";
   const field = (label: string, key: "liverDisease" | "comparison" | "description" | "visReason" | "otherFindings") => ({
     label: t(label), value: state[key], onChange: (value: string) => dispatch({ [key]: value }),
@@ -40,10 +40,10 @@ export default function UsSurveillanceCalculator({ lang }: { lang: "en" | "ko" }
     <RadsWorkspace
       slug="lirads-us"
       form={form}
-      items={STUDY}
+      items={[{ id: "study", title: "", error: rowError(rows) }]}
       activeId="study"
       onSelect={() => {}}
-      rows={translateRows(examRows(state, dispatch), t)}
+      rows={rows}
       result={resultView(scoreUsState(state), t)}
       reports={{ line: generateUsLine(state), impression: generateUsImpression(state), full: generateUsReport(state) }}
     >

@@ -34,6 +34,8 @@ export interface TraReportState {
   lesions: TraLesion[];
   activeLesionId: string;
   otherFindings: string;
+  /** Required by useRadsForm. The impression is not edited on this page. */
+  impressionOverride: string | null;
 }
 
 export type ScoredTraLesion = { lesion: TraLesion; result: TraResult | null };
@@ -48,4 +50,5 @@ export function createTraLesion(id: string): TraLesion {
 
 export const initialTraState = (): TraReportState => ({
   modality: "", comparison: "", combinedSystemic: false, lesions: [createTraLesion("1")], activeLesionId: "1", otherFindings: "",
+  impressionOverride: null,
 });

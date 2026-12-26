@@ -3,16 +3,25 @@
 import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
 import type { RadsResultView } from "@/components/rads/workspace/types";
 import { nextNumber, useRadsForm } from "@/components/rads/workspace/useRadsForm";
-import { TRA_MODALITIES, traAncillaryApplies, type TraModality, type TraResult } from "@/lib/rads/liradsTra";
+import { TRA_MODALITIES, traAncillaryApplies, traUpgradeEligible, type TraModality, type TraResult } from "@/lib/rads/liradsTra";
 import { koreanLiradsExtText } from "@/lib/rads/liradsExtKo";
-import { translateRows } from "@/lib/rads/liradsExtRows";
+import { rowError, translateRows } from "@/lib/rads/liradsExtRows";
 import { maxSize } from "@/lib/rads/measure";
 import DetailFields from "../DetailFields";
 import { generateTraImpression, generateTraReport, scoreTraLesion, traImpressionLine } from "./report/reportTextGenerator";
 import { createTraLesion, initialTraState, type TraLesion, type TraReportState } from "./report/types";
 import { lesionRows } from "./sections/lesionRows";
 
-const reducer = (state: TraReportState, patch: Partial<TraReportState>): TraReportState => ({ ...state, ...patch });
+const noop = () => {};
+const reducer = (state: TraReportState, patch: Partial<TraReportState>): TraReportState => {
+  const next = { ...state, ...patch };
+  // An upgrade that is no longer open is dropped, so that it cannot come back with a later answer.
+  const closed = (l: TraLesion) =>
+    l.applyUpgrade && !traUpgradeEligible({ ...l, modality: next.modality, combinedSystemic: next.combinedSystemic });
+  return next.lesions.some(closed)
+    ? { ...next, lesions: next.lesions.map((l) => (closed(l) ? { ...l, applyUpgrade: false } : l)) }
+    : next;
+};
 const SETTINGS = {};
 const english = (text: string) => text;
 
@@ -62,7 +71,8 @@ export default function TreatmentResponseCalculator({ lang }: { lang: "en" | "ko
       }]}
       items={scored.map(({ lesion: l, result }) => ({
         id: l.id,
-        title: [l.segment && `S${l.segment}`, !l.exclusion && maxSize(l.sizeMm) && `${maxSize(l.sizeMm)} mm`].filter(Boolean).join(", ") || l.label,
+        title: [l.segment && `S${l.segment}`, !l.exclusion && maxSize(l.sizeMm, "mm") && `${maxSize(l.sizeMm, "mm")} mm`].filter(Boolean).join(", ") || l.label,
+        error: rowError(translateRows(lesionRows(state, l, noop, noop), t)),
         category: result?.kind === "category" ? result.category.replace("LR-TR ", "") : undefined,
       }))}
       activeId={lesion.id}

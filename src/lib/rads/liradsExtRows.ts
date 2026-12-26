@@ -1,4 +1,5 @@
 import type { RadsOption, RadsRow } from "@/components/rads/workspace/types";
+import { readSizes } from "./measure";
 
 type Translate = (text: string) => string;
 
@@ -11,13 +12,21 @@ export function translateRows(rows: RadsRow[], t: Translate): RadsRow[] {
       hint: maybe(row.hint),
       toggles: row.toggles?.map((x) => ({ ...x, label: t(x.label) })),
     };
-    if (row.kind === "text") return { ...row, ...base, placeholder: t(row.placeholder), note: maybe(row.note) };
+    if (row.kind === "text") return { ...row, ...base, placeholder: t(row.placeholder), note: maybe(row.note), error: maybe(row.error) };
     const options: RadsOption[] = row.options.map((o) => ({ ...o, label: t(o.label), desc: maybe(o.desc) }));
     return { ...row, ...base, options };
   });
 }
 
-/** Warns about a size that looks typed in cm. A 1.5 cm nodule read as 1.5 mm would change the category. */
-export function mmNote(size: number | null): string | undefined {
-  return size !== null && (size < 3 || size > 300) ? "Sizes are in mm. Please check the value." : undefined;
+/** Reads a size field in mm. A value that looks typed in cm is questioned, because it would change the category. */
+export function checkMm(text: string): { note?: string; error?: string } {
+  const { sizes, error } = readSizes(text, "mm");
+  if (error) return { error };
+  const largest = Math.max(...sizes);
+  return sizes.length > 0 && (largest < 3 || largest > 300) ? { note: "Sizes are in mm. Please check the value." } : {};
+}
+
+/** The first field that cannot be read, for the item in the workspace. */
+export function rowError(rows: RadsRow[]): string | undefined {
+  return rows.flatMap((row) => (row.kind === "text" && row.error ? [row.error] : []))[0];
 }

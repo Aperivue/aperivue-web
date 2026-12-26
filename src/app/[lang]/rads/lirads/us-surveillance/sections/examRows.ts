@@ -1,6 +1,6 @@
 import type { RadsRow } from "@/components/rads/workspace/types";
 import { LIRADS_SEGMENTS } from "@/lib/rads/lirads";
-import { mmNote } from "@/lib/rads/liradsExtRows";
+import { checkMm } from "@/lib/rads/liradsExtRows";
 import { maxSize } from "@/lib/rads/measure";
 import {
   US_AFP_DEFINITION, US_AFP_OPTIONS, US_FOLLOW_UPS, US_OBSERVATIONS, US_POPULATIONS, US_VIS_C_CONTEXTS, US_VIS_SCORES, parseAfp, resolveAfp,
@@ -14,7 +14,7 @@ const labels = (options: readonly { value: string; label: string }[]) => options
 /** Input rows of the exam. Rows that cannot change the category, the recommendation or the report are left out. */
 export function examRows(state: UsReportState, update: (patch: Partial<UsReportState>) => void): RadsRow[] {
   const set = <K extends keyof UsReportState>(key: K) => (value: string) => update({ [key]: value } as Partial<UsReportState>);
-  const size = maxSize(state.sizeMm);
+  const size = maxSize(state.sizeMm, "mm");
   const { observation, newThrombus } = state;
   const afpValue = parseAfp(state.afpValue);
   const afp = resolveAfp(state.afp, afpValue);
@@ -41,7 +41,7 @@ export function examRows(state: UsReportState, update: (patch: Partial<UsReportS
   if (observation !== "" && observation !== "none") {
     rows.push({
       kind: "text", id: "size", label: "Size (mm)", placeholder: "e.g. 8", value: state.sizeMm, onChange: set("sizeMm"),
-      required: observation === "not_benign" && !newThrombus, note: mmNote(size),
+      required: observation === "not_benign" && !newThrombus, ...checkMm(state.sizeMm),
       hint: observation === "distortion" ? "Largest diameter. Below 10 mm, distortion does not meet its definition." : undefined,
     });
     if (observation === "not_benign" && size !== null && size < 10) {
@@ -65,9 +65,8 @@ export function examRows(state: UsReportState, update: (patch: Partial<UsReportS
     { kind: "choice", id: "afp", label: "AFP", options: US_AFP_OPTIONS, value: afp, onChange: set("afp"), hint: US_AFP_DEFINITION },
     {
       kind: "text", id: "afpValue", label: "AFP value (ng/mL)", placeholder: "e.g. 4.2", value: state.afpValue, onChange: set("afpValue"),
-      note: state.afpValue.trim() && !afpValue
-        ? "Not read as a value in ng/mL. Enter one number."
-        : afp !== state.afp ? "A value of 20 ng/mL or more counts as positive." : undefined,
+      error: state.afpValue.trim() && !afpValue ? "Not read as a value in ng/mL. Enter one number." : undefined,
+      note: afp !== state.afp ? "A value of 20 ng/mL or more counts as positive." : undefined,
     },
   );
   if (observation !== "" && observation !== "none") {

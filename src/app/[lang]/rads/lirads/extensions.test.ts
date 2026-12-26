@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 import { GET as llms } from "@/app/llms.txt/route";
 import { LIRADS_EXTENSIONS } from "@/lib/rads/liradsPages";
+import { rowError } from "@/lib/rads/liradsExtRows";
 import { lesionRows } from "./treatment-response/sections/lesionRows";
 import { createTraLesion, initialTraState, type TraLesion } from "./treatment-response/report/types";
 import { examRows } from "./us-surveillance/sections/examRows";
@@ -90,9 +91,18 @@ describe("US surveillance rows", () => {
   it("shows a high AFP value as positive and says when it cannot be read", () => {
     const row = (afpValue: string, id: string) => rows({ afpValue, afp: "negative" }).find((r) => r.id === id);
     expect(row("20", "afp")).toMatchObject({ value: "positive" });
-    const note = (v: string) => { const r = row(v, "afpValue"); return r?.kind === "text" ? r.note : undefined; };
+    const note = (v: string) => { const r = row(v, "afpValue"); return r?.kind === "text" ? r.error ?? r.note : undefined; };
     expect(note("20")).toContain("counts as positive");
     expect(note("20 IU/mL")).toContain("Not read");
     expect(note("4.2")).toBeUndefined();
+  });
+
+  it("refuses sizes that could be read wrongly", () => {
+    for (const sizeMm of ["1.2 cm", "<10", "-15", "1,200"]) {
+      expect(rowError(rows({ observation: "not_benign", sizeMm })), sizeMm).toBeDefined();
+      expect(rowError(traRows({ treatment: "rfa", enhancement: "present", sizeMm })), sizeMm).toBeDefined();
+    }
+    expect(rowError(rows({ observation: "not_benign", sizeMm: "8 x 6" }))).toBeUndefined();
+    expect(rowError(rows({ observation: "none", sizeMm: "1.2 cm" }))).toBeUndefined();
   });
 });

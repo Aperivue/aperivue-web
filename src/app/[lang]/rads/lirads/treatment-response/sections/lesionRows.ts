@@ -1,7 +1,6 @@
 import type { RadsRow } from "@/components/rads/workspace/types";
 import { LIRADS_SEGMENTS } from "@/lib/rads/lirads";
-import { mmNote } from "@/lib/rads/liradsExtRows";
-import { maxSize } from "@/lib/rads/measure";
+import { checkMm } from "@/lib/rads/liradsExtRows";
 import {
   CHANGE_OPTIONS, MASSLIKE_OPTIONS, TRA_EXCLUSIONS, TRA_TREATMENTS, traAlgorithm, traAncillaryApplies, traUpgradeEligible,
   type AncillaryState, type TraTreatment,
@@ -66,7 +65,7 @@ export function lesionRows(
       },
       {
         kind: "text", id: "size", label: "Enhancing size (mm)", placeholder: "e.g. 15", value: lesion.sizeMm, onChange: set("sizeMm"),
-        hint: "Longest dimension, without the nonenhancing areas.", note: mmNote(maxSize(lesion.sizeMm)),
+        hint: "Longest dimension, without the nonenhancing areas.", ...checkMm(lesion.sizeMm),
       },
     );
   }
@@ -99,7 +98,7 @@ export function lesionRows(
     },
     {
       kind: "text", id: "pretreatmentSize", label: "Size before treatment (mm)", placeholder: "e.g. 15",
-      value: lesion.pretreatmentSizeMm, onChange: set("pretreatmentSizeMm"), note: mmNote(maxSize(lesion.pretreatmentSizeMm)),
+      value: lesion.pretreatmentSizeMm, onChange: set("pretreatmentSizeMm"), ...checkMm(lesion.pretreatmentSizeMm),
     },
     exclusion,
   );

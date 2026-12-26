@@ -17,9 +17,12 @@ export interface UsReportState {
   afp: UsAfp;
   afpValue: string; // ng/mL
   otherFindings: string;
+  /** Required by useRadsForm. The impression is not edited on this page. */
+  impressionOverride: string | null;
 }
 
 export const initialUsState = (): UsReportState => ({
   population: "", liverDisease: "", comparison: "", observation: "", segment: "", sizeMm: "", description: "",
   newThrombus: false, followUp: "", vis: "", visReason: "", visCContext: "", afp: "", afpValue: "", otherFindings: "",
+  impressionOverride: null,
 });

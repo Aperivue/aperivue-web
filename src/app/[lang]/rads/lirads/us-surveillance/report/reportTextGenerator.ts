@@ -6,7 +6,7 @@ import type { UsReportState } from "./types";
 const resolvedAfp = (state: UsReportState) => resolveAfp(state.afp, parseAfp(state.afpValue));
 
 export function scoreUsState(state: UsReportState): UsSurveillanceResult | null {
-  return scoreUsSurveillance({ ...state, sizeMm: maxSize(state.sizeMm), afp: resolvedAfp(state) });
+  return scoreUsSurveillance({ ...state, sizeMm: maxSize(state.sizeMm, "mm"), afp: resolvedAfp(state) });
 }
 
 const sentence = (text: string) => text.trim().replace(/\.$/, "");
@@ -20,13 +20,13 @@ function observationText(state: UsReportState): string {
     not_benign: "Observation, not definitely benign",
     distortion: "Area of parenchymal distortion",
   }[observation];
-  const size = maxSize(state.sizeMm);
+  const size = maxSize(state.sizeMm, "mm");
   const segment = state.segment && LIRADS_SEGMENTS.find((s) => s.value === state.segment)!.label;
   return [name, segment, size && `${size} mm`, sentence(state.description)].filter(Boolean).join(", ");
 }
 
 function followUpText(state: UsReportState): string {
-  const size = maxSize(state.sizeMm);
+  const size = maxSize(state.sizeMm, "mm");
   if (state.observation !== "not_benign" || size === null || size >= 10) return "";
   return {
     "": "",
@@ -67,8 +67,7 @@ export function generateUsReport(state: UsReportState): string {
   const lines = applies ? ["LIVER ULTRASOUND, HCC SURVEILLANCE", "Classification: LI-RADS US Surveillance v2024", ""] : ["LIVER ULTRASOUND", ""];
   if (state.liverDisease.trim()) lines.push(`HISTORY: ${state.liverDisease.trim()}`);
   if (state.comparison.trim()) lines.push(`COMPARISON: ${state.comparison.trim()}`);
-  // A value that cannot be read is printed as typed.
-  const afpValue = parseAfp(state.afpValue)?.text ?? state.afpValue.trim();
+  const afpValue = parseAfp(state.afpValue)?.text;
   const afp = [afpValue, { "": "", negative: "not positive", positive: "positive" }[resolvedAfp(state)]].filter(Boolean).join(", ");
   if (applies && afp) lines.push(`AFP: ${afp}`);
   if (lines.at(-1) !== "") lines.push("");
