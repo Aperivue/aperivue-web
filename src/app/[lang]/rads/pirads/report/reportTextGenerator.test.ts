@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { generatePiradsReportText, generateAutoImpression } from "./reportTextGenerator";
-import { buildPiradsInput, parseMm } from "./ReportContext";
+import { buildPiradsInput, parseMm, reducer } from "./ReportContext";
 import { scorePirads } from "@/lib/rads/pirads";
 import type { PiradsLesion, PiradsReportState, ScoredPiradsLesion } from "./types";
 
@@ -114,5 +114,14 @@ describe("PI-RADS report text — required lines", () => {
     expect(text).toContain("Dynamic contrast-enhanced imaging unavailable or inadequate.");
     expect(text).not.toMatch(/multiparametric/i);
     expect(text).toMatch(/Lesion 2 .*Category not assigned/);
+  });
+
+  it("asks for the T2W score again when the zone changes", () => {
+    const change = (from: PiradsLesion["zone"], to: PiradsLesion["zone"]) =>
+      reducer(makeState({ lesions: [lesion({ zone: from, t2w: "3", dwi: "4" })] }), { type: "UPDATE_LESION", id: "1", payload: { zone: to } }).lesions[0];
+    expect(change("pz", "tz")).toMatchObject({ t2w: "", dwi: "4" });
+    expect(change("tz", "pz").t2w).toBe("");
+    expect(change("", "tz").t2w).toBe("");
+    expect(change("", "pz").t2w).toBe("3");
   });
 });

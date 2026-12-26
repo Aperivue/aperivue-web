@@ -10,6 +10,7 @@ import {
 import {
   describeAcrFeatures,
   describeKtiradsFeatures,
+  KTIRADS_EXTENSION_ADVICE,
   describeEutiradsFeatures,
   type TiradsSystem,
 } from "@/lib/rads/tirads";
@@ -149,7 +150,15 @@ function reducer(state: ReportState, action: ReportAction): ReportState {
 export function scoreNodule(nodule: ReportNodule, system: TiradsSystem): ScoredNodule {
   const maxDiameter = maxSize(nodule.size, "cm");
   const allResults = compareTirads(nodule.findings, maxDiameter);
-  return { nodule, maxDiameter, result: allResults[system], featureDescription: describe(nodule, system), allResults };
+  const result = allResults[system];
+  const extension = !!nodule.findings.extrathyroidal;
+  const description = describe(nodule, system);
+  return {
+    nodule, maxDiameter, result, allResults,
+    // ACR scores the extension as the margin, so its description already has it.
+    featureDescription: extension && description && system !== "acr" ? `${description}, extra-thyroidal extension` : description,
+    extensionAdvice: extension && system === "ktirads" && result ? KTIRADS_EXTENSION_ADVICE : "",
+  };
 }
 
 /** EU-TIRADS rates the echogenicity, so the composition is written as entered. */
@@ -171,7 +180,7 @@ function describe({ findings }: ReportNodule, system: TiradsSystem): string {
   }
   if (system === "eutirads") {
     if (!eu) return "";
-    const text = describeEutiradsFeatures(eu.composition, eu.highRisk);
+    const text = describeEutiradsFeatures(eu.composition, eu.highRisk, ["isoechoic", "hyperechoic"].includes(findings.echogenicity ?? ""));
     const composition = EU_COMPOSITION[findings.composition ?? ""];
     return composition ? `${composition}, ${text[0].toLowerCase()}${text.slice(1)}` : text;
   }

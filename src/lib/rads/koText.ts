@@ -25,6 +25,8 @@ export const RADS_KO_TEXT: Record<string, string> = {
     "크기는 세 개까지 입력할 수 있습니다.",
   "Type one whole number.":
     "정수 하나만 입력해 주세요.",
+  "Sizes in mm must be 1 or larger. Check that the size was not typed in cm.":
+    "mm 단위로 1 이상을 입력해 주세요. cm로 입력한 값인지 확인해 주세요.",
   "Correct this first:":
     "먼저 고칠 항목:",
   "The findings changed after you edited the impression.":
@@ -61,6 +63,14 @@ export const RADS_KO_TEXT: Record<string, string> = {
     "변화가 없거나 감소한 결절은 이전 카테고리에서 단계적으로 내려갑니다. 커져서 크기 기준을 넘은 결절은 예외입니다.",
   "Without it, growth past a size threshold is not checked.": "입력하지 않으면 크기 기준을 넘었는지 확인하지 않습니다.",
   "Any of these features turns a category 3 or 4 nodule into category 4X.": "하나라도 있으면 카테고리 3 또는 4 결절이 4X가 됩니다.",
+  "The sizes of the solid component do not match the answer on its growth. Check one of them.":
+    "Solid component의 크기와 성장 여부에 대한 답이 맞지 않습니다. 둘 중 하나를 확인하세요.",
+  "Categories 4A and 4B need growth of the solid component, not only of the whole nodule.":
+    "카테고리 4A와 4B는 결절 전체가 아니라 solid component가 커졌을 때 해당합니다.",
+  "Lung-RADS v2026 names no category for a part-solid nodule that grew without growth of its solid component, unless it passed a size threshold. Enter the prior sizes to check the threshold.":
+    "Solid component는 커지지 않고 전체 크기만 커진 part-solid nodule은 크기 기준을 넘은 경우가 아니면 Lung-RADS v2026에 카테고리가 없습니다. 기준을 넘었는지 확인하려면 이전 크기를 입력하세요.",
+  "If extension to adjacent structures (trachea, larynx, pharynx, recurrent laryngeal nerve or perithyroidal vessels) is obvious, consider biopsy of the most suspicious nodule regardless of size (K-TIRADS 2021).":
+    "주변 구조물(trachea, larynx, pharynx, recurrent laryngeal nerve, perithyroidal vessels) 침범이 뚜렷하면 크기와 관계없이 가장 의심스러운 결절의 biopsy를 고려하세요(K-TIRADS 2021).",
   "The solid component cannot be larger than the whole nodule.": "Solid component는 결절 전체보다 클 수 없습니다.",
   "Lung-RADS v2026 gives no category for a slow-growing part-solid nodule with a solid component under 4 mm.":
     "Solid component가 4 mm 미만인 slow-growing part-solid nodule에는 Lung-RADS v2026 카테고리가 없습니다.",
@@ -247,8 +257,8 @@ export const RADS_KO_TEXT: Record<string, string> = {
   // ── BI-RADS: result ──
   "Choose the BI-RADS category. The calculator does not assign it.":
     "BI-RADS category를 선택하세요. 계산기가 category를 정하지는 않습니다.",
-  "No finding is selected together with a category that needs a finding (3, 4 or 5). Correct the finding type or the category.":
-    "소견 없음과 소견이 있어야 하는 카테고리(3, 4, 5)를 함께 골랐습니다. Finding type이나 카테고리를 고치세요.",
+  "The category does not fit the finding type. An examination without a finding cannot be category 3, 4 or 5, and an abnormal finding such as a mass cannot be category 1. Correct one of them.":
+    "카테고리와 finding type이 맞지 않습니다. 소견이 없으면 카테고리 3, 4, 5를 고를 수 없고, mass 같은 이상 소견이 있으면 카테고리 1을 고를 수 없습니다. 둘 중 하나를 고치세요.",
 };
 
 /** Rationale sentences that the engines build from the input, such as a size or a list of features. */

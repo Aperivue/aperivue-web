@@ -5,7 +5,7 @@ import ClinicalInfoSection from "./sections/ClinicalInfoSection";
 import MediastinumSection from "./sections/MediastinumSection";
 import OtherFindingsSection from "./sections/OtherFindingsSection";
 import ImpressionSection from "./sections/ImpressionSection";
-import { noCategoryReason, noduleRows } from "./sections/noduleRows";
+import { contradiction, noCategoryReason, noduleRows } from "./sections/noduleRows";
 import { generateAutoImpression, generateLungReportText } from "./report/reportTextGenerator";
 import type { LungReportNodule, ScoredLungNodule } from "./report/types";
 import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
@@ -35,7 +35,7 @@ function ReportContent() {
   const examResult = exam
     ? scoreLungRads({
         specialCategory: exam, noduleType: "", scanType: "baseline", sizeMm: null, solidComponentMm: null,
-        priorCategory: "", priorSizeMm: null, priorSolidMm: null, suspicious: NO_SUSPICIOUS_FEATURES, significantFinding: state.significantFinding,
+        priorCategory: "", priorSizeMm: null, priorSolidMm: null, solidGrew: "", suspicious: NO_SUSPICIOUS_FEATURES, significantFinding: state.significantFinding,
       })
     : null;
   const examReason = SPECIAL_CATEGORIES.find((s) => s.value === exam)?.label;
@@ -59,7 +59,7 @@ function ReportContent() {
           .filter(Boolean).join(", ") || nodule.label,
         category: result?.displayCategory,
         error: [nodule.sizeMm, nodule.solidComponentMm, nodule.priorSizeMm, nodule.priorSolidMm]
-          .map((field) => checkSize(field).error).find(Boolean),
+          .map((field) => checkSize(field).error).find(Boolean) ?? contradiction(nodule),
       }))}
       activeId={id}
       onSelect={(next) => dispatch({ type: "SET_ACTIVE_NODULE", id: next })}
@@ -93,7 +93,11 @@ function findings({ nodule: n, sizeMmNum, solidComponentMmNum, crossedThreshold 
   return [
     { label: label(NODULE_TYPES, n.noduleType), value: `${sizeMmNum} mm` },
     ...(n.noduleType === "part_solid" ? [{ label: "Solid component", value: `${solidComponentMmNum} mm` }] : []),
-    { label: crossedThreshold ? "Grew less than 2 mm, past a size threshold (Note 3)" : label(SCAN_TYPES, n.scanType), value: "" },
+    { label: crossedThreshold && n.scanType === "stable" ? "Grew less than 2 mm, past a size threshold (Note 3)" : label(SCAN_TYPES, n.scanType), value: "" },
+    ...(n.noduleType === "part_solid" && n.scanType === "growing"
+      ? [{ label: "Growth of the solid component", value: n.solidGrew === "yes" ? "≥ 2 mm" : "< 2 mm" }]
+      : []),
+    ...(crossedThreshold && n.scanType === "growing" ? [{ label: "Passed a size threshold (Note 3)", value: "" }] : []),
     ...(n.scanType === "stable" && n.noduleType !== "ground_glass"
       ? [{ label: "Previous Lung-RADS category", value: n.priorCategory }]
       : []),

@@ -70,7 +70,7 @@ function ReportContent() {
   );
 }
 
-function resultView({ nodule, result }: ScoredNodule, t: (s: string) => string): RadsResultView | null {
+function resultView({ nodule, result, extensionAdvice }: ScoredNodule, t: (s: string) => string): RadsResultView | null {
   if (!result) return null;
   const { category, level, risk, fna, followUp } = result;
   const inputs = toTiradsInputs(nodule.findings);
@@ -93,7 +93,7 @@ function resultView({ nodule, result }: ScoredNodule, t: (s: string) => string):
     const benign = composition === "cystic" || composition === "spongiform";
     why = EU_WHY[highRisk && !benign ? "markedly_hypo" : composition];
   }
-  return { category, level, risk, advice: [fna, followUp], why };
+  return { category, level, risk, advice: [fna, followUp, extensionAdvice].filter(Boolean), why };
 }
 
 /** The category of the same nodule in the two systems that are not in use. */

@@ -44,6 +44,14 @@ export interface BiRadsLesion extends FindingLocation {
   notes: string;
 }
 
+/** Another finding type starts without descriptors: shared ones, such as elasticity, belonged to the first. */
+export function withFindingType(lesion: BiRadsLesion, modality: BiRadsModality, type: string): Partial<BiRadsLesion> {
+  return {
+    findingType: { ...lesion.findingType, [modality]: type },
+    descriptors: { ...lesion.descriptors, [modality]: {} },
+  };
+}
+
 // ── Reducer Actions ───────────────────────────────────────────────────────
 
 export type BiRadsAction =
