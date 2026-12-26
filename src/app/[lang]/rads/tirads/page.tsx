@@ -4,6 +4,7 @@ import { hasLocale } from "../../dictionaries";
 import ThyroidReportGenerator from "./ThyroidReportGenerator";
 import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo";
 import { RADS_BY_SLUG, radsBreadcrumbItems, LAST_REVIEWED, DATE_MODIFIED } from "@/lib/rads/registry";
+import { RADS_LISTING } from "@/lib/rads/listing";
 import { JsonLd } from "@/components/JsonLd";
 import RadsPageHeader from "@/components/rads/RadsPageHeader";
 import CriteriaSection from "@/components/rads/CriteriaSection";
@@ -117,7 +118,7 @@ const PAGE_TEXT = {
     jsonLdName:
       "TI-RADS 계산기 및 갑상선 초음파 판독문 생성기",
     jsonLdDescription:
-      "ACR TI-RADS, K-TIRADS, EU-TIRADS를 지원하는 무료 갑상선 초음파 구조화 판독문 생성기.",
+      "K-TIRADS, ACR TI-RADS, EU-TIRADS를 지원하는 무료 갑상선 초음파 구조화 판독문 생성기.",
     disclaimerLabel: "면책 조항",
     disclaimer:
       "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 임상적 진단이나 치료 결정에 사용될 수 없으며, 전문적인 의학적 판단을 대체하지 않습니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
@@ -266,6 +267,7 @@ export default async function TiradsPage({
               : "TI-RADS Calculator & Thyroid US Report Generator"
           }
           subtitle={t.subtitle}
+          covers={locale === "ko" ? { ...RADS_LISTING.tirads, version: "K-TIRADS 2021, ACR 2017, EU 2017" } : undefined}
         />
 
         <ThyroidReportGenerator lang={locale} />
@@ -277,9 +279,13 @@ export default async function TiradsPage({
         </p>
 
         <div className="max-w-4xl">
-          <CriteriaSection content={t.criteriaAcr} />
-          <CriteriaSection content={t.criteriaK} />
-          <CriteriaSection content={t.criteriaEu} />
+          {/* Same order as the guideline each language opens on: K-TIRADS in Korean, ACR in English. */}
+          {(locale === "ko"
+            ? [t.criteriaK, t.criteriaAcr, t.criteriaEu]
+            : [t.criteriaAcr, t.criteriaK, t.criteriaEu]
+          ).map((content) => (
+            <CriteriaSection key={content.heading} content={content} />
+          ))}
 
           <RadsPageInfo lang={lang} slug="tirads" faq={locale === "ko" ? buildFaqJsonLd(RADS_KO_FAQ.tirads, "ko") : faqJsonLd} />
 
