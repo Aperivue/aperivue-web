@@ -1,14 +1,8 @@
 import { expect, it } from "vitest";
 import * as cad from "@/lib/rads/cadrads";
-import { CADRADS_KO, CADRADS_KO_ENGLISH } from "./koText";
+import { CADRADS_KO_NOTES } from "./koText";
 
 const used = new Set<string>();
-const add = (...s: (string | undefined)[]) => s.forEach((x) => x && used.add(x));
-
-for (const o of [
-  ...cad.PRESENTATIONS, ...cad.STENOSES, ...cad.PLAQUE_VISUALS, ...cad.HRP_FEATURES, ...cad.ISCHEMIA_TESTS, ...cad.CTP_RESULTS, ...cad.ISCHEMIA_MISMATCHES,
-]) add(o.label, o.desc);
-
 const bools = [false, true];
 for (const presentation of ["stable", "acute"] as const) for (const { value: stenosis } of cad.STENOSES)
   for (const nonDiagnosticSegment of ["no", "yes"] as const) for (const leftMain of ["no", "yes"] as const) for (const threeVessel of ["no", "yes"] as const)
@@ -19,17 +13,14 @@ for (const presentation of ["stable", "acute"] as const) for (const { value: ste
           hrp: { positiveRemodeling: high, lowAttenuation: high, spottyCalcification: false, napkinRing: false },
           ischemiaTest: test[0], ctffr: test[1], ctp: test[2],
         });
-        if (r) add(r.management!.interpretation, ...r.management!.investigation, ...r.management!.treatment, ...r.notes);
+        r?.notes.forEach((note) => used.add(note));
       }
 
-it("covers every string of the engine and option lists, with no entry left over", () => {
-  const known = [...Object.keys(CADRADS_KO), ...CADRADS_KO_ENGLISH];
-  expect([...used].filter((s) => !known.includes(s))).toEqual([]);
-  expect(known.filter((s) => !used.has(s))).toEqual([]);
-  expect(new Set(known).size).toBe(known.length);
+it("translates every note of the engine, with no entry left over", () => {
+  expect([...used].sort()).toEqual(Object.keys(CADRADS_KO_NOTES).sort());
 });
 
 it("keeps the numbers and comparators of the English text", () => {
   const marks = (s: string) => (s.match(/\d+(?:\.\d+)?|[≤≥<>]/g) ?? []).sort();
-  for (const [en, ko] of Object.entries(CADRADS_KO)) expect(marks(ko), en).toEqual(marks(en));
+  for (const [en, ko] of Object.entries(CADRADS_KO_NOTES)) expect(marks(ko), en).toEqual(marks(en));
 });

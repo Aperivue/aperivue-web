@@ -69,9 +69,9 @@ const PAGE_TEXT = {
       "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 전문적인 의학적 판단을 대체하지 않습니다. 기준은 Aperivue가 다시 정리한 것이며, SCCT, ACC, ACR, NASCI가 만들거나 검토하거나 보증한 페이지가 아닙니다.",
     referenceLabel: "참고문헌",
     criteria: {
-      heading: "CAD-RADS 2.0 category",
+      heading: "CAD-RADS 2.0 categories",
       caption: "Category별 다음 검사입니다. 예방적 치료는 아래의 plaque burden에 따라서도 달라집니다.",
-      columnLabels: { category: "Category", risk: "가장 심한 stenosis", management: "다음 검사: stable / acute chest pain" },
+      columnLabels: { category: "Category", risk: "Most severe stenosis", management: "Next test: stable / acute chest pain" },
       categories: [
         { category: "CAD-RADS 0", risk: "0%, plaque 없음", management: "없음 / ACS 추가 평가 없음" },
         { category: "CAD-RADS 1", risk: "1–24%, 또는 stenosis 없는 plaque", management: "없음 / ACS 추가 평가 없음" },
@@ -82,7 +82,7 @@ const PAGE_TEXT = {
         { category: "CAD-RADS 5", risk: "100%", management: "ICA, functional test, viability 평가 고려 / 입원, acute occlusion이 의심되면 신속히 ICA" },
         { category: "CAD-RADS N", risk: "Non-diagnostic segment, stenosis ≥ 50% 없음", management: "추가 검사나 다른 검사" },
       ],
-      rulesHeading: "Code 작성 규칙",
+      rulesHeading: "Coding rules",
       rules: [
         "Code 순서는 stenosis, P, 그다음 N, HRP, I, S, G, E이며 slash로 구분합니다.",
         "판독할 수 없는 segment가 있고 50% 이상의 stenosis가 없으면 숫자 대신 N을 씁니다. 50% 이상이면 숫자를 그대로 두고 P 뒤에 N을 붙입니다.",
