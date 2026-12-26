@@ -251,18 +251,13 @@ the TI-RADS point axis, its size against the thresholds, and the category scale 
 `src/components/rads/TiradsExample.tsx` and `CategoryScale.tsx` draw them; the values are those of the
 scoring engine.
 
-**RADS pages.** The index and each calculator page (`RadsPageHeader.tsx`) carry anatomical line
-drawings in the manner of a journal plate, with tissue shown by its own texture (fibres for muscle, dots for parenchyma, denser
-dots for a hypoechoic nodule). `scripts/draw-figures.py` draws all of them into `public/figures`;
-change the script, not the files. Rules:
+**RADS pages.** The index and each calculator page (`RadsPageHeader.tsx`) carry one plain icon of the
+organ, in the brand colour. The icons are the outline set of Health Icons (CC0), so all six share one
+line and one style; `public/organs/SOURCE.md` records the source. Rules:
 
-- A figure carries information: a measured nodule, the organ a calculator covers. No decoration.
-- Radiological convention, the patient's right on the left. Muted reds for muscle and arteries, grey
-  violet for veins, and the brand blue only for the lesion.
-- Every page with figures says that they are drawings, not patient images. A new or changed figure
-  needs the owner's review as a radiologist.
-- Figures stay on white paper in the dark theme. Labels are page text laid over the drawing, so they
-  follow the language and stay readable on a phone.
+- Do not draw anatomy by hand or by code. Take a new organ from the same set.
+- An icon shows the organ only: no lesion, caliper or label.
+- Record the source, the licence and any change to a file next to it.
 
 Numbers, units, point values and category names in figures and scales use IBM Plex Mono.
 
@@ -282,7 +277,8 @@ Numbers, units, point values and category names in figures and scales use IBM Pl
   gradient.
 - **Don't** touch the wordmark. WCAG exempts logotypes from contrast requirements, so the accent
   `vue` in the logo stays cyan-600.
-- **Don't** substitute another icon family (Lucide, Font Awesome, Material).
+- **Don't** substitute another icon family (Lucide, Font Awesome, Material) for the
+  interface icons. The organ icons on the RADS pages are the one exception, see Figures.
 - **Don't** invent a status colour. Greens and reds come from the Tailwind defaults above.
 - **Don't** say "Revolutionary", or "AI-powered" as a standalone claim. When something is not
   ready it is labelled *In Development* / *개발 중*.

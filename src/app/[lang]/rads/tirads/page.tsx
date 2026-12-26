@@ -5,7 +5,6 @@ import ThyroidReportGenerator from "./ThyroidReportGenerator";
 import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo";
 import { RADS_BY_SLUG, radsBreadcrumbItems, LAST_REVIEWED, DATE_MODIFIED } from "@/lib/rads/registry";
 import { JsonLd } from "@/components/JsonLd";
-import ThyroidFigure from "@/components/rads/ThyroidFigure";
 import RadsPageHeader from "@/components/rads/RadsPageHeader";
 import CriteriaSection from "@/components/rads/CriteriaSection";
 import RadsPageInfo from "@/components/rads/RadsPageInfo";
@@ -276,9 +275,6 @@ export default async function TiradsPage({
         </RadsPageHeader>
         <ThyroidReportGenerator />
 
-        <div className="mt-12">
-          <ThyroidFigure lang={locale} />
-        </div>
         <CriteriaSection content={t.criteriaAcr} />
         <CriteriaSection content={t.criteriaK} />
         <CriteriaSection content={t.criteriaEu} />

@@ -5,7 +5,7 @@ export type RadsListing = {
   scale: { ordered: string[]; other: string[] };
 };
 
-/** What each calculator covers, for the home page and the RADS index. The drawing is /figures/{slug}.svg. */
+/** What each calculator covers, for the home page and the RADS index. The organ icon is /organs/{slug}.svg. */
 export const RADS_LISTING: Record<string, RadsListing> = {
   tirads: {
     organ: { ko: "갑상선 초음파", en: "Thyroid US" },
