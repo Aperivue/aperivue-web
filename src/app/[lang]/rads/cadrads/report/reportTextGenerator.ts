@@ -25,12 +25,12 @@ export function generateCadradsReportText(state: CadradsReportState): string {
   return lines.join("\n").replace(/\n{3,}/g, "\n\n");
 }
 
-/** The code with its meaning and the next step, or nothing while there is no code. */
+/** The code with its meaning, the next step and every note that limits it, or nothing while there is no code. */
 export function generateCadradsLine(state: CadradsReportState): string {
   const result = scoreCadrads(toCadradsInput(state));
   if (!result) return "";
   const m = result.management;
-  return [`${result.code}.`, ...(m ? [`${m.interpretation}.`, ...m.investigation] : [])].join(" ");
+  return [`${result.code}.`, ...(m ? [`${m.interpretation}.`, ...m.investigation] : []), ...result.notes].join(" ");
 }
 
 /** Impression only: the code, what it means and the management considerations. */

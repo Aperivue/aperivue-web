@@ -86,6 +86,8 @@ describe("CAD-RADS report text", () => {
   it("writes one line with the next step, and the edited impression in the full report", () => {
     expect(generateCadradsLine(state())).toMatch(/^CAD-RADS 3\/P2\. Moderate stenosis\. Consider functional testing/);
     expect(generateCadradsLine(EMPTY_CADRADS_REPORT)).toBe("");
+    const abnormal = state({ stenosis: "25-49", ischemiaTest: "ctffr", ctffr: "0.72" });
+    expect(generateCadradsLine(abnormal)).toMatch(/^CAD-RADS 2\/P2\/I\+\. .*does not take this result into account\.$/);
     const edited = generateCadradsReportText(state({ impressionOverride: "My text." }));
     expect(edited).toMatch(/IMPRESSION:\nMy text\.$/);
     expect(edited).not.toContain("CAD-RADS 3");
