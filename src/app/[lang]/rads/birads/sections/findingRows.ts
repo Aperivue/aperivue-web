@@ -15,7 +15,7 @@ import {
   type LexiconOption,
   type LexiconValues,
 } from "@/lib/rads/birads";
-import type { BiRadsLesion } from "../report/types";
+import { withFindingType, type BiRadsLesion } from "../report/types";
 
 const plain = (options: LexiconOption[]) => options.map(({ value, label }) => ({ value, label }));
 
@@ -65,7 +65,10 @@ export function findingRows(
     update({ descriptors: { ...l.descriptors, [modality]: next } });
   }
 
-  return [
+  // Without a finding there is nothing to locate or measure; only the side still means something.
+  const located = finding?.value !== "no_finding";
+
+  const rows: RadsRow[] = [
     ...TISSUE_FIELDS[modality].map((field) => fieldRow(field, tissue, (v) => setTissue(field.key, String(v)))),
     {
       kind: "choice", id: "laterality", label: "Laterality", options: plain(LATERALITY_OPTIONS), value: l.laterality,
@@ -90,7 +93,7 @@ export function findingRows(
     },
     {
       kind: "choice", id: "type", label: "Finding type", options: plain(FINDINGS[modality]), value: l.findingType[modality],
-      hint: finding?.desc, onChange: (v) => update({ findingType: { ...l.findingType, [modality]: v } }),
+      hint: finding?.desc, onChange: (v) => update(withFindingType(l, modality, v)),
     },
     ...(finding?.fields ?? []).map((field) => fieldRow(field, values, (v) => setField(field, v))),
     {
@@ -104,4 +107,5 @@ export function findingRows(
       value: l.notes, onChange: (notes) => update({ notes }),
     },
   ];
+  return located ? rows : rows.filter((row) => !["position", "depth", "distance", "size"].includes(row.id));
 }

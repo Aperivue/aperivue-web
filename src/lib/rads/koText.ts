@@ -249,8 +249,8 @@ export const RADS_KO_TEXT: Record<string, string> = {
   // ── BI-RADS: result ──
   "Choose the BI-RADS category. The calculator does not assign it.":
     "BI-RADS category를 선택하세요. 계산기가 category를 정하지는 않습니다.",
-  "No finding is selected together with a category that needs a finding (3, 4 or 5). Correct the finding type or the category.":
-    "소견 없음과 소견이 있어야 하는 카테고리(3, 4, 5)를 함께 골랐습니다. Finding type이나 카테고리를 고치세요.",
+  "The category does not fit the finding type. An examination without a finding cannot be category 3, 4 or 5, and an abnormal finding such as a mass cannot be category 1. Correct one of them.":
+    "카테고리와 finding type이 맞지 않습니다. 소견이 없으면 카테고리 3, 4, 5를 고를 수 없고, mass 같은 이상 소견이 있으면 카테고리 1을 고를 수 없습니다. 둘 중 하나를 고치세요.",
 };
 
 /** Rationale sentences that the engines build from the input, such as a size or a list of features. */

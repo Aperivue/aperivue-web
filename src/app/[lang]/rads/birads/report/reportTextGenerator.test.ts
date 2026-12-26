@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { generateAutoImpression, generateBiRadsReportText } from "./reportTextGenerator";
-import type { BiRadsLesion, BiRadsReportState } from "./types";
+import { withFindingType, type BiRadsLesion, type BiRadsReportState } from "./types";
 
 const MODALITIES = ["mammo", "us", "mri"] as const;
 
@@ -111,13 +111,13 @@ describe("BI-RADS report consistency", () => {
 
   it.each(["3", "4A", "4B", "4C", "5"] as const)("no finding with category %s is a conflict, not an assessment", (c) => {
     const text = generateBiRadsReportText(report({ lesions: [lesion({ findingType: type("no_finding"), selectedCategory: cat(c) })] }));
-    expect(text).toContain("Correct the finding type or the category.");
-    expect(text).not.toMatch(/Tissue diagnosis|Malignancy risk|Short-interval/);
+    expect(text.match(/BI-RADS category pending/g)).toHaveLength(2);
+    expect(text).not.toMatch(/Correct|does not fit|Tissue diagnosis|Malignancy risk|Short-interval/);
   });
 
   it.each(["0-imaging", "0-prior", "1", "2", "6"] as const)("no finding with category %s is reported", (c) => {
     const text = generateBiRadsReportText(report({ lesions: [lesion({ findingType: type("no_finding"), selectedCategory: cat(c) })] }));
-    expect(text).not.toContain("Correct the finding type");
+    expect(text).not.toContain("pending");
     expect(text).toContain("Malignancy risk");
   });
 
@@ -139,5 +139,79 @@ describe("BI-RADS report consistency", () => {
   it("prints a comparison only when one is entered", () => {
     const clinicalInfo = { indication: "", customIndication: "", comparison: "Mammography 2025-04" };
     expect(generateBiRadsReportText(report({ clinicalInfo }))).toContain("COMPARISON: Mammography 2025-04");
+  });
+
+  it("an abnormal finding with category 1 is a conflict, not a negative assessment", () => {
+    const text = generateBiRadsReportText(
+      report({
+        lesions: [
+          lesion({
+            size: { mammo: "2.5", us: "", mri: "" },
+            findingType: type("mass"),
+            descriptors: { mammo: { massShape: "irregular", massMargin: "spiculated" }, us: {}, mri: {} },
+            selectedCategory: cat("1"),
+          }),
+        ],
+      }),
+    );
+    expect(text).not.toMatch(/Negative|Routine|BI-RADS 1/);
+    expect(text).toContain("Mass: irregular, spiculated margin.");
+  });
+
+  it.each(["", "no_finding", "lymph_node", "special_case"])("category 1 is reported with finding type '%s'", (t) => {
+    const text = generateBiRadsReportText(report({ lesions: [lesion({ findingType: type(t), selectedCategory: cat("1") })] }));
+    expect(text).toContain("BI-RADS 1 — Negative");
+  });
+
+  it("no finding has a side, but no position or size", () => {
+    const text = generateBiRadsReportText(
+      report({
+        lesions: [
+          lesion({
+            laterality: "right", position: "10", depth: "middle", distanceFromNippleCm: "4",
+            size: { mammo: "1.5", us: "", mri: "" },
+            findingType: type("no_finding"), selectedCategory: cat("1"),
+          }),
+        ],
+      }),
+    );
+    expect(text).toContain("1. Finding 1 (Right breast):");
+    expect(text).not.toMatch(/o'clock|1\.5|third|nipple/);
+  });
+
+  it("leaves out sizes of 0 or less and negative distances", () => {
+    const at = (size: string, distanceFromNippleCm: string) =>
+      generateBiRadsReportText(
+        report({ lesions: [lesion({ size: { mammo: size, us: "", mri: "" }, distanceFromNippleCm })] }),
+      );
+    for (const size of ["0", "-2"]) expect(at(size, "-3")).toContain("1. Finding 1:");
+    expect(at("0.4", "0")).toContain("1. Finding 1 (0 cm from nipple, 0.4 cm):");
+  });
+
+  it("another finding type starts without the descriptors of the first", () => {
+    const mass = lesion({
+      findingType: { mammo: "mass", us: "mass", mri: "" },
+      descriptors: { mammo: { massShape: "oval" }, us: { associated: ["echogenic_rind"], elasticity: "hard" }, mri: {} },
+    });
+    const next = { ...mass, ...withFindingType(mass, "us", "calcifications") };
+    expect(generateBiRadsReportText(report({ modality: "us", lesions: [next] }))).not.toContain("Associated features");
+    expect(next.descriptors.mammo).toEqual({ massShape: "oval" });
+  });
+
+  it("names associated features and implant findings in the impression", () => {
+    const features = lesion({
+      findingType: type("associated_only"), selectedCategory: cat("4B"),
+      descriptors: { mammo: { associated: ["nipple_retraction", "skin_thickening"] }, us: {}, mri: {} },
+    });
+    expect(generateAutoImpression(report({ lesions: [features] }))).toContain(
+      "Finding 1 — Associated features: nipple retraction, skin thickening. BI-RADS 4B",
+    );
+    const implant = lesion({
+      findingType: { mammo: "", us: "", mri: "implant" }, selectedCategory: { mammo: "", us: "", mri: "2" },
+      descriptors: { mammo: {}, us: {}, mri: { implantStatus: "ruptured", implantFindings: ["linguine"] } },
+    });
+    expect(generateAutoImpression(report({ modality: "mri", lesions: [implant] }))).toContain(
+      "Implant or augmentation: ruptured. Implant findings: linguine sign. BI-RADS 2",
+    );
   });
 });
