@@ -77,7 +77,9 @@ export function generateAutoImpression(state: ReportState, scored: ScoredNodule[
     }
     const cat = sn.result.category;
     const level = sn.result.level;
-    const advice = [sn.result.fna, sn.result.followUp, sn.extensionAdvice]
+    // ACR counts the extension in its points; the other two systems do not, so the impression names it.
+    const extension = sn.nodule.findings.extrathyroidal && state.system !== "acr" ? "Extra-thyroidal extension" : "";
+    const advice = [extension, sn.result.fna, sn.result.followUp, sn.extensionAdvice]
       .filter(Boolean)
       .map((s) => (s.endsWith(".") ? s : `${s}.`))
       .join(" ");

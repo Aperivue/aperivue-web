@@ -80,6 +80,7 @@ describe("TI-RADS report text", () => {
     const eu = generateReportText(...report(findings, "eutirads", "0.6"));
     expect(eu).toContain("extra-thyroidal extension.");
     expect(eu).not.toContain("regardless of size");
+    expect(generateAutoImpression(...report(findings, "eutirads", "0.6"))).toContain("Extra-thyroidal extension. FNA not usually indicated");
     expect(generateReportText(...report(findings, "acr", "0.6")).match(/extra-thyroidal extension/gi)).toHaveLength(1);
     expect(generateReportText(...report(SOLID_HYPO, "ktirads", "0.6"))).not.toMatch(/extra-thyroidal|regardless/i);
     expect(shownFindings({ id: "1", label: "", location: "", size: "", findings }, "eutirads").extrathyroidal).toBe(true);
