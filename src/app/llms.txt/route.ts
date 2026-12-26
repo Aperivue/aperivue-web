@@ -40,6 +40,7 @@ MedSci Skills is a set of Agent Skills for clinical research: literature and ref
 - Repository: https://github.com/Aperivue/medsci-skills (MIT license; some bundled material carries its own terms)
 - Cite: https://doi.org/10.5281/zenodo.20155321 (this DOI always resolves to the latest release; cite the version you used)
 - Page: ${BASE}/en/skills
+- First check in the browser, for researchers new to Claude: ${BASE}/en/skills/paper-check
 Stages and skills:
 - Project & Workflow: author-strategy, find-cohort-gap, intake-project, ma-scout, manage-project, orchestrate
 - Literature & References: fulltext-retrieval, lit-sync, manage-refs, obsidian-paper-vault, search-lit, verify-refs

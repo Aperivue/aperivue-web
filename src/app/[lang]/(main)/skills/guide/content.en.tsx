@@ -54,6 +54,13 @@ export default function GuideContentEn({ lang }: { lang: string }) {
         </p>
       </section>
 
+      <p className="mt-6 text-sm text-foreground/80">
+        Want to try it before installing?{" "}
+        <Link href={`/${lang}/skills/paper-check`} className="font-medium text-primary underline">
+          Run your first paper check in the browser
+        </Link>
+      </p>
+
       {/* Prerequisites */}
       <section className="mt-10 rounded-2xl border border-border bg-muted p-6">
         <h2 className="font-semibold">Before You Start</h2>

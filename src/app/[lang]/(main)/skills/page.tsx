@@ -155,6 +155,12 @@ export default async function SkillsPage({
             {t.viewGithub}
           </a>
         </div>
+        <a
+          href={`/${lang}/skills/paper-check`}
+          className="mt-5 inline-block text-sm font-medium text-primary hover:underline"
+        >
+          {t.starterLink} &rarr;
+        </a>
       </section>
 
       {/* What a check catches: real script output on synthetic input */}
