@@ -80,7 +80,7 @@ export type SpecialCategory =
 
 export const SPECIAL_CATEGORIES: { value: SpecialCategory; label: string; category: string }[] = [
   { value: "", label: "None (proceed to nodule assessment)", category: "" },
-  { value: "incomplete_no_prior", label: "Prior CT not available for comparison", category: "0" },
+  { value: "incomplete_no_prior", label: "Prior CT being located for comparison", category: "0" },
   { value: "incomplete_lung_not_imaged", label: "Lung(s) not fully imaged", category: "0" },
   { value: "infectious_inflammatory", label: "Segmental or lobar consolidation, or solid nodule ≥ 8 mm highly suspicious for infection or inflammation", category: "0" },
   { value: "negative_no_nodule", label: "No pulmonary nodules", category: "1" },

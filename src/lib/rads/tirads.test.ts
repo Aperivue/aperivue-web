@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   ACR_FEATURES,
+  describeKtiradsFeatures,
   emptyAcrSelections,
   scoreAcrTirads,
   scoreEutirads,
@@ -174,6 +175,7 @@ describe("2021 K-TIRADS golden cases", () => {
     ["spongiform", "isoechoic", "2", "2"],
     ["spongiform", "hyperechoic", "2", "2"],
     ["cystic", null, "2", "2"],
+    ["comet_tail", null, "2", "2"], // Table 5, K-TIRADS 2, item 2
   ] as const)("%s, %s → %s, with a suspicious feature → %s", (c, e, without, withOne) => {
     expect(kn(c, e)).toBe(without);
     for (const f of FEATURES) expect(kn(c, e, f)).toBe(withOne);
@@ -182,6 +184,18 @@ describe("2021 K-TIRADS golden cases", () => {
   it("entirely calcified nodule → 4, whatever else is selected", () => {
     expect(kn("solid", null, undefined, true)).toBe("4");
     expect(kn("spongiform", "isoechoic", undefined, true)).toBe("4");
+  });
+
+  it("a calcified answer left over from another composition does not change a cyst", () => {
+    expect(kn("cystic", null, undefined, true)).toBe("2");
+    expect(kn("comet_tail", null, undefined, true)).toBe("2");
+  });
+
+  it("describes a K-TIRADS 2 pattern without left-over answers", () => {
+    const f = { ...none, punctateEchogenicFoci: true };
+    expect(describeKtiradsFeatures("cystic", "mild_hypo", f, true)).toBe("Pure cyst");
+    expect(describeKtiradsFeatures("spongiform", "isoechoic", f, false)).toBe("Spongiform, isoechoic");
+    expect(describeKtiradsFeatures("solid", "isoechoic", f, false)).toBe("Solid, isoechoic, punctate echogenic foci");
   });
 
   it("incomplete input → null", () => {
@@ -205,7 +219,7 @@ describe("2021 K-TIRADS golden cases", () => {
   it("10,000 random inputs: 5 only for solid hypoechoic with a feature", () => {
     const rnd = mulberry32(0x2021);
     const pick = <T,>(a: readonly T[]) => a[Math.floor(rnd() * a.length)];
-    const comps = [null, "solid", "predominantly_solid", "predominantly_cystic", "cystic", "spongiform"] as const;
+    const comps = [null, "solid", "predominantly_solid", "predominantly_cystic", "comet_tail", "cystic", "spongiform"] as const;
     const echoes = [null, "marked_hypo", "mild_hypo", "isoechoic", "hyperechoic"] as const;
     for (let n = 0; n < 10000; n++) {
       const [c, e, calcified] = [pick(comps), pick(echoes), rnd() < 0.1];
@@ -273,7 +287,7 @@ describe("EU-TIRADS golden cases", () => {
       expect(r.category).toMatch(/^EU-TIRADS [2-5]$/);
       const benign = c === "cystic" || c === "spongiform";
       expect(r.category === "EU-TIRADS 5").toBe(!benign && (high || c === "markedly_hypo"));
-      if (benign) expect(r.fna).toMatch(/^Not indicated/);
+      if (benign) expect(r.fna).toMatch(/^FNA not indicated/);
     }
   });
 });

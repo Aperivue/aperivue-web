@@ -35,7 +35,7 @@ function state(overrides: Partial<LungReportState> = {}): LungReportState {
     specialCategory: "",
     nodules: [],
     activeNoduleId: "1",
-    mediastinum: { lymphadenopathy: false, lymphNodes: "", other: "" },
+    mediastinum: { lymphNodeStatus: "", lymphNodes: "", other: "" },
     otherFindings: "",
     significantFinding: false,
     impressionOverride: null,
@@ -75,5 +75,20 @@ describe("Lung-RADS report text", () => {
     const text = generateLungReportText(state(), [nodule(7)]);
     expect(text).toContain("Nodule 1 (7 mm)");
     expect(text).not.toMatch(/not specified/i);
+  });
+
+  it("states nothing about lymph nodes until the reader does", () => {
+    const text = (s: Partial<LungReportState>) => generateLungReportText(state(s), [nodule(7)]);
+    expect(text({})).not.toMatch(/mediastin|lymph/i);
+    expect(text({ mediastinum: { lymphNodeStatus: "normal", lymphNodes: "", other: "" } })).toContain("No significant mediastinal");
+  });
+
+  it("does not deny lymphadenopathy that made the nodule 4X, and keeps the prior size", () => {
+    const n = nodule(12);
+    n.nodule = { ...n.nodule, scanType: "growing", priorSizeMm: "8", suspicious: { ...NO_SUSPICIOUS_FEATURES, lymphadenopathy: true } };
+    const text = generateLungReportText(state({ mediastinum: { lymphNodeStatus: "normal", lymphNodes: "", other: "" } }), [n]);
+    expect(text).not.toContain("No significant mediastinal");
+    expect(text).toContain("Prior size: 8 mm.");
+    expect(text).not.toContain("COMPARISON: None available.");
   });
 });

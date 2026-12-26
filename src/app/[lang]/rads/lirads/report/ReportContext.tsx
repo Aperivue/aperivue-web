@@ -110,7 +110,12 @@ const initialState: LiradsReportState = {
 function reducer(state: LiradsReportState, action: LiradsReportAction): LiradsReportState {
   switch (action.type) {
     case "SET_MODALITY":
-      return { ...state, modality: action.value };
+      // LI-RADS covers hepatobiliary agents on MRI only.
+      return {
+        ...state,
+        modality: action.value,
+        contrastAgent: action.value === "ct" ? "eca" : state.contrastAgent,
+      };
 
     case "SET_CONTRAST_AGENT":
       return { ...state, contrastAgent: action.value };
@@ -159,9 +164,10 @@ function reducer(state: LiradsReportState, action: LiradsReportAction): LiradsRe
 
 export function buildLiradsInput(
   observation: LiradsObservation,
-  contrastAgent: LiradsReportState["contrastAgent"],
+  { modality, contrastAgent }: Pick<LiradsReportState, "modality" | "contrastAgent">,
 ): LiradsInput {
   return {
+    modality,
     contrastAgent,
     diagnosticQuality: observation.diagnosticQuality,
     tumorInVein: observation.tumorInVein,
@@ -179,9 +185,9 @@ export function buildLiradsInput(
 
 function scoreObservation(
   observation: LiradsObservation,
-  contrastAgent: LiradsReportState["contrastAgent"],
+  { modality, contrastAgent }: Pick<LiradsReportState, "modality" | "contrastAgent">,
 ): ScoredLiradsObservation {
-  const input = buildLiradsInput(observation, contrastAgent);
+  const input = buildLiradsInput(observation, { modality, contrastAgent });
   const result = scoreLirads(input);
   return {
     observation,
@@ -211,8 +217,8 @@ export function LiradsReportProvider({ children }: { children: ReactNode }) {
     state.observations.find((o) => o.id === state.activeObservationId) ?? state.observations[0];
 
   const scoredObservations = useMemo(
-    () => state.observations.map((o) => scoreObservation(o, state.contrastAgent)),
-    [state.observations, state.contrastAgent],
+    () => state.observations.map((o) => scoreObservation(o, state)),
+    [state],
   );
 
   const activeScored =

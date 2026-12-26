@@ -23,6 +23,8 @@ export type LiradsCategory =
   | "LR-M"
   | "LR-TIV";
 
+export type LiradsModality = "ct" | "mri";
+
 export type LiradsContrastAgent = "eca" | "hba";
 
 // "" = not yet selected (incomplete input). rim is consumed by LR-M.
@@ -141,13 +143,29 @@ const NONTARGETOID_LRM: (keyof LrmFeatures)[] = [
   "necrosisOrSevereIschemia",
 ];
 
-export const LRM_FEATURE_OPTIONS: { key: keyof LrmFeatures; label: string; desc: string }[] = [
+/**
+ * Where a feature can be evaluated, from the modality columns of the ancillary feature
+ * tables in the CT/MRI v2018 core (pages 24 and 25). No entry means CT and MRI with
+ * either agent. The LR-M features on DWI and TP/HBP images (page 22) follow the same limits.
+ */
+export type LiradsFeatureNeeds = "mri" | "hba";
+
+export function isEvaluable(
+  option: { needs?: LiradsFeatureNeeds },
+  modality: LiradsModality,
+  agent: LiradsContrastAgent,
+): boolean {
+  if (!option.needs) return true;
+  return modality === "mri" && (option.needs === "mri" || agent === "hba");
+}
+
+export const LRM_FEATURE_OPTIONS: { key: keyof LrmFeatures; label: string; desc: string; needs?: LiradsFeatureNeeds }[] = [
   { key: "peripheralWashout", label: "Peripheral washout", desc: "Targetoid — peripheral washout appearance." },
   { key: "delayedCentralEnhancement", label: "Delayed central enhancement", desc: "Targetoid — progressive central enhancement." },
-  { key: "targetoidRestriction", label: "Targetoid diffusion restriction", desc: "Peripheral restriction with central sparing." },
-  { key: "targetoidAppearance", label: "Targetoid TP/HBP appearance", desc: "Targetoid appearance on transitional/hepatobiliary phase." },
+  { key: "targetoidRestriction", label: "Targetoid diffusion restriction", desc: "Peripheral restriction with central sparing.", needs: "mri" },
+  { key: "targetoidAppearance", label: "Targetoid TP/HBP appearance", desc: "Targetoid appearance on transitional/hepatobiliary phase.", needs: "hba" },
   { key: "infiltrative", label: "Infiltrative appearance", desc: "Nontargetoid — infiltrative mass; does not override LR-5." },
-  { key: "markedDiffusionRestriction", label: "Marked diffusion restriction", desc: "Nontargetoid — marked, non-targetoid restriction; does not override LR-5." },
+  { key: "markedDiffusionRestriction", label: "Marked diffusion restriction", desc: "Nontargetoid — marked, non-targetoid restriction; does not override LR-5.", needs: "mri" },
   { key: "necrosisOrSevereIschemia", label: "Necrosis / severe ischemia", desc: "Nontargetoid — marked necrosis or ischemia; does not override LR-5." },
 ];
 
@@ -170,15 +188,15 @@ export interface AncillaryMalignancyFeatures {
   subthresholdGrowth: boolean;
 }
 
-export const ANCILLARY_MALIGNANCY_OPTIONS: { key: keyof AncillaryMalignancyFeatures; label: string }[] = [
-  { key: "restrictedDiffusion", label: "Restricted diffusion" },
-  { key: "mildModerateT2Hyperintensity", label: "Mild–moderate T2 hyperintensity" },
+export const ANCILLARY_MALIGNANCY_OPTIONS: { key: keyof AncillaryMalignancyFeatures; label: string; needs?: LiradsFeatureNeeds }[] = [
+  { key: "restrictedDiffusion", label: "Restricted diffusion", needs: "mri" },
+  { key: "mildModerateT2Hyperintensity", label: "Mild–moderate T2 hyperintensity", needs: "mri" },
   { key: "coronaEnhancement", label: "Corona enhancement" },
   { key: "fatSparingInSolidMass", label: "Fat sparing in solid mass" },
-  { key: "ironSparingInSolidMass", label: "Iron sparing in solid mass" },
+  { key: "ironSparingInSolidMass", label: "Iron sparing in solid mass", needs: "mri" },
   { key: "bloodProducts", label: "Blood products in mass" },
-  { key: "hbpHypointensity", label: "HBP hypointensity (HBA)" },
-  { key: "tpHypointensity", label: "Transitional phase hypointensity (HBA)" },
+  { key: "hbpHypointensity", label: "HBP hypointensity (HBA)", needs: "hba" },
+  { key: "tpHypointensity", label: "Transitional phase hypointensity (HBA)", needs: "hba" },
   { key: "subthresholdGrowth", label: "Subthreshold growth" },
   { key: "usVisibility", label: "US visibility as discrete nodule" },
   { key: "nonenhancingCapsule", label: "Nonenhancing capsule" },
@@ -197,19 +215,20 @@ export interface AncillaryBenignFeatures {
   markedT2Hyperintensity: boolean;
 }
 
-export const ANCILLARY_BENIGN_OPTIONS: { key: keyof AncillaryBenignFeatures; label: string }[] = [
+export const ANCILLARY_BENIGN_OPTIONS: { key: keyof AncillaryBenignFeatures; label: string; needs?: LiradsFeatureNeeds }[] = [
   { key: "sizeStabilityTwoYears", label: "Size stability ≥2 years" },
   { key: "sizeReduction", label: "Size reduction" },
   { key: "parallelsBloodPool", label: "Parallels blood pool enhancement" },
-  { key: "hbpIsoOrHyperintensity", label: "HBP isointensity (HBA)" },
+  { key: "hbpIsoOrHyperintensity", label: "HBP isointensity (HBA)", needs: "hba" },
   { key: "undistortedVessels", label: "Undistorted traversing vessels" },
   { key: "ironInMass", label: "Iron in mass, more than liver" },
-  { key: "markedT2Hyperintensity", label: "Marked T2 hyperintensity" },
+  { key: "markedT2Hyperintensity", label: "Marked T2 hyperintensity", needs: "mri" },
 ];
 
 // ── Engine input / result ──────────────────────────────────────────────────
 
 export interface LiradsInput {
+  modality: LiradsModality;
   contrastAgent: LiradsContrastAgent;
   diagnosticQuality: DiagnosticQuality;
   tumorInVein: boolean;
@@ -245,12 +264,14 @@ const MANAGEMENT: Record<LiradsCategory, string> = {
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
-function anyLrm(lrm: LrmFeatures): boolean {
-  return Object.values(lrm).some(Boolean);
-}
-
-function anyAncillary(features: Record<string, boolean>): boolean {
-  return Object.values(features).some(Boolean);
+/** Selected features that the modality and agent can show. The form keeps the others. */
+function activeFeatures(input: LiradsInput) {
+  const usable = (o: { needs?: LiradsFeatureNeeds }) => isEvaluable(o, input.modality, input.contrastAgent);
+  return {
+    lrm: LRM_FEATURE_OPTIONS.filter((o) => input.lrm[o.key] && usable(o)),
+    malignancy: ANCILLARY_MALIGNANCY_OPTIONS.filter((o) => input.ancillaryMalignancy[o.key] && usable(o)),
+    benign: ANCILLARY_BENIGN_OPTIONS.filter((o) => input.ancillaryBenign[o.key] && usable(o)),
+  };
 }
 
 // Whether nonperipheral washout counts as a *major* feature for the diagnostic
@@ -309,6 +330,11 @@ function applyAncillary(
   return base;
 }
 
+/** Label inside a sentence: lower case, with abbreviations such as HBP kept. */
+function featureText(label: string): string {
+  return label.replace(/\b[A-Z][a-z]\S*/g, (word) => word.toLowerCase());
+}
+
 // ── Main scoring function ──────────────────────────────────────────────────
 
 export function scoreLirads(input: LiradsInput): LiradsResult | null {
@@ -322,10 +348,8 @@ export function scoreLirads(input: LiradsInput): LiradsResult | null {
     washout,
     enhancingCapsule,
     thresholdGrowth,
-    lrm,
-    ancillaryMalignancy,
-    ancillaryBenign,
   } = input;
+  const active = activeFeatures(input);
 
   // Precedence 0 — LR-NC (image omission/degradation prevents categorization).
   // diagnosticQuality is assessed per observation, so a single nondiagnostic
@@ -355,8 +379,8 @@ export function scoreLirads(input: LiradsInput): LiradsResult | null {
   // nonrim APHE the table inputs must be complete before LR-M can be assigned.
   const targetoid =
     aphe === "rim" ||
-    LRM_FEATURE_OPTIONS.some((o) => lrm[o.key] && !NONTARGETOID_LRM.includes(o.key));
-  if (!targetoid && anyLrm(lrm) && aphe !== "none") {
+    active.lrm.some((o) => !NONTARGETOID_LRM.includes(o.key));
+  if (!targetoid && active.lrm.length > 0 && aphe !== "none") {
     if (aphe === "" || sizeMm === null || (sizeMm >= 10 && washout === "")) return null;
   }
   const meetsLr5 =
@@ -369,12 +393,10 @@ export function scoreLirads(input: LiradsInput): LiradsResult | null {
       enhancingCapsule,
       thresholdGrowth,
     ) === "LR-5";
-  if (targetoid || (anyLrm(lrm) && !meetsLr5)) {
+  if (targetoid || (active.lrm.length > 0 && !meetsLr5)) {
     const reasons: string[] = [];
     if (aphe === "rim") reasons.push("rim APHE");
-    LRM_FEATURE_OPTIONS.forEach((o) => {
-      if (lrm[o.key]) reasons.push(o.label.toLowerCase());
-    });
+    active.lrm.forEach((o) => reasons.push(featureText(o.label)));
     return make("LR-M", `Targetoid or nontargetoid malignant feature(s): ${reasons.join(", ")}.`);
   }
 
@@ -391,8 +413,8 @@ export function scoreLirads(input: LiradsInput): LiradsResult | null {
   const base = diagnosticTable(aphe, sizeMm, washoutMajor, enhancingCapsule, thresholdGrowth);
 
   // Precedence 5 — ancillary adjustment.
-  const favMal = anyAncillary(ancillaryMalignancy as unknown as Record<string, boolean>);
-  const favBen = anyAncillary(ancillaryBenign as unknown as Record<string, boolean>);
+  const favMal = active.malignancy.length > 0;
+  const favBen = active.benign.length > 0;
   const adjusted = applyAncillary(base, favMal, favBen);
 
   const rationale = buildTableRationale(
@@ -454,24 +476,28 @@ export function describeLiradsFeatures(input: LiradsInput): string {
   if (input.aphe) parts.push(apheMap[input.aphe]);
 
   if (input.washout === "pvp") parts.push("nonperipheral washout (PVP)");
-  else if (input.washout === "delayed") parts.push("nonperipheral washout (delayed/transitional)");
+  else if (input.washout === "delayed") {
+    parts.push(
+      input.contrastAgent === "hba"
+        ? "transitional phase hypointensity (not washout with a hepatobiliary agent)"
+        : "nonperipheral washout (delayed phase)",
+    );
+  }
   if (input.enhancingCapsule) parts.push("enhancing capsule");
   if (input.thresholdGrowth) parts.push("threshold growth");
 
   if (input.tumorInVein) parts.push("tumor in vein");
 
-  const lrmActive = LRM_FEATURE_OPTIONS.filter((o) => input.lrm[o.key]);
+  const { lrm: lrmActive, malignancy: afMal, benign: afBen } = activeFeatures(input);
   if (lrmActive.length > 0) {
-    parts.push("LR-M features: " + lrmActive.map((o) => o.label.toLowerCase()).join(", "));
+    parts.push("LR-M features: " + lrmActive.map((o) => featureText(o.label)).join(", "));
   }
 
-  const afMal = ANCILLARY_MALIGNANCY_OPTIONS.filter((o) => input.ancillaryMalignancy[o.key]);
   if (afMal.length > 0) {
-    parts.push("ancillary (malignancy): " + afMal.map((o) => o.label.toLowerCase()).join(", "));
+    parts.push("ancillary (malignancy): " + afMal.map((o) => featureText(o.label)).join(", "));
   }
-  const afBen = ANCILLARY_BENIGN_OPTIONS.filter((o) => input.ancillaryBenign[o.key]);
   if (afBen.length > 0) {
-    parts.push("ancillary (benign): " + afBen.map((o) => o.label.toLowerCase()).join(", "));
+    parts.push("ancillary (benign): " + afBen.map((o) => featureText(o.label)).join(", "));
   }
 
   return parts.join(", ");

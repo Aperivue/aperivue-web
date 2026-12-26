@@ -25,7 +25,8 @@ export interface LungReportState {
   activeNoduleId: string;
 
   mediastinum: {
-    lymphadenopathy: boolean;
+    /** "" until the reader chooses. */
+    lymphNodeStatus: "" | "normal" | "abnormal";
     lymphNodes: string;
     other: string;
   };

@@ -10,6 +10,7 @@ import {
   LRM_FEATURE_OPTIONS,
   ANCILLARY_MALIGNANCY_OPTIONS,
   ANCILLARY_BENIGN_OPTIONS,
+  isEvaluable,
   liradsRiskBg,
   type LiradsResult,
   type Aphe,
@@ -18,18 +19,20 @@ import {
   type LiradsBenignity,
   type DiagnosticQuality,
   type LrmFeatures,
+  type LiradsFeatureNeeds,
 } from "@/lib/rads/lirads";
 import { useRadsText } from "@/components/rads/useRadsText";
 
 export default function ObservationDetailPanel() {
   const t = useRadsText();
-  const { dispatch, activeObservation, activeScored } = useLiradsReport();
+  const { state, dispatch, activeObservation, activeScored } = useLiradsReport();
   const o = activeObservation;
 
   const update = (payload: Record<string, unknown>) =>
     dispatch({ type: "UPDATE_OBSERVATION", id: o.id, payload });
 
   const result = activeScored.result;
+  const usable = (feat: { needs?: LiradsFeatureNeeds }) => isEvaluable(feat, state.modality, state.contrastAgent);
   const isOverride = o.tumorInVein || o.benignity !== "" || o.aphe === "rim" || anyLrm(o.lrm);
 
   return (
@@ -93,6 +96,11 @@ export default function ObservationDetailPanel() {
             <option key={w.value} value={w.value}>{t(w.label)}</option>
           ))}
         </LabeledSelect>
+        {state.contrastAgent === "hba" && o.washout === "delayed" && (
+          <p className="-mt-2 mb-3 text-xs text-foreground/60">
+            {t("With a hepatobiliary agent, hypointensity in the transitional phase is not washout. Record it under Ancillary Features.")}
+          </p>
+        )}
 
         <div className="grid gap-1.5">
           <CheckRow label="Enhancing capsule" checked={o.enhancingCapsule}
@@ -129,7 +137,7 @@ export default function ObservationDetailPanel() {
           {t("Rim APHE is selected above. Any targetoid feature assigns LR-M. Nontargetoid features assign LR-M only when LR-5 criteria are not met.")}
         </p>
         <div className="grid gap-1.5">
-          {LRM_FEATURE_OPTIONS.map((feat) => (
+          {LRM_FEATURE_OPTIONS.filter(usable).map((feat) => (
             <CheckRow key={feat.key} label={feat.label} desc={feat.desc}
               checked={o.lrm[feat.key]}
               onChange={() => update({ lrm: { ...o.lrm, [feat.key]: !o.lrm[feat.key] } })} />
@@ -143,11 +151,16 @@ export default function ObservationDetailPanel() {
         <p className="mb-2 text-xs text-foreground/60">
           {t("Favoring malignancy can upgrade by one category (never to LR-5); favoring benignity downgrades by one, LR-5 included. Both present → no adjustment.")}
         </p>
+        {(state.modality === "ct" || state.contrastAgent === "eca") && (
+          <p className="mb-2 text-xs text-foreground/60">
+            {t("Features that cannot be evaluated with the selected modality and contrast agent are not listed.")}
+          </p>
+        )}
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <p className="mb-1 text-xs font-medium text-foreground/60">{t("Favoring malignancy")}</p>
             <div className="grid gap-1.5">
-              {ANCILLARY_MALIGNANCY_OPTIONS.map((feat) => (
+              {ANCILLARY_MALIGNANCY_OPTIONS.filter(usable).map((feat) => (
                 <CheckRow key={feat.key} label={feat.label}
                   checked={o.ancillaryMalignancy[feat.key]}
                   onChange={() => update({ ancillaryMalignancy: { ...o.ancillaryMalignancy, [feat.key]: !o.ancillaryMalignancy[feat.key] } })} />
@@ -157,7 +170,7 @@ export default function ObservationDetailPanel() {
           <div>
             <p className="mb-1 text-xs font-medium text-foreground/60">{t("Favoring benignity")}</p>
             <div className="grid gap-1.5">
-              {ANCILLARY_BENIGN_OPTIONS.map((feat) => (
+              {ANCILLARY_BENIGN_OPTIONS.filter(usable).map((feat) => (
                 <CheckRow key={feat.key} label={feat.label}
                   checked={o.ancillaryBenign[feat.key]}
                   onChange={() => update({ ancillaryBenign: { ...o.ancillaryBenign, [feat.key]: !o.ancillaryBenign[feat.key] } })} />
@@ -174,7 +187,7 @@ export default function ObservationDetailPanel() {
         <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-foreground/60">
           {isOverride
             ? t("Complete APHE, size, and washout to categorize.")
-            : t("Select APHE and enter observation size to see the LI-RADS category.")}
+            : t("Select APHE and washout, and enter observation size, to see the LI-RADS category.")}
         </div>
       )}
     </div>
