@@ -49,6 +49,10 @@ describe("VI-RADS report text", () => {
     expect(text).toContain("2. Tumor 2 (dome, 7 mm): VI-RADS 1. Muscle invasion is highly unlikely.");
   });
 
+  it("does not single out one of two tumors with the same score", () => {
+    expect(report([invasive, { ...invasive, id: "2", label: "Tumor 2" }])).not.toContain("highest score");
+  });
+
   it("prints nothing that was not entered", () => {
     const text = report([lesion("1")], { setting: "" });
     expect(text).toBe("BLADDER MRI: VI-RADS 2018\n\nIMPRESSION:\nIncomplete input. No VI-RADS score is given.");
@@ -66,6 +70,12 @@ describe("VI-RADS report text", () => {
     const contradictory = report([lesion("1", { t2w: "1", dwi: "4", dce: "4" })]);
     expect(contradictory).toContain("does not clearly define a score for T2W 1, DWI 4, DCE 4.");
     for (const text of [missing, contradictory]) expect(text).not.toMatch(/VI-RADS [1-5]\b|likely/);
+  });
+
+  it("keeps advice to the reader at the screen out of the report", () => {
+    const text = report([lesion("1", { t2w: "3", dwi: "4", dce: "2" }), lesion("2", { t2w: "2", dwi: "4", dce: "4" })]);
+    expect(text).toContain("DWI and DCE differ by two categories.");
+    expect(text).not.toContain("Check");
   });
 
   it("does not score a treated bladder and says so once", () => {

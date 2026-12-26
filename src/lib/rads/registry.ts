@@ -138,6 +138,21 @@ export const RADS_REGISTRY: RadsEntry[] = [
       },
     ],
   },
+  {
+    slug: "virads",
+    name: "VI-RADS",
+    blurb:
+      "Bladder MRI reporting with VI-RADS 2018 (T2W, DWI and DCE categories, risk of muscle invasion, several tumors).",
+    datePublished: "2026-12-26",
+    citation: [
+      {
+        "@type": "ScholarlyArticle",
+        name: "Multiparametric Magnetic Resonance Imaging for Bladder Cancer: Development of VI-RADS (Vesical Imaging-Reporting And Data System)",
+        publication: "European Urology",
+        datePublished: "2018",
+      },
+    ],
+  },
 ];
 
 export const RADS_BY_SLUG: Record<string, RadsEntry> = Object.fromEntries(

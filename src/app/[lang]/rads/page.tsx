@@ -20,7 +20,7 @@ export async function generateMetadata({
   return {
     title: "Aperivue RADS — Radiology Scoring & Structured Reporting",
     description:
-      "Free structured radiology report generators for TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, and O-RADS. Evidence-based scoring calculators with PACS-ready output.",
+      "Free structured radiology report generators for TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, and VI-RADS. Evidence-based scoring calculators with PACS-ready output.",
     alternates: buildAlternates(lang, "/rads"),
     ...(lang === "ko" ? RADS_KO_META.index : {}),
   };
@@ -63,6 +63,12 @@ const modulesEn = [
     description:
       "Ovarian-adnexal reporting with O-RADS US v2022 and MRI 2022. Lexicon-based risk stratification with color score, time-intensity curve, and multi-lesion support.",
   },
+  {
+    slug: "virads",
+    name: "VI-RADS",
+    description:
+      "Bladder MRI reporting with VI-RADS 2018. T2W, DWI and DCE categories combine into the risk of muscle invasion.",
+  },
 ];
 
 const modulesKo = [
@@ -101,6 +107,12 @@ const modulesKo = [
     name: "O-RADS",
     description:
       "난소·adnexa structured report. O-RADS US v2022와 MRI 2022 lexicon으로 여러 병변의 위험도를 분류하며, color score와 time-intensity curve를 씁니다.",
+  },
+  {
+    slug: "virads",
+    name: "VI-RADS",
+    description:
+      "방광 MRI structured report. VI-RADS 2018에 따라 T2W, DWI, DCE 카테고리를 합쳐 muscle invasion 가능성을 평가합니다.",
   },
 ];
 
@@ -159,7 +171,7 @@ export default async function RadsLandingPage({
           },
           {
             q: "어떤 RADS 시스템을 지원하나요?",
-            a: "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS가 현재 운영 중입니다.",
+            a: "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, VI-RADS가 현재 운영 중입니다.",
           },
           {
             q: "의료기기인가요?",
@@ -173,7 +185,7 @@ export default async function RadsLandingPage({
           },
           {
             q: "Which RADS systems are supported?",
-            a: "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, and O-RADS are live.",
+            a: "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, and VI-RADS are live.",
           },
           {
             q: "Is this a medical device?",

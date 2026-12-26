@@ -26,7 +26,8 @@ export function generateViradsImpression(state: ViradsReportState, scored: Score
   const treated = state.setting === "treated" ? scored.find((s) => s.result)?.result : undefined;
   if (treated) return `No VI-RADS score. ${treated.rationale}`;
 
-  const items = byScore(scored.filter(isDescribed)).map((s, i, all) => impressionItem(s, i === 0 && all.length > 1));
+  const items = byScore(scored.filter(isDescribed)).map((s, i, all) =>
+    impressionItem(s, i === 0 && all.length > 1 && s.result?.score !== all[1].result?.score));
   if (items.length === 0) return "Incomplete input. No VI-RADS score is given.";
   return items.map((item, i) => `${i + 1}. ${item}`).join("\n");
 }
@@ -43,8 +44,8 @@ function impressionItem({ lesion, sizesMm, result }: ScoredViradsLesion, first: 
   const details = [place, sizeText(sizesMm)].filter(Boolean).join(", ");
   const name = `${lesion.label}${details ? ` (${details})` : ""}`;
   if (!result) return `${name}: Incomplete input. No VI-RADS score is given.`;
-  if (result.score === null) return `${name}: No VI-RADS score. ${result.rationale}`;
-  return [`${name}${first ? ", highest score" : ""}: ${result.category}. ${result.risk}`, ...result.notes].join("\n   ");
+  if (result.score === null) return `${name}: No VI-RADS score. ${forReport(result.rationale)}`;
+  return [`${name}${first ? ", highest score" : ""}: ${result.category}. ${result.risk}`, ...result.notes.map(forReport)].join("\n   ");
 }
 
 function findingLines({ lesion, sizesMm, result }: ScoredViradsLesion): string[] {
@@ -58,6 +59,9 @@ function findingLines({ lesion, sizesMm, result }: ScoredViradsLesion): string[]
     ...(result?.score ? [`   ${result.category}.`] : []),
   ];
 }
+
+/** Leaves out the advice to the reader at the screen, such as "Check the categories." */
+const forReport = (text: string) => text.replace(/ Check [^.]*\./g, "");
 
 const categoryText = (c: SequenceCategory) => (c === "unavailable" ? "not available or non-diagnostic" : c);
 

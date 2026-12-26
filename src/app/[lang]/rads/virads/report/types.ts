@@ -51,7 +51,7 @@ export interface ViradsReportState {
 
 export interface ScoredViradsLesion {
   lesion: ViradsLesion;
-  /** Diameters read from the size field, in mm. Empty when nothing was entered or the text cannot be read. */
+  /** Diameters read from the size field, in mm. Empty when nothing was entered or the text cannot be read, and then `result` is null too. */
   sizesMm: number[];
   result: ViradsResult | null;
 }

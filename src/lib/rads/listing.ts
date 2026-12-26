@@ -37,4 +37,9 @@ export const RADS_LISTING: Record<string, RadsListing> = {
     version: "US v2022, MRI 2022",
     scale: { ordered: ["1", "2", "3", "4", "5"], other: ["0"] },
   },
+  virads: {
+    organ: { ko: "방광 MRI", en: "Bladder MRI" },
+    version: "2018",
+    scale: { ordered: ["1", "2", "3", "4", "5"], other: [] },
+  },
 };

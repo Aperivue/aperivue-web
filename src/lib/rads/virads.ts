@@ -82,7 +82,7 @@ export interface ViradsResult {
   category: `VI-RADS ${ViradsScore}` | "No VI-RADS score";
   /** Likelihood of muscle invasion. Empty without a score. */
   risk: string;
-  /** Why this score, or why there is none. */
+  /** Why there is no score. Empty with a score, which follows from the three categories alone. */
   rationale: string;
   notes: string[];
 }
@@ -123,9 +123,8 @@ export function scoreVirads(input: ViradsInput): ViradsResult | null {
   if (sizeMm !== null && sizeMm < 10 && has("2"))
     return noScore("Category 2 is for a tumor larger than 1 cm. Check the size and the categories.");
 
-  const combination = `T2W ${t2w}, DWI ${dwi}, DCE ${dce}`;
   const score = SCORES[t2w][[dwi, dce].sort().join("")];
-  if (!score) return noScore(`VI-RADS 2018 does not clearly define a score for ${combination}. Check the categories.`);
+  if (!score) return noScore(`VI-RADS 2018 does not clearly define a score for T2W ${t2w}, DWI ${dwi}, DCE ${dce}. Check the categories.`);
 
   const notes: string[] = [];
   if (Math.abs(Number(dwi) - Number(dce)) >= 2)
@@ -134,7 +133,7 @@ export function scoreVirads(input: ViradsInput): ViradsResult | null {
     notes.push("Reactive change after TURBT can cause overestimation of stage. MRI is best done at least 2 weeks after TURBT.");
   if (input.diverticulum)
     notes.push("A bladder diverticulum has no muscularis propria, so VI-RADS may not reflect the depth of invasion.");
-  return { score, category: `VI-RADS ${score}`, risk: VIRADS_RISK[score], rationale: `${combination}.`, notes };
+  return { score, category: `VI-RADS ${score}`, risk: VIRADS_RISK[score], rationale: "", notes };
 }
 
 function noScore(rationale: string): ViradsResult {

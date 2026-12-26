@@ -30,6 +30,8 @@ import { DCE_OPTIONS, DWI_SCORES, PROSTATE_LEVELS, PROSTATE_SIDES, PROSTATE_ZONE
 import * as li from "./lirads";
 import * as or from "./orads";
 import * as bi from "./birads";
+import * as vi from "./virads";
+import { VIRADS_LOCATIONS, VIRADS_MORPHOLOGY } from "@/app/[lang]/rads/virads/report/types";
 import { PIRADS_INDICATIONS } from "@/app/[lang]/rads/pirads/report/types";
 import { LIRADS_APPLICABLE_CONTEXTS, LIRADS_INDICATIONS } from "@/app/[lang]/rads/lirads/report/types";
 import { ORADS_INDICATIONS, ORADS_LATERALITY } from "@/app/[lang]/rads/orads/report/types";
@@ -167,6 +169,20 @@ for (const r of rationales) {
   for (const part of r.split(/(?<=\.) (?=Ancillary|Suspicious|Peritoneal)/)) if (part in RADS_KO_TEXT) add(part);
 }
 
+// VI-RADS: option lists and every result
+for (const o of [...vi.VIRADS_SETTINGS, ...VIRADS_LOCATIONS, ...VIRADS_MORPHOLOGY]) add(o.label);
+for (const o of [...vi.T2W_CATEGORIES, ...vi.DWI_CATEGORIES, ...vi.DCE_CATEGORIES]) addWords(o.label, o.desc);
+const sequence = ["1", "2", "3", "4", "5", "unavailable"] as const;
+for (const { value: setting } of vi.VIRADS_SETTINGS) for (const t2w of sequence) for (const dwi of sequence) for (const dce of sequence)
+  for (const sizeMm of [null, 5, 25]) {
+    const r = vi.scoreVirads({ setting, t2w, dwi, dce, sizeMm, diverticulum: true });
+    add(r?.risk, ...(r?.notes ?? []));
+    if (r?.rationale) {
+      rationales.add(r.rationale);
+      if (r.rationale in RADS_KO_TEXT) add(r.rationale);
+    }
+  }
+
 // Text written in the components
 add("One line", "Impression", "Full report", "Copied", "Copy failed", "Still needed:", "pt", "+ Add", "Why this category");
 add("The report text appears here.", "The findings changed after you edited the impression.", "Sizes are in mm. Please check the value.");
@@ -180,7 +196,7 @@ for (const o of SOLID_GREW_OPTIONS) add(o.label);
 add("Grew less than 2 mm, past a size threshold (Note 3)");
 add("LI-RADS does not apply to this patient, so no category is given.");
 add("Sizes are in cm. Please check the value.", "Physiologic findings are premenopausal. Choose another lesion type.");
-const slugs = ["tirads", "lungrads", "pirads", "lirads", "orads", "birads"];
+const slugs = ["tirads", "lungrads", "pirads", "lirads", "orads", "birads", "virads"];
 const WORKSPACE = "src/components/rads/workspace";
 const files = readdirSync(WORKSPACE).map((f) => `${WORKSPACE}/${f}`).concat(slugs.flatMap((slug) => [
   ...readdirSync(`${RADS}/${slug}/sections`).map((f) => `${RADS}/${slug}/sections/${f}`),
