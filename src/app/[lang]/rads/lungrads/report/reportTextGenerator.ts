@@ -1,7 +1,6 @@
 import type { LungReportState, ScoredLungNodule } from "./types";
 import { LUNG_INDICATIONS } from "./types";
-import { LUNG_NODULE_LOCATIONS, NO_SUSPICIOUS_FEATURES, SPECIAL_CATEGORIES, scoreLungRads, toWholeMm } from "@/lib/rads/lungrads";
-import { meanSize } from "@/lib/rads/measure";
+import { LUNG_NODULE_LOCATIONS, NO_SUSPICIOUS_FEATURES, SPECIAL_CATEGORIES, meanDiameterMm, scoreLungRads } from "@/lib/rads/lungrads";
 
 /**
  * A report needs a category 0 or 1 choice, or a scored result for every nodule.
@@ -176,7 +175,7 @@ function formatNoduleLine(sn: ScoredLungNodule, num: number): string {
   const desc = sn.featureDescription;
   const parts = [header];
   if (desc) parts.push(`   ${desc}.`);
-  const prior = toWholeMm(meanSize(n.priorSizeMm));
+  const prior = meanDiameterMm(n.priorSizeMm);
   if (prior && ["growing", "slow_growing", "stable"].includes(n.scanType)) {
     parts.push(`   Prior size: ${prior} mm.`);
   }

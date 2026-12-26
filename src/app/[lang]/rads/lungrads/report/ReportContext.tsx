@@ -11,12 +11,11 @@ import { nextNumber, useRadsForm, type RadsSettings } from "@/components/rads/wo
 import {
   scoreLungRads,
   describeLungRadsFeatures,
-  toWholeMm,
+  meanDiameterMm,
   LUNG_NODULE_LOCATIONS,
   NO_SUSPICIOUS_FEATURES,
   type LungRadsInput,
 } from "@/lib/rads/lungrads";
-import { meanSize } from "@/lib/rads/measure";
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 
@@ -37,7 +36,7 @@ function createLungNodule(id: string): LungReportNodule {
 
 /** Mean of the axes typed in the field, in whole millimetres. */
 export function parseMm(val: string): number | null {
-  return toWholeMm(meanSize(val));
+  return meanDiameterMm(val);
 }
 
 // ── Initial state ─────────────────────────────────────────────────────────

@@ -279,7 +279,9 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
                 onChange={() => setKeys(keys === "on" ? "off" : "on")}
                 className="accent-primary"
               />
-              {t("Keyboard: 1–9 pick, ↑ ↓ move, N add, C copy, R next patient")}
+              {props.onAdd
+                ? t("Keyboard: 1–9 pick, ↑ ↓ move, N add, C copy, R next patient")
+                : t("Keyboard: 1–9 pick, ↑ ↓ move, C copy, R next patient")}
             </label>
           </div>
         </div>

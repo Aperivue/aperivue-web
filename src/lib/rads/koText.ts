@@ -513,6 +513,7 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Duplicate": "복제",
   "Delete": "삭제",
   "Keyboard: 1–9 pick, ↑ ↓ move, N add, C copy, R next patient": "단축키: 1–9 선택, ↑ ↓ 이동, N 추가, C 복사, R 다음 환자",
+  "Keyboard: 1–9 pick, ↑ ↓ move, C copy, R next patient": "단축키: 1–9 선택, ↑ ↓ 이동, C 복사, R 다음 환자",
   "Result": "결과",
   "Why this category": "카테고리 근거",
   "Report": "판독문",

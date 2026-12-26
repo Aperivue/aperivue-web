@@ -19,6 +19,8 @@ export interface LungNoduleEntry {
   priorSizeMm: number | null; // prior exam size for growth assessment
 }
 
+import { parseSizes } from "./measure";
+
 export type LungNoduleLocation =
   | "RUL"
   | "RML"
@@ -204,6 +206,15 @@ export function toWholeMm(mm: number | null): number | null {
   if (mm === null || !Number.isFinite(mm)) return null;
   const whole = Math.round(mm);
   return whole > 0 ? whole : null;
+}
+
+/**
+ * Mean diameter from the text of a size field. Each axis is rounded to a whole millimetre
+ * before averaging, and the mean is rounded again (Note 2). One number is taken as the mean.
+ */
+export function meanDiameterMm(text: string): number | null {
+  const axes = parseSizes(text).slice(0, 2).map(Math.round);
+  return axes.length > 0 ? toWholeMm(axes.reduce((a, b) => a + b, 0) / axes.length) : null;
 }
 
 // ── Solid nodules ────────────────────────────────────────────────────────
