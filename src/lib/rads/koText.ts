@@ -500,6 +500,11 @@ export const RADS_KO_TEXT: Record<string, string> = {
     "Enhancing solid tissue (DCE 없음), 30–40초에 > myometrium → O-RADS MRI 5.",
 
   // ── BI-RADS: study ──
+  "<25% of fibroglandular tissue": "Fibroglandular tissue의 <25%",
+  "25–49% of fibroglandular tissue": "Fibroglandular tissue의 25–49%",
+  "50–74% of fibroglandular tissue": "Fibroglandular tissue의 50–74%",
+  "≥75% of fibroglandular tissue": "Fibroglandular tissue의 ≥75%",
+  "Includes no enhancement": "Enhancement가 없는 경우 포함",
   "— Select —": "선택",
   "Routine screening": "정기 검진",
   "Palpable mass": "만져지는 종괴",
@@ -510,11 +515,9 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "High-risk screening": "고위험군 검진",
   "Heterogeneously dense (may obscure small masses)": "Heterogeneously dense (작은 mass가 가려질 수 있음)",
   "Extremely dense (lowers sensitivity of mammography)": "Extremely dense (mammography의 민감도가 낮아짐)",
-  "Very little normal parenchymal enhancement": "정상 parenchymal enhancement가 매우 적음",
-  "Moderate; may obscure findings": "Moderate. 소견이 가려질 수 있음",
-  "Extensive; reduces sensitivity": "Extensive. 민감도가 낮아짐",
 
   // ── BI-RADS: finding ──
+  "e.g. 3": "예: 3",
   "Add finding": "소견 추가",
   "Remove active": "선택한 소견 삭제",
   "Finding label": "소견 이름",
@@ -523,33 +526,52 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Not selected": "선택 안 함",
 
   // ── BI-RADS: mammography ──
+  "Associated features only": "Associated features만 있음",
+  "Circumscribed: ≥75% of the margin sharply demarcated. Obscured: ≥25% hidden, visible part circumscribed. Microlobulated is now reported as indistinct.":
+    "Circumscribed: margin의 ≥75%가 뚜렷함. Obscured: ≥25%가 가려져 있고 보이는 부분은 circumscribed. Microlobulated는 이제 indistinct로 기술합니다.",
+  "Coarse now includes popcorn-like and dystrophic. Layering replaces milk of calcium.":
+    "Popcorn-like와 dystrophic은 coarse에 포함됩니다. Milk of calcium은 layering으로 바뀌었습니다.",
+  "Developing asymmetry is no longer a descriptor. Describe a focal asymmetry that is new or more conspicuous in the notes and view it with suspicion.":
+    "Developing asymmetry는 더 이상 descriptor가 아닙니다. 새로 생기거나 더 뚜렷해진 focal asymmetry는 메모에 적고 suspicious로 봅니다.",
+  "Multiple dilated ducts are typically benign. A solitary dilated duct may be benign or suspicious.":
+    "Multiple dilated ducts는 대개 benign입니다. Solitary dilated duct는 benign일 수도, suspicious일 수도 있습니다.",
   "No finding (BI-RADS 1)": "이상 소견 없음 (BI-RADS 1)",
 
   // ── BI-RADS: ultrasound ──
+  "Circumscribed on ultrasound means that the entire margin is sharply defined.":
+    "US에서 circumscribed는 margin 전체가 뚜렷한 경우입니다.",
+  "Any shadowing is reported as shadowing. The combined pattern was removed.":
+    "Shadowing이 조금이라도 있으면 shadowing으로 기술합니다. Combined pattern은 없어졌습니다.",
   "No abnormality (BI-RADS 1)": "이상 없음 (BI-RADS 1)",
 
   // ── BI-RADS: MRI ──
+  "Enhancement that is not a mass and is distinct from BPE": "Mass가 아니고 BPE와도 구별되는 enhancement",
+  "Hyperintense: uniformly bright, as bright as a lymph node.": "Hyperintense: lymph node만큼 균일하게 밝은 신호.",
+  "Signal increase within the first 60–120 seconds after injection.": "조영제 주입 후 60–120초 이내의 신호 증가.",
+  "Signal change compared with the early phase.": "Early phase와 비교한 신호 변화.",
   "No abnormal enhancement (BI-RADS 1)": "Abnormal enhancement 없음 (BI-RADS 1)",
-  "<5 mm punctate enhancing dot, too small to characterize": "<5 mm punctate enhancement. 너무 작아 특징을 평가하기 어려움",
-  "3D space-occupying lesion with convex outward borders": "바깥으로 볼록한 경계를 가진 3D space-occupying lesion",
-  "Enhancement not a mass; described by distribution and internal pattern": "Mass가 아닌 enhancement. Distribution과 internal enhancement pattern으로 기술",
-  "Finding identified on non-contrast sequences (e.g., T2 hyperintense cyst, fat-containing lesion)":
-    "조영 전 sequence에서 보이는 소견 (예: T2 hyperintense cyst, fat-containing lesion)",
-  "Type III (Washout) — suspicious pattern, consider biopsy": "Type III (washout): suspicious pattern, 생검 고려",
-  "Type I (Persistent) — favors benign etiology": "Type I (persistent): benign 시사",
 
   // ── BI-RADS: assessment and report ──
+  "0 (imaging)": "0 (추가 영상)",
+  "0 (priors)": "0 (이전 검사)",
+  "Recall for additional imaging.": "추가 영상 검사 필요.",
+  "Comparison to prior examination(s) needed.": "이전 검사와 비교 필요.",
+  "Routine mammography screening.": "Mammography 정기 검진.",
+  "Short-interval (6-month) follow-up or continued surveillance mammography.":
+    "단기 추적 (6개월) 또는 surveillance mammography 지속.",
+  "Short-interval (6-month) follow-up or continued surveillance (12-month).": "단기 추적 (6개월) 또는 surveillance 지속 (12개월).",
+  "Tissue diagnosis.": "조직 진단.",
+  "Clinical follow-up with surgeon and/or oncologist, and definitive local therapy (usually surgery) when clinically appropriate.":
+    "외과 및/또는 종양내과 임상 추적. 임상적으로 적절하면 definitive local therapy (대개 수술).",
+  "Routine breast screening, including MRI if appropriate according to major guidelines.":
+    "유방 정기 검진. 주요 가이드라인에 따라 적절하면 MRI 포함.",
   "Malignancy risk:": "악성 위험도:",
   "Essentially 0%": "사실상 0%",
   ">0% but ≤2%": ">0%, ≤2%",
   ">2% to ≤10%": ">2%, ≤10%",
   ">10% to ≤50%": ">10%, ≤50%",
   ">50% to <95%": ">50%, <95%",
-  "Additional imaging evaluation needed and/or prior mammograms for comparison.": "추가 영상 검사 및/또는 비교할 이전 mammogram 필요.",
   "Routine screening.": "정기 검진.",
-  "Short-interval follow-up (6-month).": "단기 추적 (6개월).",
-  "Tissue sampling.": "조직 검사.",
-  "Surgical excision when clinically appropriate.": "임상적으로 적절하면 수술적 절제.",
   "Notes (optional)": "메모 (선택 사항)",
   "Additional notes for this finding...": "이 소견에 대한 추가 메모",
   "Copy Impression": "Impression 복사",
