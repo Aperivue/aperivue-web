@@ -36,7 +36,8 @@ export interface ReportState {
   activeNoduleId: string;
 
   lymphNodes: {
-    status: "normal" | "abnormal";
+    /** "" until the reader chooses. */
+    status: "" | "normal" | "abnormal";
     nodes: AbnormalLN[];
     additionalDescription: string;
   };

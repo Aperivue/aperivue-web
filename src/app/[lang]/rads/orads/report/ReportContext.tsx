@@ -10,6 +10,8 @@ import {
 import {
   scoreOradsUs,
   scoreOradsMri,
+  pendingOradsUs,
+  pendingOradsMri,
   describeOradsUsFeatures,
   describeOradsMriFeatures,
   type OradsUsInput,
@@ -152,6 +154,7 @@ export function buildMriInput(lesion: OradsLesion, menopausal: Menopausal): Orad
   return {
     lesionType: lesion.mri.lesionType,
     menopausal,
+    sizeCm: parseCm(lesion.sizeCm),
     locularity: lesion.mri.locularity,
     fluid: lesion.mri.fluid,
     wallEnhancement: lesion.mri.wallEnhancement,
@@ -170,6 +173,7 @@ function scoreLesion(lesion: OradsLesion, state: OradsReportState): ScoredOradsL
       lesion,
       sizeCmNum: parseCm(lesion.sizeCm),
       result: scoreOradsUs(input),
+      pending: pendingOradsUs(input),
       featureDescription: describeOradsUsFeatures(input),
     };
   }
@@ -178,6 +182,7 @@ function scoreLesion(lesion: OradsLesion, state: OradsReportState): ScoredOradsL
     lesion,
     sizeCmNum: parseCm(lesion.sizeCm),
     result: scoreOradsMri(input),
+    pending: pendingOradsMri(input),
     featureDescription: describeOradsMriFeatures(input),
   };
 }

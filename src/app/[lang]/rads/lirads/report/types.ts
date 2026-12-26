@@ -1,4 +1,5 @@
 import type {
+  LiradsModality,
   LiradsContrastAgent,
   DiagnosticQuality,
   LiradsSegment,
@@ -14,7 +15,7 @@ import type {
 
 // ── Modality / applicable context ──────────────────────────────────────────
 
-export type LiradsModality = "ct" | "mri";
+export type { LiradsModality };
 
 export type LiradsApplicableContext =
   | ""

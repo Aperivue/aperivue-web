@@ -68,8 +68,6 @@ export const RADS_KO_TEXT: Record<string, string> = {
 
   // ── K-TIRADS ──
   "No obvious cystic component": "뚜렷한 cystic component 없음",
-  "No solid component; or partially cystic with intracystic echogenic foci + comet-tail":
-    "Solid component 없음. Intracystic echogenic foci에 comet-tail artifact가 있는 partially cystic 결절도 포함",
   "Microcystic changes > 50% of solid component": "Microcystic change가 solid component의 > 50%",
   "Complete posterior acoustic shadowing, no soft tissue": "완전한 posterior acoustic shadowing, soft tissue가 보이지 않음",
   "Relative to thyroid parenchyma and anterior neck muscles": "Thyroid parenchyma 및 anterior neck muscle과 비교합니다",
@@ -81,6 +79,8 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "≤ 1 mm hyperechoic foci within solid component": "Solid component 안의 ≤ 1 mm hyperechoic foci",
   "Select composition to see results.": "Composition을 고르면 결과가 나옵니다.",
   "Select echogenicity to see results.": "Echogenicity를 고르면 결과가 나옵니다.",
+
+  "Intracystic echogenic foci with comet-tail artifact": "Intracystic echogenic foci에 comet-tail artifact가 보임",
 
   // ── EU-TIRADS ──
   "Anechoic, no solid component": "Anechoic, solid component 없음",
@@ -102,8 +102,8 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Follow-up if ≥ 1.0 cm.": "≥ 1.0 cm이면 추적.",
   "Follow-up if ≥ 0.5 cm.": "≥ 0.5 cm이면 추적.",
   "FNA recommended": "FNA 권고",
-  "Not indicated": "적응증 아님",
-  "Not indicated at this size": "이 크기에서는 적응증 아님",
+  "FNA not indicated": "FNA 적응증 아님",
+  "FNA not indicated at this size": "이 크기에서는 FNA 적응증 아님",
   "Follow-up US recommended.": "추적 초음파 권고.",
   "No follow-up needed at this size.": "이 크기에서는 추적 불필요.",
   "Iso-/hyperechoic spongiform nodule": "Iso-/hyperechoic spongiform 결절",
@@ -128,15 +128,15 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "FNA recommended with high-risk features (attached to the trachea, or posteromedial along the recurrent laryngeal nerve); otherwise may be considered in adults":
     "고위험 소견(trachea에 붙어 있거나, recurrent laryngeal nerve 경로인 posteromedial에 위치)이 있으면 FNA 권고. 없으면 성인에서 고려할 수 있음",
   "If FNA is not done, US every 6 months for 1–2 years, then yearly.": "FNA를 하지 않으면 1–2년간 6개월마다 초음파, 이후 매년.",
-  "Not routinely indicated": "통상 적응증 아님",
+  "FNA not routinely indicated": "통상 FNA 적응증 아님",
   "US follow-up every 6 months for 1–2 years.": "1–2년간 6개월마다 초음파 추적.",
-  "Not indicated, except for treatment or relief of compression": "치료 목적이나 압박 증상 완화가 아니면 적응증 아님",
+  "FNA not indicated, except for treatment or relief of compression": "치료 목적이나 압박 증상 완화가 아니면 FNA 적응증 아님",
   "If ≤ 1.0 cm: Active surveillance if there is no abnormal lymph node and the patient accepts regular US; FNA is the alternative.":
     "≤ 1.0 cm: 비정상 림프절이 없고 환자가 정기 초음파에 동의하면 active surveillance. 다른 선택지는 FNA.",
   "Active surveillance or FNA": "Active surveillance 또는 FNA",
   "Active surveillance if there is no abnormal lymph node and the patient accepts regular US; FNA is the alternative.":
     "비정상 림프절이 없고 환자가 정기 초음파에 동의하면 active surveillance. 다른 선택지는 FNA.",
-  "Not usually indicated at this size": "이 크기에서는 보통 적응증 아님",
+  "FNA not usually indicated at this size": "이 크기에서는 보통 FNA 적응증 아님",
 
   // ── TI-RADS: lymph nodes ──
   "Remove": "삭제",
@@ -165,7 +165,7 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Select if the study is incomplete (Cat 0) or if there are no nodules / only benign findings (Cat 1). Otherwise, leave as \"None\" to proceed to nodule assessment.":
     "카테고리 0에 해당하는 상황이거나, 결절이 없거나 benign 소견뿐이면(카테고리 1) 고릅니다. 그 밖에는 \"없음\"으로 두고 결절 평가로 넘어갑니다.",
   "None (proceed to nodule assessment)": "없음 (결절 평가로 진행)",
-  "Prior CT not available for comparison": "비교할 이전 CT를 아직 확보하지 못함",
+  "Prior CT being located for comparison": "비교할 이전 CT를 아직 확보하지 못함",
   "Lung(s) not fully imaged": "폐가 완전히 촬영되지 않음",
   "Segmental or lobar consolidation, or solid nodule ≥ 8 mm highly suspicious for infection or inflammation":
     "Segmental 또는 lobar consolidation, 또는 감염·염증이 강하게 의심되는 ≥ 8 mm solid nodule",
@@ -209,6 +209,7 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Select the previous Lung-RADS category to see results.": "이전 Lung-RADS 카테고리를 고르면 결과가 나옵니다.",
 
   // ── Lung-RADS: other findings ──
+  "No mediastinal / hilar lymphadenopathy": "Mediastinal / hilar lymphadenopathy 없음",
   "Lymph node description": "Lymph node 설명",
   "e.g. Station 7 subcarinal node, 14 mm short axis...": "예: Station 7 subcarinal node, 14 mm short axis...",
   "Other mediastinal findings": "그 밖의 mediastinum 소견",
@@ -271,7 +272,8 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "T2W is 2 in the transition zone — DWI ≥4 upgrades to PI-RADS 3.": "TZ T2W 2점입니다. DWI ≥4이면 PI-RADS 3으로 올라갑니다.",
   "T2W is 3 in the transition zone — DWI 5 upgrades to PI-RADS 4, otherwise PI-RADS 3.": "TZ T2W 3점입니다. DWI 5이면 PI-RADS 4로 올라가고, 아니면 PI-RADS 3입니다.",
   "Select a zone to begin.": "Zone을 먼저 고르세요.",
-  "Enter the dominant-sequence score (and DCE if PZ DWI 3) to see the category.": "Dominant sequence 점수를 입력하면 카테고리가 나옵니다 (PZ DWI 3이면 DCE도 필요).",
+  "Enter the dominant-sequence score to see the category. PZ DWI 3 also needs DCE, and TZ T2W 2 or 3 also needs DWI.":
+    "Dominant sequence 점수를 입력하면 카테고리가 나옵니다. PZ DWI 3이면 DCE도, TZ T2W 2 또는 3이면 DWI도 필요합니다.",
   "Other / Staging Findings": "기타 / staging 소견",
   "e.g. Extraprostatic extension, seminal vesicle invasion, lymphadenopathy, bone lesions...":
     "예: Extraprostatic extension, seminal vesicle invasion, lymphadenopathy, bone lesions...",
@@ -345,7 +347,11 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Favoring malignancy can upgrade by one category (never to LR-5); favoring benignity downgrades by one, LR-5 included. Both present → no adjustment.":
     "Favoring malignancy는 한 단계 올릴 수 있으나 LR-5로는 올리지 못합니다. Favoring benignity는 LR-5를 포함해 한 단계 내립니다. 둘 다 있으면 조정하지 않습니다.",
   "Complete APHE, size, and washout to categorize.": "APHE, 크기, washout을 모두 입력하면 카테고리가 나옵니다.",
-  "Select APHE and enter observation size to see the LI-RADS category.": "APHE를 고르고 크기를 입력하면 LI-RADS 카테고리가 나옵니다.",
+  "Select APHE and washout, and enter observation size, to see the LI-RADS category.": "APHE와 washout을 고르고 크기를 입력하면 LI-RADS 카테고리가 나옵니다.",
+  "With a hepatobiliary agent, hypointensity in the transitional phase is not washout. Record it under Ancillary Features.":
+    "Hepatobiliary agent에서 transitional phase hypointensity는 washout이 아닙니다. 아래 Ancillary Features에서 고르세요.",
+  "Features that cannot be evaluated with the selected modality and contrast agent are not listed.":
+    "선택한 검사와 조영제로 평가할 수 없는 feature는 나오지 않습니다.",
 
   // ── LI-RADS results ──
   "Category cannot be assigned due to image omission or degradation. Repeat or alternative imaging, generally within 3 months.":
@@ -404,11 +410,32 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Solid tissue homogeneously dark on T2 AND high-b DWI (fibrous)": "Solid tissue가 T2와 high-b DWI 모두에서 homogeneously dark (fibrous)",
   "Select the lesion type and the required descriptors to assign an O-RADS score.": "Lesion type과 필요한 descriptor를 고르면 O-RADS 점수가 나옵니다.",
 
+  "A follicle is ≤3 cm. Score a larger simple cyst as a unilocular cyst.": "Follicle은 ≤3 cm입니다. 더 큰 simple cyst는 unilocular cyst로 평가하세요.",
+  "A physiologic finding is ≤3 cm. Score a larger cyst as a cystic lesion.": "Physiologic finding은 ≤3 cm입니다. 더 큰 cyst는 cystic lesion으로 평가하세요.",
+
   // ── O-RADS results ──
-  "Benign; follow-up ultrasound may be indicated depending on lesion type and size (see report).": "Benign. 병변 유형과 크기에 따라 추적 초음파가 필요할 수 있음 (판독문 참고).",
-  "Benign; routine follow-up only as indicated by lesion type and size (see report).": "Benign. 병변 유형과 크기에 따라 필요한 경우에만 통상 추적 (판독문 참고).",
-  "Low risk. If not surgically excised, consider follow-up ultrasound; for a solid lesion consider an ultrasound specialist or MRI. Manage with gynecology.":
-    "Low risk. 수술로 제거하지 않으면 추적 초음파를 고려. Solid lesion은 초음파 전문가 또는 MRI를 고려. 부인과 진료.",
+  "Almost certainly benign. The follow-up interval depends on lesion type, menopausal status, and size.":
+    "Almost certainly benign. 추적 간격은 lesion type, 폐경 여부, 크기에 따라 다름.",
+  "No imaging follow-up needed.": "영상 추적 불필요.",
+  "Follow-up US in 12 months.": "12개월 후 추적 초음파.",
+  "Follow-up US in 6 months.": "6개월 후 추적 초음파.",
+  "Follow-up US in 2–3 months.": "2–3개월 후 추적 초음파.",
+  "May consider follow-up US in 12 months.": "12개월 후 추적 초음파를 고려할 수 있음.",
+  "If not surgically excised, follow-up US in 12 months.": "수술로 제거하지 않으면 12개월 후 추적 초음파.",
+  "Early postmenopausal (<5 years): follow-up US in 2–3 months, US specialist, or MRI (with O-RADS MRI score) to confirm. Late postmenopausal (≥5 years): should not occur; recategorize using other lexicon descriptors.":
+    "폐경 초기(<5년): 2–3개월 후 추적 초음파, 초음파 전문가 또는 MRI(O-RADS MRI 점수 포함)로 확인. 폐경 후기(≥5년): 생기지 않아야 하는 소견이므로 다른 lexicon descriptor로 다시 분류.",
+  "At the initial exam, follow-up US in 2–3 months, US specialist, or MRI (with O-RADS MRI score) to confirm. Then, if not surgically excised, follow-up US in 12 months.":
+    "첫 검사이면 2–3개월 후 추적 초음파, 초음파 전문가 또는 MRI(O-RADS MRI 점수 포함)로 확인. 이후 수술로 제거하지 않으면 12개월 후 추적 초음파.",
+  "Low risk. If not surgically excised, consider follow-up US within 6 months. If solid, may consider US specialist or MRI (with O-RADS MRI score). Manage with gynecology.":
+    "Low risk. 수술로 제거하지 않으면 6개월 안에 추적 초음파를 고려. Solid lesion은 초음파 전문가 또는 MRI(O-RADS MRI 점수 포함)를 고려할 수 있음. 부인과 진료.",
+  "In a premenopausal patient, a simple cyst ≤3 cm is a follicle (O-RADS 1). Select the menopausal status.":
+    "폐경 전이면 ≤3 cm simple cyst는 follicle임 (O-RADS 1). 폐경 여부를 고르세요.",
+  "In a premenopausal patient, a simple or hemorrhagic cyst ≤3 cm is O-RADS MRI 1. Enter the menopausal status and size.":
+    "폐경 전이면 ≤3 cm simple 또는 hemorrhagic cyst는 O-RADS MRI 1임. 폐경 여부와 크기를 입력하세요.",
+  "Simple cyst ≤3 cm, premenopausal (follicle) → O-RADS 1.": "폐경 전, ≤3 cm simple cyst (follicle) → O-RADS 1.",
+  "Simple cyst ≤3 cm, premenopausal (follicle) → O-RADS MRI 1.": "폐경 전, ≤3 cm simple cyst (follicle) → O-RADS MRI 1.",
+  "Hemorrhagic cyst ≤3 cm, premenopausal → O-RADS MRI 1.": "폐경 전, ≤3 cm hemorrhagic cyst → O-RADS MRI 1.",
+  "Corpus luteum (physiologic, typically ≤3 cm) → O-RADS 1.": "Corpus luteum (폐경 전 physiologic, 대개 ≤3 cm) → O-RADS 1.",
   "Intermediate risk. Options: ultrasound specialist, MRI (with O-RADS MRI score), or management per gyn-oncology protocol. Gynecology with gyn-oncology consultation.":
     "Intermediate risk. 초음파 전문가, MRI(O-RADS MRI 점수 포함), 또는 부인종양 프로토콜에 따른 진료 중 선택. 부인종양 전문의 자문을 받아 부인과 진료.",
   "High risk. Manage per gyn-oncology protocol; refer to gyn-oncology.": "High risk. 부인종양 프로토콜에 따라 진료. 부인종양 전문의에게 의뢰.",
@@ -424,7 +451,6 @@ export const RADS_KO_TEXT: Record<string, string> = {
     "폐경 후에는 physiologic cyst가 생기지 않는 것이 보통임. 보이면 lexicon descriptor로 다시 평가.",
   "No ovarian lesion → O-RADS 1 (normal ovary).": "Ovarian lesion 없음 → O-RADS 1 (normal ovary).",
   "Follicle (physiologic, ≤3 cm) → O-RADS 1.": "Follicle (폐경 전 physiologic, ≤3 cm) → O-RADS 1.",
-  "Corpus luteum (physiologic, ≤3 cm) → O-RADS 1.": "Corpus luteum (폐경 전 physiologic, ≤3 cm) → O-RADS 1.",
   "Typical paraovarian cyst (extraovarian, classic benign), any size → O-RADS 2.":
     "Typical paraovarian cyst (extraovarian, classic benign), 크기 무관 → O-RADS 2.",
   "Typical peritoneal inclusion cyst (extraovarian, classic benign), any size → O-RADS 2.":

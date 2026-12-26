@@ -56,7 +56,7 @@ const initialState: LungReportState = {
   nodules: [firstNodule],
   activeNoduleId: firstNodule.id,
   mediastinum: {
-    lymphadenopathy: false,
+    lymphNodeStatus: "",
     lymphNodes: "",
     other: "",
   },

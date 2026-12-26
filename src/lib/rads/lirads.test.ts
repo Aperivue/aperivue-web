@@ -29,6 +29,7 @@ const ALL_CATEGORIES: LiradsCategory[] = [
 
 function base(overrides: Partial<LiradsInput> = {}): LiradsInput {
   return {
+    modality: "mri",
     contrastAgent: "eca",
     diagnosticQuality: "adequate",
     tumorInVein: false,
@@ -258,7 +259,7 @@ describe("ancillary adjustment invariants", () => {
     expect(cat({ aphe: "nonrim", sizeMm: 40, washout: "pvp", ancillaryBenign })).toBe("LR-4");
     expect(cat({ aphe: "nonrim", sizeMm: 40, washout: "pvp", ancillaryBenign, ancillaryMalignancy })).toBe("LR-5");
   });
-  it.each(["usVisibility", "nonenhancingCapsule", "noduleInNodule", "mosaicArchitecture", "fatInMass", "tpHypointensity"] as const)(
+  it.each(["usVisibility", "nonenhancingCapsule", "noduleInNodule", "mosaicArchitecture", "fatInMass"] as const)(
     "%s favors malignancy: LR-3 → LR-4",
     (key) => {
       expect(cat({ sizeMm: 12, ancillaryMalignancy: { ...base().ancillaryMalignancy, [key]: true } })).toBe("LR-4");
@@ -266,6 +267,38 @@ describe("ancillary adjustment invariants", () => {
   );
   it.each(["ironInMass", "markedT2Hyperintensity"] as const)("%s favors benignity: LR-3 → LR-2", (key) => {
     expect(cat({ sizeMm: 12, ancillaryBenign: { ...base().ancillaryBenign, [key]: true } })).toBe("LR-2");
+  });
+  // Modality columns of the ancillary feature tables, CT/MRI v2018 core pages 24 and 25:
+  // [feature, CT, MRI with ECA, MRI with HBA]
+  it.each([
+    ["restrictedDiffusion", false, true, true],
+    ["mildModerateT2Hyperintensity", false, true, true],
+    ["ironSparingInSolidMass", false, true, true],
+    ["tpHypointensity", false, false, true],
+    ["hbpHypointensity", false, false, true],
+    ["fatInMass", true, true, true],
+    ["bloodProducts", true, true, true],
+    ["fatSparingInSolidMass", true, true, true],
+    ["coronaEnhancement", true, true, true],
+    ["subthresholdGrowth", true, true, true],
+  ] as const)("%s counts only where it can be evaluated", (key, ct, eca, hba) => {
+    const ancillaryMalignancy = { ...base().ancillaryMalignancy, [key]: true };
+    const c = (modality: "ct" | "mri", contrastAgent: "eca" | "hba") => cat({ modality, contrastAgent, sizeMm: 15, ancillaryMalignancy });
+    expect(c("ct", "eca")).toBe(ct ? "LR-4" : "LR-3");
+    expect(c("mri", "eca")).toBe(eca ? "LR-4" : "LR-3");
+    expect(c("mri", "hba")).toBe(hba ? "LR-4" : "LR-3");
+  });
+  it.each([
+    ["markedT2Hyperintensity", false, true, true],
+    ["hbpIsoOrHyperintensity", false, false, true],
+    ["ironInMass", true, true, true],
+    ["undistortedVessels", true, true, true],
+  ] as const)("%s counts only where it can be evaluated", (key, ct, eca, hba) => {
+    const ancillaryBenign = { ...base().ancillaryBenign, [key]: true };
+    const c = (modality: "ct" | "mri", contrastAgent: "eca" | "hba") => cat({ modality, contrastAgent, sizeMm: 15, ancillaryBenign });
+    expect(c("ct", "eca")).toBe(ct ? "LR-2" : "LR-3");
+    expect(c("mri", "eca")).toBe(eca ? "LR-2" : "LR-3");
+    expect(c("mri", "hba")).toBe(hba ? "LR-2" : "LR-3");
   });
   it("ancillary is not applied to LR-M / LR-TIV / LR-NC", () => {
     expect(
@@ -326,12 +359,13 @@ function anyTrue(obj: LiradsInput["lrm"]): boolean {
   return Object.values(obj).some(Boolean);
 }
 
-function anyTargetoid(lrm: LiradsInput["lrm"]): boolean {
+// Targetoid restriction needs DWI (MRI); targetoid TP/HBP appearance needs MRI with HBA.
+function anyTargetoid({ lrm, modality, contrastAgent }: LiradsInput): boolean {
   return (
     lrm.peripheralWashout ||
     lrm.delayedCentralEnhancement ||
-    lrm.targetoidRestriction ||
-    lrm.targetoidAppearance
+    (lrm.targetoidRestriction && modality === "mri") ||
+    (lrm.targetoidAppearance && modality === "mri" && contrastAgent === "hba")
   );
 }
 
@@ -351,6 +385,7 @@ describe("fuzz invariants (10,000 random observations)", () => {
 
     for (let i = 0; i < 10000; i++) {
       const input: LiradsInput = {
+        modality: pick(["ct", "mri"] as const),
         contrastAgent: pick(agents),
         diagnosticQuality: pick(qualities),
         tumorInVein: coin(0.15),
@@ -411,7 +446,7 @@ describe("fuzz invariants (10,000 random observations)", () => {
         expect(input.diagnosticQuality).not.toBe("nondiagnostic");
         expect(input.tumorInVein).toBe(false);
         expect(input.aphe).toBe("nonrim");
-        expect(anyTargetoid(input.lrm)).toBe(false);
+        expect(anyTargetoid(input)).toBe(false);
         expect(input.benignity).toBe("");
         expect(input.sizeMm).not.toBeNull();
         expect(input.sizeMm as number).toBeGreaterThanOrEqual(10);
@@ -424,7 +459,7 @@ describe("fuzz invariants (10,000 random observations)", () => {
         input.diagnosticQuality !== "nondiagnostic" &&
         !input.tumorInVein &&
         input.benignity === "" &&
-        (input.aphe === "rim" || anyTargetoid(input.lrm))
+        (input.aphe === "rim" || anyTargetoid(input))
       ) {
         expect(res.category).toBe("LR-M");
       }

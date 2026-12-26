@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { generateLiradsReportText, generateAutoImpression } from "./reportTextGenerator";
 import { buildLiradsInput } from "./ReportContext";
-import { scoreLirads } from "@/lib/rads/lirads";
+import { describeLiradsFeatures, scoreLirads } from "@/lib/rads/lirads";
 import type { LiradsObservation, LiradsReportState, ScoredLiradsObservation } from "./types";
 
 function emptyObservation(overrides: Partial<LiradsObservation> = {}): LiradsObservation {
@@ -70,13 +70,13 @@ function makeState(overrides: Partial<LiradsReportState> = {}): LiradsReportStat
 
 function scoreAll(state: LiradsReportState): ScoredLiradsObservation[] {
   return state.observations.map((o) => {
-    const input = buildLiradsInput(o, state.contrastAgent);
+    const input = buildLiradsInput(o, state);
     return {
       observation: o,
       sizeMmNum: input.sizeMm,
       input,
       result: scoreLirads(input),
-      featureDescription: "",
+      featureDescription: describeLiradsFeatures(input),
     };
   });
 }
@@ -127,5 +127,31 @@ describe("LI-RADS report text — required lines", () => {
     const text = generateLiradsReportText(state, scoreAll(state));
     expect(text).toContain("Observation 1 (40 mm)");
     expect(text).not.toMatch(/not specified/i);
+  });
+
+  it("does not say that no prior is available when growth was assessed", () => {
+    const text = (thresholdGrowth: boolean) => {
+      const state = makeState({ observations: [emptyObservation({ thresholdGrowth })] });
+      return generateLiradsReportText(state, scoreAll(state));
+    };
+    expect(text(false)).toContain("COMPARISON: None available.");
+    expect(text(true)).not.toContain("COMPARISON");
+  });
+
+  it("does not call transitional phase hypointensity washout with HBA", () => {
+    const state = makeState({ contrastAgent: "hba", observations: [emptyObservation({ washout: "delayed" })] });
+    expect(generateLiradsReportText(state, scoreAll(state))).toContain("transitional phase hypointensity (not washout");
+  });
+
+  it("leaves out features the modality cannot show, and lists uncategorized observations", () => {
+    const o = emptyObservation();
+    const ancillaryMalignancy = { ...o.ancillaryMalignancy, restrictedDiffusion: true };
+    const state = makeState({
+      modality: "ct",
+      observations: [{ ...o, ancillaryMalignancy }, emptyObservation({ id: "2", label: "Observation 2", washout: "" })],
+    });
+    const text = generateLiradsReportText(state, scoreAll(state));
+    expect(text).not.toContain("restricted diffusion");
+    expect(text).toMatch(/Observation 2 .*Category not assigned/);
   });
 });
