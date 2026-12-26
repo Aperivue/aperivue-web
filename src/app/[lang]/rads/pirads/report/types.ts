@@ -11,6 +11,8 @@ export const PIRADS_INDICATIONS = [
 // ── Report state ───────────────────────────────────────────────────────────
 
 export interface PiradsReportState {
+  /** Biparametric MRI has no contrast-enhanced series, so DCE counts as unavailable. */
+  protocol: "mp" | "bp";
   clinicalInfo: {
     indication: string;
     customIndication: string;
@@ -56,6 +58,7 @@ export type ScoredPiradsLesion = {
 export type PiradsReportAction =
   | { type: "SET_CLINICAL_INFO"; payload: Partial<PiradsReportState["clinicalInfo"]> }
   | { type: "ADD_LESION" }
+  | { type: "DUPLICATE_LESION"; id: string }
   | { type: "REMOVE_LESION"; id: string }
   | { type: "SET_ACTIVE_LESION"; id: string }
   | { type: "UPDATE_LESION"; id: string; payload: Partial<PiradsLesion> }

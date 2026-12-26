@@ -76,14 +76,14 @@ export const RADS_REGISTRY: RadsEntry[] = [
     slug: "birads",
     name: "BI-RADS",
     blurb:
-      "Breast imaging structured reporting with BI-RADS assessment categories for mammography, ultrasound, and MRI.",
+      "Breast imaging structured reporting with BI-RADS v2025 assessment categories for mammography, ultrasound, and MRI.",
     datePublished: "2026-04-10",
     citation: [
       {
         "@type": "ScholarlyArticle",
-        name: "ACR BI-RADS Atlas, 5th Edition",
+        name: "ACR BI-RADS v2025 Manual",
         publication: "American College of Radiology",
-        datePublished: "2013",
+        datePublished: "2025",
       },
     ],
   },

@@ -19,7 +19,7 @@ export const RADS_LISTING: Record<string, RadsListing> = {
   },
   birads: {
     organ: { ko: "유방 영상", en: "Breast imaging" },
-    version: "5th ed. (2013)",
+    version: "v2025",
     scale: { ordered: ["1", "2", "3", "4A", "4B", "4C", "5"], other: ["0", "6"] },
   },
   lirads: {

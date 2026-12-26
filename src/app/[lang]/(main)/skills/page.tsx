@@ -37,9 +37,15 @@ export async function generateMetadata({
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
   const { lang } = await params;
+  const ko = lang === "ko";
+  const title = ko
+    ? "의학 논문 AI 스킬: 보고지침 점검·참고문헌 확인 (Claude Code)"
+    : "Medical Research Skills for Claude Code, Codex, Cursor & Copilot";
   return {
-    title: "Medical Research Skills for Claude Code, Codex, Cursor & Copilot", // bare; root template adds " | Aperivue"
-    description: `${SKILL_COUNT} open-source skills for the medical research lifecycle, with ${DETECTOR_COUNT} deterministic integrity detectors. Runs in Claude Code, Codex, Cursor, and GitHub Copilot.`,
+    title, // bare; root template adds " | Aperivue"
+    description: ko
+      ? `참고문헌이 실제로 있는지, 원고가 STROBE·CONSORT·PRISMA 같은 보고지침에 맞는지 점검하는 무료 오픈소스 스킬 ${SKILL_COUNT}개. 연구 설계, 통계, 그림, 투고도 돕습니다. 클로드 코드(Claude Code), Codex, Cursor, GitHub Copilot에서 씁니다.`
+      : `${SKILL_COUNT} open-source skills for the medical research lifecycle, with ${DETECTOR_COUNT} deterministic integrity detectors. Runs in Claude Code, Codex, Cursor, and GitHub Copilot.`,
     keywords: [
       "claude code skills",
       "medical research",
@@ -59,8 +65,10 @@ export async function generateMetadata({
     ],
     alternates: buildAlternates(lang, "/skills"),
     openGraph: {
-      title: "Medical Research Skills for Claude Code, Codex, Cursor & Copilot",
-      description: `${SKILL_COUNT} open-source skills for the full medical research lifecycle. Built by a physician-researcher.`,
+      title,
+      description: ko
+        ? `의학 연구 전 과정을 돕는 무료 오픈소스 스킬 ${SKILL_COUNT}개. 의사 연구자가 만들었습니다.`
+        : `${SKILL_COUNT} open-source skills for the full medical research lifecycle. Built by a physician-researcher.`,
       url: ogUrl(lang, "/skills"),
       images: DEFAULT_OG_IMAGES,
     },

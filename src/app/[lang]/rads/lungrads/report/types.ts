@@ -2,6 +2,7 @@ import type {
   LungNoduleLocation,
   NoduleType,
   ScanType,
+  SolidGrew,
   SpecialCategory,
   PriorCategory,
   SuspiciousFeatures,
@@ -45,7 +46,9 @@ export interface LungReportNodule {
   priorCategory: PriorCategory; // for stable solid and part-solid nodules
   sizeMm: string;          // total mean diameter in mm
   priorSizeMm: string;     // prior size for comparison
-  solidComponentMm: string; // for part-solid
+  solidComponentMm: string;
+  priorSolidMm: string; // for part-solid
+  solidGrew: SolidGrew; // for growing part-solid
   suspicious: SuspiciousFeatures;
 }
 
@@ -56,6 +59,8 @@ export type ScoredLungNodule = {
   sizeMmNum: number | null;
   solidComponentMmNum: number | null;
   result: LungRadsResult | null;
+  /** Classified by size because it passed a threshold without matching a growth row (Note 3). */
+  crossedThreshold: boolean;
   featureDescription: string;
 };
 
@@ -65,6 +70,7 @@ export type LungReportAction =
   | { type: "SET_CLINICAL_INFO"; payload: Partial<LungReportState["clinicalInfo"]> }
   | { type: "SET_SPECIAL_CATEGORY"; value: SpecialCategory }
   | { type: "ADD_NODULE" }
+  | { type: "DUPLICATE_NODULE"; id: string }
   | { type: "REMOVE_NODULE"; id: string }
   | { type: "SET_ACTIVE_NODULE"; id: string }
   | { type: "UPDATE_NODULE"; id: string; payload: Partial<LungReportNodule> }
