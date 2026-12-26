@@ -174,7 +174,7 @@ for (const { value: applicability } of fl.APPLICABILITY_OPTIONS) for (const { va
   for (const { value: type } of fl.FLEISCHNER_NODULE_TYPES) for (const { value: risk } of fl.FLEISCHNER_RISKS)
     for (const sizeMm of [4, 7, 12]) for (const solidMm of [3, 7, 10]) for (const otherSixMm of ["yes", "no"] as const)
       for (const suspicious of ["yes", "no"] as const) {
-        const r = fl.scoreFleischner({ applicability, count, type, sizeMm, solidMm, risk, otherSixMm, suspicious });
+        const r = fl.scoreFleischner({ applicability, count, type, sizeMm, longMm: null, solidMm, risk, otherSixMm, suspicious });
         add(r?.action, r?.recommendation, r?.rationale, r?.note);
       }
 

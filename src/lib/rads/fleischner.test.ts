@@ -5,7 +5,7 @@ import {
 } from "./fleischner";
 
 const base: FleischnerInput = {
-  applicability: "applies", count: "single", type: "solid", sizeMm: 7, solidMm: null, risk: "low", otherSixMm: "", suspicious: "",
+  applicability: "applies", count: "single", type: "solid", sizeMm: 7, longMm: null, solidMm: null, risk: "low", otherSixMm: "", suspicious: "",
 };
 const rec = (o: Partial<FleischnerInput>) => scoreFleischner({ ...base, ...o })?.recommendation ?? null;
 
@@ -45,6 +45,7 @@ describe("Table 1B and recommendation 4, subsolid nodules", () => {
       "CT at 3–6 months to confirm persistence. If unchanged and the solid component remains <6 mm, annual CT for 5 years."],
     ["part-solid, solid 6", { type: "part_solid", sizeMm: 12, solidMm: 6, suspicious: "no" }, "CT at 3–6 months to confirm persistence."],
     ["part-solid, solid 6, suspicious", { type: "part_solid", sizeMm: 12, solidMm: 6, suspicious: "yes" }, "PET/CT, biopsy, or resection."],
+    ["part-solid, solid 9 in a nodule of 11 x 6", { type: "part_solid", sizeMm: 8.5, longMm: 11, solidMm: 9 }, "PET/CT, biopsy, or resection."],
     ["part-solid, solid 9", { type: "part_solid", sizeMm: 12, solidMm: 9 }, "PET/CT, biopsy, or resection."],
     ["multiple <6", { count: "multiple", type: "ground_glass", sizeMm: 4, otherSixMm: "no" }, "CT at 3–6 months. If stable, consider CT at 2 and 4 years."],
     ["multiple ≥6", { count: "multiple", type: "part_solid", sizeMm: 8 }, "CT at 3–6 months. Base further management on the most suspicious nodule."],
@@ -83,6 +84,7 @@ describe("incomplete input returns null", () => {
     ["risk of multiple solid nodules", { count: "multiple", risk: "" }],
     ["other nodules when the dominant one is <6 mm", { count: "multiple", sizeMm: 5 }],
     ["solid component", { type: "part_solid", sizeMm: 10 }],
+    ["solid component longer than the long axis", { type: "part_solid", sizeMm: 10, longMm: 12, solidMm: 13 }],
     ["solid component larger than the nodule", { type: "part_solid", sizeMm: 10, solidMm: 11 }],
     ["morphology for a 6–8 mm solid component", { type: "part_solid", sizeMm: 10, solidMm: 7 }],
   ] as [string, Partial<FleischnerInput>][])("%s", (_, input) => {
@@ -106,7 +108,7 @@ describe("fuzz", () => {
       const input: FleischnerInput = {
         applicability: rnd() < 0.8 ? "applies" : pick(values(APPLICABILITY_OPTIONS)),
         count: pick(values(NODULE_COUNTS)), type: pick(values(FLEISCHNER_NODULE_TYPES)), risk: pick(values(FLEISCHNER_RISKS)),
-        sizeMm: rnd() < 0.1 ? null : rnd() * 30, solidMm: rnd() < 0.2 ? null : rnd() * 15,
+        sizeMm: rnd() < 0.1 ? null : rnd() * 30, longMm: null, solidMm: rnd() < 0.2 ? null : rnd() * 15,
         otherSixMm: pick(["", "yes", "no"]), suspicious: pick(["", "yes", "no"]),
       };
       const r = scoreFleischner(input);

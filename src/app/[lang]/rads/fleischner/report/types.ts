@@ -1,9 +1,9 @@
 import {
-  isNoduleSize, roundMm, scoreFleischner,
+  isNoduleSize, roundMm, scoreFleischner, solidTooLong,
   type Applicability, type FleischnerInput, type FleischnerNoduleType, type FleischnerResult, type FleischnerRisk,
   type NoduleCount, type YesNo,
 } from "@/lib/rads/fleischner";
-import { meanSize, readSizes } from "@/lib/rads/measure";
+import { maxSize, meanSize, parseSizes, readSizes } from "@/lib/rads/measure";
 
 export const FLEISCHNER_LOCATIONS = [
   { value: "rul", label: "Right upper lobe" },
@@ -23,6 +23,7 @@ export interface FleischnerForm {
   location: FleischnerLocation;
   /** As typed, in mm: the mean diameter, or the long and short axes. */
   size: string;
+  /** As typed, in mm: the long axis, or both axes. */
   solidSize: string;
   risk: FleischnerRisk;
   otherSixMm: YesNo;
@@ -43,7 +44,7 @@ export function usedFindings(form: FleischnerForm) {
   const size = meanSize(form.size, "mm");
   const mm = size === null ? null : roundMm(size);
   const partSolid = form.type === "part_solid" && (mm === null || mm >= 6 || !assessed);
-  const solid = partSolid ? meanSize(form.solidSize, "mm") : null;
+  const solid = partSolid ? maxSize(form.solidSize, "mm") : null;
   const solidMm = solid === null ? null : roundMm(solid);
   const single = form.count === "single";
   return {
@@ -56,7 +57,7 @@ export function usedFindings(form: FleischnerForm) {
 
 export const FLEISCHNER_SIZE_PROBLEMS = {
   range: "The size must be 1 to 30 mm. A larger lesion is a mass, and this guideline does not cover it.",
-  solid: "The solid component is larger than the nodule. Please check the sizes.",
+  solid: "The solid component is longer than the nodule. Check the sizes, or type both axes of the nodule.",
 };
 
 /** Why the typed sizes cannot be used, or null. No result or report is given until they are corrected. */
@@ -68,8 +69,7 @@ export function sizeProblem(form: FleischnerForm): { field: "size" | "solidSize"
   if (!usedFindings(form).solidSize) return null;
   const unreadSolid = readSizes(form.solidSize, "mm", 2).error;
   if (unreadSolid) return { field: "solidSize", text: unreadSolid };
-  const solid = meanSize(form.solidSize, "mm");
-  return size !== null && solid !== null && solid > size ? { field: "solidSize", text: FLEISCHNER_SIZE_PROBLEMS.solid } : null;
+  return solidTooLong(toFleischnerInput(form)) ? { field: "solidSize", text: FLEISCHNER_SIZE_PROBLEMS.solid } : null;
 }
 
 export function toFleischnerInput(form: FleischnerForm): FleischnerInput {
@@ -79,7 +79,8 @@ export function toFleischnerInput(form: FleischnerForm): FleischnerInput {
     count: form.count,
     type: form.type,
     sizeMm: meanSize(form.size, "mm"),
-    solidMm: used.solidSize ? meanSize(form.solidSize, "mm") : null,
+    longMm: parseSizes(form.size, "mm", 2).length === 2 ? maxSize(form.size, "mm") : null,
+    solidMm: used.solidSize ? maxSize(form.solidSize, "mm") : null,
     risk: used.risk ? form.risk : "",
     otherSixMm: used.otherSixMm ? form.otherSixMm : "",
     suspicious: used.suspicious ? form.suspicious : "",

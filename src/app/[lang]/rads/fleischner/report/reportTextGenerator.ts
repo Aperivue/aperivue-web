@@ -1,5 +1,5 @@
 import { roundMm } from "@/lib/rads/fleischner";
-import { meanSize, parseSizes } from "@/lib/rads/measure";
+import { maxSize, meanSize, parseSizes } from "@/lib/rads/measure";
 import { FLEISCHNER_LOCATIONS, scoreForm, sizeProblem, toFleischnerInput, type FleischnerForm } from "./types";
 
 const TYPE_TEXT = { solid: "solid", part_solid: "part-solid", ground_glass: "pure ground-glass" } as const;
@@ -34,6 +34,13 @@ function sizeText(text: string): string {
   return axes.length === 2 ? `${axes.join(" x ")} mm (mean ${roundMm(mean)} mm)` : `mean diameter ${roundMm(mean)} mm`;
 }
 
+/** "9 x 4 mm (long axis 9 mm)", or "long axis 9 mm". */
+function solidText(text: string): string {
+  const axes = parseSizes(text, "mm", 2);
+  const long = `long axis ${roundMm(maxSize(text, "mm")!)} mm`;
+  return axes.length === 2 ? `${axes.join(" x ")} mm (${long})` : long;
+}
+
 function findingLines(form: FleischnerForm): string[] {
   const input = toFleischnerInput(form);
   const type = form.type && TYPE_TEXT[form.type];
@@ -45,7 +52,7 @@ function findingLines(form: FleischnerForm): string[] {
 
   const subject = form.count === "multiple" ? "Multiple pulmonary nodules. Most suspicious nodule:" : "Pulmonary nodule:";
   const lines = [`${subject} ${[type, place && `in the ${place}`, size].filter(Boolean).join(", ")}.`];
-  if (input.solidMm !== null && !problem) lines.push(`Solid component: ${sizeText(form.solidSize)}.`);
+  if (input.solidMm !== null && !problem) lines.push(`Solid component: ${solidText(form.solidSize)}.`);
   if (input.suspicious)
     lines.push(input.suspicious === "yes" ? "Lobulated margin or cystic component present." : "No lobulated margin or cystic component.");
   if (input.otherSixMm)

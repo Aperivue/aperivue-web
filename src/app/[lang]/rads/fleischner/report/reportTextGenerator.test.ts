@@ -17,8 +17,21 @@ describe("Fleischner report text", () => {
 
   it("reports the solid component and morphology of a part-solid nodule only", () => {
     const part = { type: "part_solid", size: "14 x 10", solidSize: "8 x 6", suspicious: "no" } as const;
-    expect(report(form(part))).toContain("Solid component: 8 x 6 mm (mean 7 mm).\nNo lobulated margin or cystic component.");
+    expect(report(form(part))).toContain("Solid component: 8 x 6 mm (long axis 8 mm).\nNo lobulated margin or cystic component.");
     expect(report(form({ ...part, type: "solid" }))).not.toMatch(/Solid component|cystic/);
+  });
+
+  it("measures the solid component by its long axis", () => {
+    const text = report(form({ type: "part_solid", size: "14 x 10", solidSize: "4 x 9" }));
+    expect(text).toContain("Solid component: 4 x 9 mm (long axis 9 mm).");
+    expect(text).toContain("recommendation: PET/CT, biopsy, or resection.");
+    expect(report(form({ type: "part_solid", size: "14 x 10", solidSize: "5" }))).toContain("Solid component: long axis 5 mm.");
+  });
+
+  it("accepts a solid component longer than the mean but not than the nodule", () => {
+    const part = { type: "part_solid", solidSize: "9" } as const;
+    expect(report(form({ ...part, size: "11 x 5" }))).toContain("PET/CT, biopsy, or resection.");
+    expect(report(form({ ...part, size: "8" }))).toContain("Incomplete input.");
   });
 
   it("states whether another nodule reaches 6 mm when the dominant one does not", () => {

@@ -63,6 +63,7 @@ const PAGE_TEXT = {
       rules: [
         "It is for incidental nodules in patients aged 35 or older. It is not for lung cancer screening, patients with a known primary cancer, or immunosuppressed patients.",
         "Size is the mean of the long and short axes, rounded to the nearest millimeter.",
+        "The solid component of a part-solid nodule is measured by its long axis (Bankier et al., Radiology 2017, Figures 16 and 17).",
         "With several nodules, the most suspicious one guides management. It may not be the largest.",
         "Low risk is an estimated cancer risk under 5%. High risk combines the intermediate (5–65%) and high (>65%) groups.",
         "A nodule with benign calcification or fat, or a typical perifissural or juxtapleural lymph node, needs no follow-up.",
@@ -92,7 +93,7 @@ const PAGE_TEXT = {
       },
       {
         q: "How is nodule size measured?",
-        a: "Enter the long and short axes. The calculator averages them and rounds the mean to the nearest millimeter, so 8 x 6 mm is 7 mm.",
+        a: "Enter the long and short axes. The calculator averages them and rounds the mean to the nearest millimeter, so 8 x 6 mm is 7 mm. For the solid component of a part-solid nodule it uses the long axis, so 9 x 4 mm is 9 mm.",
       },
       {
         q: "Does a nodule smaller than 6 mm need follow-up?",
@@ -128,6 +129,7 @@ const PAGE_TEXT = {
       rules: [
         "35세 이상에서 우연히 발견된 결절에 씁니다. 폐암 검진, primary cancer가 있는 환자, 면역저하 환자에는 적용하지 않습니다.",
         "크기는 장경과 단경의 평균을 가장 가까운 mm로 반올림한 값입니다.",
+        "Part-solid nodule의 solid component는 장경으로 잽니다 (Bankier et al., Radiology 2017, Figure 16, 17).",
         "결절이 여러 개면 가장 의심스러운 결절을 기준으로 판단합니다. 가장 큰 결절이 아닐 수도 있습니다.",
         "Low risk는 추정 폐암 위험도 5% 미만입니다. High risk는 intermediate(5–65%)와 high(>65%)를 합친 것입니다.",
         "Benign calcification이나 fat이 있는 결절, 전형적인 perifissural 또는 juxtapleural lymph node는 추적하지 않아도 됩니다.",
@@ -157,7 +159,7 @@ const PAGE_TEXT = {
       },
       {
         q: "결절 크기는 어떻게 재나요?",
-        a: "장경과 단경을 입력하면 평균을 내고 가장 가까운 mm로 반올림합니다. 예를 들어 8 x 6 mm는 7 mm입니다.",
+        a: "장경과 단경을 입력하면 평균을 내고 가장 가까운 mm로 반올림합니다. 예를 들어 8 x 6 mm는 7 mm입니다. Part-solid nodule의 solid component는 장경을 쓰므로 9 x 4 mm는 9 mm입니다.",
       },
       {
         q: "6 mm보다 작은 결절도 추적해야 하나요?",

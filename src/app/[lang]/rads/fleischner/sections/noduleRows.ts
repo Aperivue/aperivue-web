@@ -41,7 +41,7 @@ export function noduleRows(
   if (used.solidSize)
     rows.push({
       kind: "text", id: "solidSize", label: "Solid component (mm)", placeholder: "e.g. 7 or 8 6",
-      required: !excluded && form.count === "single", value: form.solidSize, onChange: pick("solidSize"), ...checks.solidSize,
+      required: !excluded && form.count === "single", value: form.solidSize, hint: "Type the long axis.", onChange: pick("solidSize"), ...checks.solidSize,
     });
   if (used.suspicious)
     rows.push({

@@ -16,6 +16,10 @@
 //
 // Size is the mean of the long and short axes, rounded to the nearest
 // millimetre, so "<6" means 5 mm or less and ">8" means 9 mm or more.
+// The solid component is measured by its long axis instead. MacMahon 2017 does
+// not say which applies; the captions of Figures 16 and 17 in the Society's
+// measuring statement do (Bankier AA, et al. Radiology 2017,
+// doi:10.1148/radiol.2017162894).
 // ---------------------------------------------------------------------------
 
 export type Applicability = "" | "applies" | "under35" | "screening" | "known_cancer" | "immunosuppressed";
@@ -55,7 +59,9 @@ export interface FleischnerInput {
   type: FleischnerNoduleType;
   /** Mean diameter in mm, before rounding. */
   sizeMm: number | null;
-  /** Mean diameter of the solid component in mm, before rounding. Part-solid only. */
+  /** Long axis of the nodule in mm, when it is known. Used only to check the solid component. */
+  longMm: number | null;
+  /** Long axis of the solid component in mm, before rounding. Part-solid only. */
   solidMm: number | null;
   risk: FleischnerRisk;
   /** Multiple nodules, when the most suspicious one is under 6 mm: is any other nodule 6 mm or larger? */
@@ -84,6 +90,10 @@ export function roundMm(mm: number): number {
 /** The Fleischner glossary (Bankier 2024) calls a lesion over 30 mm in average diameter a mass. Under 1 mm the size was probably typed in cm. */
 export const isNoduleSize = (mm: number) => mm >= 1 && mm <= 30;
 
+/** A solid component longer than the nodule is an entry error. A mean alone can be shorter than the solid component, so then the long axis is needed. */
+export const solidTooLong = ({ sizeMm, longMm, solidMm }: Pick<FleischnerInput, "sizeMm" | "longMm" | "solidMm">) =>
+  sizeMm !== null && solidMm !== null && solidMm > (longMm ?? sizeMm);
+
 const NOT_APPLICABLE: Record<Exclude<Applicability, "" | "applies">, [rationale: string, recommendation: string]> = {
   under35: ["Age under 35.", "Manage case by case. Infection is more likely than cancer, and serial CT should be kept to a minimum."],
   screening: ["Lung cancer screening CT.", "Use Lung-RADS for a nodule found at lung cancer screening."],
@@ -102,8 +112,7 @@ export function scoreFleischner(input: FleischnerInput): FleischnerResult | null
   }
 
   if (count === "" || type === "" || input.sizeMm === null || !isNoduleSize(input.sizeMm)) return null;
-  // A solid component larger than the whole nodule is an entry error.
-  if (type === "part_solid" && input.solidMm !== null && input.solidMm > input.sizeMm) return null;
+  if (type === "part_solid" && solidTooLong(input)) return null;
   const size = roundMm(input.sizeMm);
 
   if (count === "multiple") {

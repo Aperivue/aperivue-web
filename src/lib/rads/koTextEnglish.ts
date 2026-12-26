@@ -556,6 +556,7 @@ export const RADS_KO_ENGLISH: readonly string[] = [
   "e.g. Diffuse gland enlargement, fibrous septae...",
   "Size (cm)",
   "max diameter:",
+  "Long axis:",
   "pt",
   "Risk",
   "No FNA",

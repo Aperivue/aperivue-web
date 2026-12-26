@@ -6,7 +6,7 @@ import { useRadsForm } from "@/components/rads/workspace/useRadsForm";
 import { useSizeCheck } from "@/components/rads/workspace/useSizeCheck";
 import { LabeledInput } from "@/components/rads/LabeledField";
 import { useRadsText } from "@/components/rads/useRadsText";
-import { meanSize } from "@/lib/rads/measure";
+import { maxSize, meanSize } from "@/lib/rads/measure";
 import { roundMm, type FleischnerResult } from "@/lib/rads/fleischner";
 import CollapsibleSection from "../tirads/sections/CollapsibleSection";
 import { editForm, noduleRows } from "./sections/noduleRows";
@@ -24,8 +24,9 @@ export default function FleischnerReportGenerator() {
   const problem = sizeProblem(state);
 
   const checkSize = useSizeCheck("mm", 100, (text) => `${t("Mean diameter:")} ${roundMm(meanSize(text, "mm")!)} mm`, 2);
+  const checkSolid = useSizeCheck("mm", 100, (text) => `${t("Long axis:")} ${roundMm(maxSize(text, "mm")!)} mm`, 2);
   const check = (field: "size" | "solidSize") =>
-    problem?.field === field ? { error: problem.text } : checkSize(state[field]);
+    problem?.field === field ? { error: problem.text } : (field === "size" ? checkSize : checkSolid)(state[field]);
   const autoImpression = generateFleischnerImpression(state);
   const impression = state.impressionOverride ?? autoImpression;
 
