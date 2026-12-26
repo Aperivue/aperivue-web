@@ -30,6 +30,8 @@ import { DCE_OPTIONS, DWI_SCORES, PROSTATE_LEVELS, PROSTATE_SIDES, PROSTATE_ZONE
 import * as li from "./lirads";
 import * as or from "./orads";
 import * as bi from "./birads";
+import * as fl from "./fleischner";
+import { FLEISCHNER_LOCATIONS, FLEISCHNER_SIZE_PROBLEMS } from "@/app/[lang]/rads/fleischner/report/types";
 import { PIRADS_INDICATIONS } from "@/app/[lang]/rads/pirads/report/types";
 import { LIRADS_APPLICABLE_CONTEXTS, LIRADS_INDICATIONS } from "@/app/[lang]/rads/lirads/report/types";
 import { ORADS_INDICATIONS, ORADS_LATERALITY } from "@/app/[lang]/rads/orads/report/types";
@@ -167,6 +169,19 @@ for (const r of rationales) {
   for (const part of r.split(/(?<=\.) (?=Ancillary|Suspicious|Peritoneal)/)) if (part in RADS_KO_TEXT) add(part);
 }
 
+// Fleischner 2017: option lists and every result
+for (const o of [...fl.APPLICABILITY_OPTIONS, ...fl.NODULE_COUNTS, ...fl.FLEISCHNER_NODULE_TYPES, ...FLEISCHNER_LOCATIONS]) add(o.label);
+for (const o of fl.FLEISCHNER_RISKS) add(o.label, o.desc);
+for (const { value: applicability } of fl.APPLICABILITY_OPTIONS) for (const { value: count } of fl.NODULE_COUNTS)
+  for (const { value: type } of fl.FLEISCHNER_NODULE_TYPES) for (const { value: risk } of fl.FLEISCHNER_RISKS)
+    for (const sizeMm of [4, 7, 12]) for (const solidMm of [3, 7, 10]) for (const otherSixMm of ["yes", "no"] as const)
+      for (const suspicious of ["yes", "no"] as const) {
+        const r = fl.scoreFleischner({ applicability, count, type, sizeMm, longMm: null, solidMm, risk, otherSixMm, suspicious });
+        add(r?.action, r?.recommendation, r?.rationale, r?.note);
+      }
+
+for (const text of Object.values(FLEISCHNER_SIZE_PROBLEMS)) add(text);
+
 // Text written in the components
 add("One line", "Impression", "Full report", "Copied", "Copy failed", "Still needed:", "pt", "+ Add", "Why this category");
 add("The report text appears here.", "The findings changed after you edited the impression.", "Sizes are in mm. Please check the value.");
@@ -180,7 +195,7 @@ for (const o of SOLID_GREW_OPTIONS) add(o.label);
 add("Grew less than 2 mm, past a size threshold (Note 3)");
 add("LI-RADS does not apply to this patient, so no category is given.");
 add("Sizes are in cm. Please check the value.");
-const slugs = ["tirads", "lungrads", "pirads", "lirads", "orads", "birads"];
+const slugs = ["tirads", "lungrads", "pirads", "lirads", "orads", "birads", "fleischner"];
 const WORKSPACE = "src/components/rads/workspace";
 const files = readdirSync(WORKSPACE).map((f) => `${WORKSPACE}/${f}`).concat(slugs.flatMap((slug) => [
   ...readdirSync(`${RADS}/${slug}/sections`).map((f) => `${RADS}/${slug}/sections/${f}`),

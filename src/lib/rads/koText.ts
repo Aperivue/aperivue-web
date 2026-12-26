@@ -282,6 +282,44 @@ export const RADS_KO_TEXT: Record<string, string> = {
     "BI-RADS category를 선택하세요. 계산기가 category를 정하지는 않습니다.",
   "The category does not fit the finding type. An examination without a finding cannot be category 3, 4 or 5, and an abnormal finding such as a mass cannot be category 1. Correct one of them.":
     "카테고리와 finding type이 맞지 않습니다. 소견이 없으면 카테고리 3, 4, 5를 고를 수 없고, mass 같은 이상 소견이 있으면 카테고리 1을 고를 수 없습니다. 둘 중 하나를 고치세요.",
+
+  // ── Fleischner 2017 ──
+  "Enter the most suspicious nodule below. It may not be the largest.": "아래에는 가장 의심스러운 결절을 입력합니다. 가장 큰 결절이 아닐 수도 있습니다.",
+  "Older age, heavy smoking, larger size, irregular or spiculated margin and upper lobe location raise the risk.": "고령, 많은 흡연력, 큰 크기, irregular 또는 spiculated margin, upper lobe 위치는 위험도를 높입니다.",
+  "The size must be 1 to 30 mm. A larger lesion is a mass, and this guideline does not cover it.":
+    "크기는 1–30 mm로 입력하세요. 더 큰 병변은 mass이며, 이 가이드라인의 대상이 아닙니다.",
+  "The solid component is larger than the nodule. Check the sizes, or type both axes of the nodule.":
+    "Solid component가 결절보다 큽니다. 크기를 확인하거나 결절의 장경과 단경을 모두 입력하세요.",
+  "Type the long axis.": "장경을 입력하세요.",
+  "Age under 35.": "35세 미만.",
+  "Lung cancer screening CT.": "폐암 검진 CT.",
+  "Known primary cancer.": "Primary cancer가 있는 환자.",
+  "Immunosuppressed patient.": "면역저하 환자.",
+  "Suspicious morphology, an upper lobe location, or both may warrant the 12-month CT.": "Suspicious morphology나 upper lobe 위치가 있으면 12개월 후 CT가 필요할 수 있습니다.",
+  "The most suspicious nodule guides management. It may not be the largest.": "가장 의심스러운 결절을 기준으로 판단합니다. 가장 큰 결절이 아닐 수도 있습니다.",
+  "For selected suspicious nodules, consider CT at 2 and 4 years.": "의심스러운 일부 결절은 2년과 4년에 CT를 고려합니다.",
+  "If a solid component or growth develops, consider resection.": "Solid component가 생기거나 커지면 resection을 고려합니다.",
+  "A persistent solid component ≥6 mm is highly suspicious. If it grows, PET/CT, biopsy, or resection is recommended.": "지속되는 ≥6 mm solid component는 highly suspicious입니다. 커지면 PET/CT, biopsy 또는 resection을 권고합니다.",
+  "Single solid nodule, >8 mm, either risk group.": "단일 solid nodule, >8 mm, 위험도 무관.",
+  "Single solid nodule, <6 mm, low risk.": "단일 solid nodule, <6 mm, low risk.",
+  "Single solid nodule, <6 mm, high risk.": "단일 solid nodule, <6 mm, high risk.",
+  "Single solid nodule, 6–8 mm, low risk.": "단일 solid nodule, 6–8 mm, low risk.",
+  "Single solid nodule, 6–8 mm, high risk.": "단일 solid nodule, 6–8 mm, high risk.",
+  "Multiple nodules, all <6 mm, most suspicious nodule solid, low risk.": "여러 결절, 모두 <6 mm, 가장 의심스러운 결절은 solid, low risk.",
+  "Multiple nodules, all <6 mm, most suspicious nodule solid, high risk.": "여러 결절, 모두 <6 mm, 가장 의심스러운 결절은 solid, high risk.",
+  "Multiple nodules, at least one ≥6 mm, most suspicious nodule solid, low risk.": "여러 결절, 하나 이상 ≥6 mm, 가장 의심스러운 결절은 solid, low risk.",
+  "Multiple nodules, at least one ≥6 mm, most suspicious nodule solid, high risk.": "여러 결절, 하나 이상 ≥6 mm, 가장 의심스러운 결절은 solid, high risk.",
+  "Multiple nodules, most suspicious nodule solid, >8 mm, low risk.": "여러 결절, 가장 의심스러운 결절은 solid, >8 mm, low risk.",
+  "Multiple nodules, most suspicious nodule solid, >8 mm, high risk.": "여러 결절, 가장 의심스러운 결절은 solid, >8 mm, high risk.",
+  "Single pure ground-glass nodule, <6 mm.": "단일 pure ground-glass nodule, <6 mm.",
+  "Single pure ground-glass nodule, ≥6 mm.": "단일 pure ground-glass nodule, ≥6 mm.",
+  "Single part-solid nodule, <6 mm.": "단일 part-solid nodule, <6 mm.",
+  "Single part-solid nodule, ≥6 mm, solid component <6 mm.": "단일 part-solid nodule, ≥6 mm, solid component <6 mm.",
+  "Single part-solid nodule, solid component >8 mm.": "단일 part-solid nodule, solid component >8 mm.",
+  "Single part-solid nodule, solid component 6–8 mm, suspicious morphology.": "단일 part-solid nodule, solid component 6–8 mm, suspicious morphology.",
+  "Single part-solid nodule, solid component 6–8 mm.": "단일 part-solid nodule, solid component 6–8 mm.",
+  "Multiple nodules, at least one ≥6 mm, most suspicious nodule subsolid.": "여러 결절, 하나 이상 ≥6 mm, 가장 의심스러운 결절은 subsolid.",
+  "Multiple nodules, all <6 mm, most suspicious nodule subsolid.": "여러 결절, 모두 <6 mm, 가장 의심스러운 결절은 subsolid.",
 };
 
 /** Rationale sentences that the engines build from the input, such as a size or a list of features. */
