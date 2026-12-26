@@ -12,10 +12,12 @@ import {
   scoreLungRads,
   describeLungRadsFeatures,
   meanDiameterMm,
+  sizeConflict,
   LUNG_NODULE_LOCATIONS,
   NO_SUSPICIOUS_FEATURES,
   type LungRadsInput,
 } from "@/lib/rads/lungrads";
+import { shownNodule } from "../sections/noduleRows";
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 
@@ -29,6 +31,7 @@ function createLungNodule(id: string): LungReportNodule {
     sizeMm: "",
     priorSizeMm: "",
     solidComponentMm: "",
+    priorSolidMm: "",
     priorCategory: "",
     suspicious: { ...NO_SUSPICIOUS_FEATURES },
   };
@@ -83,7 +86,7 @@ function reducer(state: LungReportState, action: LungReportAction): LungReportSt
       const source = state.nodules.find((x) => x.id === action.id);
       if (!source) return state;
       const { id, label } = createLungNodule(nextNumber(state.nodules));
-      const copy = { ...source, id, label, sizeMm: "", priorSizeMm: "", solidComponentMm: "" } satisfies LungReportNodule;
+      const copy = { ...source, id, label, location: "", sizeMm: "", priorSizeMm: "", solidComponentMm: "", priorSolidMm: "" } satisfies LungReportNodule;
       return { ...state, nodules: [...state.nodules, copy], activeNoduleId: id };
     }
 
@@ -104,7 +107,7 @@ function reducer(state: LungReportState, action: LungReportAction): LungReportSt
       return {
         ...state,
         nodules: state.nodules.map((n) =>
-          n.id === action.id ? { ...n, ...action.payload } : n,
+          n.id === action.id ? shownNodule({ ...n, ...action.payload }, createLungNodule(n.id)) : n,
         ),
       };
 
@@ -127,9 +130,18 @@ function reducer(state: LungReportState, action: LungReportAction): LungReportSt
 
 // ── Score a single nodule ─────────────────────────────────────────────────
 
-function scoreNodule(nodule: LungReportNodule, state: LungReportState): ScoredLungNodule {
+export function scoreNodule(nodule: LungReportNodule, state: LungReportState): ScoredLungNodule {
   const sizeMmNum = parseMm(nodule.sizeMm);
   const solidComponentMmNum = parseMm(nodule.solidComponentMm);
+
+  const sizes = {
+    noduleType: nodule.noduleType,
+    scanType: nodule.scanType,
+    sizeMm: sizeMmNum,
+    priorSizeMm: parseMm(nodule.priorSizeMm),
+    solidComponentMm: solidComponentMmNum,
+    priorSolidMm: parseMm(nodule.priorSolidMm),
+  };
 
   // If special category is set (Cat 0 or 1), nodule scoring doesn't apply
   if (state.specialCategory) {
@@ -157,7 +169,7 @@ function scoreNodule(nodule: LungReportNodule, state: LungReportState): ScoredLu
     nodule,
     sizeMmNum,
     solidComponentMmNum,
-    result: scoreLungRads(input),
+    result: sizeConflict(sizes) ? null : scoreLungRads(input),
     featureDescription: describeLungRadsFeatures(input),
   };
 }

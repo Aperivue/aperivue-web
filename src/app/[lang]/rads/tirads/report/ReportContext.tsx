@@ -15,6 +15,7 @@ import {
 } from "@/lib/rads/tirads";
 import { EMPTY_COMPARE_INPUT, compareTirads, toTiradsInputs } from "@/lib/rads/tiradsCompare";
 import { maxSize } from "@/lib/rads/measure";
+import { NOT_TALLER, shownFindings } from "../sections/noduleRows";
 import { nextNumber, useRadsForm } from "@/components/rads/workspace/useRadsForm";
 
 // ── Helpers ───────────────────────────────────────────────────────────────
@@ -90,9 +91,11 @@ function reducer(state: ReportState, action: ReportAction): ReportState {
     case "UPDATE_NODULE":
       return {
         ...state,
-        nodules: state.nodules.map((n) =>
-          n.id === action.id ? { ...n, ...action.payload } : n,
-        ),
+        nodules: state.nodules.map((n) => {
+          if (n.id !== action.id) return n;
+          const next = { ...n, ...action.payload };
+          return { ...next, findings: shownFindings(next, state.system) };
+        }),
       };
 
     case "SET_LYMPH_STATUS":
@@ -144,15 +147,34 @@ function reducer(state: ReportState, action: ReportAction): ReportState {
 // ── Score a single nodule ─────────────────────────────────────────────────
 
 export function scoreNodule(nodule: ReportNodule, system: TiradsSystem): ScoredNodule {
-  const maxDiameter = maxSize(nodule.size);
+  const maxDiameter = maxSize(nodule.size, "cm");
   const allResults = compareTirads(nodule.findings, maxDiameter);
   return { nodule, maxDiameter, result: allResults[system], featureDescription: describe(nodule, system), allResults };
 }
 
+/** EU-TIRADS rates the echogenicity, so the composition is written as entered. */
+const EU_COMPOSITION: Record<string, string> = {
+  solid: "Solid",
+  almost_solid: "Almost completely solid",
+  predominantly_solid: "Predominantly solid",
+  predominantly_cystic: "Predominantly cystic",
+  almost_cystic: "Almost completely cystic",
+};
+
 function describe({ findings }: ReportNodule, system: TiradsSystem): string {
   const { acr, ktirads: k, eutirads: eu } = toTiradsInputs(findings);
-  if (system === "acr") return describeAcrFeatures(acr);
-  if (system === "eutirads") return eu ? describeEutiradsFeatures(eu.composition, eu.highRisk) : "";
+  if (system === "acr") {
+    // Only the composition of a pure cyst was entered.
+    if (findings.composition === "cyst") return describeAcrFeatures([acr[0], [], [], [], []]);
+    const text = describeAcrFeatures(acr);
+    return findings.shape === "other_non_oval" ? text.replace("Wider-than-tall", NOT_TALLER) : text;
+  }
+  if (system === "eutirads") {
+    if (!eu) return "";
+    const text = describeEutiradsFeatures(eu.composition, eu.highRisk);
+    const composition = EU_COMPOSITION[findings.composition ?? ""];
+    return composition ? `${composition}, ${text[0].toLowerCase()}${text.slice(1)}` : text;
+  }
   if (!k) return "";
   return describeKtiradsFeatures(k.composition, k.echogenicity, k.suspicious, k.entirelyCalcified);
 }

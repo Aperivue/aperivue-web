@@ -81,7 +81,7 @@ function createObservation(id: string): LiradsObservation {
 }
 
 export function parseMm(val: string): number | null {
-  return maxSize(val);
+  return maxSize(val, "mm");
 }
 
 // ── Initial state ─────────────────────────────────────────────────────────
@@ -178,12 +178,13 @@ export function buildLiradsInput(
   };
 }
 
-function scoreObservation(
+export function scoreObservation(
   observation: LiradsObservation,
-  { modality, contrastAgent }: Pick<LiradsReportState, "modality" | "contrastAgent">,
+  state: LiradsReportState,
 ): ScoredLiradsObservation {
-  const input = buildLiradsInput(observation, { modality, contrastAgent });
-  const result = scoreLirads(input);
+  const input = buildLiradsInput(observation, state);
+  // The categories are defined for patients at high risk of HCC only.
+  const result = state.clinicalInfo.applicableContext === "not_applicable" ? null : scoreLirads(input);
   return {
     observation,
     sizeMmNum: input.sizeMm,

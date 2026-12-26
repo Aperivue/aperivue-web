@@ -1,4 +1,6 @@
 import type { RadsRow } from "@/components/rads/workspace/types";
+import type { SizeCheck } from "@/components/rads/workspace/useSizeCheck";
+import { keepShown } from "@/components/rads/workspace/keepShown";
 import {
   CLASSIC_BENIGN_TYPES,
   COLOR_SCORES,
@@ -69,7 +71,7 @@ export function lesionRows(
   update: (patch: Partial<Pick<OradsLesion, "laterality" | "sizeCm">>) => void,
   updateUs: (patch: Partial<UsLesionFields>) => void,
   updateMri: (patch: Partial<MriLesionFields>) => void,
-  sizeNote: string | undefined,
+  size: SizeCheck,
 ): RadsRow[] {
   const physiologicMri = system === "mri" && l.mri.lesionType === "physiologic";
   return [
@@ -82,7 +84,7 @@ export function lesionRows(
       onChange: (laterality) => update({ laterality }),
     },
     {
-      kind: "text", id: "size", label: "Size (cm)", placeholder: "largest diameter", value: l.sizeCm, note: sizeNote,
+      kind: "text", id: "size", label: "Size (cm)", placeholder: "largest diameter", value: l.sizeCm, ...size,
       required: system === "us" && sizeDecides(l.us), onChange: (sizeCm) => update({ sizeCm }),
     },
     ...(system === "us" ? usRows(l.us, updateUs) : mriRows(l.mri, updateMri)),
@@ -95,6 +97,22 @@ function sizeDecides(u: UsLesionFields): boolean {
     return CLASSIC_BENIGN_TYPES.some((c) => c.value === u.classicBenignType && !c.extraovarian);
   return isCyst(u) && u.solidComponent === "none" && u.innerWall === "smooth" && !(u.lesionType === "multilocular" && u.colorScore === "4");
 }
+
+/** The US findings without answers to questions that are not on the screen. */
+export const shownUs = (us: UsLesionFields, blank: UsLesionFields) =>
+  keepShown(us, blank, (u) => usRows(u, () => {}), {
+    physiologic: ["physiologicType"], classic: ["classicBenignType"], solid: ["solidComponent"], papillary: ["papillaryProjections"],
+    wall: ["innerWall"], content: ["cystContent"], contour: ["outerContour"], color: ["colorScore"], shadowing: ["shadowing"],
+  });
+
+export const shownMri = (mri: MriLesionFields, blank: MriLesionFields) =>
+  keepShown(mri, blank, (m) => mriRows(m, () => {}), {
+    locularity: ["locularity"], fluid: ["fluid"], wallEnhancement: ["wallEnhancement"], fatEnhancingSolid: ["fatEnhancingSolid"],
+    darkT2Dwi: ["darkT2Dwi"], tic: ["tic"], nonDce: ["nonDce"],
+  });
+
+/** A count is digits only: "3-4" or "<4" could be read on either side of the cutoff. */
+export const countError = (text: string) => (/^\s*\d*\s*$/.test(text) ? undefined : "Type one whole number.");
 
 const isCyst = (u: UsLesionFields) => ["unilocular", "bilocular", "multilocular"].includes(u.lesionType);
 
@@ -127,7 +145,7 @@ function usRows(u: UsLesionFields, update: (patch: Partial<UsLesionFields>) => v
   }
   if (u.lesionType === "unilocular" && u.solidComponent === "present") {
     rows.push({
-      kind: "text", id: "papillary", label: "Papillary projections (count)", placeholder: "e.g. 2", required: true,
+      kind: "text", id: "papillary", error: countError(u.papillaryProjections), label: "Papillary projections (count)", placeholder: "e.g. 2", required: true,
       value: u.papillaryProjections,
       hint: "≥ 4 papillary projections → O-RADS 5; fewer (or a non-pp solid component) → O-RADS 4.",
       onChange: (papillaryProjections) => update({ papillaryProjections }),
@@ -161,7 +179,7 @@ function usRows(u: UsLesionFields, update: (patch: Partial<UsLesionFields>) => v
       options: COLOR_SCORES.map((o) => ({ value: String(o.value), label: o.label })),
       onChange: (colorScore) => update({ colorScore }),
       toggles: u.lesionType === "solid" && (u.colorScore === "2" || u.colorScore === "3")
-        ? [{ label: "Shadowing present (diffuse/broad)", checked: u.shadowing, onChange: () => update({ shadowing: !u.shadowing }) }]
+        ? [{ id: "shadowing", label: "Shadowing present (diffuse/broad)", checked: u.shadowing, onChange: () => update({ shadowing: !u.shadowing }) }]
         : [],
     });
   }
@@ -174,12 +192,12 @@ function mriRows(m: MriLesionFields, update: (patch: Partial<MriLesionFields>) =
   const toggles =
     m.lesionType === "fat"
       ? [{
-          label: "Large volume of enhancing solid tissue within the fatty lesion", checked: m.fatEnhancingSolid,
+          id: "fatEnhancingSolid", label: "Large volume of enhancing solid tissue within the fatty lesion", checked: m.fatEnhancingSolid,
           onChange: () => update({ fatEnhancingSolid: !m.fatEnhancingSolid }),
         }]
       : m.lesionType === "solid_tissue"
         ? [{
-            label: "Solid tissue homogeneously dark on T2 AND high-b DWI (fibrous)", checked: m.darkT2Dwi,
+            id: "darkT2Dwi", label: "Solid tissue homogeneously dark on T2 AND high-b DWI (fibrous)", checked: m.darkT2Dwi,
             onChange: () => update({ darkT2Dwi: !m.darkT2Dwi }),
           }]
         : [];
@@ -203,7 +221,7 @@ function mriRows(m: MriLesionFields, update: (patch: Partial<MriLesionFields>) =
         onChange: (v) => update({ fluid: v as MriLesionFields["fluid"] }),
         toggles: MRI_WALL_ENHANCEMENT_RELEVANT.includes(m.fluid)
           ? [{
-              label: "Smooth wall enhancement present (upgrades to O-RADS MRI 3)", checked: m.wallEnhancement,
+              id: "wallEnhancement", label: "Smooth wall enhancement present (upgrades to O-RADS MRI 3)", checked: m.wallEnhancement,
               onChange: () => update({ wallEnhancement: !m.wallEnhancement }),
             }]
           : [],

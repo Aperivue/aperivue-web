@@ -5,7 +5,7 @@ import { ACR_FEATURES, isAcrSpongiform, type TiradsSystem } from "@/lib/rads/tir
 import { toTiradsInputs } from "@/lib/rads/tiradsCompare";
 import { firstItem } from "@/lib/rads/reportLine";
 import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
-import { useSizeNote } from "@/components/rads/workspace/useSizeNote";
+import { useSizeCheck } from "@/components/rads/workspace/useSizeCheck";
 import type { RadsResultView } from "@/components/rads/workspace/types";
 import { useRadsText } from "@/components/rads/useRadsText";
 import ClinicalInfoSection from "./sections/ClinicalInfoSection";
@@ -13,7 +13,7 @@ import GlandAssessmentSection from "./sections/GlandAssessmentSection";
 import LymphNodeSection from "./sections/LymphNodeSection";
 import OtherFindingsSection from "./sections/OtherFindingsSection";
 import ImpressionSection from "./sections/ImpressionSection";
-import { EU_WHY, LOCATIONS, noduleRows } from "./sections/noduleRows";
+import { EU_WHY, LOCATIONS, NOT_TALLER, noduleRows } from "./sections/noduleRows";
 import { generateAutoImpression, generateReportText } from "./report/reportTextGenerator";
 import type { ReportNodule, ScoredNodule } from "./report/types";
 
@@ -25,7 +25,7 @@ const SYSTEMS = [
 
 function ReportContent() {
   const t = useRadsText();
-  const sizeNote = useSizeNote("cm", 10);
+  const checkSize = useSizeCheck("cm", 10);
   const { state, dispatch, form, activeNodule, scoredNodules, activeScored } = useReport();
   const id = activeNodule.id;
   const update = (payload: Partial<ReportNodule>) => dispatch({ type: "UPDATE_NODULE", id, payload });
@@ -43,6 +43,7 @@ function ReportContent() {
         title: [LOCATIONS.find((l) => l.value === nodule.location)?.label, maxDiameter && `${maxDiameter} cm`]
           .filter(Boolean).join(", ") || nodule.label,
         category: result?.category,
+        error: checkSize(nodule.size).error,
       }))}
       activeId={id}
       onSelect={(next) => dispatch({ type: "SET_ACTIVE_NODULE", id: next })}
@@ -51,7 +52,7 @@ function ReportContent() {
       onDuplicate={() => dispatch({ type: "DUPLICATE_NODULE", id })}
       onRemove={() => dispatch({ type: "REMOVE_NODULE", id })}
       name={{ value: activeNodule.label, onChange: (label) => update({ label }) }}
-      rows={noduleRows(activeNodule, state.system, update, sizeNote(activeNodule.size))}
+      rows={noduleRows(activeNodule, state.system, update, checkSize(activeNodule.size))}
       result={resultView(activeScored, t)}
       aside={<OtherSystems scored={activeScored} system={state.system} />}
       reports={{
@@ -75,11 +76,12 @@ function resultView({ nodule, result }: ScoredNodule, t: (s: string) => string):
   const inputs = toTiradsInputs(nodule.findings);
   let why: RadsResultView["why"];
   if ("totalPoints" in result) {
-    const spongiform = isAcrSpongiform(inputs.acr);
+    // Only the composition counts here, and for a pure cyst it is the only finding that was entered.
+    const settled = isAcrSpongiform(inputs.acr) || nodule.findings.composition === "cyst";
     why = [
       ...ACR_FEATURES.flatMap((feature, i) =>
-        spongiform && i > 0 ? [] : inputs.acr[i].map((o) => ({
-          label: feature.options[o].label, value: `${feature.options[o].points}${t("pt")}`,
+        settled && i > 0 ? [] : inputs.acr[i].map((o) => ({
+          label: feature.name === "Shape" && nodule.findings.shape === "other_non_oval" ? NOT_TALLER : feature.options[o].label, value: `${feature.options[o].points}${t("pt")}`,
         })),
       ),
       { label: "Total", value: `${result.totalPoints}${t("pt")}` },

@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { generateAutoImpression, generateReportText } from "./reportTextGenerator";
 import type { ReportNodule, ReportState, ScoredNodule } from "./types";
 import { scoreNodule } from "./ReportContext";
+import { shownFindings } from "../sections/noduleRows";
 import { EMPTY_COMPARE_INPUT, type CompareInput } from "@/lib/rads/tiradsCompare";
 import type { TiradsSystem } from "@/lib/rads/tirads";
 
@@ -56,6 +57,23 @@ describe("TI-RADS report text", () => {
     const cometTail = report({ ...EMPTY_COMPARE_INPUT, composition: "predominantly_cystic", intracysticCometTail: true }, "ktirads");
     expect(generateReportText(...cometTail)).toContain("intracystic echogenic foci and comet-tail artifact");
     expect(generateReportText(...cometTail)).not.toContain("Pure cyst");
+  });
+
+  it("writes only what was entered, for a pure cyst, a round nodule and EU-TIRADS", () => {
+    const cyst = generateReportText(...report({ ...EMPTY_COMPARE_INPUT, composition: "cyst" }));
+    expect(cyst).toContain("   Cystic or almost completely cystic.\n");
+    expect(cyst).not.toContain("COMPARISON");
+    const round = generateReportText(...report({ ...SOLID_HYPO, shape: "other_non_oval" }));
+    expect(round).toContain("Not taller-than-wide");
+    expect(round).not.toContain("Wider-than-tall");
+    const eu = report({ ...SOLID_HYPO, composition: "predominantly_cystic", echogenicity: "marked_hypo" }, "eutirads");
+    expect(generateReportText(...eu)).toContain("Predominantly cystic, markedly hypoechoic");
+  });
+
+  it("drops findings that are no longer on the screen", () => {
+    const [state] = report({ ...SOLID_HYPO, foci: ["punctate"], entirelyCalcified: true }, "ktirads");
+    expect(shownFindings(state.nodules[0], "ktirads")).toMatchObject({ entirelyCalcified: true, echogenicity: null, margin: null, foci: [] });
+    expect(shownFindings(state.nodules[0], "acr")).toMatchObject({ echogenicity: "mild_hypo", margin: "smooth", foci: ["punctate"] });
   });
 
   it("gives every diameter that was typed", () => {

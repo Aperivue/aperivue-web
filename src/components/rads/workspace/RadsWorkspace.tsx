@@ -16,7 +16,7 @@ export interface RadsWorkspaceProps {
   slug: string;
   modes?: RadsMode[];
   /** From useRadsForm. */
-  form: { touched: boolean; reset: () => void; undo: () => void; canUndo: boolean };
+  form: { touched: boolean; reset: () => void; undo: () => void; canUndo: boolean; impressionStale: boolean; settleImpression: (keep: boolean) => void };
   items: RadsItem[];
   activeId: string;
   onSelect: (id: string) => void;
@@ -42,8 +42,17 @@ export interface RadsWorkspaceProps {
  * phone the result stays in a bar at the bottom. Number keys pick an option of the marked row.
  */
 export default function RadsWorkspace(props: RadsWorkspaceProps) {
-  const { slug, modes = [], form, items, activeId, rows, result, reports } = props;
+  const { slug, modes = [], form, items, activeId, rows } = props;
   const t = useRadsText();
+  const unread = rows.find((r) => r.kind === "text" && r.error);
+  const unreadItem = items.findIndex((item) => item.error);
+  const result = unread ? null : props.result;
+  // A size that cannot be read would be missing from the report without a word.
+  const reports = {
+    line: unread ? "" : props.reports.line,
+    impression: unreadItem >= 0 || form.impressionStale ? "" : props.reports.impression,
+    full: unreadItem >= 0 || form.impressionStale ? "" : props.reports.full,
+  };
   const root = useRef<HTMLDivElement>(null);
   const [marked, setMarked] = useState("");
   const [format, setFormat] = useStored("rads-format", REPORT_FORMATS, "impression");
@@ -55,7 +64,9 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
   const isFolded = (row: RadsRow) => !!row.folded && isEmpty(row) && !unfolded.includes(`${activeId}-${row.id}`);
   const text = form.touched ? reports[format] : "";
   const missing = rows.filter((r) => r.required && isEmpty(r)).map((r) => t(r.label));
-  const pending = form.touched && props.pending
+  const pending = unread?.kind === "text"
+    ? `${t(unread.label)}: ${t(unread.error!)}`
+    : form.touched && props.pending
     ? t(props.pending)
     : form.touched && missing.length > 0
       ? `${t("Still needed:")} ${missing.join(", ")}`
@@ -232,7 +243,7 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
                   }`}
                 >
                   {i + 1}. {item.title}
-                  {item.category && <strong className="ml-2 font-semibold">{item.category}</strong>}
+                  {!item.error && item.category && <strong className="ml-2 font-semibold">{item.category}</strong>}
                 </button>
               ))}
               <button type="button" onClick={() => restart(props.onAdd!, true)} className="min-h-11 px-3 text-sm hover:bg-muted">
@@ -293,6 +304,8 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
           reports={form.touched ? reports : { line: "", impression: "", full: "" }}
           format={format}
           onFormat={setFormat}
+          notice={format !== "line" && unreadItem >= 0 ? `${t("Correct this first:")} ${unreadItem + 1}. ${t(items[unreadItem].error!)}` : undefined}
+          staleImpression={format !== "line" && unreadItem < 0 && form.impressionStale ? form.settleImpression : undefined}
           copyButton={copyButton("w-full")}
         />
       </div>
@@ -306,7 +319,7 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
               <p className="text-lg font-semibold leading-tight">{result.category}</p>
               <p className="line-clamp-2 break-keep text-xs text-foreground/80">
                 {items.length > 1
-                  ? items.map((item, i) => `${i + 1}: ${item.category ?? "–"}`).join(" · ")
+                  ? items.map((item, i) => `${i + 1}: ${(!item.error && item.category) || "–"}`).join(" · ")
                   : result.advice.filter(Boolean).map((a) => t(a)).join(" ")}
               </p>
             </>

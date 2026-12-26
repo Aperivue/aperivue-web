@@ -1,14 +1,17 @@
 import type { RadsOption, RadsRow } from "@/components/rads/workspace/types";
+import { keepShown } from "@/components/rads/workspace/keepShown";
+import type { SizeCheck } from "@/components/rads/workspace/useSizeCheck";
 import {
   NODULE_TYPES,
   PRIOR_CATEGORIES,
   SCAN_TYPES,
   SPECIAL_CATEGORIES,
   SUSPICIOUS_FEATURE_OPTIONS,
+  meanDiameterMm,
+  sizeConflict,
   type SpecialCategory,
   type SuspiciousFeatures,
 } from "@/lib/rads/lungrads";
-import { parseMm } from "../report/ReportContext";
 import type { LungReportNodule } from "../report/types";
 
 /** The first option stands for an exam whose nodules are classified below. */
@@ -20,7 +23,8 @@ const EXAMS: RadsOption[] = [
   { value: "benign_fat", label: "Nodule with fat" },
   { value: "incomplete_no_prior", label: "Prior CT pending" },
   { value: "incomplete_lung_not_imaged", label: "Lungs not fully imaged" },
-  { value: "infectious_inflammatory", label: "Suspected infection or inflammation" },
+  { value: "infectious_consolidation", label: "Consolidation, suspected infection" },
+  { value: "infectious_nodule", label: "Solid nodule ≥ 8 mm, suspected infection" },
 ];
 
 const LOCATIONS = ["RUL", "RML", "RLL", "LUL", "Lingula", "LLL"].map((label) => ({
@@ -43,7 +47,7 @@ export function noduleRows(
   exam: SpecialCategory,
   setExam: (exam: SpecialCategory) => void,
   update: (patch: Partial<LungReportNodule>) => void,
-  mean: (field: string) => string | undefined,
+  size: (field: string) => SizeCheck,
 ): RadsRow[] {
   const rows: RadsRow[] = [
     {
@@ -82,21 +86,28 @@ export function noduleRows(
   }
   rows.push({
     kind: "text", id: "size", label: "Mean diameter (mm)", placeholder: "e.g. 7 or 8 6", required: true, value: n.sizeMm,
-    hint: "Type the mean, or the long and short axes.", note: mean(n.sizeMm),
+    hint: "Type the mean, or the long and short axes.", ...size(n.sizeMm),
     onChange: (sizeMm) => update({ sizeMm }),
   });
   if (n.noduleType === "part_solid") {
     rows.push({
       kind: "text", id: "solid", label: "Solid component (mm)", placeholder: "e.g. 5 or 6 4", required: true,
-      value: n.solidComponentMm, note: mean(n.solidComponentMm),
+      value: n.solidComponentMm, ...size(n.solidComponentMm),
       onChange: (solidComponentMm) => update({ solidComponentMm }),
     });
   }
   if (followed) {
     rows.push({
       kind: "text", id: "priorSize", label: "Prior size (mm)", placeholder: "e.g. 7 or 8 6", value: n.priorSizeMm,
-      note: mean(n.priorSizeMm), onChange: (priorSizeMm) => update({ priorSizeMm }),
+      ...size(n.priorSizeMm), onChange: (priorSizeMm) => update({ priorSizeMm }),
     });
+    if (n.noduleType === "part_solid") {
+      rows.push({
+        kind: "text", id: "priorSolid", label: "Prior solid component (mm)", placeholder: "e.g. 5 or 6 4", value: n.priorSolidMm,
+        hint: n.priorSolidMm ? undefined : "Without it, growth of the solid component is not checked.",
+        ...size(n.priorSolidMm), onChange: (priorSolidMm) => update({ priorSolidMm }),
+      });
+    }
   }
   rows.push({
     kind: "multi", id: "features", label: "Additional Suspicious Features (4X)", options: FEATURES,
@@ -110,10 +121,21 @@ export function noduleRows(
   return rows;
 }
 
+/** The nodule without answers to questions that are not on the screen. */
+export const shownNodule = (nodule: LungReportNodule, blank: LungReportNodule) =>
+  keepShown(nodule, blank, (n) => noduleRows(n, "", () => {}, () => {}, () => ({})), {
+    prior: ["priorCategory"], solid: ["solidComponentMm"], priorSize: ["priorSizeMm"], priorSolid: ["priorSolidMm"],
+  });
+
 /** Input that is complete but has no category. Undefined when a finding is still missing. */
 export function noCategoryReason(n: LungReportNodule): string | undefined {
-  const size = parseMm(n.sizeMm);
-  const solid = parseMm(n.solidComponentMm);
+  const size = meanDiameterMm(n.sizeMm);
+  const solid = meanDiameterMm(n.solidComponentMm);
+  const conflict = sizeConflict({
+    noduleType: n.noduleType, scanType: n.scanType, sizeMm: size, priorSizeMm: meanDiameterMm(n.priorSizeMm),
+    solidComponentMm: solid, priorSolidMm: meanDiameterMm(n.priorSolidMm),
+  });
+  if (conflict) return conflict;
   if (n.noduleType !== "part_solid" || size === null || solid === null) return undefined;
   if (solid > size) return "The solid component cannot be larger than the whole nodule.";
   if (n.scanType === "slow_growing" && solid < 4) {

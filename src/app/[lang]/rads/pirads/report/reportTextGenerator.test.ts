@@ -34,7 +34,7 @@ function makeState(overrides: Partial<PiradsReportState> = {}): PiradsReportStat
 
 function scoreAll(state: PiradsReportState): ScoredPiradsLesion[] {
   return state.lesions.map((l) => {
-    const input = buildPiradsInput(l);
+    const input = buildPiradsInput(l, state.protocol);
     return { lesion: l, sizeMmNum: parseMm(l.sizeMm), input, result: scorePirads(input), featureDescription: "" };
   });
 }
@@ -98,6 +98,14 @@ describe("PI-RADS report text — required lines", () => {
     expect(text({ level: "" })).toContain("Lesion 1 (Right, peripheral zone, 12 mm)");
     expect(text({ side: "" })).toContain("Lesion 1 (Base, peripheral zone, 12 mm)");
     expect(text({ side: "", level: "" })).not.toMatch(/not specified/i);
+  });
+
+  it("takes the technique from the protocol, whether or not DCE was needed", () => {
+    for (const dwi of ["3", "4"]) {
+      const bp = makeState({ protocol: "bp", lesions: [lesion({ dwi })] });
+      expect(generatePiradsReportText(bp, scoreAll(bp))).toContain("TECHNIQUE: Biparametric MRI");
+      expect(generatePiradsReportText(bp, scoreAll(bp))).not.toContain("COMPARISON");
+    }
   });
 
   it("does not claim DCE when it is unavailable, and lists lesions without a category", () => {

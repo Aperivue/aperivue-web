@@ -27,13 +27,16 @@ export interface BiRadsLesion extends FindingLocation {
   id: string;
   label: string;  // "Finding 1"
 
+  // Everything below is kept apart for each modality: another examination has its own
+  // measurement, in its own unit, and its own assessment.
+
   /** One to three diameters as typed: cm for mammography and MRI, mm for US. */
-  size: string;
+  size: Record<BiRadsModality, string>;
 
   // Radiologist-selected category
-  selectedCategory: BiRadsCategory | "";
+  selectedCategory: Record<BiRadsModality, BiRadsCategory | "">;
 
-  // Finding type and its descriptors, kept apart for each modality
+  // Finding type and its descriptors
   findingType: Record<BiRadsModality, string>;
   descriptors: Record<BiRadsModality, LexiconValues>;
 

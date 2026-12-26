@@ -21,7 +21,9 @@ import {
   SPECIAL_CATEGORIES,
   SUSPICIOUS_FEATURE_OPTIONS,
   scoreLungRads,
+  sizeConflict,
 } from "./lungrads";
+import { readSizes } from "./measure";
 import { DCE_OPTIONS, DWI_SCORES, PROSTATE_LEVELS, PROSTATE_SIDES, PROSTATE_ZONES, T2W_PZ_SCORES, T2W_TZ_SCORES, scorePirads } from "./pirads";
 import * as li from "./lirads";
 import * as or from "./orads";
@@ -101,6 +103,7 @@ for (const mod of ["mammo", "us", "mri"] as const) {
     addWords(f.label, f.hint, ...f.options.flatMap((o) => [o.label, o.desc]));
   for (const c of bi.getCategories(mod)) addWords(c.button, c.level, c.malignancyRisk, c.management);
 }
+addWords(bi.CATEGORY_CONFLICT, "Choose the BI-RADS category. The calculator does not assign it.");
 addWords("Size (mm)"); // built from the unit on the BI-RADS screen
 
 // Every result of the PI-RADS, LI-RADS and O-RADS engines. Rationales can be built from the input,
@@ -164,6 +167,12 @@ for (const r of rationales) {
 
 // Text written in the components
 add("One line", "Impression", "Full report", "Copied", "Copy failed", "Still needed:", "pt", "+ Add", "Why this category");
+add("The report text appears here.", "The findings changed after you edited the impression.", "Sizes are in mm. Please check the value.");
+for (const unit of ["mm", "cm"] as const) for (const max of [1, 2, 3])
+  for (const text of ["1,2", "5 mm", "5 cm", "<5", "0", "1 2 3 4"]) add(readSizes(text, unit, max).error);
+for (const scanType of ["stable", "slow_growing", "growing"] as const) for (const now of [4, 8]) for (const before of [4, 5, 8]) for (const priorSolidMm of [null, 3, 9])
+  add(sizeConflict({ noduleType: priorSolidMm ? "part_solid" : "solid", scanType, sizeMm: now, priorSizeMm: before, solidComponentMm: 3, priorSolidMm }));
+add("LI-RADS does not apply to this patient, so no category is given.");
 add("Sizes are in cm. Please check the value.", "Physiologic findings are premenopausal. Choose another lesion type.");
 const slugs = ["tirads", "lungrads", "pirads", "lirads", "orads", "birads"];
 const WORKSPACE = "src/components/rads/workspace";

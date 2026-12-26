@@ -8,7 +8,7 @@ import { lesionRows } from "./sections/lesionRows";
 import { generateAutoImpression, generatePiradsReportText } from "./report/reportTextGenerator";
 import type { PiradsLesion, PiradsReportState } from "./report/types";
 import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
-import { useSizeNote } from "@/components/rads/workspace/useSizeNote";
+import { useSizeCheck } from "@/components/rads/workspace/useSizeCheck";
 import { useRadsText } from "@/components/rads/useRadsText";
 import { PROSTATE_LEVELS, PROSTATE_SIDES } from "@/lib/rads/pirads";
 import { firstItem } from "@/lib/rads/reportLine";
@@ -20,7 +20,7 @@ const PROTOCOLS = [
 
 function ReportContent() {
   const t = useRadsText();
-  const sizeNote = useSizeNote("mm", 100);
+  const checkSize = useSizeCheck("mm", 100);
   const { state, dispatch, form, activeLesion, scoredLesions, activeScored } = usePiradsReport();
   const id = activeLesion.id;
   const update = (payload: Partial<PiradsLesion>) => dispatch({ type: "UPDATE_LESION", id, payload });
@@ -42,6 +42,7 @@ function ReportContent() {
           title: [[side, level, l.zone.toUpperCase()].filter(Boolean).join(" "), sizeMmNum && `${sizeMmNum} mm`]
             .filter(Boolean).join(", ") || l.label,
           category: r?.category,
+          error: checkSize(l.sizeMm).error,
         };
       })}
       activeId={id}
@@ -51,7 +52,7 @@ function ReportContent() {
       onDuplicate={() => dispatch({ type: "DUPLICATE_LESION", id })}
       onRemove={() => dispatch({ type: "REMOVE_LESION", id })}
       name={{ value: activeLesion.label, onChange: (label) => update({ label }) }}
-      rows={lesionRows(activeLesion, state.protocol, update, sizeNote(activeLesion.sizeMm))}
+      rows={lesionRows(activeLesion, state.protocol, update, checkSize(activeLesion.sizeMm))}
       result={result && { category: result.category, level: result.risk, advice: [result.clinicalNote], why: result.rationale }}
       reports={{
         line: result ? firstItem(generateAutoImpression(state, [activeScored])) : "",
