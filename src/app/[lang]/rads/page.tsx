@@ -6,6 +6,7 @@ import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo"
 import { LAST_REVIEWED, DATE_MODIFIED } from "@/lib/rads/registry";
 import { JsonLd } from "@/components/JsonLd";
 import { RADS_LISTING } from "@/lib/rads/listing";
+import CategoryScale from "@/components/rads/CategoryScale";
 import RadsPageInfo from "@/components/rads/RadsPageInfo";
 import { RADS_KO_META } from "@/lib/rads/pageCopy";
 
@@ -105,10 +106,14 @@ const modulesKo = [
 const uiText = {
   en: {
     subtitle: "Free, evidence-based scoring calculators with structured report generation. Built by a radiologist, for radiologists.",
+    scale: "Categories",
+    note: "A stronger colour means a higher category. Outlined categories are outside that order. TI-RADS shows the ACR categories. The figures are drawings, not patient images.",
     open: "Open calculator",
   },
   ko: {
     subtitle: "소견을 입력하면 RADS 카테고리와 권고, 구조화 판독문이 나옵니다. 영상의학과 의사가 만들었고 무료입니다.",
+    scale: "카테고리",
+    note: "색이 뚜렷할수록 높은 카테고리입니다. 테두리만 있는 칸은 이 순서에 들지 않습니다. TI-RADS는 ACR 기준입니다. 그림은 모두 모식도이며 환자 영상이 아닙니다.",
     open: "계산기 열기",
   },
 };
@@ -197,22 +202,34 @@ export default async function RadsLandingPage({
           <li key={mod.slug} className="border-b border-border">
             <Link
               href={`/${lang}/rads/${mod.slug}`}
-              className="group grid gap-x-8 gap-y-2 py-5 md:grid-cols-[13rem_1fr_auto] md:items-baseline"
+              className="group grid grid-cols-[7.5rem_1fr] gap-x-5 gap-y-3 py-6 sm:grid-cols-[11rem_1fr] sm:gap-x-8 lg:grid-cols-[11rem_9rem_1fr_auto] lg:items-start"
             >
+              {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG gains nothing from next/image */}
+              <img
+                src={`/figures/${mod.slug}.svg`}
+                alt=""
+                width={240}
+                height={180}
+                className="h-auto w-full bg-white sm:row-span-3 lg:row-span-1"
+              />
               <div>
                 <h2 className="text-xl font-semibold group-hover:text-primary">{mod.name}</h2>
                 <p className="mt-1 text-sm text-foreground/80">{RADS_LISTING[mod.slug].organ[locale]}</p>
               </div>
-              <p className="break-keep text-sm leading-relaxed text-foreground/80">
-                {mod.description}
-              </p>
-              <p className="whitespace-nowrap text-sm font-medium text-primary group-hover:underline">
+              <div className="col-span-2 sm:col-span-1">
+                <p className="break-keep text-sm leading-relaxed text-foreground/80">{mod.description}</p>
+                <div className="mt-4">
+                  <CategoryScale scale={RADS_LISTING[mod.slug].scale} label={t.scale} />
+                </div>
+              </div>
+              <p className="col-span-2 sm:col-span-1 whitespace-nowrap text-sm font-medium text-primary group-hover:underline">
                 {t.open} &rarr;
               </p>
             </Link>
           </li>
         ))}
       </ul>
+      <p className="mt-3 break-keep text-xs leading-relaxed text-foreground/70">{t.note}</p>
 
       <RadsPageInfo lang={lang} faq={faqJsonLd} />
     </div>

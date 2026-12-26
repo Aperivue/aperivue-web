@@ -216,8 +216,8 @@ has no light/dark concept, so those overrides are **not** represented in the tok
 ## Typography
 
 IBM Plex Sans KR for all UI, so Korean and Latin come from one family. Tight headline tracking
-(`-0.02em`) is house style and every `h1` carries it. IBM Plex Mono is reserved for report text and
-code.
+(`-0.02em`) is house style and every `h1` carries it. IBM Plex Mono is for report text, code, and
+the numbers in figures and scales.
 
 Headlines are one colour and semibold. No small label stands above a headline; if the label says
 something the reader needs, it goes into the sentence below. The calculator, guide and blog pages
@@ -253,6 +253,23 @@ calculators as a table of six cells, the RADS index as rows of name, description
 
 There is no icon above a heading and no status pill for something that simply works. Icons are
 inline SVGs, 24×24 viewbox, `stroke="currentColor"`, stroke width 2, used in buttons and nav only.
+
+## Figures
+
+The figures are what gives the pages their character: anatomical line drawings in the manner of a
+journal plate, with tissue shown by its own texture (fibres for muscle, dots for parenchyma, denser
+dots for a hypoechoic nodule). `scripts/draw-figures.py` draws all of them into `public/figures`;
+change the script, not the files. Rules:
+
+- A figure carries information: a measured nodule, the organ a calculator covers. No decoration.
+- Radiological convention, the patient's right on the left. Muted reds for muscle and arteries, grey
+  violet for veins, and the brand blue only for the lesion.
+- Every page with figures says that they are drawings, not patient images. A new or changed figure
+  needs the owner's review as a radiologist.
+- Figures stay on white paper in the dark theme. Labels are page text laid over the drawing, so they
+  follow the language and stay readable on a phone.
+
+Numbers, units, point values and category names in figures and scales use IBM Plex Mono.
 
 ## Do's and Don'ts
 

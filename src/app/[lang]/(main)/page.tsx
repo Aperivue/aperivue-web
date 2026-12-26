@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { buildAlternates, SKILL_COUNT } from "@/lib/seo";
 import { RADS_REGISTRY } from "@/lib/rads/registry";
 import { RADS_LISTING } from "@/lib/rads/listing";
+import ThyroidFigure from "@/components/rads/ThyroidFigure";
 import { getAllPosts } from "@/lib/blog";
 
 export async function generateMetadata({
@@ -32,35 +33,71 @@ const EXAMPLE = {
     "1. Nodule 1 (Right lobe — mid, 1.6 cm): TR4 (Moderately Suspicious). FNA recommended",
 } as const;
 
-function ReportExample({ title, caseLabel, points }: { title: string; caseLabel: string; points: string }) {
+/** Point ranges of ACR TI-RADS 2017, as in scoreAcrTirads. */
+const ACR_POINTS = [
+  ["TR1", "0"],
+  ["TR2", "2"],
+  ["TR3", "3"],
+  ["TR4", "4–6"],
+  ["TR5", "≥7"],
+];
+
+function ReportExample({
+  lang,
+  title,
+  caseLabel,
+  points,
+}: {
+  lang: "en" | "ko";
+  title: string;
+  caseLabel: string;
+  points: string;
+}) {
   return (
-    <figure className="border border-border bg-surface">
-      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 border-b border-border bg-muted px-5 py-3">
-        <span className="font-semibold">{title}</span>
+    <figure>
+      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 border-t-2 border-foreground/80 py-2.5">
+        <span className="text-sm font-semibold">{title}</span>
         <span className="text-xs text-foreground/70">{caseLabel}</span>
       </figcaption>
-      <dl className="px-5 pt-1 text-sm">
-        {EXAMPLE.findings.map(([feature, finding, score]) => (
-          <div key={feature} className="flex gap-3 border-b border-border py-2">
-            <dt className="w-28 shrink-0 text-foreground/70">{feature}</dt>
-            <dd className="flex flex-1 justify-between gap-3">
-              <span>{finding}</span>
-              <span className="tabular-nums">{score}</span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <p className="flex flex-wrap items-baseline gap-x-3 px-5 py-4">
-        <strong className="text-3xl font-bold tracking-tight">{EXAMPLE.category}</strong>
-        <span className="text-sm text-foreground/80">
-          {points}, {EXAMPLE.advice}
-        </span>
-      </p>
-      <p className="border-t border-border px-5 py-4 font-mono text-xs leading-relaxed text-foreground/80">
-        IMPRESSION:
-        <br />
-        {EXAMPLE.impression}
-      </p>
+      <ThyroidFigure lang={lang} />
+      <div className="mt-4 grid gap-x-8 gap-y-5 sm:grid-cols-[1.25fr_1fr]">
+        <dl className="border-t border-foreground/40 text-[13px]">
+          {EXAMPLE.findings.map(([feature, finding, score]) => (
+            <div key={feature} className="flex gap-3 border-b border-border py-1.5">
+              <dt className="w-24 shrink-0 text-foreground/70">{feature}</dt>
+              <dd className="flex flex-1 justify-between gap-3">
+                <span>{finding}</span>
+                <span className="font-mono">{score}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div>
+          <p className="flex flex-wrap items-baseline gap-x-3">
+            <strong className="text-4xl font-semibold leading-none tracking-tight text-primary">{EXAMPLE.category}</strong>
+            <span className="text-[13px] text-foreground/80">
+              {points}, {EXAMPLE.advice}
+            </span>
+          </p>
+          <ol className="mt-4 flex gap-1 font-mono text-[11px] leading-none">
+            {ACR_POINTS.map(([category, range]) => {
+              const current = category === EXAMPLE.category;
+              return (
+                <li key={category} className={`flex-1 ${current ? "font-semibold text-primary" : "text-foreground/70"}`}>
+                  <span aria-hidden className={`mb-1.5 block h-1.5 ${current ? "bg-primary" : "bg-border"}`} />
+                  {category}
+                  <span className="mt-1 block">{range}</span>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="mt-4 font-mono text-[11px] leading-relaxed text-foreground/80">
+            IMPRESSION:
+            <br />
+            {EXAMPLE.impression}
+          </p>
+        </div>
+      </div>
     </figure>
   );
 }
@@ -79,8 +116,8 @@ export default async function Home({
   return (
     <main className="flex flex-1 flex-col">
       {/* Hero */}
-      <section className="py-16 md:py-20">
-        <div className="mx-auto grid max-w-6xl px-6 items-center gap-12 lg:grid-cols-2">
+      <section className="py-12 md:py-14">
+        <div className="mx-auto grid max-w-6xl px-6 items-center gap-12 lg:grid-cols-[5fr_7fr] lg:gap-14">
           <div>
             <h1 className="text-4xl font-semibold leading-[1.25] tracking-tight md:text-5xl">
               {t.hero}{" "}
@@ -107,6 +144,7 @@ export default async function Home({
             </div>
           </div>
           <ReportExample
+            lang={loc}
             title={t.exampleTitle}
             caseLabel={t.exampleCase}
             points={t.examplePoints}
@@ -132,11 +170,22 @@ export default async function Home({
               <Link
                 key={r.slug}
                 href={`/${lang}/rads/${r.slug}`}
-                className="group bg-surface p-5 transition-colors hover:bg-background"
+                className="group flex flex-col-reverse justify-end gap-3 bg-surface p-4 md:flex-row md:items-start md:justify-between md:p-5"
               >
-                <p className="text-lg font-semibold group-hover:text-primary">{r.name}</p>
-                <p className="mt-1 text-sm text-foreground/80">{RADS_LISTING[r.slug].organ[loc]}</p>
-                <p className="mt-3 text-xs text-foreground/70">{RADS_LISTING[r.slug].version}</p>
+                <div>
+                  <p className="text-lg font-semibold group-hover:text-primary">{r.name}</p>
+                  <p className="mt-1 text-sm text-foreground/80">{RADS_LISTING[r.slug].organ[loc]}</p>
+                  <p className="mt-3 text-xs text-foreground/70">{RADS_LISTING[r.slug].version}</p>
+                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG gains nothing from next/image */}
+                <img
+                  src={`/figures/${r.slug}.svg`}
+                  alt=""
+                  width={240}
+                  height={180}
+                  loading="lazy"
+                  className="h-auto w-full bg-white md:w-40 md:shrink-0"
+                />
               </Link>
             ))}
           </div>
