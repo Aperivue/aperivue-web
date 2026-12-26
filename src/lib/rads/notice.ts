@@ -75,6 +75,14 @@ export const RADS_NOTICE: Record<string, RadsNoticeEntry> = {
       { label: "Fleischner Society, measuring nodules 2017", href: "https://doi.org/10.1148/radiol.2017162894" },
     ],
   },
+  crads: {
+    bodies: [ACR],
+    marks: [{ mark: "C-RADS®", owner: ACR }],
+    sources: [
+      { label: "ACR C-RADS", href: `${ACR_RADS}/c-rads` },
+      { label: "C-RADS v2023 update", href: "https://doi.org/10.1148/radiol.232007" },
+    ],
+  },
 };
 
 const unique = (values: string[]) => [...new Set(values)];

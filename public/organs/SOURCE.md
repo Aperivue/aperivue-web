@@ -18,6 +18,7 @@ No credit is required.
 | virads.svg | bladder.svg |
 | cadrads.svg | heart-organ.svg |
 | fleischner.svg | lungs.svg |
+| crads.svg | colon.svg |
 
 cadrads.svg comes from the same set in the npm package `healthicons` 3.1.0 (`public/icons/svg/outline/body`), also CC0 1.0.
 

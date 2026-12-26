@@ -183,6 +183,21 @@ export const RADS_REGISTRY: RadsEntry[] = [
       },
     ],
   },
+  {
+    slug: "crads",
+    name: "C-RADS",
+    blurb:
+      "CT colonography structured reporting with C-RADS v2023 (colonic categories C0 to C4 with C2a and C2b, extracolonic categories E1/E2 to E4).",
+    datePublished: "2026-12-26",
+    citation: [
+      {
+        "@type": "ScholarlyArticle",
+        name: "CT Colonography Reporting and Data System (C-RADS): Version 2023 Update",
+        publication: "Radiology",
+        datePublished: "2024",
+      },
+    ],
+  },
 ];
 
 export const RADS_BY_SLUG: Record<string, RadsEntry> = Object.fromEntries(

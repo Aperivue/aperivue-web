@@ -52,4 +52,9 @@ export const RADS_LISTING: Record<string, RadsListing> = {
     version: "2017",
     scale: { ordered: ["<6 mm", "6–8 mm", ">8 mm"], other: [] },
   },
+  crads: {
+    organ: { ko: "CT colonography", en: "CT colonography" },
+    version: "v2023",
+    scale: { ordered: ["C1", "C2a", "C2b", "C3", "C4"], other: ["C0"] },
+  },
 };
