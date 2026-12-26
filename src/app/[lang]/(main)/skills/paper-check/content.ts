@@ -11,13 +11,13 @@ export const SAMPLE_REPORT_URL =
  * Claude Code or skills. Keep product terms out of it until the step that needs them.
  *
  * The sample rows are copied from the demo's own report (SAMPLE_REPORT_URL), shortened.
- * Reference lookup is listed as "on your computer" because Claude in the browser reaches only
- * package registries by default, not PubMed or CrossRef.
+ * The reference check is listed as "on your computer" because the verify-refs script needs PubMed
+ * and CrossRef, and Claude in the browser reaches only package registries by default.
  */
 const ko = {
-  metaTitle: "의학 논문 AI 점검: 보고지침, 참고문헌, 숫자 확인 (무료)",
+  metaTitle: "의학 논문 AI 점검: 보고지침, 참고문헌, 숫자 확인",
   metaDescription:
-    "투고 전 의학 논문 원고를 AI로 점검하는 방법입니다. STROBE, CONSORT, PRISMA 같은 보고지침에서 빠진 항목, 존재하지 않는 참고문헌, 서로 맞지 않는 숫자를 찾습니다. 코딩 없이 브라우저에서 시작하는 순서를 안내합니다.",
+    "투고 전 의학 논문 원고를 AI로 점검하는 방법입니다. STROBE, CONSORT, PRISMA 같은 보고지침에서 빠진 항목, 존재하지 않는 참고문헌, 서로 맞지 않는 숫자를 찾습니다. 코딩 없이 브라우저에서 보고지침 점검부터 시작하는 순서를 안내합니다.",
   h1: "투고 전에 의학 논문 원고를 AI로 점검하기",
   lead: "보고지침에서 빠진 항목, 실제로 없는 참고문헌, 서로 맞지 않는 숫자를 심사자보다 먼저 찾아보세요. MedSci Skills는 영상의학과 의사가 만든 무료 오픈소스 도구이고, AI 서비스인 Claude에 추가해서 씁니다. 첫 단계인 보고지침 점검은 프로그램 설치 없이 브라우저에서 할 수 있습니다.",
   startCta: "첫 점검 따라 하기",
@@ -82,10 +82,10 @@ const ko = {
     },
   ],
   stepsNote:
-    "일반적인 답변만 나온다면 입력창에 /를 치고 목록에서 check-reporting을 직접 고르세요.",
+    "일반적인 답변만 나온다면 입력창에 /를 치고 목록에서 check-reporting을 직접 고르세요. 점검표 파일은 영어로 만들어질 수 있습니다. 숫자와 심사자 관점의 점검은 같은 방법으로 “self-review 스킬로 이 원고의 숫자를 확인하고, 심사자가 지적할 만한 점을 알려 줘”라고 부탁하면 됩니다.",
   moreTitle: "참고문헌 확인과 통계는 설치가 필요합니다",
   moreBody:
-    "브라우저의 Claude는 기본 설정에서 PubMed와 CrossRef에 접속하지 못해 참고문헌을 조회할 수 없습니다. 참고문헌 확인, 통계 분석, 그림까지 쓰려면 Claude 데스크톱 앱에 전체 스킬을 설치하세요. 이때는 Claude 유료 요금제가 필요합니다. 설치 파일을 더블클릭하는 방법이 있어 터미널을 몰라도 됩니다.",
+    "MedSci Skills의 참고문헌 확인은 PubMed와 CrossRef에 접속해야 하는데, 브라우저의 Claude에서는 기본 설정으로 이 접속이 막혀 있습니다. 참고문헌 확인, 통계 분석, 그림까지 쓰려면 전체 스킬을 컴퓨터에 설치하고 Claude 데스크톱 앱의 Code 탭에서 쓰세요. 이때는 Claude 유료 요금제가 필요합니다. 설치 파일을 더블클릭하는 방법이 있어 터미널을 몰라도 됩니다. 설치한 뒤에는 같은 스킬이 두 번 보이지 않도록 앞에서 추가한 플러그인을 꺼 두세요.",
   moreLinks: { install: "설치 안내", skills: "상황별로 쓸 수 있는 스킬", example: "숫자와 참고문헌 오류를 찾은 예" },
   careTitle: "쓰기 전에 알아 둘 것",
   cares: [
@@ -110,9 +110,9 @@ const ko = {
 };
 
 const en: typeof ko = {
-  metaTitle: "Check a Medical Paper with AI Before You Submit (Free)",
+  metaTitle: "Check a Medical Paper with AI Before You Submit",
   metaDescription:
-    "How to check a medical manuscript with AI before submission: missing STROBE, CONSORT or PRISMA items, references that do not exist, and numbers that do not add up. Start in the browser, with no coding.",
+    "How to check a medical manuscript with AI before submission: missing STROBE, CONSORT or PRISMA items, references that do not exist, and numbers that do not add up. Start with a reporting-guideline check in the browser, with no coding.",
   h1: "Check your medical paper with AI before you submit",
   lead: "Find missing reporting-guideline items, references that do not exist and numbers that do not add up before a reviewer does. MedSci Skills is a free, open-source toolkit built by a radiologist. You add it to Claude, an AI service, and the first step, a reporting-guideline check, runs in your browser with nothing to install.",
   startCta: "Run your first check",
@@ -177,10 +177,10 @@ const en: typeof ko = {
     },
   ],
   stepsNote:
-    "If you get only a general answer, type / in the message box and pick check-reporting from the list.",
+    "If you get only a general answer, type / in the message box and pick check-reporting from the list. For the numbers and the reviewer's view, ask the same way: “Use the self-review skill to check the numbers in this manuscript and list what a reviewer is likely to raise.”",
   moreTitle: "References and statistics need an installation",
   moreBody:
-    "By default, Claude in the browser cannot reach PubMed or CrossRef, so it cannot look up your references. To check references, run statistics and make figures, install the full set of skills for the Claude desktop app. That needs a paid Claude plan. There is an installer you double-click, so you do not need a terminal.",
+    "The MedSci Skills reference check needs PubMed and CrossRef, which Claude in the browser cannot reach by default. To check references, run statistics and make figures, install the full set of skills on your computer and use them in the Code tab of the Claude desktop app. That needs a paid Claude plan. There is an installer you double-click, so you do not need a terminal. Once it is installed, turn off the plugin you added earlier so that the same skills do not show twice.",
   moreLinks: { install: "Installation guide", skills: "Skills for each situation", example: "Examples of number and reference errors it caught" },
   careTitle: "Before you use it",
   cares: [
