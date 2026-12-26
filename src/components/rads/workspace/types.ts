@@ -4,6 +4,14 @@ export interface RadsOption {
   label: string;
   /** Short definition shown after the label. */
   desc?: string;
+  /** Number key, where the position in the row would mislead: "4A" on 4. Set it on every option that should have one. */
+  key?: string;
+}
+
+/** Number key of an option: its own, or its position when no option of the row sets one. */
+export function shortcutOf(options: readonly RadsOption[], index: number): string | undefined {
+  if (options.some((o) => o.key)) return options[index].key;
+  return index < 9 ? String(index + 1) : undefined;
 }
 
 export interface RadsToggle {
@@ -47,6 +55,8 @@ export interface TextRow extends RowBase {
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
+  /** Free text instead of numbers. */
+  prose?: boolean;
   /** Already translated: how the value was read, for example the mean of two axes. */
   note?: string;
 }
@@ -69,6 +79,8 @@ export interface RadsResultView {
   advice: string[];
   /** Why this category: a sentence, or one line per finding with its points. */
   why?: string | { label: string; value: string }[];
+  /** Heading above `why`, where the reader and not the engine chose the category. */
+  whyLabel?: string;
 }
 
 export interface RadsReports {

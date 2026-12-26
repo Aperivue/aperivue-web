@@ -1,0 +1,101 @@
+import type { RadsRow } from "@/components/rads/workspace/types";
+import {
+  BREAST_LOCATIONS,
+  DEPTHS,
+  FINDINGS,
+  LATERALITY_OPTIONS,
+  TISSUE_FIELDS,
+  getCategories,
+  type BiRadsCategory,
+  type BiRadsModality,
+  type LexiconField,
+  type LexiconOption,
+  type LexiconValues,
+} from "@/lib/rads/birads";
+import type { BiRadsLesion } from "../report/types";
+
+const plain = (options: LexiconOption[]) => options.map(({ value, label }) => ({ value, label }));
+
+// 1 to 12 o'clock, so that the number keys match the clock.
+const isClock = (o: LexiconOption) => /^\d+$/.test(o.value);
+const PLACES = [
+  ...plain(BREAST_LOCATIONS.filter(isClock)).sort((a, b) => Number(a.value) - Number(b.value)),
+  ...plain(BREAST_LOCATIONS.filter((o) => !isClock(o))),
+];
+
+const CATEGORY_KEYS: Partial<Record<BiRadsCategory, string>> = {
+  "0-imaging": "0", "1": "1", "2": "2", "3": "3", "4A": "4", "4B": "7", "4C": "8", "5": "5", "6": "6",
+};
+
+/** Row of a lexicon field. Fields marked `multi` become rows with several choices. */
+function fieldRow(field: LexiconField, values: LexiconValues, set: (value: string | string[]) => void): RadsRow {
+  const value = values[field.key];
+  const base = { id: field.key, label: field.label };
+  if (field.multi) {
+    const chosen = Array.isArray(value) ? value : [];
+    return {
+      ...base, kind: "multi", options: plain(field.options), values: chosen, hint: field.hint, folded: field.line !== undefined,
+      onToggle: (v) => set(chosen.includes(v) ? chosen.filter((x) => x !== v) : [...chosen, v]),
+    };
+  }
+  const chosen = typeof value === "string" ? value : "";
+  // The reading aid is for choosing, so it leaves once a choice is made.
+  return { ...base, kind: "choice", options: field.options.map(({ value: v, label, desc }) => ({ value: v, label, desc })), value: chosen, hint: chosen ? undefined : field.hint, onChange: set };
+}
+
+/** Input rows of one finding, after the breast tissue, which belongs to the study. */
+export function findingRows(
+  l: BiRadsLesion,
+  modality: BiRadsModality,
+  tissue: LexiconValues,
+  setTissue: (key: string, value: string) => void,
+  update: (patch: Partial<BiRadsLesion>) => void,
+  sizeNote: string | undefined,
+): RadsRow[] {
+  const values = l.descriptors[modality];
+  const finding = FINDINGS[modality].find((f) => f.value === l.findingType[modality]);
+
+  function setField(field: LexiconField, value: string | string[]) {
+    const next = { ...values, [field.key]: value };
+    if (field.excludes && value.length > 0) delete next[field.excludes];
+    update({ descriptors: { ...l.descriptors, [modality]: next } });
+  }
+
+  return [
+    ...TISSUE_FIELDS[modality].map((field) => fieldRow(field, tissue, (v) => setTissue(field.key, String(v)))),
+    {
+      kind: "choice", id: "laterality", label: "Laterality", options: plain(LATERALITY_OPTIONS), value: l.laterality,
+      onChange: (laterality) => update({ laterality }),
+    },
+    {
+      kind: "choice", id: "position", label: "Location in breast", options: PLACES, value: l.position,
+      onChange: (position) => update({ position }),
+    },
+    {
+      kind: "choice", id: "depth", label: "Depth", options: plain(DEPTHS), value: l.depth, onChange: (depth) => update({ depth }),
+    },
+    {
+      kind: "text", id: "distance", label: "Distance from nipple (cm)", placeholder: "e.g. 3", value: l.distanceFromNippleCm,
+      onChange: (distanceFromNippleCm) => update({ distanceFromNippleCm }),
+    },
+    {
+      kind: "text", id: "size", label: modality === "us" ? "Size (mm)" : "Size (cm)", value: l.size, note: sizeNote,
+      placeholder: modality === "us" ? "e.g. 12 or 12 8 6" : "e.g. 1.6 or 1.6 1.2 1.1",
+      onChange: (size) => update({ size }),
+    },
+    {
+      kind: "choice", id: "type", label: "Finding type", options: plain(FINDINGS[modality]), value: l.findingType[modality],
+      hint: finding?.desc, onChange: (v) => update({ findingType: { ...l.findingType, [modality]: v } }),
+    },
+    ...(finding?.fields ?? []).map((field) => fieldRow(field, values, (v) => setField(field, v))),
+    {
+      kind: "choice", id: "category", label: "BI-RADS category", required: true, value: l.selectedCategory,
+      options: getCategories(modality).map((c) => ({ value: c.category, label: c.button, key: CATEGORY_KEYS[c.category] })),
+      onChange: (v) => update({ selectedCategory: v as BiRadsCategory | "" }),
+    },
+    {
+      kind: "text", id: "notes", label: "Notes (optional)", placeholder: "Additional notes for this finding...", prose: true,
+      value: l.notes, onChange: (notes) => update({ notes }),
+    },
+  ];
+}

@@ -27,10 +27,8 @@ export interface BiRadsLesion extends FindingLocation {
   id: string;
   label: string;  // "Finding 1"
 
-  // Size (cm for mammography and MRI, mm for US, stored as string)
-  sizeA: string;  // largest dimension
-  sizeB: string;
-  sizeC: string;
+  /** One to three diameters as typed: cm for mammography and MRI, mm for US. */
+  size: string;
 
   // Radiologist-selected category
   selectedCategory: BiRadsCategory | "";
@@ -46,10 +44,10 @@ export interface BiRadsLesion extends FindingLocation {
 // ── Reducer Actions ───────────────────────────────────────────────────────
 
 export type BiRadsAction =
-  | { type: "SET_MODALITY"; modality: BiRadsModality }
   | { type: "SET_CLINICAL_INFO"; payload: Partial<BiRadsReportState["clinicalInfo"]> }
   | { type: "SET_TISSUE"; key: string; value: string }
   | { type: "ADD_LESION" }
+  | { type: "DUPLICATE_LESION"; id: string }
   | { type: "REMOVE_LESION"; id: string }
   | { type: "SET_ACTIVE_LESION"; id: string }
   | { type: "UPDATE_LESION"; id: string; payload: Partial<BiRadsLesion> }

@@ -28,6 +28,9 @@ const LOCATIONS = ["RUL", "RML", "RLL", "LUL", "Lingula", "LLL"].map((label) => 
   label,
 }));
 
+const PRIOR_KEYS: Record<string, string> = { "2": "2", "3": "3", "4A": "4", "4B": "5", benign: "6" };
+const PRIORS = PRIOR_CATEGORIES.filter((c) => c.value !== "").map((c) => ({ ...c, key: PRIOR_KEYS[c.value] }));
+
 const FEATURES = SUSPICIOUS_FEATURE_OPTIONS.map((o) => ({
   value: o.key,
   label: o.label,
@@ -72,7 +75,7 @@ export function noduleRows(
   if (n.scanType === "stable" && n.noduleType !== "ground_glass") {
     rows.push({
       kind: "choice", id: "prior", label: "Previous Lung-RADS category", required: true, value: n.priorCategory,
-      options: PRIOR_CATEGORIES.filter((c) => c.value !== ""),
+      options: PRIORS,
       hint: "A stable or decreased nodule steps down from its previous category.",
       onChange: (v) => update({ priorCategory: v as LungReportNodule["priorCategory"] }),
     });

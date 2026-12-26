@@ -1,12 +1,18 @@
 "use client";
 
 import { useRadsText } from "../useRadsText";
-import type { RadsRow } from "./types";
+import { shortcutOf, type RadsOption, type RadsRow } from "./types";
 
 const OPTION =
   "inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 py-1 text-left text-sm transition-colors lg:min-h-9";
 const OFF = "border-border bg-surface hover:bg-muted";
 const ON = "border-primary bg-primary text-white dark:border-primary-dark dark:bg-primary-dark";
+
+/** A label that begins with its own key, such as "3" or "3 o'clock", shows it already. */
+function showsKey(options: readonly RadsOption[], index: number): boolean {
+  const key = shortcutOf(options, index);
+  return key !== undefined && options[index].label.split(" ")[0] !== key;
+}
 
 export default function RowField({
   row,
@@ -47,13 +53,13 @@ export default function RowField({
             <input
               data-row-input
               type="text"
-              inputMode="decimal"
+              inputMode={row.prose ? "text" : "decimal"}
               autoComplete="off"
               aria-label={t(row.label)}
               placeholder={t(row.placeholder)}
               value={row.value}
               onChange={(e) => row.onChange(e.target.value)}
-              className="min-h-11 w-56 max-w-full rounded-lg border border-border bg-surface px-3 text-base lg:min-h-9 lg:text-sm"
+              className={`min-h-11 ${row.prose ? "w-full" : "w-56"} max-w-full rounded-lg border border-border bg-surface px-3 text-base lg:min-h-9 lg:text-sm`}
             />
           ) : folded ? (
             <button type="button" aria-expanded={false} onClick={onUnfold} className={`${OPTION} ${OFF}`}>
@@ -69,9 +75,9 @@ export default function RowField({
                 onClick={() => onPick(row, option.value)}
                 className={`${OPTION} ${isOn(option.value) ? ON : OFF}`}
               >
-                {shortcuts && i < 9 && !option.label.startsWith(String(i + 1)) && (
+                {shortcuts && showsKey(row.options, i) && (
                   <kbd aria-hidden className="hidden font-mono text-xs opacity-70 lg:inline">
-                    {i + 1}
+                    {shortcutOf(row.options, i)}
                   </kbd>
                 )}
                 <span>

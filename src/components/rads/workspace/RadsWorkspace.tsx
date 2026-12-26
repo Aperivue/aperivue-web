@@ -7,7 +7,7 @@ import { useRadsText } from "../useRadsText";
 import ResultPanel, { REPORT_FORMATS } from "./ResultPanel";
 import RowField from "./RowField";
 import { useStored } from "./useStored";
-import type { RadsItem, RadsMode, RadsReports, RadsResultView, RadsRow } from "./types";
+import { shortcutOf, type RadsItem, type RadsMode, type RadsReports, type RadsResultView, type RadsRow } from "./types";
 
 const TOOL = "min-h-11 rounded-lg border border-border px-3 text-sm transition-colors hover:bg-muted lg:min-h-9";
 const isEmpty = (row: RadsRow) => (row.kind === "multi" ? row.values.length === 0 : row.value === "");
@@ -110,10 +110,12 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
     else setMarked(next.id);
   }
 
-  function restart(action: () => void) {
+  function restart(action: () => void, sameExam = false) {
     setUnfolded([]);
     flushSync(action);
-    goTo(latest.current.rows[0], true);
+    // The next lesion starts at its first open row; the patient's own rows are filled by then.
+    const list = latest.current.rows;
+    goTo(list.find((row) => isEmpty(row) || (!sameExam && row.kind === "choice" && row.fixed)) ?? list[0], true);
   }
 
   function onKey(e: KeyboardEvent) {
@@ -134,9 +136,11 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
     }
     if (e.repeat || e.shiftKey) return;
     // Key positions, not characters: the shortcuts must also work with the Korean input method on.
-    const digit = /^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1];
+    const digit = /^(?:Digit|Numpad)([0-9])$/.exec(e.code)?.[1];
     const row = latest.current.activeRow;
-    const option = digit && row.kind !== "text" ? row.options[Number(digit) - 1] : undefined;
+    const option = digit && row.kind !== "text"
+      ? row.options.find((_, i) => shortcutOf(row.options, i) === digit)
+      : undefined;
     if (option && isFolded(row)) unfold(row);
     else if (option) {
       e.preventDefault();
@@ -144,7 +148,7 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
     } else if (e.code === "KeyC") copy();
     else if (e.code === "KeyN" && props.onAdd) {
       e.preventDefault();
-      restart(props.onAdd);
+      restart(props.onAdd, true);
     } else if (e.code === "KeyR") {
       e.preventDefault();
       restart(form.reset);
@@ -231,7 +235,7 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
                   {item.category && <strong className="ml-2 font-semibold">{item.category}</strong>}
                 </button>
               ))}
-              <button type="button" onClick={() => restart(props.onAdd!)} className="min-h-11 px-3 text-sm hover:bg-muted">
+              <button type="button" onClick={() => restart(props.onAdd!, true)} className="min-h-11 px-3 text-sm hover:bg-muted">
                 {t(props.addLabel ?? "+ Add")}
                 {kbd("N")}
               </button>
@@ -253,7 +257,7 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
 
           <div className="flex flex-wrap items-center gap-2 p-3">
             {props.onDuplicate && (
-              <button type="button" onClick={() => restart(props.onDuplicate!)} className={TOOL}>{t("Duplicate")}</button>
+              <button type="button" onClick={() => restart(props.onDuplicate!, true)} className={TOOL}>{t("Duplicate")}</button>
             )}
             {props.onRemove && (
               <button type="button" onClick={props.onRemove} className={TOOL}>{t("Delete")}</button>

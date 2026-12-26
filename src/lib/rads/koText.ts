@@ -22,9 +22,6 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Manually edited": "직접 수정함",
   "Auto-generated from findings": "입력한 소견으로 자동 작성",
   "Reset to auto": "자동 작성으로 되돌리기",
-  "Report Preview": "판독문 미리보기",
-  "Copied!": "복사했습니다",
-  "Copy Full Report": "전체 판독문 복사",
 
   // ── TI-RADS: clinical information and gland ──
   "Palpable thyroid nodule": "만져지는 갑상선 결절",
@@ -431,7 +428,6 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "50–74% of fibroglandular tissue": "Fibroglandular tissue의 50–74%",
   "≥75% of fibroglandular tissue": "Fibroglandular tissue의 ≥75%",
   "Includes no enhancement": "Enhancement가 없는 경우 포함",
-  "— Select —": "선택",
   "Routine screening": "정기 검진",
   "Palpable mass": "만져지는 종괴",
   "Nipple discharge": "유두 분비물",
@@ -444,12 +440,6 @@ export const RADS_KO_TEXT: Record<string, string> = {
 
   // ── BI-RADS: finding ──
   "e.g. 3": "예: 3",
-  "Add finding": "소견 추가",
-  "Remove active": "선택한 소견 삭제",
-  "Finding label": "소견 이름",
-  "e.g. Finding 1, Right breast mass": "예: Finding 1, Right breast mass",
-  "Select finding type": "Finding type 선택",
-  "Not selected": "선택 안 함",
 
   // ── BI-RADS: mammography ──
   "Associated features only": "Associated features만 있음",
@@ -491,7 +481,6 @@ export const RADS_KO_TEXT: Record<string, string> = {
     "외과 및/또는 종양내과 임상 추적. 임상적으로 적절하면 definitive local therapy (대개 수술).",
   "Routine breast screening, including MRI if appropriate according to major guidelines.":
     "유방 정기 검진. 주요 가이드라인에 따라 적절하면 MRI 포함.",
-  "Malignancy risk:": "악성 위험도:",
   "Essentially 0%": "사실상 0%",
   ">0% but ≤2%": ">0%, ≤2%",
   ">2% to ≤10%": ">2%, ≤10%",
@@ -500,8 +489,6 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Routine screening.": "정기 검진.",
   "Notes (optional)": "메모 (선택 사항)",
   "Additional notes for this finding...": "이 소견에 대한 추가 메모",
-  "Copy Impression": "Impression 복사",
-  "Impression (editable — clear to auto-generate)": "Impression (수정 가능. 지우면 자동으로 다시 작성)",
   "1 o'clock": "1시",
   "2 o'clock": "2시",
   "3 o'clock": "3시",
@@ -597,6 +584,16 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Normal ovaries.": "정상 난소",
   "Prior CT pending": "이전 CT 확보 전",
   "Lungs not fully imaged": "폐 일부 미촬영",
+
+  // ── BI-RADS: input rows ──
+  "e.g. Mammography 2023-04": "예: Mammography 2023-04",
+  "Skin changes, axillary findings, etc.": "Skin changes, axillary findings 등",
+  "e.g. 12 or 12 8 6": "예: 12 또는 12 8 6",
+  "+ Add Finding": "+ 소견 추가",
+
+  // ── BI-RADS: result ──
+  "Choose the BI-RADS category. The calculator does not assign it.":
+    "BI-RADS category를 선택하세요. 계산기가 category를 정하지는 않습니다.",
 };
 
 /** Rationale sentences that the engines build from the input, such as a size or a list of features. */

@@ -38,7 +38,7 @@ export default function ResultPanel({
             <p className="text-3xl font-semibold tracking-tight">{result.category}</p>
             {(result.level || result.risk) && (
               <p className="text-sm text-foreground/80">
-                {[result.level && t(result.level), result.risk && `${t("Risk")} ${result.risk}`].filter(Boolean).join(", ")}
+                {[result.level && t(result.level), result.risk && `${t("Risk")} ${t(result.risk)}`].filter(Boolean).join(", ")}
               </p>
             )}
             {result.advice.filter(Boolean).map((text) => (
@@ -52,7 +52,7 @@ export default function ResultPanel({
 
       {result?.why && (
         <div className="border-t border-border pt-3 text-sm">
-          <h3 className="mb-1 font-semibold">{t("Why this category")}</h3>
+          <h3 className="mb-1 font-semibold">{t(result.whyLabel ?? "Why this category")}</h3>
           {typeof result.why === "string" ? (
             <p className="break-keep text-foreground/80">{t(result.why)}</p>
           ) : (

@@ -1,3 +1,4 @@
+import { parseSizes } from "@/lib/rads/measure";
 import type { BiRadsReportState, BiRadsLesion } from "./types";
 import { BIRADS_INDICATIONS } from "./types";
 import {
@@ -108,7 +109,7 @@ function formatIndication(state: BiRadsReportState): string {
 function formatSize(lesion: BiRadsLesion, modality: BiRadsReportState["modality"]): string {
   // US: mm. Mammo and MRI: cm.
   const unit = modality === "us" ? "mm" : "cm";
-  const dims = [lesion.sizeA, lesion.sizeB, lesion.sizeC].filter(Boolean);
+  const dims = parseSizes(lesion.size);
   if (dims.length === 0) return "";
   return dims.join(" x ") + " " + unit;
 }

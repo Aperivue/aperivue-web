@@ -7,7 +7,7 @@ const MODALITIES = ["mammo", "us", "mri"] as const;
 const lesion = (changes: Partial<BiRadsLesion> = {}): BiRadsLesion => ({
   id: "1", label: "Finding 1",
   laterality: "", position: "", depth: "", distanceFromNippleCm: "",
-  sizeA: "", sizeB: "", sizeC: "",
+  size: "",
   selectedCategory: "",
   findingType: { mammo: "", us: "", mri: "" },
   descriptors: { mammo: {}, us: {}, mri: {} },
@@ -68,7 +68,7 @@ describe("BI-RADS report", () => {
         tissue: { mammo: { density: "c" }, us: {}, mri: {} },
         lesions: [
           lesion({
-            laterality: "left", position: "upper_outer", distanceFromNippleCm: "4", sizeA: "1.2", selectedCategory: "4C",
+            laterality: "left", position: "upper_outer", distanceFromNippleCm: "4", size: "1.2", selectedCategory: "4C",
             findingType: { mammo: "mass", us: "", mri: "" },
             descriptors: {
               mammo: { massShape: "irregular", massMargin: "spiculated", secondary: ["calcifications"], associated: ["skin_retraction"] },

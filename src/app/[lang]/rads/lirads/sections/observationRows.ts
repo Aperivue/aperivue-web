@@ -13,7 +13,9 @@ import {
 } from "@/lib/rads/lirads";
 import type { LiradsObservation } from "../report/types";
 
-const SEGMENTS = LIRADS_SEGMENTS.filter((s) => s.value !== "").map((s) => ({ value: s.value, label: s.value }));
+/** Keys follow the segment numbers: IVa is on 4 and IVb on 9. */
+const SEGMENT_KEYS: Record<string, string> = { I: "1", II: "2", III: "3", IVa: "4", IVb: "9", V: "5", VI: "6", VII: "7", VIII: "8" };
+const SEGMENTS = LIRADS_SEGMENTS.filter((s) => s.value !== "").map(({ value }) => ({ value, label: value, key: SEGMENT_KEYS[value] }));
 
 const BENIGNITY = [
   { value: "definite", label: "Definitely benign (LR-1)" },
