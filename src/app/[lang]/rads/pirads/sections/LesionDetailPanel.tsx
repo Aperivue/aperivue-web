@@ -126,7 +126,7 @@ export default function LesionDetailPanel() {
         <ResultBanner result={result} />
       ) : (
         <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-foreground/60">
-          {l.zone === "" ? t("Select a zone to begin.") : t("Enter the dominant-sequence score (and DCE if PZ DWI 3) to see the category.")}
+          {l.zone === "" ? t("Select a zone to begin.") : t("Enter the dominant-sequence score to see the category. PZ DWI 3 also needs DCE, and TZ T2W 2 or 3 also needs DWI.")}
         </div>
       )}
     </div>

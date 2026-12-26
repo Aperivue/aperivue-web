@@ -60,4 +60,19 @@ describe("TI-RADS report text", () => {
     expect(text).toContain("Nodule 1 (1.2 cm)");
     expect(text).not.toMatch(/not specified/i);
   });
+
+  it("gives the FNA advice with its subject, and the follow-up", () => {
+    const [state, scored] = report([[2], [2], [0], [0], [0]]);
+    scored[0].result = scoreAcrTirads([[2], [2], [0], [0], [0]], 1.8);
+    expect(generateAutoImpression(state, scored)).toContain("TR3 (Mildly Suspicious). FNA not indicated at this size. Follow-up US recommended.");
+  });
+
+  it("states nothing about lymph nodes until the reader does", () => {
+    const [state, scored] = report([[3], [2], [0], [0], [0]]);
+    const text = (status: "" | "normal" | "abnormal") =>
+      generateReportText({ ...state, lymphNodes: { ...state.lymphNodes, status } }, scored);
+    expect(text("")).not.toMatch(/lymph/i);
+    expect(text("normal")).toContain("No suspicious cervical lymphadenopathy.");
+    expect(text("abnormal").match(/abnormal/gi)).toHaveLength(2);
+  });
 });

@@ -65,8 +65,8 @@ export type PhysiologicType = "" | "follicle" | "corpus_luteum";
 // projection(s) < 3 mm in height. A protrusion ≥ 3 mm is a solid component.
 export type InnerWall = "" | "smooth" | "irregular";
 
-// Unilocular cyst content. Scoring is identical for smooth simple vs smooth
-// non-simple cysts; this only refines the descriptor / management nuance.
+// Unilocular cyst content. It sets the follow-up interval, and a simple cyst ≤3 cm
+// in a premenopausal patient is a follicle (O-RADS 1).
 export type UsCystContent = "" | "simple" | "nonsimple";
 
 // Solid component within a cystic lesion (protrudes ≥ 3 mm off a wall/septum).
@@ -113,7 +113,7 @@ export interface OradsUsInput {
 
   // Cystic descriptors
   innerWall: InnerWall;
-  cystContent: UsCystContent; // unilocular only (descriptor)
+  cystContent: UsCystContent; // unilocular only
   solidComponent: SolidComponent;
   papillaryProjections: number | null; // count of pps (unilocular with solid component)
 
@@ -157,21 +157,64 @@ const US_RISK_PERCENT: Record<number, string> = {
   5: "≥50%",
 };
 
-// Concise management guidance distilled from the ACR O-RADS US v2022 table.
-// Management is risk-based and varies with menopausal status; detailed
-// follow-up intervals are summarized.
-function usManagement(score: number, menopausal: Menopausal): string {
+const FOLLOW_UP_DEPENDS =
+  "Almost certainly benign. The follow-up interval depends on lesion type, menopausal status, and size.";
+const NO_IMAGING = "No imaging follow-up needed.";
+const US_12_MONTHS = "Follow-up US in 12 months.";
+const US_6_MONTHS = "Follow-up US in 6 months.";
+const US_12_MONTHS_IF_KEPT = "If not surgically excised, follow-up US in 12 months.";
+
+// O-RADS 2 management from the assessment table (cysts) and the "Classic Benign
+// Lesions" table of O-RADS US v2022. The interval needs the cyst content or lesion
+// type, the menopausal status, and the size; without them no interval is given.
+function usCategory2Management(input: OradsUsInput): string {
+  const { lesionType, classicBenignType, cystContent, menopausal, sizeCm } = input;
+  const pre = menopausal === "pre";
+
+  if (CLASSIC_BENIGN_TYPES.some((c) => c.extraovarian && c.value === classicBenignType) && lesionType === "classic_benign") {
+    return NO_IMAGING;
+  }
+  if (sizeCm === null) return FOLLOW_UP_DEPENDS;
+
+  if (lesionType === "classic_benign") {
+    if (classicBenignType === "dermoid") {
+      return sizeCm <= 3 ? "May consider follow-up US in 12 months." : US_12_MONTHS_IF_KEPT;
+    }
+    if (menopausal === "") return FOLLOW_UP_DEPENDS;
+    if (classicBenignType === "hemorrhagic") {
+      if (pre) return sizeCm <= 5 ? NO_IMAGING : "Follow-up US in 2–3 months.";
+      return "Early postmenopausal (<5 years): follow-up US in 2–3 months, US specialist, or MRI (with O-RADS MRI score) to confirm. Late postmenopausal (≥5 years): should not occur; recategorize using other lexicon descriptors.";
+    }
+    return pre
+      ? US_12_MONTHS_IF_KEPT
+      : "At the initial exam, follow-up US in 2–3 months, US specialist, or MRI (with O-RADS MRI score) to confirm. Then, if not surgically excised, follow-up US in 12 months.";
+  }
+
+  // Unilocular simple cyst.
+  if (lesionType === "unilocular" && cystContent === "simple") {
+    if (menopausal === "") return FOLLOW_UP_DEPENDS;
+    return sizeCm <= (pre ? 5 : 3) ? NO_IMAGING : US_12_MONTHS;
+  }
+  // Unilocular smooth non-simple cyst and bilocular smooth cyst.
+  if (lesionType === "bilocular" || cystContent === "nonsimple") {
+    if (sizeCm > 3) return US_6_MONTHS;
+    if (menopausal === "") return FOLLOW_UP_DEPENDS;
+    return pre ? NO_IMAGING : US_12_MONTHS;
+  }
+  return FOLLOW_UP_DEPENDS;
+}
+
+// Management from the ACR O-RADS US v2022 assessment table.
+function usManagement(score: number, input: OradsUsInput): string {
   switch (score) {
     case 0:
       return "Repeat ultrasound or MRI to complete characterization.";
     case 1:
       return "No follow-up needed.";
     case 2:
-      return menopausal === "post"
-        ? "Benign; follow-up ultrasound may be indicated depending on lesion type and size (see report)."
-        : "Benign; routine follow-up only as indicated by lesion type and size (see report).";
+      return usCategory2Management(input);
     case 3:
-      return "Low risk. If not surgically excised, consider follow-up ultrasound; for a solid lesion consider an ultrasound specialist or MRI. Manage with gynecology.";
+      return "Low risk. If not surgically excised, consider follow-up US within 6 months. If solid, may consider US specialist or MRI (with O-RADS MRI score). Manage with gynecology.";
     case 4:
       return "Intermediate risk. Options: ultrasound specialist, MRI (with O-RADS MRI score), or management per gyn-oncology protocol. Gynecology with gyn-oncology consultation.";
     case 5:
@@ -184,7 +227,7 @@ function usManagement(score: number, menopausal: Menopausal): string {
 function makeUs(
   score: number,
   rationale: string,
-  menopausal: Menopausal,
+  input: OradsUsInput,
   note?: string,
 ): OradsResult {
   return {
@@ -193,7 +236,7 @@ function makeUs(
     riskCategory: US_RISK_CATEGORY[score],
     riskPercent: US_RISK_PERCENT[score],
     rationale,
-    management: usManagement(score, menopausal),
+    management: usManagement(score, input),
     note,
   };
 }
@@ -205,6 +248,7 @@ export function scoreOradsUs(input: OradsUsInput): OradsResult | null {
     sizeCm,
     physiologicType,
     innerWall,
+    cystContent,
     solidComponent,
     papillaryProjections,
     outerContour,
@@ -230,7 +274,7 @@ export function scoreOradsUs(input: OradsUsInput): OradsResult | null {
     return makeUs(
       5,
       `${prefix}Suspicious ascites and/or peritoneal nodules present → O-RADS 5.`,
-      menopausal,
+      input,
       ascitesNote,
     );
   }
@@ -242,19 +286,26 @@ export function scoreOradsUs(input: OradsUsInput): OradsResult | null {
   function scoreUsLesion(): OradsResult | null {
     // O-RADS 1 — normal ovary, no lesion.
     if (lesionType === "no_lesion") {
-      return makeUs(1, "No ovarian lesion → O-RADS 1 (normal ovary).", menopausal);
+      return makeUs(1, "No ovarian lesion → O-RADS 1 (normal ovary).", input);
     }
 
     // O-RADS 1 — physiologic follicle / corpus luteum.
     if (lesionType === "physiologic") {
       if (physiologicType === "") return null;
-      // A physiologic follicle/corpus luteum is ≤ 3 cm by definition → O-RADS 1.
-      const label = physiologicType === "follicle" ? "Follicle" : "Corpus luteum";
+      // A follicle is ≤3 cm by definition. A larger one is a simple cyst (pendingOradsUs).
+      if (physiologicType === "follicle" && sizeCm !== null && sizeCm > 3) return null;
       const note =
         menopausal === "post"
           ? "Physiologic cysts are not expected after menopause; if present, recharacterize with lexicon descriptors."
           : undefined;
-      return makeUs(1, `${label} (physiologic, ≤3 cm) → O-RADS 1.`, menopausal, note);
+      return makeUs(
+        1,
+        physiologicType === "follicle"
+          ? "Follicle (physiologic, ≤3 cm) → O-RADS 1."
+          : "Corpus luteum (physiologic, typically ≤3 cm) → O-RADS 1.",
+        input,
+        note,
+      );
     }
 
     // O-RADS 2/3 — classic benign lesions.
@@ -264,13 +315,13 @@ export function scoreOradsUs(input: OradsUsInput): OradsResult | null {
       const name = def.label.replace(/^Typical /, "");
       if (def.extraovarian) {
         // Paraovarian / peritoneal inclusion / hydrosalpinx → O-RADS 2, any size.
-        return makeUs(2, `Typical ${name} (extraovarian, classic benign), any size → O-RADS 2.`, menopausal);
+        return makeUs(2, `Typical ${name} (extraovarian, classic benign), any size → O-RADS 2.`, input);
       }
       // Ovarian classic benign (hemorrhagic / dermoid / endometrioma):
       //   <10 cm → O-RADS 2, ≥10 cm → O-RADS 3.
       if (sizeCm === null) return null;
-      if (sizeCm < 10) return makeUs(2, `Typical ${name} (classic benign), <10 cm → O-RADS 2.`, menopausal);
-      return makeUs(3, `Typical ${name} (classic benign), ≥10 cm → O-RADS 3.`, menopausal);
+      if (sizeCm < 10) return makeUs(2, `Typical ${name} (classic benign), <10 cm → O-RADS 2.`, input);
+      return makeUs(3, `Typical ${name} (classic benign), ≥10 cm → O-RADS 3.`, input);
     }
 
     // O-RADS 2–5 — unilocular cyst.
@@ -281,23 +332,35 @@ export function scoreOradsUs(input: OradsUsInput): OradsResult | null {
         // ≥4 papillary projections → O-RADS 5; otherwise (<4 pps, or a
         // solid component that is not a pp) → O-RADS 4, any size.
         if (papillaryProjections >= 4) {
-          return makeUs(5, "Unilocular cyst with ≥4 papillary projections, any size → O-RADS 5.", menopausal);
+          return makeUs(5, "Unilocular cyst with ≥4 papillary projections, any size → O-RADS 5.", input);
         }
         return makeUs(
           4,
           "Unilocular cyst with solid component(s) (<4 papillary projections or non-pp solid component), any size → O-RADS 4.",
-          menopausal,
+          input,
         );
       }
       // No solid component.
       if (innerWall === "") return null;
       if (innerWall === "irregular") {
-        return makeUs(3, "Unilocular cyst with irregular inner wall, any size → O-RADS 3.", menopausal);
+        return makeUs(3, "Unilocular cyst with irregular inner wall, any size → O-RADS 3.", input);
       }
       // Smooth inner wall (simple or non-simple): <10 cm → 2, ≥10 cm → 3.
       if (sizeCm === null) return null;
-      if (sizeCm < 10) return makeUs(2, "Unilocular smooth cyst, <10 cm → O-RADS 2.", menopausal);
-      return makeUs(3, "Unilocular smooth cyst, ≥10 cm → O-RADS 3.", menopausal);
+      // In the table the premenopausal simple cyst ≤3 cm is "N/A (see follicle)".
+      if (cystContent === "simple" && sizeCm <= 3) {
+        if (menopausal === "pre") return makeUs(1, "Simple cyst ≤3 cm, premenopausal (follicle) → O-RADS 1.", input);
+        if (menopausal === "") {
+          return makeUs(
+            2,
+            "Unilocular smooth cyst, <10 cm → O-RADS 2.",
+            input,
+            "In a premenopausal patient, a simple cyst ≤3 cm is a follicle (O-RADS 1). Select the menopausal status.",
+          );
+        }
+      }
+      if (sizeCm < 10) return makeUs(2, "Unilocular smooth cyst, <10 cm → O-RADS 2.", input);
+      return makeUs(3, "Unilocular smooth cyst, ≥10 cm → O-RADS 3.", input);
     }
 
     // O-RADS 2–5 — bilocular cyst (lower risk than multilocular).
@@ -306,18 +369,18 @@ export function scoreOradsUs(input: OradsUsInput): OradsResult | null {
       if (solidComponent === "present") {
         if (colorScore === null) return null;
         // Bi-/multilocular cyst with solid component: CS 1–2 → 4, CS 3–4 → 5.
-        if (colorScore <= 2) return makeUs(4, "Bilocular cyst with solid component(s), CS 1–2, any size → O-RADS 4.", menopausal);
-        return makeUs(5, "Bilocular cyst with solid component(s), CS 3–4, any size → O-RADS 5.", menopausal);
+        if (colorScore <= 2) return makeUs(4, "Bilocular cyst with solid component(s), CS 1–2, any size → O-RADS 4.", input);
+        return makeUs(5, "Bilocular cyst with solid component(s), CS 3–4, any size → O-RADS 5.", input);
       }
       // No solid component.
       if (innerWall === "") return null;
       if (innerWall === "irregular") {
-        return makeUs(4, "Bilocular cyst, irregular, no solid component, any size, any CS → O-RADS 4.", menopausal);
+        return makeUs(4, "Bilocular cyst, irregular, no solid component, any size, any CS → O-RADS 4.", input);
       }
       // Smooth bilocular cyst — low risk regardless of CS: <10 cm → 2, ≥10 cm → 3.
       if (sizeCm === null) return null;
-      if (sizeCm < 10) return makeUs(2, "Bilocular smooth cyst, no solid component, <10 cm → O-RADS 2.", menopausal);
-      return makeUs(3, "Bilocular smooth cyst, no solid component, ≥10 cm → O-RADS 3.", menopausal);
+      if (sizeCm < 10) return makeUs(2, "Bilocular smooth cyst, no solid component, <10 cm → O-RADS 2.", input);
+      return makeUs(3, "Bilocular smooth cyst, no solid component, ≥10 cm → O-RADS 3.", input);
     }
 
     // O-RADS 3–5 — multilocular cyst.
@@ -325,48 +388,58 @@ export function scoreOradsUs(input: OradsUsInput): OradsResult | null {
       if (solidComponent === "") return null;
       if (solidComponent === "present") {
         if (colorScore === null) return null;
-        if (colorScore <= 2) return makeUs(4, "Multilocular cyst with solid component(s), CS 1–2, any size → O-RADS 4.", menopausal);
-        return makeUs(5, "Multilocular cyst with solid component(s), CS 3–4, any size → O-RADS 5.", menopausal);
+        if (colorScore <= 2) return makeUs(4, "Multilocular cyst with solid component(s), CS 1–2, any size → O-RADS 4.", input);
+        return makeUs(5, "Multilocular cyst with solid component(s), CS 3–4, any size → O-RADS 5.", input);
       }
       // No solid component.
       if (innerWall === "") return null;
       if (innerWall === "irregular") {
-        return makeUs(4, "Multilocular cyst, irregular, no solid component, any size, any CS → O-RADS 4.", menopausal);
+        return makeUs(4, "Multilocular cyst, irregular, no solid component, any size, any CS → O-RADS 4.", input);
       }
       // Smooth multilocular cyst, no solid component.
       if (colorScore === null) return null;
       if (colorScore === 4) {
-        return makeUs(4, "Multilocular smooth cyst, no solid component, CS 4, any size → O-RADS 4.", menopausal);
+        return makeUs(4, "Multilocular smooth cyst, no solid component, CS 4, any size → O-RADS 4.", input);
       }
       // CS 1–3: <10 cm → 3, ≥10 cm → 4.
       if (sizeCm === null) return null;
-      if (sizeCm < 10) return makeUs(3, "Multilocular smooth cyst, no solid component, <10 cm, CS <4 → O-RADS 3.", menopausal);
-      return makeUs(4, "Multilocular smooth cyst, no solid component, ≥10 cm, CS <4 → O-RADS 4.", menopausal);
+      if (sizeCm < 10) return makeUs(3, "Multilocular smooth cyst, no solid component, <10 cm, CS <4 → O-RADS 3.", input);
+      return makeUs(4, "Multilocular smooth cyst, no solid component, ≥10 cm, CS <4 → O-RADS 4.", input);
     }
 
     // O-RADS 3–5 — solid lesion (≥80% solid).
     if (lesionType === "solid") {
       if (outerContour === "") return null;
       if (outerContour === "irregular") {
-        return makeUs(5, "Solid lesion with irregular outer contour, any size, any CS → O-RADS 5.", menopausal);
+        return makeUs(5, "Solid lesion with irregular outer contour, any size, any CS → O-RADS 5.", input);
       }
       // Smooth outer contour.
       if (colorScore === null) return null;
       if (colorScore === 1) {
-        return makeUs(3, "Solid lesion, smooth, CS 1, ± shadowing, any size → O-RADS 3.", menopausal);
+        return makeUs(3, "Solid lesion, smooth, CS 1, ± shadowing, any size → O-RADS 3.", input);
       }
       if (colorScore === 4) {
-        return makeUs(5, "Solid lesion, smooth, CS 4, ± shadowing, any size → O-RADS 5.", menopausal);
+        return makeUs(5, "Solid lesion, smooth, CS 4, ± shadowing, any size → O-RADS 5.", input);
       }
       // CS 2–3 — shadowing distinguishes O-RADS 3 (shadowing) vs 4 (non-shadowing).
       if (shadowing) {
-        return makeUs(3, "Solid lesion, smooth, CS 2–3, with shadowing, any size → O-RADS 3.", menopausal);
+        return makeUs(3, "Solid lesion, smooth, CS 2–3, with shadowing, any size → O-RADS 3.", input);
       }
-      return makeUs(4, "Solid lesion, smooth, CS 2–3, non-shadowing, any size → O-RADS 4.", menopausal);
+      return makeUs(4, "Solid lesion, smooth, CS 2–3, non-shadowing, any size → O-RADS 4.", input);
     }
 
     return null;
   }
+}
+
+const PENDING_DEFAULT = "Select the lesion type and the required descriptors to assign an O-RADS score.";
+
+/** What to enter next when scoreOradsUs returns null. */
+export function pendingOradsUs(input: OradsUsInput): string {
+  if (input.lesionType === "physiologic" && input.physiologicType === "follicle" && input.sizeCm !== null && input.sizeCm > 3) {
+    return "A follicle is ≤3 cm. Score a larger simple cyst as a unilocular cyst.";
+  }
+  return PENDING_DEFAULT;
 }
 
 // ===========================================================================
@@ -417,6 +490,7 @@ export type MriNonDce = "" | "le_myometrium" | "gt_myometrium";
 export interface OradsMriInput {
   lesionType: MriLesionType;
   menopausal: Menopausal; // physiologic findings → O-RADS MRI 1 only when premenopausal
+  sizeCm: number | null; // physiologic findings are ≤3 cm
 
   // cystic_no_solid
   locularity: MriLocularity;
@@ -484,6 +558,7 @@ export function scoreOradsMri(input: OradsMriInput): OradsResult | null {
   const {
     lesionType,
     menopausal,
+    sizeCm,
     locularity,
     fluid,
     wallEnhancement,
@@ -523,6 +598,7 @@ export function scoreOradsMri(input: OradsMriInput): OradsResult | null {
         // (a normal postmenopausal ovary is "No adnexal lesion").
         return null;
       }
+      if (sizeCm !== null && sizeCm > 3) return null; // see pendingOradsMri
       return makeMri(
         1,
         "Premenopausal physiologic finding (follicle, corpus luteum, or hemorrhagic cyst ≤3 cm) → O-RADS MRI 1.",
@@ -538,9 +614,24 @@ export function scoreOradsMri(input: OradsMriInput): OradsResult | null {
       }
       // Unilocular.
       if (fluid === "") return null;
+      // A follicle or hemorrhagic cyst ≤3 cm before menopause is O-RADS MRI 1, whatever
+      // the wall does (table, score 1, and footnote ***).
+      let note: string | undefined;
+      if ((fluid === "simple" || fluid === "hemorrhagic") && menopausal !== "post" && (sizeCm === null || sizeCm <= 3)) {
+        if (menopausal === "pre" && sizeCm !== null) {
+          return makeMri(
+            1,
+            fluid === "simple"
+              ? "Simple cyst ≤3 cm, premenopausal (follicle) → O-RADS MRI 1."
+              : "Hemorrhagic cyst ≤3 cm, premenopausal → O-RADS MRI 1.",
+          );
+        }
+        note =
+          "In a premenopausal patient, a simple or hemorrhagic cyst ≤3 cm is O-RADS MRI 1. Enter the menopausal status and size.";
+      }
       // Simple and endometriotic fluid are O-RADS MRI 2 regardless of wall enhancement.
       if (fluid === "simple") {
-        return makeMri(2, "Unilocular cyst with simple fluid, no enhancing solid tissue → O-RADS MRI 2.");
+        return makeMri(2, "Unilocular cyst with simple fluid, no enhancing solid tissue → O-RADS MRI 2.", note);
       }
       if (fluid === "endometriotic") {
         return makeMri(
@@ -551,9 +642,9 @@ export function scoreOradsMri(input: OradsMriInput): OradsResult | null {
       // Hemorrhagic or proteinaceous/mucinous fluid: wall enhancement → O-RADS MRI 3.
       const fluidLabel = fluid === "hemorrhagic" ? "hemorrhagic" : "proteinaceous/mucinous";
       if (!wallEnhancement) {
-        return makeMri(2, `Unilocular cyst with ${fluidLabel} fluid and no wall enhancement → O-RADS MRI 2.`);
+        return makeMri(2, `Unilocular cyst with ${fluidLabel} fluid and no wall enhancement → O-RADS MRI 2.`, note);
       }
-      return makeMri(3, `Unilocular cyst with ${fluidLabel} fluid and smooth wall enhancement, no solid tissue → O-RADS MRI 3.`);
+      return makeMri(3, `Unilocular cyst with ${fluidLabel} fluid and smooth wall enhancement, no solid tissue → O-RADS MRI 3.`, note);
     }
 
     // Fat-containing lesion (mature teratoma / dermoid).
@@ -591,6 +682,14 @@ export function scoreOradsMri(input: OradsMriInput): OradsResult | null {
 //  Shared helpers
 // ===========================================================================
 
+/** What to enter next when scoreOradsMri returns null. */
+export function pendingOradsMri(input: OradsMriInput): string {
+  if (input.lesionType === "physiologic" && input.menopausal === "pre" && input.sizeCm !== null && input.sizeCm > 3) {
+    return "A physiologic finding is ≤3 cm. Score a larger cyst as a cystic lesion.";
+  }
+  return PENDING_DEFAULT;
+}
+
 // Feature description for report text (US).
 export function describeOradsUsFeatures(input: OradsUsInput): string {
   const parts: string[] = [];
@@ -606,14 +705,31 @@ export function describeOradsUsFeatures(input: OradsUsInput): string {
     }
   }
   if (input.sizeCm !== null) parts.push(`${input.sizeCm} cm`);
-  if (input.innerWall) parts.push(`${input.innerWall} inner wall`);
-  if (input.solidComponent === "present") {
-    if (input.papillaryProjections !== null) parts.push(`${input.papillaryProjections} papillary projection(s)`);
-    else parts.push("solid component");
+  // Only the descriptors that belong to the selected lesion type; the form keeps the others.
+  const { lesionType, solidComponent, innerWall, outerContour, colorScore } = input;
+  const cs = colorScore === null ? [] : [`CS ${colorScore}`];
+  if (lesionType === "unilocular" || lesionType === "bilocular" || lesionType === "multilocular") {
+    if (solidComponent === "present") {
+      const count = lesionType === "unilocular" ? input.papillaryProjections : null;
+      if (count) parts.push(`${count} papillary projection${count === 1 ? "" : "s"}`);
+      else parts.push(count === 0 ? "solid component (not a papillary projection)" : "solid component");
+      if (lesionType !== "unilocular") parts.push(...cs);
+    } else if (solidComponent === "none") {
+      if (innerWall) parts.push(`${innerWall} inner wall`);
+      if (lesionType === "unilocular" && input.cystContent) {
+        parts.push(input.cystContent === "simple" ? "simple content" : "non-simple content");
+      }
+      parts.push("no solid component");
+      if (lesionType === "multilocular" && innerWall === "smooth") parts.push(...cs);
+    }
   }
-  if (input.outerContour) parts.push(`${input.outerContour} contour`);
-  if (input.shadowing) parts.push("shadowing");
-  if (input.colorScore !== null) parts.push(`CS ${input.colorScore}`);
+  if (lesionType === "solid" && outerContour) {
+    parts.push(`${outerContour} contour`);
+    if (outerContour === "smooth") {
+      parts.push(...cs);
+      if (colorScore === 2 || colorScore === 3) parts.push(input.shadowing ? "shadowing" : "no shadowing");
+    }
+  }
   if (input.ascitesNodules) parts.push("ascites/peritoneal nodules");
   return parts.join(", ");
 }

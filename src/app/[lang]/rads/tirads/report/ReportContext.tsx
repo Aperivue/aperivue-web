@@ -68,7 +68,7 @@ const initialState: ReportState = {
   },
   nodules: [firstNodule],
   activeNoduleId: firstNodule.id,
-  lymphNodes: { status: "normal", nodes: [], additionalDescription: "" },
+  lymphNodes: { status: "", nodes: [], additionalDescription: "" },
   otherFindings: "",
   impressionOverride: null,
 };

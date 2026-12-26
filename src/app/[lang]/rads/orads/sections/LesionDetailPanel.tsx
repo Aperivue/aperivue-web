@@ -96,7 +96,7 @@ export default function LesionDetailPanel() {
         <ResultBanner result={result} />
       ) : (
         <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-foreground/60">
-          {t("Select the lesion type and the required descriptors to assign an O-RADS score.")}
+          {t(activeScored.pending)}
         </div>
       )}
     </div>
@@ -156,7 +156,7 @@ function UsFields({ l, updateUs }: { l: { us: UsLesionFields }; updateUs: (p: Pa
       )}
 
       {u.lesionType === "unilocular" && u.solidComponent === "none" && (
-        <Select label="Cyst content (descriptor)" value={u.cystContent} placeholder="Optional..."
+        <Select label="Cyst content" value={u.cystContent} placeholder="Optional..."
           options={CYST_CONTENT.map((x) => ({ value: x.value, label: x.label }))}
           onChange={(v) => updateUs({ cystContent: v as UsLesionFields["cystContent"] })} />
       )}

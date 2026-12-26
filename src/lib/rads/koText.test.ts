@@ -54,7 +54,7 @@ for (const size of cm) {
       const r = scoreAcrTirads([[c], [e], [s], [m], [f]], size);
       add(r?.level, r?.fna, r?.followUp);
     }
-  for (const comp of ["solid", "predominantly_solid", "predominantly_cystic", "cystic", "spongiform"] as KtiradsComposition[])
+  for (const comp of ["solid", "predominantly_solid", "predominantly_cystic", "comet_tail", "cystic", "spongiform"] as KtiradsComposition[])
     for (const echo of ["marked_hypo", "mild_hypo", "isoechoic", "hyperechoic"] as KtiradsEchogenicity[])
       for (const susp of bools) for (const calc of bools) {
         const r = scoreKtirads(comp, echo, { punctateEchogenicFoci: susp, nonparallelOrientation: false, irregularMargin: false }, calc, size);
@@ -126,7 +126,7 @@ for (const contrastAgent of ["eca", "hba"] as const) for (const diagnosticQualit
       for (const washout of ["none", "pvp", "delayed"] as const) for (const enhancingCapsule of bools)
         for (const thresholdGrowth of bools) for (const lrm of lrmChoices) for (const mal of bools) for (const ben of bools) {
           const r = li.scoreLirads({
-            contrastAgent, diagnosticQuality, tumorInVein, benignity, aphe, sizeMm, washout, enhancingCapsule, thresholdGrowth,
+            modality: "mri", contrastAgent, diagnosticQuality, tumorInVein, benignity, aphe, sizeMm, washout, enhancingCapsule, thresholdGrowth,
             lrm: flags(li.LRM_FEATURE_OPTIONS, lrm),
             ancillaryMalignancy: flags(li.ANCILLARY_MALIGNANCY_OPTIONS, mal ? "restrictedDiffusion" : undefined),
             ancillaryBenign: flags(li.ANCILLARY_BENIGN_OPTIONS, ben ? "sizeReduction" : undefined),
@@ -134,23 +134,27 @@ for (const contrastAgent of ["eca", "hba"] as const) for (const diagnosticQualit
           addResult(r?.rationale, r?.management);
         }
 
-for (const lesionType of ["", ...or.US_LESION_TYPES.map((o) => o.value)] as or.UsLesionType[]) for (const menopausal of ["pre", "post"] as const)
-  for (const sizeCm of [5, 12]) for (const physiologicType of ["follicle", "corpus_luteum"] as const) for (const innerWall of ["smooth", "irregular"] as const)
+for (const lesionType of ["", ...or.US_LESION_TYPES.map((o) => o.value)] as or.UsLesionType[]) for (const menopausal of ["", "pre", "post"] as const)
+  for (const cystContent of ["simple", "nonsimple"] as const) for (const sizeCm of [2.5, 5, 6, 12]) for (const physiologicType of ["follicle", "corpus_luteum"] as const) for (const innerWall of ["smooth", "irregular"] as const)
     for (const solidComponent of ["none", "present"] as const) for (const papillaryProjections of [1, 5]) for (const shadowing of bools)
       for (const colorScore of [1, 2, 3, 4] as const) for (const { value: classicBenignType } of or.CLASSIC_BENIGN_TYPES) for (const ascitesNodules of bools) {
-        const r = or.scoreOradsUs({
-          lesionType, menopausal, sizeCm, physiologicType, innerWall, cystContent: "", solidComponent, papillaryProjections,
+        const input: or.OradsUsInput = {
+          lesionType, menopausal, sizeCm, physiologicType, innerWall, cystContent, solidComponent, papillaryProjections,
           outerContour: innerWall, shadowing, colorScore, classicBenignType, ascitesNodules,
-        });
+        };
+        const r = or.scoreOradsUs(input);
+        if (!r) addWords(or.pendingOradsUs(input));
         addResult(r?.rationale, r?.riskCategory, r?.management, r?.note);
       }
 for (const lesionType of ["", ...or.MRI_LESION_TYPES.map((o) => o.value)] as or.MriLesionType[]) for (const flag of bools)
   for (const locularity of ["unilocular", "multilocular"] as const) for (const fluid of ["simple", "endometriotic", "hemorrhagic", "proteinaceous"] as const)
     for (const tic of ["low", "intermediate", "high", "no_dce"] as const) for (const nonDce of ["le_myometrium", "gt_myometrium"] as const)
-      for (const peritonealImplants of bools) {
-        const r = or.scoreOradsMri({
-          lesionType, menopausal: "pre", locularity, fluid, wallEnhancement: flag, fatEnhancingSolid: flag, darkT2Dwi: flag, tic, nonDce, peritonealImplants,
-        });
+      for (const peritonealImplants of bools) for (const sizeCm of [null, 2.5, 6]) {
+        const input: or.OradsMriInput = {
+          lesionType, menopausal: "pre", sizeCm, locularity, fluid, wallEnhancement: flag, fatEnhancingSolid: flag, darkT2Dwi: flag, tic, nonDce, peritonealImplants,
+        };
+        const r = or.scoreOradsMri(input);
+        if (!r) addWords(or.pendingOradsMri(input));
         addResult(r?.rationale, r?.riskCategory, r?.management, r?.note);
       }
 for (const r of rationales) {
