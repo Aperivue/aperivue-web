@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   EMPTY_CADRADS_INPUT,
+  cadradsConflicts,
   plaqueFromCac,
   plaqueFromSis,
   resolvePlaque,
@@ -187,6 +188,32 @@ describe("acute chest pain (Table 5)", () => {
   it("intensifies follow-up from P3", () => {
     expect(treat(acute({ stenosis: "1-24", plaqueVisual: "P2" }))).not.toMatch(/intensive/);
     expect(treat(acute({ stenosis: "1-24", plaqueVisual: "P3" }))).toMatch(/intensive/);
+  });
+});
+
+describe("entries that contradict each other", () => {
+  const FFR = { ischemiaTest: "ctffr", ctffr: 0.7 } as const;
+  it.each<[string, Partial<CadradsInput>]>([
+    ["no plaque with SIS 8", { plaqueVisual: "none", sis: 8 }],
+    ["no plaque with a calcium score", { plaqueVisual: "none", cac: 50 }],
+    ["SIS 0 with visible plaque", { plaqueVisual: "P2", sis: 0 }],
+    ["plaque not assessable with an SIS", { plaqueVisual: "unreliable", sis: 8 }],
+    ["no plaque with high-risk features", { stenosis: "0", plaqueVisual: "none", hrp: HRP2 }],
+    ["0% with ischemia that matches a stenosis", { stenosis: "0", plaqueVisual: "none", ischemiaTest: "ctp", ctp: "reversible" }],
+  ])("gives no code and names the problem: %s", (_, o) => {
+    expect(scoreCadrads(input(o))).toBeNull();
+    expect(cadradsConflicts(input(o))).toHaveLength(1);
+  });
+  it("accepts 0% once the reader has judged the ischemia test, and a non-diagnostic segment that may explain it", () => {
+    const zero = { stenosis: "0", plaqueVisual: "none", ...FFR } as const;
+    expect(code({ ...zero, ischemiaMismatch: "false_positive" })).toBe("CAD-RADS 0/I-");
+    expect(code({ ...zero, ischemiaMismatch: "indeterminate" })).toBe("CAD-RADS 0/I+/-");
+    expect(code({ ...zero, nonDiagnosticSegment: "yes" })).toBe("CAD-RADS N/I+");
+  });
+  it("does not call an abnormal CT-FFR borderline or normal because the stenosis does not match", () => {
+    const o = { stenosis: "50-69", ...FFR } as const;
+    expect(inv({ ...o, ischemiaMismatch: "indeterminate" })).not.toMatch(/Borderline/);
+    expect(inv({ ...o, ischemiaMismatch: "false_positive" })).toMatch(/^No lesion-specific ischemia \(I-\): defer ICA/);
   });
 });
 

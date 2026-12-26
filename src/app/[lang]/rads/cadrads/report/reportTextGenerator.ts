@@ -1,4 +1,4 @@
-import { CTP_RESULTS, HRP_FEATURES, isHighRiskPlaque, scoreCadrads, type CadradsResult, type Stenosis } from "@/lib/rads/cadrads";
+import { cadradsConflicts, CTP_RESULTS, HRP_FEATURES, isHighRiskPlaque, scoreCadrads, type CadradsResult, type Stenosis } from "@/lib/rads/cadrads";
 import { toCadradsInput, type CadradsReportState } from "./types";
 
 const STENOSIS_TEXT: Record<Exclude<Stenosis, "">, string> = {
@@ -21,16 +21,19 @@ export function generateCadradsReportText(state: CadradsReportState): string {
   if (state.comparison.trim()) lines.push(`COMPARISON: ${state.comparison.trim()}`);
   lines.push("", "FINDINGS:", ...findings(state));
   if (state.otherFindings.trim()) lines.push(`Other cardiac and extracardiac findings: ${state.otherFindings.trim()}`);
-  lines.push("", "IMPRESSION:", ...impression(result));
+  lines.push("", "IMPRESSION:", ...impression(state, result));
   return lines.join("\n").replace(/\n{3,}/g, "\n\n");
 }
 
 /** Impression only: the code, what it means and the management considerations. */
 export const generateCadradsImpression = (state: CadradsReportState) =>
-  impression(scoreCadrads(toCadradsInput(state))).join("\n");
+  impression(state, scoreCadrads(toCadradsInput(state))).join("\n");
 
-function impression(result: CadradsResult | null): string[] {
-  if (!result) return ["Incomplete input: no CAD-RADS category assigned."];
+function impression(state: CadradsReportState, result: CadradsResult | null): string[] {
+  if (!result) {
+    const problem = cadradsConflicts(toCadradsInput(state)).length > 0 ? "Contradictory" : "Incomplete";
+    return [`${problem} input: no CAD-RADS category assigned.`];
+  }
   const m = result.management;
   if (!m) return [`${result.code}.`];
   const setting = [...m.investigation, ...m.treatment].map((line) => `- ${line}`);
@@ -54,7 +57,7 @@ function findings(state: CadradsReportState): string[] {
 
   const measured = [
     input.cac !== null && input.cac >= 0 && `calcium score ${input.cac}`,
-    input.sis !== null && input.sis >= 0 && `segment involvement score ${input.sis}`,
+    input.sis !== null && Number.isInteger(input.sis) && input.sis >= 0 && input.sis <= 16 && `segment involvement score ${input.sis}`,
   ].filter(Boolean);
   const { plaqueVisual } = state;
   const visual =
@@ -76,7 +79,6 @@ function findings(state: CadradsReportState): string[] {
   if (state.ischemiaTest === "ctp" && state.ctp) {
     const abnormal = state.ctp !== "none" && state.ctp !== "fixed";
     lines.push(`Stress CT perfusion: ${CTP_RESULTS.find((o) => o.value === state.ctp)!.label.toLowerCase()}.${abnormal ? mismatch : ""}`);
-    if (state.ctp === "fixed") lines.push("Fixed perfusion defect, consistent with prior myocardial infarction.");
   }
   if (state.ischemiaTest === "nondiagnostic") lines.push("CT-FFR or stress CT perfusion: non-diagnostic.");
 

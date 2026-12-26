@@ -92,7 +92,10 @@ export interface CadradsResult {
   hrp: boolean;
   /** Null until stable or acute chest pain is selected. The code does not depend on it. */
   management: CadradsManagement | null;
+  /** Printed in the report. */
   notes: string[];
+  /** Advice to the reader about the entries or the document. Shown on screen only. */
+  checks: string[];
 }
 
 // ── Plaque burden (Table 2, section 3.2.1) ─────────────────────────────────
@@ -168,6 +171,12 @@ export function resolveIschemia(
   return ischemiaMismatch === "false_positive" ? "I-" : "I+/-";
 }
 
+/** True when the test itself is abnormal, before the reader compares it with the stenosis. */
+export function isAbnormalIschemia(input: Pick<CadradsInput, "ischemiaTest" | "ctffr" | "ctp">): boolean {
+  const raw = resolveIschemia({ ...input, ischemiaMismatch: "" });
+  return raw === "I+" || raw === "I+/-";
+}
+
 // ── High-risk plaque (section 3.3.4) ───────────────────────────────────────
 
 export const isHighRiskPlaque = (hrp: CadradsInput["hrp"]) => Object.values(hrp).filter(Boolean).length >= 2;
@@ -194,9 +203,30 @@ function stenosisCategory(input: CadradsInput, plaque: Plaque): CadradsCategory 
   return plaque === "none" ? "0" : "1";
 }
 
+// ── Entries that contradict each other ─────────────────────────────────────
+
+/** Entries that cannot both be right. No code is given until they are corrected. */
+export function cadradsConflicts(input: CadradsInput): string[] {
+  const { plaqueVisual, cac, sis } = input;
+  const conflicts: string[] = [];
+  const measured = (cac !== null && cac > 0) || (sis !== null && sis > 0);
+  if (plaqueVisual === "none" && measured)
+    conflicts.push("No plaque is selected, but the calcium score or SIS is above 0.");
+  if (sis === 0 && ((cac !== null && cac > 0) || /^P/.test(plaqueVisual)))
+    conflicts.push("SIS is 0, but plaque is entered by another method.");
+  if (plaqueVisual === "unreliable" && sis !== null)
+    conflicts.push("Plaque is marked as not assessable, but an SIS is entered.");
+  if (resolvePlaque(input) === "none" && Object.values(input.hrp).some(Boolean))
+    conflicts.push("High-risk plaque features are selected, but no plaque is entered.");
+  if (input.stenosis === "0" && input.nonDiagnosticSegment === "no" && input.ischemiaMismatch === "" && isAbnormalIschemia(input))
+    conflicts.push("The ischemia test is marked as matching a stenosis, but the stenosis is 0%.");
+  return conflicts;
+}
+
 // ── Main function ──────────────────────────────────────────────────────────
 
 export function scoreCadrads(input: CadradsInput): CadradsResult | null {
+  if (cadradsConflicts(input).length > 0) return null;
   const plaqueState = resolvePlaque(input);
   if (plaqueState === "incomplete") return null;
   const ischemia = resolveIschemia(input);
@@ -228,7 +258,8 @@ export function scoreCadrads(input: CadradsInput): CadradsResult | null {
     ischemia,
     hrp,
     management: manage(input, category, plaque, ischemia, hrp),
-    notes: notesFor(input, category, plaqueState, ischemia, hrp, partlyReadable),
+    notes: notesFor(input, category, plaqueState, hrp, partlyReadable),
+    checks: checksFor(input, category, plaqueState, ischemia),
   };
 }
 
@@ -363,7 +394,7 @@ function furtherTesting(
   hrp: boolean,
 ): string[] {
   const byCtffr = input.ischemiaTest === "ctffr";
-  if (ischemia === "I-" && byCtffr) return ["CT-FFR shows no lesion-specific ischemia: defer ICA and optimize medical therapy."];
+  if (ischemia === "I-" && byCtffr) return ["No lesion-specific ischemia (I-): defer ICA and optimize medical therapy."];
 
   const lines: string[] = [];
   if (category === "3") {
@@ -379,7 +410,7 @@ function furtherTesting(
     if (input.over90 || hrp || ischemia === "I+")
       lines.push("ICA is favored by stenosis > 90%, high-risk plaque or I+ in a candidate for revascularization.");
   }
-  if (ischemia === "I+/-" && byCtffr)
+  if (ischemia === "I+/-" && byCtffr && input.ischemiaMismatch === "")
     lines.push("Borderline CT-FFR: decide on ICA by symptoms, lesion location and the trans-lesional gradient (> 0.12 is significant).");
   return lines;
 }
@@ -388,18 +419,11 @@ function notesFor(
   input: CadradsInput,
   category: CadradsCategory,
   plaque: Plaque,
-  ischemia: IschemiaModifier | null,
   hrp: boolean,
   partlyReadable: boolean,
 ): string[] {
   const notes: string[] = [];
   if (partlyReadable) notes.push("A segment could not be read. Further evaluation, possibly with functional imaging, is needed.");
-  if (input.presentation === "stable" && category === "3" && ischemia === "I-" && input.ischemiaTest === "ctp")
-    notes.push("CTP shows no ischemia. The management table gives no separate advice for this result.");
-  if (category === "4B" && ischemia === "I-")
-    notes.push("I- does not change the ICA recommendation of CAD-RADS 4B in the management tables.");
-  if (ischemia && ["0", "1", "2"].includes(category))
-    notes.push("CT-FFR and CTP are intended mainly for stenosis of 50-90%. A proximal stenosis of about 40% or more can also be considered.");
   if (input.ischemiaTest === "nondiagnostic")
     notes.push("The CT-FFR or CTP study was non-diagnostic, so no I modifier is added.");
   if (hrp) {
@@ -408,12 +432,28 @@ function notesFor(
     if (category === "1" && input.presentation === "acute")
       notes.push("In acute chest pain, admission or observation can be considered because of high-risk plaque.");
   }
-  if (plaque === "none" && category !== "0" && category !== "N" && !input.exception)
-    notes.push("Stenosis is entered without plaque. Check the plaque entry, or add modifier E if the cause is not atherosclerosis.");
   if (plaque === "unreliable") notes.push("Plaque burden could not be assessed reliably, so no P category is added.");
   if (input.exception)
     notes.push("Modifier E: narrowing that is not atherosclerotic may need disease-specific management or subspecialty referral.");
   return notes;
+}
+
+function checksFor(input: CadradsInput, category: CadradsCategory, plaque: Plaque, ischemia: IschemiaModifier | null): string[] {
+  const checks: string[] = [];
+  const nonObstructive = ["0", "1", "2"].includes(category);
+  if (plaque === "none" && category !== "0" && category !== "N" && !input.exception)
+    checks.push("Stenosis is entered without plaque. Check the plaque entry, or add modifier E if the cause is not atherosclerosis.");
+  if (input.ischemiaTest === "ctp" && input.ctp === "fixed")
+    checks.push("A fixed defect can be a prior myocardial infarct. If it is, state the infarct in the impression.");
+  if (input.presentation === "stable" && category === "3" && ischemia === "I-" && input.ischemiaTest === "ctp")
+    checks.push("The CTP result is I-. The management table gives no separate advice for this result.");
+  if (category === "4B" && ischemia === "I-")
+    checks.push("I- does not change the ICA recommendation of CAD-RADS 4B in the management tables.");
+  if (ischemia && nonObstructive)
+    checks.push("CT-FFR and CTP are intended mainly for stenosis of 50-90%. A proximal stenosis of about 40% or more can also be considered.");
+  if (ischemia && ischemia !== "I-" && (nonObstructive || input.ischemiaMismatch === "indeterminate"))
+    checks.push("The management tables give no separate advice for this ischemia result. The advice shown follows the stenosis category.");
+  return checks;
 }
 
 // ── Option lists ───────────────────────────────────────────────────────────

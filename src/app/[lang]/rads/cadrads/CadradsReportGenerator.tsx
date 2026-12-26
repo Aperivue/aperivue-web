@@ -11,12 +11,13 @@ import {
   PLAQUE_VISUALS,
   PRESENTATIONS,
   STENOSES,
+  cadradsConflicts,
+  isAbnormalIschemia,
   isHighRiskPlaque,
-  ischemiaFromCtffr,
   scoreCadrads,
   type YesNo,
 } from "@/lib/rads/cadrads";
-import { EMPTY_CADRADS_REPORT, toCadradsInput, type CadradsReportState } from "./report/types";
+import { clearHiddenAnswers, EMPTY_CADRADS_REPORT, toCadradsInput, type CadradsReportState } from "./report/types";
 import { generateCadradsReportText } from "./report/reportTextGenerator";
 import { CADRADS_KO_NOTES } from "./koText";
 
@@ -60,6 +61,7 @@ const EN = {
   investigation: "Further testing",
   treatment: "Management",
   notes: "Notes",
+  conflict: "Check the entries",
   choosePresentation: "Choose stable or acute chest pain to see the management considerations.",
   pending: "Some findings are still missing.",
   preview: "Report",
@@ -140,10 +142,11 @@ export default function CadradsReportGenerator({ locale }: { locale: "en" | "ko"
   const t = TEXT[locale];
   const note = (text: string) => (locale === "ko" ? (CADRADS_KO_NOTES[text] ?? text) : text);
   const [state, setState] = useState<CadradsReportState>(EMPTY_CADRADS_REPORT);
-  const set = (patch: Partial<CadradsReportState>) => setState((s) => ({ ...s, ...patch }));
+  const set = (patch: Partial<CadradsReportState>) => setState((s) => clearHiddenAnswers({ ...s, ...patch }));
 
   const input = toCadradsInput(state);
   const result = scoreCadrads(input);
+  const conflicts = cadradsConflicts(input).map(note);
   const report = generateCadradsReportText(state);
   const yesNo: Option<Exclude<YesNo, "">>[] = [
     { value: "no", label: t.no },
@@ -151,9 +154,6 @@ export default function CadradsReportGenerator({ locale }: { locale: "en" | "ko"
   ];
   const obstructive = state.stenosis === "50-69" || state.stenosis === "70-99";
   const features = Object.values(state.hrp).filter(Boolean).length;
-  const abnormalIschemia =
-    (state.ischemiaTest === "ctffr" && input.ctffr !== null && input.ctffr > 0 && ischemiaFromCtffr(input.ctffr) !== "I-") ||
-    (state.ischemiaTest === "ctp" && state.ctp !== "" && state.ctp !== "none" && state.ctp !== "fixed");
 
   return (
     <div className="space-y-4">
@@ -176,7 +176,6 @@ export default function CadradsReportGenerator({ locale }: { locale: "en" | "ko"
         <Choice legend={t.stenosis} hint={t.stenosisHint} options={STENOSES} value={state.stenosis} onChange={(stenosis) => set({ stenosis })} />
         {state.stenosis !== "unreadable" && (
           <Choice
-           
             legend={t.readable}
             options={[
               { value: "no", label: t.readableYes },
@@ -228,7 +227,7 @@ export default function CadradsReportGenerator({ locale }: { locale: "en" | "ko"
           </div>
         )}
         {state.ischemiaTest === "ctp" && <Choice legend={t.ctp} options={CTP_RESULTS} value={state.ctp} onChange={(ctp) => set({ ctp })} />}
-        {abnormalIschemia && (
+        {isAbnormalIschemia(input) && (
           <Choice legend={t.mismatch} options={ISCHEMIA_MISMATCHES} value={state.ischemiaMismatch} onChange={(ischemiaMismatch) => set({ ischemiaMismatch })} />
         )}
       </Card>
@@ -248,7 +247,11 @@ export default function CadradsReportGenerator({ locale }: { locale: "en" | "ko"
 
       <section className="rounded-xl border border-border p-4">
         <h2 className="text-sm font-semibold">{t.result}</h2>
-        {!result ? (
+        {conflicts.length > 0 ? (
+          <div className="mt-2 break-keep text-sm text-foreground/80">
+            <Lines title={t.conflict} lines={conflicts} />
+          </div>
+        ) : !result ? (
           <p className="mt-2 text-sm text-foreground/70">{t.pending}</p>
         ) : (
           <div className="mt-2 space-y-3 break-keep text-sm text-foreground/80">
@@ -262,7 +265,7 @@ export default function CadradsReportGenerator({ locale }: { locale: "en" | "ko"
             ) : (
               <p>{t.choosePresentation}</p>
             )}
-            <Lines title={t.notes} lines={result.notes.map(note)} />
+            <Lines title={t.notes} lines={[...result.notes, ...result.checks].map(note)} />
           </div>
         )}
         <h3 className="mt-5 text-sm font-semibold">{t.preview}</h3>
@@ -274,8 +277,8 @@ export default function CadradsReportGenerator({ locale }: { locale: "en" | "ko"
       <ResultBar
         slug="cadrads"
         state={state}
-        category={result?.code}
-        advice={result?.management ? result.management.investigation[0] : undefined}
+        category={result?.code ?? (conflicts.length > 0 ? t.conflict : undefined)}
+        advice={result ? result.management?.investigation.join(" ") : conflicts[0]}
         getReport={() => report}
       />
     </div>

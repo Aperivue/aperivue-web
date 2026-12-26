@@ -1,13 +1,13 @@
 /**
- * Korean text for the notes of the CAD-RADS engine, keyed by the English string. On the Korean page
+ * Korean text for the notes, checks and conflicts of the CAD-RADS engine, keyed by the English string. On the Korean page
  * only explanations and warnings are Korean; options, labels, headings, interpretations and
  * recommendations stay in English. koText.test.ts fails when a note is missing here.
  */
 export const CADRADS_KO_NOTES: Record<string, string> = {
   "A segment could not be read. Further evaluation, possibly with functional imaging, is needed.":
     "판독할 수 없는 segment가 있습니다. Functional imaging을 포함한 추가 평가가 필요합니다.",
-  "CTP shows no ischemia. The management table gives no separate advice for this result.":
-    "CTP에서 ischemia가 없습니다. 원문의 관리 표에는 이 결과에 대한 별도 권고가 없습니다.",
+  "The CTP result is I-. The management table gives no separate advice for this result.":
+    "CTP 결과가 I-입니다. 원문의 관리 표에는 이 결과에 대한 별도 권고가 없습니다.",
   "I- does not change the ICA recommendation of CAD-RADS 4B in the management tables.":
     "원문의 관리 표에서는 I-여도 CAD-RADS 4B의 ICA 권고가 바뀌지 않습니다.",
   "CT-FFR and CTP are intended mainly for stenosis of 50-90%. A proximal stenosis of about 40% or more can also be considered.":
@@ -24,4 +24,14 @@ export const CADRADS_KO_NOTES: Record<string, string> = {
   "Plaque burden could not be assessed reliably, so no P category is added.": "Plaque burden을 신뢰성 있게 평가할 수 없어 P category를 붙이지 않았습니다.",
   "Modifier E: narrowing that is not atherosclerotic may need disease-specific management or subspecialty referral.":
     "Modifier E: atherosclerosis가 아닌 협착은 질환별 관리나 세부 전문과 의뢰가 필요할 수 있습니다.",
+  "A fixed defect can be a prior myocardial infarct. If it is, state the infarct in the impression.":
+    "Fixed defect는 이전 myocardial infarct일 수 있습니다. 그렇다면 impression에 infarct를 적으세요.",
+  "The management tables give no separate advice for this ischemia result. The advice shown follows the stenosis category.":
+    "원문의 관리 표에는 이 ischemia 결과에 대한 별도 권고가 없습니다. 표시된 권고는 stenosis category를 따른 것입니다.",
+  "No plaque is selected, but the calcium score or SIS is above 0.": "No plaque를 골랐지만 calcium score나 SIS가 0보다 큽니다.",
+  "SIS is 0, but plaque is entered by another method.": "SIS는 0인데 다른 방법으로는 plaque가 입력되어 있습니다.",
+  "Plaque is marked as not assessable, but an SIS is entered.": "Plaque를 평가할 수 없다고 골랐지만 SIS가 입력되어 있습니다.",
+  "High-risk plaque features are selected, but no plaque is entered.": "High-risk plaque feature를 골랐지만 plaque가 없는 것으로 입력되어 있습니다.",
+  "The ischemia test is marked as matching a stenosis, but the stenosis is 0%.":
+    "Ischemia 검사가 stenosis와 일치한다고 되어 있지만 stenosis는 0%입니다.",
 };
