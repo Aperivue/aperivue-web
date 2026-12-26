@@ -2,14 +2,16 @@
 
 import { useLiradsReport, liradsSegmentLabel } from "../report/ReportContext";
 import { liradsRiskBg } from "@/lib/rads/lirads";
+import { useRadsText } from "@/components/rads/useRadsText";
 
 export default function ObservationSidebar() {
+  const t = useRadsText();
   const { state, dispatch, scoredObservations } = useLiradsReport();
 
   return (
     <div className="flex flex-col gap-1.5 md:min-w-[180px]">
       <p className="px-1 text-xs font-medium uppercase tracking-wider text-foreground/60">
-        Observations
+        {t("Observations")}
       </p>
 
       <div className="flex gap-1.5 overflow-x-auto md:flex-col">
@@ -35,7 +37,7 @@ export default function ObservationSidebar() {
                 className="flex w-full flex-col gap-0.5 p-2.5 pr-7 text-left"
               >
                 <span className="font-semibold">{sn.observation.label}</span>
-                {seg && <span className="text-foreground/50">{seg}</span>}
+                {seg && <span className="text-foreground/50">{t(seg)}</span>}
                 {size !== null && <span className="text-foreground/50">{size} mm</span>}
                 {cat && (
                   <span className={`mt-0.5 inline-block self-start rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${bg}`}>
@@ -46,7 +48,7 @@ export default function ObservationSidebar() {
               {state.observations.length > 1 && (
                 <button
                   type="button"
-                  aria-label={`Remove observation ${sn.observation.label}`}
+                  aria-label={`${t("Remove observation")} ${sn.observation.label}`}
                   onClick={() => dispatch({ type: "REMOVE_OBSERVATION", id: sn.observation.id })}
                   className="absolute right-1 top-1 rounded px-1 text-base leading-none text-foreground/30 hover:text-red-700"
                 >
@@ -63,7 +65,7 @@ export default function ObservationSidebar() {
         onClick={() => dispatch({ type: "ADD_OBSERVATION" })}
         className="rounded-lg border border-dashed border-border px-3 py-2 text-xs text-foreground/60 hover:bg-muted hover:text-foreground/60"
       >
-        + Add Observation
+        {t("+ Add Observation")}
       </button>
     </div>
   );

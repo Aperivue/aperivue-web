@@ -10,13 +10,15 @@ import ImpressionSection from "./sections/ImpressionSection";
 import ReportPreview from "./sections/ReportPreview";
 import { generateOradsReportText } from "./report/reportTextGenerator";
 import ResultBar from "@/components/rads/ResultBar";
+import { useRadsText } from "@/components/rads/useRadsText";
 
 const INTRO = {
   en: "Calculator inputs are in English. Choose the imaging system, then complete the lexicon descriptors to generate a PACS-ready report.",
-  ko: "계산기 입력은 영어로 표기됩니다. 영상 시스템을 선택한 뒤 항목을 채우면 PACS용 리포트가 생성됩니다.",
+  ko: "영상 시스템을 선택한 뒤 항목을 채우면 PACS용 영문 판독문이 생성됩니다.",
 } as const;
 
 function ReportContent({ locale }: { locale: "en" | "ko" }) {
+  const t = useRadsText();
   const { state, scoredLesions, activeScored } = useOradsReport();
   const result = activeScored.result;
 
@@ -29,7 +31,7 @@ function ReportContent({ locale }: { locale: "en" | "ko" }) {
       <ClinicalInfoSection />
 
       <section className="rounded-xl border border-border p-4">
-        <h3 className="mb-3 text-sm font-semibold">Lesion Assessment</h3>
+        <h3 className="mb-3 text-sm font-semibold">{t("Lesion Assessment")}</h3>
         <div className="flex flex-col gap-4 md:flex-row">
           <LesionSidebar />
           <div className="hidden w-px bg-border md:block" />
@@ -45,8 +47,8 @@ function ReportContent({ locale }: { locale: "en" | "ko" }) {
         state={state}
         itemLabel={state.lesions.length > 1 ? activeScored.lesion.label : undefined}
         category={result?.category}
-        level={result?.riskCategory}
-        advice={result?.management}
+        level={result ? t(result.riskCategory) : undefined}
+        advice={result ? t(result.management) : undefined}
         getReport={() => generateOradsReportText(state, scoredLesions)}
       />
     </div>

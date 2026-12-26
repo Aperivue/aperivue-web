@@ -10,6 +10,7 @@ import LesionDetailPanel from "./sections/LesionDetailPanel";
 import BiRadsReportPreview from "./sections/ReportPreview";
 import { generateBiRadsReportText } from "./report/reportTextGenerator";
 import ResultBar from "@/components/rads/ResultBar";
+import { useRadsText } from "@/components/rads/useRadsText";
 
 const MODALITIES: { id: BiRadsModality; label: string; desc: string }[] = [
   { id: "mammo", label: "Mammography", desc: "2D / tomosynthesis" },
@@ -47,11 +48,12 @@ const UI_TEXT = {
 // ── Main inner component ──────────────────────────────────────────────────
 
 function ReportContent({ locale }: { locale: "en" | "ko" }) {
+  const t = useRadsText();
   const { state, dispatch, activeLesion } = useBiRadsReport();
   const category = activeLesion.selectedCategory
     ? getCategoryInfo(activeLesion.selectedCategory)
     : null;
-  const t = UI_TEXT[locale];
+  const ui = UI_TEXT[locale];
   const indicationId = useId();
   const comparisonId = useId();
 
@@ -69,19 +71,19 @@ function ReportContent({ locale }: { locale: "en" | "ko" }) {
                 : "text-foreground/50 hover:text-foreground/80"
             }`}
           >
-            {mod.label}
-            <span className="ml-1 text-[10px] text-foreground/60">{mod.desc}</span>
+            {t(mod.label)}
+            <span className="ml-1 text-[10px] text-foreground/60">{t(mod.desc)}</span>
           </button>
         ))}
       </div>
 
       {/* Clinical Info */}
       <section className="rounded-xl border border-border p-4">
-        <h3 className="mb-3 text-sm font-semibold">{t.indication}</h3>
+        <h3 className="mb-3 text-sm font-semibold">{ui.indication}</h3>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label htmlFor={indicationId} className="mb-1 block text-xs font-medium text-foreground/70">
-              {t.indication}
+              {ui.indication}
             </label>
             <select
               id={indicationId}
@@ -94,17 +96,17 @@ function ReportContent({ locale }: { locale: "en" | "ko" }) {
               }
               className="w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm text-foreground focus:border-primary focus:outline-none"
             >
-              <option value="">— Select —</option>
+              <option value="">{t("— Select —")}</option>
               {BIRADS_INDICATIONS.map((ind) => (
                 <option key={ind.value} value={ind.value}>
-                  {ind.label}
+                  {t(ind.label)}
                 </option>
               ))}
             </select>
             {state.clinicalInfo.indication === "other" && (
               <input
                 type="text"
-                aria-label="Custom indication"
+                aria-label={t("Custom indication")}
                 value={state.clinicalInfo.customIndication}
                 onChange={(e) =>
                   dispatch({
@@ -112,14 +114,14 @@ function ReportContent({ locale }: { locale: "en" | "ko" }) {
                     payload: { customIndication: e.target.value },
                   })
                 }
-                placeholder="Specify indication..."
+                placeholder={t("Specify indication...")}
                 className="mt-2 w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none"
               />
             )}
           </div>
           <div>
             <label htmlFor={comparisonId} className="mb-1 block text-xs font-medium text-foreground/70">
-              {t.comparison}
+              {ui.comparison}
             </label>
             <input
               id={comparisonId}
@@ -131,7 +133,7 @@ function ReportContent({ locale }: { locale: "en" | "ko" }) {
                   payload: { comparison: e.target.value },
                 })
               }
-              placeholder={t.compPlaceholder}
+              placeholder={ui.compPlaceholder}
               className="w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm focus:border-primary focus:outline-none"
             />
           </div>
@@ -141,7 +143,7 @@ function ReportContent({ locale }: { locale: "en" | "ko" }) {
       {/* Breast Composition (mammo only) */}
       {state.modality === "mammo" && (
         <section className="rounded-xl border border-border p-4">
-          <h3 className="mb-3 text-sm font-semibold">{t.breastComposition}</h3>
+          <h3 className="mb-3 text-sm font-semibold">{ui.breastComposition}</h3>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {BREAST_COMPOSITIONS.filter((c) => c.value !== "").map((comp) => (
               <button
@@ -158,8 +160,8 @@ function ReportContent({ locale }: { locale: "en" | "ko" }) {
                     : "border-border bg-surface text-foreground/60 hover:border-primary/30"
                 }`}
               >
-                <div className="font-semibold">{comp.label.split(" — ")[0]}</div>
-                <div className="mt-0.5 text-[10px] text-foreground/60 leading-tight">{comp.desc}</div>
+                <div className="font-semibold">{t(comp.label.split(" — ")[0])}</div>
+                <div className="mt-0.5 text-[10px] text-foreground/60 leading-tight">{t(comp.desc)}</div>
               </button>
             ))}
           </div>
@@ -169,7 +171,7 @@ function ReportContent({ locale }: { locale: "en" | "ko" }) {
       {/* Background Parenchymal Enhancement (MRI only) */}
       {state.modality === "mri" && (
         <section className="rounded-xl border border-border p-4">
-          <h3 className="mb-3 text-sm font-semibold">{t.mriBpe}</h3>
+          <h3 className="mb-3 text-sm font-semibold">{ui.mriBpe}</h3>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {MRI_BPE_OPTIONS.filter((b) => b.value !== "").map((bpe) => (
               <button
@@ -186,8 +188,8 @@ function ReportContent({ locale }: { locale: "en" | "ko" }) {
                     : "border-border bg-surface text-foreground/60 hover:border-primary/30"
                 }`}
               >
-                <div className="font-semibold">{bpe.label.split(" (")[0]}</div>
-                <div className="mt-0.5 text-[10px] text-foreground/60 leading-tight">{bpe.desc}</div>
+                <div className="font-semibold">{t(bpe.label.split(" (")[0])}</div>
+                <div className="mt-0.5 text-[10px] text-foreground/60 leading-tight">{t(bpe.desc)}</div>
               </button>
             ))}
           </div>
@@ -196,7 +198,7 @@ function ReportContent({ locale }: { locale: "en" | "ko" }) {
 
       {/* Findings — split panel */}
       <section className="rounded-xl border border-border p-4">
-        <h3 className="mb-3 text-sm font-semibold">{t.findings}</h3>
+        <h3 className="mb-3 text-sm font-semibold">{ui.findings}</h3>
         <div className="flex flex-col gap-4 md:flex-row">
           <LesionSidebar />
           <div className="hidden w-px bg-border md:block" />
@@ -206,15 +208,15 @@ function ReportContent({ locale }: { locale: "en" | "ko" }) {
 
       {/* Other Findings */}
       <section className="rounded-xl border border-border p-4">
-        <h3 className="mb-2 text-sm font-semibold">{t.otherFindings}</h3>
+        <h3 className="mb-2 text-sm font-semibold">{ui.otherFindings}</h3>
         <textarea
-          aria-label={t.otherFindings}
+          aria-label={ui.otherFindings}
           value={state.otherFindings}
           onChange={(e) =>
             dispatch({ type: "SET_OTHER_FINDINGS", value: e.target.value })
           }
           rows={2}
-          placeholder={t.otherPlaceholder}
+          placeholder={ui.otherPlaceholder}
           className="w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-sm text-foreground placeholder:text-foreground/30 focus:border-primary focus:outline-none resize-none"
         />
       </section>
@@ -226,8 +228,8 @@ function ReportContent({ locale }: { locale: "en" | "ko" }) {
         state={state}
         itemLabel={state.lesions.length > 1 ? activeLesion.label : undefined}
         category={category?.label}
-        level={category?.level}
-        advice={category?.management}
+        level={category ? t(category.level) : undefined}
+        advice={category ? t(category.management) : undefined}
         getReport={() => generateBiRadsReportText(state)}
       />
     </div>

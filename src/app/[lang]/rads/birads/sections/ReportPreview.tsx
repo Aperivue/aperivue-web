@@ -7,8 +7,10 @@ import {
   generateAutoImpression,
 } from "../report/reportTextGenerator";
 import { trackRadsReportCopied } from "@/lib/analytics";
+import { useRadsText } from "@/components/rads/useRadsText";
 
 export default function BiRadsReportPreview() {
+  const t = useRadsText();
   const { state, dispatch } = useBiRadsReport();
   const [copied, setCopied] = useState(false);
   const [impressionCopied, setImpressionCopied] = useState(false);
@@ -36,21 +38,21 @@ export default function BiRadsReportPreview() {
   return (
     <section className="rounded-xl border border-border p-4">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-sm font-semibold">Report Preview</h3>
+        <h3 className="text-sm font-semibold">{t("Report Preview")}</h3>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={copyImpression}
             className="rounded-md border border-border px-2.5 py-1 text-xs text-foreground/60 transition-colors hover:border-primary/40 hover:text-primary"
           >
-            {impressionCopied ? "Copied!" : "Copy Impression"}
+            {impressionCopied ? t("Copied!") : t("Copy Impression")}
           </button>
           <button
             type="button"
             onClick={copyReport}
             className="rounded-md bg-primary px-3 py-1 text-xs font-medium text-white transition-opacity hover:opacity-90"
           >
-            {copied ? "Copied!" : "Copy Full Report"}
+            {copied ? t("Copied!") : t("Copy Full Report")}
           </button>
         </div>
       </div>
@@ -58,7 +60,7 @@ export default function BiRadsReportPreview() {
       {/* Impression edit */}
       <div className="mb-3">
         <label htmlFor={impressionId} className="mb-1 block text-xs font-medium text-foreground/60">
-          Impression (editable — clear to auto-generate)
+          {t("Impression (editable — clear to auto-generate)")}
         </label>
         <textarea
           id={impressionId}

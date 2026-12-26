@@ -78,7 +78,7 @@ function ReportContent() {
         itemLabel={state.nodules.length > 1 ? activeScored.nodule.label : undefined}
         category={result?.category}
         level={result ? t(result.level) : undefined}
-        advice={result ? [result.fna, result.followUp].filter(Boolean).map(t).join(". ") : undefined}
+        advice={result ? [result.fna, result.followUp].filter(Boolean).map((text) => t(text)).join(". ") : undefined}
         getReport={() => generateReportText(state, scoredNodules)}
       />
     </div>
