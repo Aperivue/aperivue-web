@@ -12,8 +12,8 @@ export default function LesionSidebar() {
     <div className="flex w-full flex-col gap-2 md:w-44 md:shrink-0">
       {state.lesions.map((lesion) => {
         const isActive = lesion.id === activeLesion.id;
-        const cat = lesion.selectedCategory as BiRadsCategory | "";
-        const info = cat ? getCategoryInfo(cat) : null;
+        const cat = lesion.selectedCategory[state.modality];
+        const info = cat ? getCategoryInfo(cat, state.modality) : null;
 
         return (
           <button

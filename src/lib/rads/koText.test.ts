@@ -86,21 +86,18 @@ for (const o of [
   ...li.ANCILLARY_BENIGN_OPTIONS, ...LIRADS_APPLICABLE_CONTEXTS, ...LIRADS_INDICATIONS,
   ...or.US_LESION_TYPES, ...or.MENOPAUSAL_OPTIONS, ...or.COLOR_SCORES, ...or.CLASSIC_BENIGN_TYPES, ...or.MRI_LESION_TYPES,
   ...ORADS_INDICATIONS, ...ORADS_LATERALITY,
-  ...bi.LATERALITY_OPTIONS, ...bi.CLOCK_POSITIONS, ...bi.DEPTHS, ...bi.MAMMO_FINDING_TYPES, ...bi.MAMMO_MASS_SHAPES,
-  ...bi.MAMMO_MASS_MARGINS, ...bi.MAMMO_MASS_DENSITIES, ...bi.CALC_MORPHOLOGIES, ...bi.CALC_DISTRIBUTIONS, ...bi.ASYMMETRY_TYPES,
-  ...bi.MAMMO_ASSOCIATED_FEATURE_OPTIONS, ...bi.US_FINDING_TYPES, ...bi.US_MASS_SHAPES, ...bi.US_MASS_ORIENTATIONS,
-  ...bi.US_MASS_MARGINS, ...bi.US_ECHO_PATTERNS, ...bi.US_POSTERIOR_FEATURES, ...bi.US_SPECIAL_CASES,
-  ...bi.US_ASSOCIATED_FEATURE_OPTIONS, ...bi.MRI_FINDING_TYPES, ...bi.MRI_MASS_SHAPES, ...bi.MRI_MASS_MARGINS,
-  ...bi.MRI_MASS_ENHANCEMENTS, ...bi.MRI_NME_DISTRIBUTIONS, ...bi.MRI_NME_PATTERNS, ...bi.MRI_KINETIC_INITIAL,
-  ...bi.MRI_KINETIC_DELAYED, ...bi.MRI_T2_SIGNALS, ...bi.MRI_ASSOCIATED_FEATURE_OPTIONS, ...bi.MRI_NON_ENHANCING_TYPES,
+  ...bi.LATERALITY_OPTIONS, ...bi.BREAST_LOCATIONS, ...bi.DEPTHS,
   ...BIRADS_INDICATIONS,
 ]) addWords(o.label);
 for (const o of [...li.CONTRAST_AGENTS, ...li.APHE_OPTIONS, ...li.LRM_FEATURE_OPTIONS]) addWords(o.label, o.desc);
 for (const o of ORADS_LATERALITY) addWords(o.label.replace(" adnexa", ""));
-for (const o of bi.MRI_FINDING_TYPES) addWords(o.desc);
-for (const o of bi.BREAST_COMPOSITIONS) addWords(o.value && o.label.split(" — ")[0], o.desc);
-for (const o of bi.MRI_BPE_OPTIONS) addWords(o.value && o.label.split(" (")[0], o.desc);
-for (const c of bi.BIRADS_CATEGORIES) addWords(c.level, c.malignancyRisk, c.management);
+for (const mod of ["mammo", "us", "mri"] as const) {
+  for (const f of bi.FINDINGS[mod]) addWords(f.label, f.desc);
+  for (const f of [...bi.TISSUE_FIELDS[mod], ...bi.FINDINGS[mod].flatMap((x) => x.fields)])
+    addWords(f.label, f.hint, ...f.options.flatMap((o) => [o.label, o.desc]));
+  for (const c of bi.getCategories(mod)) addWords(c.button, c.level, c.malignancyRisk, c.management);
+}
+addWords(bi.CATEGORY_CONFLICT);
 addWords("Size (mm)"); // built from the unit on the BI-RADS screen
 
 // Every result of the PI-RADS, LI-RADS and O-RADS engines. Rationales can be built from the input,
@@ -174,7 +171,7 @@ for (const file of files) {
   for (const m of src.matchAll(/\bt\(\s*(?:"([^"]+)"|'([^']+)')/g)) add(m[1] ?? m[2]);
   // Literals handed to a component that translates them, such as CheckRow or SelectField
   if (/\/(pirads|lirads|orads|birads)\//.test(file))
-    for (const m of src.matchAll(/\b(?:label|title|placeholder|desc|sub)(?:=|: )"([^"]+)"/g)) addWords(m[1]);
+    for (const m of src.matchAll(/\b(?:label|title|placeholder|desc|sub|empty)(?: = |=|: )"([^"]+)"/g)) addWords(m[1]);
   if (file.endsWith("NoduleDetailPanel.tsx"))
     for (const m of src.matchAll(/return "([^"]+)"/g)) add(m[1]);
   if (file.endsWith("ControlledCalculators.tsx"))

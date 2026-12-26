@@ -13,6 +13,8 @@ import type {
   BiRadsLesion,
 } from "./types";
 
+import { impressionSource } from "./reportTextGenerator";
+
 // ── Helpers ───────────────────────────────────────────────────────────────
 
 let _nextId = 1;
@@ -23,65 +25,13 @@ function createLesion(): BiRadsLesion {
     id,
     label: `Finding ${id}`,
     laterality: "",
-    clockPosition: "",
+    position: "",
     depth: "",
-    distanceFromNippleMm: "",
-    sizeA: "",
-    sizeB: "",
-    sizeC: "",
-    selectedCategory: "",
-    // Mammography
-    mammoFindingType: "",
-    mammoMassShape: "",
-    mammoMassMargin: "",
-    mammoMassDensity: "",
-    calcMorphology: "",
-    calcDistribution: "",
-    asymmetryType: "",
-    mammoAssociated: {
-      skinRetraction: false,
-      nippleRetraction: false,
-      skinThickening: false,
-      trabecularThickening: false,
-      axillaryAdenopathy: false,
-      architecturalDistortion: false,
-    },
-    // Ultrasound
-    usFindingType: "",
-    usMassShape: "",
-    usMassOrientation: "",
-    usMassMargin: "",
-    usEchoPattern: "",
-    usPosteriorFeatures: "",
-    usSpecialCase: "",
-    usAssociated: {
-      ductChanges: false,
-      skinChanges: false,
-      edema: false,
-      vascularity: false,
-      elasticity: false,
-    },
-    // MRI
-    mriFindingType: "",
-    mriMassShape: "",
-    mriMassMargin: "",
-    mriMassEnhancement: "",
-    mriNmeDistribution: "",
-    mriNmePattern: "",
-    mriKineticInitial: "",
-    mriKineticDelayed: "",
-    mriT2Signal: "",
-    mriNonEnhancingType: "",
-    mriAssociated: {
-      nippleRetraction: false,
-      nippleInvasion: false,
-      skinThickening: false,
-      skinInvasion: false,
-      edema: false,
-      lymphadenopathy: false,
-      pectoralisInvolvement: false,
-      chestWallInvolvement: false,
-    },
+    distanceFromNippleCm: "",
+    size: { mammo: ["", "", ""], us: ["", "", ""], mri: ["", "", ""] },
+    selectedCategory: { mammo: "", us: "", mri: "" },
+    findingType: { mammo: "", us: "", mri: "" },
+    descriptors: { mammo: {}, us: {}, mri: {} },
     notes: "",
   };
 }
@@ -93,12 +43,12 @@ const firstLesion = createLesion();
 const initialState: BiRadsReportState = {
   modality: "mammo",
   clinicalInfo: { indication: "", customIndication: "", comparison: "" },
-  breastComposition: "",
-  mriBpe: "",
+  tissue: { mammo: {}, us: {}, mri: {} },
   lesions: [firstLesion],
   activeLesionId: firstLesion.id,
   otherFindings: "",
   impressionOverride: null,
+  impressionBasis: "",
 };
 
 // ── Reducer ───────────────────────────────────────────────────────────────
@@ -111,11 +61,14 @@ function reducer(state: BiRadsReportState, action: BiRadsAction): BiRadsReportSt
     case "SET_CLINICAL_INFO":
       return { ...state, clinicalInfo: { ...state.clinicalInfo, ...action.payload } };
 
-    case "SET_BREAST_COMPOSITION":
-      return { ...state, breastComposition: action.value };
-
-    case "SET_MRI_BPE":
-      return { ...state, mriBpe: action.value };
+    case "SET_TISSUE":
+      return {
+        ...state,
+        tissue: {
+          ...state.tissue,
+          [state.modality]: { ...state.tissue[state.modality], [action.key]: action.value },
+        },
+      };
 
     case "ADD_LESION": {
       const n = createLesion();
@@ -148,7 +101,7 @@ function reducer(state: BiRadsReportState, action: BiRadsAction): BiRadsReportSt
       return { ...state, otherFindings: action.value };
 
     case "SET_IMPRESSION_OVERRIDE":
-      return { ...state, impressionOverride: action.value };
+      return { ...state, impressionOverride: action.value, impressionBasis: impressionSource(state) };
 
     default:
       return state;

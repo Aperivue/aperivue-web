@@ -3,7 +3,7 @@
 import { useId } from "react";
 import { BiRadsReportProvider, useBiRadsReport } from "./report/ReportContext";
 import type { BiRadsModality } from "@/lib/rads/birads";
-import { BREAST_COMPOSITIONS, MRI_BPE_OPTIONS, getCategoryInfo } from "@/lib/rads/birads";
+import { CATEGORY_CONFLICT, TISSUE_FIELDS, getCategoryInfo, hasCategoryConflict } from "@/lib/rads/birads";
 import { BIRADS_INDICATIONS } from "./report/types";
 import LesionSidebar from "./sections/LesionSidebar";
 import LesionDetailPanel from "./sections/LesionDetailPanel";
@@ -26,8 +26,6 @@ const UI_TEXT = {
     indication: "Indication",
     comparison: "Comparison",
     compPlaceholder: "e.g. Mammography 2023-04",
-    breastComposition: "Breast Composition (Mammography)",
-    mriBpe: "Background Parenchymal Enhancement (MRI)",
     findings: "Findings",
     otherFindings: "Other Findings",
     otherPlaceholder: "Skin changes, axillary findings, etc.",
@@ -37,8 +35,6 @@ const UI_TEXT = {
     indication: "검사 적응증",
     comparison: "비교 검사",
     compPlaceholder: "예: Mammography 2023-04",
-    breastComposition: "Breast Composition (Mammography)",
-    mriBpe: "Background Parenchymal Enhancement (MRI)",
     findings: "소견",
     otherFindings: "기타 소견",
     otherPlaceholder: "Skin changes, axillary findings 등",
@@ -50,9 +46,9 @@ const UI_TEXT = {
 function ReportContent({ locale }: { locale: "en" | "ko" }) {
   const t = useRadsText();
   const { state, dispatch, activeLesion } = useBiRadsReport();
-  const category = activeLesion.selectedCategory
-    ? getCategoryInfo(activeLesion.selectedCategory)
-    : null;
+  const selected = activeLesion.selectedCategory[state.modality];
+  const category = selected ? getCategoryInfo(selected, state.modality) : null;
+  const conflict = hasCategoryConflict(activeLesion.findingType[state.modality], selected);
   const ui = UI_TEXT[locale];
   const indicationId = useId();
   const comparisonId = useId();
@@ -140,61 +136,35 @@ function ReportContent({ locale }: { locale: "en" | "ko" }) {
         </div>
       </section>
 
-      {/* Breast Composition (mammo only) */}
-      {state.modality === "mammo" && (
-        <section className="rounded-xl border border-border p-4">
-          <h3 className="mb-3 text-sm font-semibold">{ui.breastComposition}</h3>
+      {/* Breast tissue of the modality */}
+      {TISSUE_FIELDS[state.modality].map((field) => (
+        <section key={field.key} className="rounded-xl border border-border p-4">
+          <h3 className="mb-3 text-sm font-semibold">{t(field.label)}</h3>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {BREAST_COMPOSITIONS.filter((c) => c.value !== "").map((comp) => (
-              <button
-                key={comp.value}
-                onClick={() =>
-                  dispatch({
-                    type: "SET_BREAST_COMPOSITION",
-                    value: state.breastComposition === comp.value ? "" : comp.value,
-                  })
-                }
-                className={`rounded-lg border p-2.5 text-left text-xs transition-colors ${
-                  state.breastComposition === comp.value
-                    ? "border-primary bg-primary/5 text-primary"
-                    : "border-border bg-surface text-foreground/60 hover:border-primary/30"
-                }`}
-              >
-                <div className="font-semibold">{t(comp.label.split(" — ")[0])}</div>
-                <div className="mt-0.5 text-[10px] text-foreground/60 leading-tight">{t(comp.desc)}</div>
-              </button>
-            ))}
+            {field.options.map((option) => {
+              const selected = state.tissue[state.modality][field.key] === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => dispatch({ type: "SET_TISSUE", key: field.key, value: selected ? "" : option.value })}
+                  className={`rounded-lg border p-2.5 text-left text-xs transition-colors ${
+                    selected
+                      ? "border-primary bg-primary/5 text-primary"
+                      : "border-border bg-surface text-foreground/60 hover:border-primary/30"
+                  }`}
+                >
+                  <div className="font-semibold">{t(option.label)}</div>
+                  {option.desc && (
+                    <div className="mt-0.5 text-[10px] text-foreground/60 leading-tight">{t(option.desc)}</div>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </section>
-      )}
-
-      {/* Background Parenchymal Enhancement (MRI only) */}
-      {state.modality === "mri" && (
-        <section className="rounded-xl border border-border p-4">
-          <h3 className="mb-3 text-sm font-semibold">{ui.mriBpe}</h3>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {MRI_BPE_OPTIONS.filter((b) => b.value !== "").map((bpe) => (
-              <button
-                key={bpe.value}
-                onClick={() =>
-                  dispatch({
-                    type: "SET_MRI_BPE",
-                    value: state.mriBpe === bpe.value ? "" : bpe.value,
-                  })
-                }
-                className={`rounded-lg border p-2.5 text-left text-xs transition-colors ${
-                  state.mriBpe === bpe.value
-                    ? "border-primary bg-primary/5 text-primary"
-                    : "border-border bg-surface text-foreground/60 hover:border-primary/30"
-                }`}
-              >
-                <div className="font-semibold">{t(bpe.label.split(" (")[0])}</div>
-                <div className="mt-0.5 text-[10px] text-foreground/60 leading-tight">{t(bpe.desc)}</div>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
+      ))}
 
       {/* Findings — split panel */}
       <section className="rounded-xl border border-border p-4">
@@ -228,8 +198,8 @@ function ReportContent({ locale }: { locale: "en" | "ko" }) {
         state={state}
         itemLabel={state.lesions.length > 1 ? activeLesion.label : undefined}
         category={category?.label}
-        level={category ? t(category.level) : undefined}
-        advice={category ? t(category.management) : undefined}
+        level={category && !conflict ? t(category.level) : undefined}
+        advice={category ? t(conflict ? CATEGORY_CONFLICT : category.management) : undefined}
         getReport={() => generateBiRadsReportText(state)}
       />
     </div>
