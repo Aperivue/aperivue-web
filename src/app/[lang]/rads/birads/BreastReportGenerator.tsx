@@ -33,15 +33,15 @@ const UI_TEXT = {
     otherPlaceholder: "Skin changes, axillary findings, etc.",
   },
   ko: {
-    modality: "검사 종류",
+    modality: "Modality",
     indication: "검사 적응증",
     comparison: "비교 검사",
-    compPlaceholder: "예: 유방촬영 2023-04",
-    breastComposition: "유방 구성 (유방촬영)",
-    mriBpe: "배경 유방 실질 조영증강 (MRI)",
+    compPlaceholder: "예: Mammography 2023-04",
+    breastComposition: "Breast Composition (Mammography)",
+    mriBpe: "Background Parenchymal Enhancement (MRI)",
     findings: "소견",
     otherFindings: "기타 소견",
-    otherPlaceholder: "피부 변화, 액와부 소견 등",
+    otherPlaceholder: "Skin changes, axillary findings 등",
   },
 } as const;
 

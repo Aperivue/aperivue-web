@@ -52,7 +52,7 @@ export default function LesionDetailPanel() {
           onChange={(e) => update({ side: e.target.value as ProstateSide })}>
           {PROSTATE_SIDES.map((s) => (<option key={s.value} value={s.value}>{t(s.label)}</option>))}
         </LabeledSelect>
-        <LabeledSelect label={t("Level", "prostate")} value={l.level}
+        <LabeledSelect label={t("Level")} value={l.level}
           onChange={(e) => update({ level: e.target.value as ProstateLevel })}>
           {PROSTATE_LEVELS.map((lv) => (<option key={lv.value} value={lv.value}>{t(lv.label)}</option>))}
         </LabeledSelect>

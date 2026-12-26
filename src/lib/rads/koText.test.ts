@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { RADS_KO_TEXT, koreanRadsText } from "./koText";
+import { RADS_KO_ENGLISH } from "./koTextEnglish";
 import {
   ACR_FEATURES,
   NODULE_LOCATIONS,
@@ -100,8 +101,6 @@ for (const o of bi.MRI_FINDING_TYPES) addWords(o.desc);
 for (const o of bi.BREAST_COMPOSITIONS) addWords(o.value && o.label.split(" — ")[0], o.desc);
 for (const o of bi.MRI_BPE_OPTIONS) addWords(o.value && o.label.split(" (")[0], o.desc);
 for (const c of bi.BIRADS_CATEGORIES) addWords(c.level, c.malignancyRisk, c.management);
-// SelectField looks strings up as "birads|…" first
-for (const w of ["Shape", "Margin", "Heterogeneous", "Anechoic", "Hyperechoic", "Hypoechoic", "Isoechoic"]) add(`birads|${w}`);
 addWords("Size (mm)"); // built from the unit on the BI-RADS screen
 
 // Every result of the PI-RADS, LI-RADS and O-RADS engines. Rationales can be built from the input,
@@ -157,8 +156,6 @@ for (const lesionType of ["", ...or.MRI_LESION_TYPES.map((o) => o.value)] as or.
 for (const r of rationales) {
   if (r in RADS_KO_TEXT) add(r);
   for (const part of r.split(/(?<=\.) (?=Ancillary|Suspicious|Peritoneal)/)) if (part in RADS_KO_TEXT) add(part);
-  const list = /(?: with |feature\(s\): )(.+?)(?: → LR-\d by|\.$)/.exec(r)?.[1];
-  for (const w of list?.split(", ") ?? []) if (`rationale|${w}` in RADS_KO_TEXT) add(`rationale|${w}`);
 }
 
 // Text written in the components
@@ -170,7 +167,7 @@ const files = slugs.flatMap((slug) => [
 const unquote = (s: string) => s.replace(/\\u([0-9a-f]{4})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));
 for (const file of files) {
   const src = readFileSync(file, "utf8");
-  for (const m of src.matchAll(/\bt\(\s*(?:"([^"]+)"|'([^']+)')(?:, "([^"]+)")?/g)) add((m[3] ? `${m[3]}|` : "") + (m[1] ?? m[2]));
+  for (const m of src.matchAll(/\bt\(\s*(?:"([^"]+)"|'([^']+)')/g)) add(m[1] ?? m[2]);
   // Literals handed to a component that translates them, such as CheckRow or SelectField
   if (/\/(pirads|lirads|orads|birads)\//.test(file))
     for (const m of src.matchAll(/\b(?:label|title|placeholder|desc|sub)(?:=|: )"([^"]+)"/g)) addWords(m[1]);
@@ -185,11 +182,16 @@ const comparators = (s: string) => (s.match(/[≤≥<>]/g) ?? []).sort();
 
 describe("Korean calculator text", () => {
   it("covers every string on the calculator screens", () => {
-    expect([...used].filter((s) => !(s in RADS_KO_TEXT))).toEqual([]);
+    expect([...used].filter((s) => !(s in RADS_KO_TEXT) && !RADS_KO_ENGLISH.includes(s))).toEqual([]);
   });
 
   it("has no entry that is no longer used", () => {
-    expect(Object.keys(RADS_KO_TEXT).filter((s) => !used.has(s))).toEqual([]);
+    expect([...Object.keys(RADS_KO_TEXT), ...RADS_KO_ENGLISH].filter((s) => !used.has(s))).toEqual([]);
+  });
+
+  it("lists a string once, as Korean or as English", () => {
+    expect(RADS_KO_ENGLISH.filter((s) => s in RADS_KO_TEXT)).toEqual([]);
+    expect(new Set(RADS_KO_ENGLISH).size).toBe(RADS_KO_ENGLISH.length);
   });
 
   it("keeps the comparators and numbers of the English text", () => {
@@ -204,13 +206,9 @@ describe("Korean calculator text", () => {
     for (const en of rationales) {
       const ko = koreanRadsText(en);
       expect(ko, en).toMatch(/[가-힣]|^(PZ|TZ), /);
-      expect(ko, en).not.toMatch(/\b(with|and|features?|cyst|lesion|upgraded|downgraded)\b/);
+      expect(ko, en).not.toMatch(/\b(with|and|without|regardless|present|upgraded|downgraded)\b/);
       expect(comparators(ko), en).toEqual(comparators(en));
       expect(numbers(ko), en).toEqual(numbers(en));
     }
-  });
-
-  it("uses the context when an English word has two meanings", () => {
-    expect(koreanRadsText("Level", "prostate")).not.toBe(koreanRadsText("Level"));
   });
 });
