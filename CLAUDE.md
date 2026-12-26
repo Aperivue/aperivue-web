@@ -26,6 +26,8 @@ Pages live under `src/app/[lang]/` (`en`, `ko`); `sitemap.ts`, `robots.ts` and `
 - Do not stack pull requests: deleting a merged parent branch can close its children. Cut each branch from `main`.
 - Stage explicit paths, never everything at once. A local checkout holds untracked scratch files (most of `design-system/`, all of `docs/`) that do not belong in this public repository.
 - This repository is public. Commit messages, PR titles and PR bodies carry no personal file paths, private project names, manuscript IDs or personal names.
+- Every push to a branch creates a Vercel preview deployment that stores a full copy of the site (10 GB limit on the free plan). Push once, when the checks pass and the pull request is ready, and batch later fixes into one push. Push earlier only if unfinished work could be lost.
+- After marking a pull request ready, wait for the Codex review to show Completed (usually 1-4 minutes). Fix each finding or reply with the reason for not fixing it, then report the pull request as ready to merge.
 
 ## Checks
 Run these in order before opening a pull request. CI (`.github/workflows/ci.yml`, Node 22) runs the same steps.

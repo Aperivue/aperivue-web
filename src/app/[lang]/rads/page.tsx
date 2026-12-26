@@ -107,7 +107,7 @@ const modulesKo = [
     slug: "tirads",
     name: "TI-RADS",
     description:
-      "갑상선 초음파 structured report. ACR TI-RADS, K-TIRADS, EU-TIRADS로 여러 결절을 평가하고 FNA 기준을 보여 줍니다.",
+      "갑상선 초음파 structured report. K-TIRADS, ACR TI-RADS, EU-TIRADS로 여러 결절을 평가하고 FNA 기준을 보여 줍니다.",
   },
   {
     slug: "lungrads",

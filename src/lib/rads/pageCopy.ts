@@ -95,7 +95,7 @@ export const RADS_KO_FAQ: Record<"tirads" | "lungrads", FaqItem[]> = {
     },
     {
       q: "어떤 TI-RADS를 지원하나요?",
-      a: "ACR TI-RADS(2017), 2021 K-TIRADS, EU-TIRADS를 지원하며, 다중 결절과 크기별 FNA 기준을 포함합니다.",
+      a: "2021 K-TIRADS, ACR TI-RADS(2017), EU-TIRADS를 지원하며, 다중 결절과 크기별 FNA 기준을 포함합니다.",
     },
     {
       q: "의료기기인가요?",
