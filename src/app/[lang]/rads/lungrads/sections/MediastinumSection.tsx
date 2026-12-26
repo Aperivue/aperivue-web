@@ -3,8 +3,10 @@
 import { useLungReport } from "../report/ReportContext";
 import { LabeledTextarea } from "@/components/rads/LabeledField";
 import CollapsibleSection from "./CollapsibleSection";
+import { useRadsText } from "@/components/rads/useRadsText";
 
 export default function MediastinumSection() {
+  const t = useRadsText();
   const { state, dispatch } = useLungReport();
   const m = state.mediastinum;
 
@@ -12,7 +14,7 @@ export default function MediastinumSection() {
     dispatch({ type: "SET_MEDIASTINUM", payload });
 
   return (
-    <CollapsibleSection title="Mediastinum / Lymph Nodes" defaultOpen={false}>
+    <CollapsibleSection title={t("Mediastinum / Lymph Nodes")} defaultOpen={false}>
       <div className="space-y-3">
         <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-border px-4 py-3 text-sm transition-colors hover:bg-muted">
           <input
@@ -22,25 +24,25 @@ export default function MediastinumSection() {
             className="accent-primary"
           />
           <div>
-            <span className="font-medium">Mediastinal / hilar lymphadenopathy</span>
-            <p className="text-xs text-foreground/60">Short-axis diameter &gt; 10 mm</p>
+            <span className="font-medium">{t("Mediastinal / hilar lymphadenopathy")}</span>
+            <p className="text-xs text-foreground/60">{t("Short-axis diameter > 10 mm")}</p>
           </div>
         </label>
 
         {m.lymphadenopathy && (
           <LabeledTextarea
-            label="Lymph node description"
+            label={t("Lymph node description")}
             rows={2}
-            placeholder="e.g. Station 7 subcarinal node, 14 mm short axis..."
+            placeholder={t("e.g. Station 7 subcarinal node, 14 mm short axis...")}
             value={m.lymphNodes}
             onChange={(e) => set({ lymphNodes: e.target.value })}
           />
         )}
 
         <LabeledTextarea
-          label="Other mediastinal findings"
+          label={t("Other mediastinal findings")}
           rows={2}
-          placeholder="e.g. Coronary calcifications, pericardial effusion, thyroid abnormality..."
+          placeholder={t("e.g. Coronary calcifications, pericardial effusion, thyroid abnormality...")}
           value={m.other}
           onChange={(e) => set({ other: e.target.value })}
         />

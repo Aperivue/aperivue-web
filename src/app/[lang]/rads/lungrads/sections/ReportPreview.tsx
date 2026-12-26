@@ -5,8 +5,10 @@ import { useLungReport } from "../report/ReportContext";
 import { generateLungReportText } from "../report/reportTextGenerator";
 import { trackRadsReportCopied } from "@/lib/analytics";
 import CollapsibleSection from "./CollapsibleSection";
+import { useRadsText } from "@/components/rads/useRadsText";
 
 export default function ReportPreview() {
+  const t = useRadsText();
   const { state, scoredNodules } = useLungReport();
   const [copied, setCopied] = useState(false);
 
@@ -23,9 +25,9 @@ export default function ReportPreview() {
   };
 
   return (
-    <CollapsibleSection title="Report Preview" defaultOpen={true}>
+    <CollapsibleSection title={t("Report Preview")} defaultOpen={true}>
       <pre className="max-h-[400px] overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-muted p-4 text-xs font-mono leading-relaxed text-foreground/80">
-        {reportText || "Complete the nodule assessment, or select a category 0 or 1 finding, to generate the report."}
+        {reportText || t("Complete the nodule assessment, or select a category 0 or 1 finding, to generate the report.")}
       </pre>
       <div className="mt-3 flex justify-end">
         <button
@@ -38,7 +40,7 @@ export default function ReportPreview() {
               : "bg-primary text-white hover:bg-primary-dark"
           }`}
         >
-          {copied ? "Copied!" : "Copy Full Report"}
+          {copied ? t("Copied!") : t("Copy Full Report")}
         </button>
       </div>
     </CollapsibleSection>

@@ -2,14 +2,16 @@
 
 import { useReport, locationLabel } from "../report/ReportContext";
 import { riskBg } from "@/lib/rads/tirads";
+import { useRadsText } from "@/components/rads/useRadsText";
 
 export default function NoduleSidebar() {
+  const t = useRadsText();
   const { state, dispatch, scoredNodules } = useReport();
 
   return (
     <div className="flex flex-col gap-1.5 md:min-w-[180px]">
       <p className="px-1 text-xs font-medium uppercase tracking-wider text-foreground/60">
-        Nodules
+        {t("Nodules")}
       </p>
 
       {/* Horizontal on mobile, vertical on desktop */}
@@ -36,7 +38,7 @@ export default function NoduleSidebar() {
                 className="flex w-full flex-col gap-0.5 p-2.5 pr-7 text-left"
               >
                 <span className="font-semibold">{sn.nodule.label}</span>
-                {loc && <span className="text-foreground/50">{loc}</span>}
+                {loc && <span className="text-foreground/50">{t(loc)}</span>}
                 {md !== null && <span className="text-foreground/50">{md} cm</span>}
                 {cat && (
                   <span className={`mt-0.5 inline-block self-start rounded-md border px-1.5 py-0.5 text-[10px] font-bold ${bg}`}>
@@ -47,7 +49,7 @@ export default function NoduleSidebar() {
               {state.nodules.length > 1 && (
                 <button
                   type="button"
-                  aria-label={`Remove nodule ${sn.nodule.label}`}
+                  aria-label={`${t("Remove nodule")} ${sn.nodule.label}`}
                   onClick={() => dispatch({ type: "REMOVE_NODULE", id: sn.nodule.id })}
                   className="absolute right-1 top-1 rounded px-1 text-base leading-none text-foreground/30 hover:text-red-700"
                 >
@@ -64,7 +66,7 @@ export default function NoduleSidebar() {
         onClick={() => dispatch({ type: "ADD_NODULE" })}
         className="rounded-lg border border-dashed border-border px-3 py-2 text-xs text-foreground/60 hover:bg-muted hover:text-foreground/60"
       >
-        + Add Nodule
+        {t("+ Add Nodule")}
       </button>
     </div>
   );

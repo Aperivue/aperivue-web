@@ -25,15 +25,26 @@ const TEXT = {
  * Closing block of a RADS page: the FAQ, the guide link and the author, all visible.
  * The FAQ is read from the JSON-LD object, so the page and its structured data cannot differ.
  */
-export default function RadsPageInfo({ lang, slug, faq }: { lang: string; slug?: string; faq: Faq }) {
+export default function RadsPageInfo({
+  lang,
+  slug,
+  faq,
+  app,
+}: {
+  lang: string;
+  slug?: string;
+  faq: Faq;
+  /** Name and path of the tool, for a page that is not the main page of its calculator. */
+  app?: { name: string; path: string };
+}) {
   const t = lang === "ko" ? TEXT.ko : TEXT.en;
   const name = slug ? RADS_BY_SLUG[slug].name : undefined;
 
   const webAppJsonLd = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    name: name ? `Aperivue ${name} Calculator` : "Aperivue RADS",
-    url: ogUrl(lang, slug ? `/rads/${slug}` : "/rads"),
+    name: app?.name ?? (name ? `Aperivue ${name} Calculator` : "Aperivue RADS"),
+    url: ogUrl(lang, app?.path ?? (slug ? `/rads/${slug}` : "/rads")),
     applicationCategory: "MedicalApplication",
     operatingSystem: "Any",
     browserRequirements: "Requires JavaScript",

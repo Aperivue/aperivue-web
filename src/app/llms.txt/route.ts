@@ -18,6 +18,7 @@ export function GET() {
 
 ## RADS calculators
 ${radsLines}
+- [K-TIRADS comparison](${BASE}/en/rads/tirads/k-tirads): One set of thyroid nodule findings scored in K-TIRADS 2021, ACR TI-RADS and EU-TIRADS side by side.
 
 ## Sections
 - [RADS portal](${BASE}/en/rads): Index of all radiology reporting and data system (RADS) calculators.

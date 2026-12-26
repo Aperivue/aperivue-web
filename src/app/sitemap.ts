@@ -27,6 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/privacy", priority: 0.2, changeFrequency: "yearly" as const },
     { path: "/rads", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/rads/tirads", priority: 0.9, changeFrequency: "monthly" as const },
+    { path: "/rads/tirads/k-tirads", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/rads/lungrads", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/rads/birads", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/rads/lirads", priority: 0.9, changeFrequency: "monthly" as const },
