@@ -31,7 +31,7 @@ export function trackEvent(name: string, params?: GtagParams): void {
  * Copying the report is the strongest "the tool was actually used" event, far
  * more meaningful than a pageview for measuring clinical adoption.
  *
- * @param radsType registry slug (tirads, birads, lungrads, lirads, pirads, orads, virads)
+ * @param radsType registry slug (tirads, birads, lungrads, lirads, pirads, orads, virads, fleischner)
  * @param variant  "full" report vs "impression"-only copy
  */
 export function trackRadsReportCopied(

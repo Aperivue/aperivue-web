@@ -16,5 +16,6 @@ No credit is required.
 | pirads.svg | prostate.svg |
 | orads.svg | female-reproductive_system.svg |
 | virads.svg | bladder.svg |
+| fleischner.svg | lungs.svg |
 
 The files are unchanged apart from their names. The page sets the colour.

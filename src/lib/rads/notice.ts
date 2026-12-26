@@ -57,6 +57,14 @@ export const RADS_NOTICE: Record<string, RadsNoticeEntry> = {
       { label: "VI-RADS 2018 (Panebianco et al.)", href: "https://doi.org/10.1016/j.eururo.2018.04.029" },
     ],
   },
+  fleischner: {
+    bodies: ["Fleischner Society"],
+    marks: [],
+    sources: [
+      { label: "Fleischner Society 2017", href: "https://doi.org/10.1148/radiol.2017161659" },
+      { label: "Fleischner Society, measuring nodules 2017", href: "https://doi.org/10.1148/radiol.2017162894" },
+    ],
+  },
 };
 
 const unique = (values: string[]) => [...new Set(values)];

@@ -20,7 +20,7 @@ export async function generateMetadata({
   return {
     title: "Aperivue RADS — Radiology Scoring & Structured Reporting",
     description:
-      "Free structured radiology report generators for TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, and VI-RADS. Evidence-based scoring calculators with PACS-ready output.",
+      "Free structured radiology report generators for TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, VI-RADS, and Fleischner 2017. Evidence-based scoring calculators with PACS-ready output.",
     alternates: buildAlternates(lang, "/rads"),
     ...(lang === "ko" ? RADS_KO_META.index : {}),
   };
@@ -69,6 +69,12 @@ const modulesEn = [
     description:
       "Bladder MRI reporting with VI-RADS 2018. T2W, DWI and DCE categories combine into the risk of muscle invasion.",
   },
+  {
+    slug: "fleischner",
+    name: "Fleischner",
+    description:
+      "Follow-up of incidental pulmonary nodules on CT with the Fleischner Society 2017 guideline. Solid, ground-glass, and part-solid nodules, single or multiple.",
+  },
 ];
 
 const modulesKo = [
@@ -113,6 +119,12 @@ const modulesKo = [
     name: "VI-RADS",
     description:
       "방광 MRI structured report. VI-RADS 2018에 따라 T2W, DWI, DCE 카테고리를 합쳐 muscle invasion 가능성을 평가합니다.",
+  },
+  {
+    slug: "fleischner",
+    name: "Fleischner",
+    description:
+      "CT에서 우연히 발견된 폐결절의 structured report. Fleischner Society 2017에 따라 solid, ground-glass, part-solid nodule의 추적 간격을 보여 줍니다.",
   },
 ];
 
@@ -171,7 +183,7 @@ export default async function RadsLandingPage({
           },
           {
             q: "어떤 RADS 시스템을 지원하나요?",
-            a: "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, VI-RADS가 현재 운영 중입니다.",
+            a: "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, VI-RADS가 현재 운영 중입니다. RADS는 아니지만 우연히 발견된 폐결절을 위한 Fleischner 2017 계산기도 있습니다.",
           },
           {
             q: "의료기기인가요?",
@@ -185,7 +197,7 @@ export default async function RadsLandingPage({
           },
           {
             q: "Which RADS systems are supported?",
-            a: "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, and VI-RADS are live.",
+            a: "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, and VI-RADS are live. There is also a calculator for Fleischner 2017, a guideline for incidental pulmonary nodules that is not a RADS.",
           },
           {
             q: "Is this a medical device?",
