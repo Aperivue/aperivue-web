@@ -13,7 +13,7 @@ const KO: Record<string, string> = {
     "공간을 차지하는 enhancement로, 정도와 phase는 관계없습니다. Nodular, irregular peripheral, thick rim이 해당합니다.",
   "Artifact, missing phase, failed injection, or gross arterial mistiming. Not for unusual imaging features alone.":
     "Artifact, 빠진 phase, 조영제 주입 실패, arterial phase 시점이 크게 어긋난 경우입니다. 영상 소견이 특이하다는 이유만으로는 고르지 않습니다.",
-  "If unsure, or without an earlier exam after treatment, choose unsure.": "판단이 서지 않거나 치료 후 이전 검사가 없으면 Unsure를 고릅니다.",
+  "On the first scan after treatment, compare with the pretreatment scan. If there is none or the change is unclear, choose unsure.": "치료 후 첫 검사라면 치료 전 영상과 비교합니다. 치료 전 영상이 없거나 변화가 불분명하면 Unsure를 고릅니다.",
   "Longest dimension, without the nonenhancing areas.": "조영되지 않는 부위를 빼고 가장 긴 길이를 잽니다.",
   "In the area of the uncertain enhancement.": "Enhancement가 불확실한 부위에서 평가합니다.",
   "In the area of the stable or decreased enhancement.": "변화가 없거나 감소한 enhancement 부위에서 평가합니다.",

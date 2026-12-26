@@ -45,6 +45,7 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText> = {
         rulesHeading: "Rules",
         rules: [
           "Diffusion restriction or mild-moderate T2 hyperintensity that is new or increased, in the area of stable or decreased enhancement, may raise Nonprogressing to Viable. The upgrade is optional and applies to MRI only.",
+          "On the first scan after treatment, compare with the pretreatment scan. This is our interpretation: the ACR document does not say which scan to use.",
           "If unsure between two categories, choose Nonprogressing.",
           "A treated tumor can keep its size and enhancement for 3 to 6 months or longer after radiation.",
         ],
@@ -97,6 +98,7 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText> = {
         rulesHeading: "Rules",
         rules: [
           "변화가 없거나 감소한 enhancement 부위에서 diffusion restriction이나 mild-moderate T2 hyperintensity가 새로 생기거나 증가하면 Nonprogressing을 Viable로 올릴 수 있습니다. 선택 사항이며 MRI에만 적용합니다.",
+          "치료 후 첫 검사에서는 치료 전 영상과 비교합니다. ACR 문서에 비교할 영상이 명시되어 있지 않아 Aperivue가 해석한 기준입니다.",
           "두 카테고리 사이에서 판단이 서지 않으면 Nonprogressing을 고릅니다.",
           "방사선 치료 후에는 종양의 크기와 enhancement가 3–6개월 또는 그 이상 그대로일 수 있습니다.",
         ],

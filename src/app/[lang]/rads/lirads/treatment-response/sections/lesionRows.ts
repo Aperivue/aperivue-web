@@ -73,7 +73,7 @@ export function lesionRows(
       rows.push({
         kind: "choice", id: "change", label: "Change since prior", required: decides, options: CHANGE_OPTIONS,
         value: lesion.change, onChange: set("change"),
-        hint: decides ? "If unsure, or without an earlier exam after treatment, choose unsure." : undefined,
+        hint: decides ? "On the first scan after treatment, compare with the pretreatment scan. If there is none or the change is unclear, choose unsure." : undefined,
       });
     }
     rows.push(
