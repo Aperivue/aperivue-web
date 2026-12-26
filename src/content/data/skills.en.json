@@ -85,7 +85,7 @@
       "description": "Plans and runs your statistical analysis with reproducible Python or R code: Table 1, diagnostic accuracy, regression, survival, propensity scores, survey data and more.",
       "features": [
         "Regression (logistic/linear), propensity score (PSM/IPTW), repeated measures (GEE/mixed)",
-        "DTA, survival, demographics, agreement",
+        "DTA, survival, demographics, agreement, reader studies (MRMC)",
         "Publication-ready tables with journal-specific formatting"
       ]
     },
@@ -95,7 +95,7 @@
       "category": "analysis_figures",
       "description": "Makes the figures a paper needs: ROC curves, forest and Kaplan-Meier plots, CONSORT, STARD and PRISMA flow diagrams, and visual abstracts. It checks the journal's AI-image policy first.",
       "features": [
-        "300 DPI, colorblind-safe",
+        "Core figures as PDF, EPS and 600 dpi PNG, colorblind-safe",
         "PRISMA / CONSORT / STARD flows",
         "Visual/graphical abstracts (python-pptx template)"
       ]
