@@ -83,7 +83,7 @@ const PAGE_TEXT = {
         "For selected suspicious ground-glass nodules <6 mm, consider CT at 2 and 4 years.",
         "If a ground-glass nodule develops a solid component or grows, consider resection.",
         "A persistent part-solid nodule with a solid component ≥6 mm is highly suspicious.",
-        "For a part-solid nodule with a solid component >8 mm, a lobulated margin or cystic component, or a growing solid component, the guideline text recommends PET/CT, biopsy, or resection.",
+        "For a part-solid nodule with a solid component ≥6 mm, the guideline text recommends PET/CT, biopsy, or resection if the margin is lobulated, there is a cystic component, the solid component grows, or it is >8 mm.",
       ],
     },
     faq: [
@@ -149,7 +149,7 @@ const PAGE_TEXT = {
         "<6 mm ground-glass nodule 중 의심스러운 일부는 2년과 4년에 CT를 고려합니다.",
         "Ground-glass nodule에 solid component가 생기거나 크기가 커지면 resection을 고려합니다.",
         "지속되는 part-solid nodule의 solid component가 ≥6 mm이면 highly suspicious로 봅니다.",
-        "Solid component가 >8 mm이거나, lobulated margin 또는 cystic component가 있거나, solid component가 커지는 part-solid nodule에는 가이드라인 본문에서 PET/CT, biopsy 또는 resection을 권고합니다.",
+        "Part-solid nodule의 solid component가 ≥6 mm이고, lobulated margin 또는 cystic component가 있거나 solid component가 커지거나 >8 mm이면 가이드라인 본문에서 PET/CT, biopsy 또는 resection을 권고합니다.",
       ],
     },
     faq: [

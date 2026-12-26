@@ -1,4 +1,4 @@
-import { roundMm } from "@/lib/rads/fleischner";
+import { isNoduleSize, roundMm } from "@/lib/rads/fleischner";
 import { maxSize, meanSize, parseSizes } from "@/lib/rads/measure";
 import { FLEISCHNER_LOCATIONS, scoreForm, sizeProblem, toFleischnerInput, type FleischnerForm } from "./types";
 
@@ -50,7 +50,8 @@ function findingLines(form: FleischnerForm): string[] {
   const size = problem === "size" ? "" : sizeText(form.size);
   if (!type && !place && !size) return [];
 
-  const subject = form.count === "multiple" ? "Multiple pulmonary nodules. Most suspicious nodule:" : "Pulmonary nodule:";
+  const name = input.sizeMm !== null && !problem && !isNoduleSize(input.sizeMm) ? "mass" : "nodule";
+  const subject = form.count === "multiple" ? `Multiple pulmonary nodules. Most suspicious ${name === "mass" ? "lesion" : name}:` : `Pulmonary ${name}:`;
   const lines = [`${subject} ${[type, place && `in the ${place}`, size].filter(Boolean).join(", ")}.`];
   if (input.solidMm !== null && !problem) lines.push(`Solid component: ${solidText(form.solidSize)}.`);
   if (input.suspicious)

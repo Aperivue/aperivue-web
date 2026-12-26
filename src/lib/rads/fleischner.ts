@@ -112,7 +112,7 @@ export function scoreFleischner(input: FleischnerInput): FleischnerResult | null
   }
 
   if (count === "" || type === "" || input.sizeMm === null || !isNoduleSize(input.sizeMm)) return null;
-  if (type === "part_solid" && solidTooLong(input)) return null;
+  if (type === "part_solid" && (solidTooLong(input) || (input.solidMm !== null && input.solidMm < 1))) return null;
   const size = roundMm(input.sizeMm);
 
   if (count === "multiple") {
@@ -171,7 +171,7 @@ function singleGroundGlass(size: number): FleischnerResult {
 
 function singlePartSolid(size: number, solidMm: number | null, suspicious: YesNo): FleischnerResult | null {
   if (size < 6) return make("<6 mm", "No routine follow-up", "No routine follow-up.", "Single part-solid nodule, <6 mm.");
-  if (solidMm === null || !(solidMm > 0)) return null;
+  if (solidMm === null) return null;
   const solid = roundMm(solidMm);
   if (solid < 6)
     return make("≥6 mm", "CT at 3–6 months",

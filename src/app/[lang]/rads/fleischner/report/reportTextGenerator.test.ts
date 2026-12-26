@@ -34,6 +34,18 @@ describe("Fleischner report text", () => {
     expect(report(form({ ...part, size: "8" }))).toContain("Incomplete input.");
   });
 
+  it("refuses a solid component whose short axis is larger than that of the nodule", () => {
+    expect(report(form({ type: "part_solid", size: "12 4", solidSize: "12 11" }))).toContain("Incomplete input.");
+    expect(report(form({ type: "part_solid", size: "12 4", solidSize: "4 9" }))).toContain("PET/CT, biopsy, or resection.");
+  });
+
+  it("describes a mass when an exclusion applies, but not a size under 1 mm", () => {
+    const text = report(form({ applicability: "known_cancer", size: "40" }));
+    expect(text).toContain("Pulmonary mass: solid, mean diameter 40 mm.");
+    expect(text).toContain("guideline does not apply");
+    expect(report(form({ applicability: "known_cancer", size: "0.8" }))).toContain("Incomplete input.");
+  });
+
   it("states whether another nodule reaches 6 mm when the dominant one does not", () => {
     const text = report(form({ count: "multiple", size: "5", otherSixMm: "yes" }));
     expect(text).toContain("At least one other nodule is 6 mm or larger.");
@@ -74,7 +86,7 @@ describe("Fleischner report text", () => {
   });
 
   it("gives no recommendation for a solid component that cannot be read or is larger than the nodule", () => {
-    for (const solidSize of ["0.7 cm", "-7", "6 5 4", "20"])
+    for (const solidSize of ["0.7 cm", "-7", "6 5 4", "20", "0.9", "0.4"])
       expect(report(form({ type: "part_solid", size: "14", solidSize }))).toContain("Incomplete input.");
   });
 

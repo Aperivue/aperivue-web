@@ -251,10 +251,11 @@ export const RADS_KO_TEXT: Record<string, string> = {
   // ── Fleischner 2017 ──
   "Enter the most suspicious nodule below. It may not be the largest.": "아래에는 가장 의심스러운 결절을 입력합니다. 가장 큰 결절이 아닐 수도 있습니다.",
   "Older age, heavy smoking, larger size, irregular or spiculated margin and upper lobe location raise the risk.": "고령, 많은 흡연력, 큰 크기, irregular 또는 spiculated margin, upper lobe 위치는 위험도를 높입니다.",
+  "The size is under 1 mm. Please check that it was typed in mm.": "크기가 1 mm 미만입니다. mm 단위로 입력했는지 확인하세요.",
   "The size must be 1 to 30 mm. A larger lesion is a mass, and this guideline does not cover it.":
     "크기는 1–30 mm로 입력하세요. 더 큰 병변은 mass이며, 이 가이드라인의 대상이 아닙니다.",
-  "The solid component is longer than the nodule. Check the sizes, or type both axes of the nodule.":
-    "Solid component가 결절보다 깁니다. 크기를 확인하거나 결절의 장경과 단경을 모두 입력하세요.",
+  "The solid component is larger than the nodule. Check the sizes, or type both axes of the nodule.":
+    "Solid component가 결절보다 큽니다. 크기를 확인하거나 결절의 장경과 단경을 모두 입력하세요.",
   "Type the long axis.": "장경을 입력하세요.",
   "Age under 35.": "35세 미만.",
   "Lung cancer screening CT.": "폐암 검진 CT.",

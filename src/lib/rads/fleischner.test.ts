@@ -84,6 +84,7 @@ describe("incomplete input returns null", () => {
     ["risk of multiple solid nodules", { count: "multiple", risk: "" }],
     ["other nodules when the dominant one is <6 mm", { count: "multiple", sizeMm: 5 }],
     ["solid component", { type: "part_solid", sizeMm: 10 }],
+    ["solid component under 1 mm", { type: "part_solid", sizeMm: 10, solidMm: 0.9 }],
     ["solid component longer than the long axis", { type: "part_solid", sizeMm: 10, longMm: 12, solidMm: 13 }],
     ["solid component larger than the nodule", { type: "part_solid", sizeMm: 10, solidMm: 11 }],
     ["morphology for a 6–8 mm solid component", { type: "part_solid", sizeMm: 10, solidMm: 7 }],

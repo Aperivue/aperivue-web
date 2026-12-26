@@ -28,6 +28,8 @@ export default function FleischnerReportGenerator() {
   const check = (field: "size" | "solidSize") =>
     problem?.field === field ? { error: problem.text } : (field === "size" ? checkSize : checkSolid)(state[field]);
   const autoImpression = generateFleischnerImpression(state);
+  // Without a result there is nothing to copy, unless the reader wrote the impression.
+  const written = result !== null || state.impressionOverride !== null;
   const impression = state.impressionOverride ?? autoImpression;
 
   return (
@@ -40,9 +42,9 @@ export default function FleischnerReportGenerator() {
       rows={noduleRows(state, dispatch, { size: check("size"), solidSize: check("solidSize") })}
       result={result && resultView(result, t)}
       reports={{
-        line: autoImpression.replace(/\n/g, " "),
-        impression,
-        full: generateFleischnerReportText(state),
+        line: result ? autoImpression.replace(/\n/g, " ") : "",
+        impression: written ? impression : "",
+        full: written ? generateFleischnerReportText(state) : "",
       }}
     >
       <CollapsibleSection title={t("Clinical Information")}>
