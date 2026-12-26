@@ -101,20 +101,20 @@ const PAGE_TEXT = {
     criteria: {
       heading: "PI-RADS v2.1 — 평가 카테고리",
       caption:
-        "PI-RADS v2.1 카테고리별 임상적으로 유의한 전립선암(clinically significant cancer)의 가능성으로, 계산기와 동일하게 구성됩니다.",
-      columnLabels: { category: "카테고리", risk: "임상적으로 유의한 암의 가능성", management: "임상 참고" },
+        "PI-RADS v2.1 카테고리별 clinically significant cancer의 가능성으로, 계산기와 동일하게 구성됩니다.",
+      columnLabels: { category: "카테고리", risk: "Clinically significant cancer의 가능성", management: "임상 참고" },
       categories: [
-        { category: "PI-RADS 1", risk: "임상적으로 유의한 암 가능성 매우 낮음.", management: "PI-RADS는 위험도 분류입니다; 임상 위험 인자와 기관 프로토콜에 따라 관리합니다." },
-        { category: "PI-RADS 2", risk: "임상적으로 유의한 암 가능성 낮음.", management: "PI-RADS는 위험도 분류입니다; 임상 위험 인자와 기관 프로토콜에 따라 관리합니다." },
-        { category: "PI-RADS 3", risk: "임상적으로 유의한 암의 존재가 불확실함(중간).", management: "불확실; PSA density 및 임상 위험 인자와 함께 기관 프로토콜에 따라 판단합니다." },
-        { category: "PI-RADS 4", risk: "임상적으로 유의한 암 가능성 높음.", management: "PSA density 및 임상 위험 인자와 함께 판단하며, 기관 프로토콜에 따라 표적 생검(targeted biopsy)을 고려할 수 있습니다." },
-        { category: "PI-RADS 5", risk: "임상적으로 유의한 암 가능성 매우 높음.", management: "PSA density 및 임상 위험 인자와 함께 판단하며, 기관 프로토콜에 따라 표적 생검(targeted biopsy)을 고려할 수 있습니다." },
+        { category: "PI-RADS 1", risk: "매우 낮음 (very low).", management: "PI-RADS는 위험도 분류입니다; 임상 위험 인자와 기관 프로토콜에 따라 관리합니다." },
+        { category: "PI-RADS 2", risk: "낮음 (low).", management: "PI-RADS는 위험도 분류입니다; 임상 위험 인자와 기관 프로토콜에 따라 관리합니다." },
+        { category: "PI-RADS 3", risk: "Equivocal (intermediate).", management: "Equivocal; PSA density 및 임상 위험 인자와 함께 기관 프로토콜에 따라 판단합니다." },
+        { category: "PI-RADS 4", risk: "높음 (high).", management: "PSA density 및 임상 위험 인자와 함께 판단하며, 기관 프로토콜에 따라 targeted biopsy를 고려할 수 있습니다." },
+        { category: "PI-RADS 5", risk: "매우 높음 (very high).", management: "PSA density 및 임상 위험 인자와 함께 판단하며, 기관 프로토콜에 따라 targeted biopsy를 고려할 수 있습니다." },
       ],
       rulesHeading: "핵심 결정 규칙 (v2.1)",
       rules: [
-        "PI-RADS v2.1은 구역(zone)을 고려합니다: 말초대(PZ)에서는 DWI가 주 시퀀스이고, 이행대(TZ)에서는 T2W가 주 시퀀스입니다.",
-        "PZ에서는 DWI 점수가 카테고리를 직접 결정하나, DWI 3점은 DCE로 결정됩니다: DCE 양성이면 DWI 3을 PI-RADS 4로 상향합니다.",
-        "DCE가 음성, 미시행, 또는 부적절한 경우 PZ DWI 3은 PI-RADS 3으로 유지됩니다(DWI 카테고리가 최종).",
+        "PI-RADS v2.1은 zone을 고려합니다: PZ에서는 DWI, TZ에서는 T2W가 dominant sequence입니다.",
+        "PZ에서는 DWI 점수가 카테고리를 직접 결정하나, DWI 3점은 DCE로 결정됩니다: DCE positive이면 DWI 3을 PI-RADS 4로 상향합니다.",
+        "DCE가 negative, unavailable 또는 inadequate이면 PZ DWI 3은 PI-RADS 3으로 유지됩니다(DWI 카테고리가 최종).",
         "TZ에서는 T2W 점수가 카테고리를 결정하며, T2W 2점은 DWI가 ≥4이면 PI-RADS 3으로, T2W 3점은 DWI가 5이면 PI-RADS 4로 상향됩니다.",
         "PI-RADS는 관리 처방이 아닌 위험도 분류이며, 생검 결정은 위험 인자와 기관 프로토콜에 따라 임상적으로 이루어집니다.",
       ],
@@ -122,11 +122,11 @@ const PAGE_TEXT = {
     faq: [
       {
         q: "PI-RADS란 무엇인가요?",
-        a: "PI-RADS(전립선 영상 보고 데이터 시스템)는 전립선 다중매개변수 MRI를 평가하는 표준으로, 각 병변에 1(임상적으로 유의한 암 가능성 매우 낮음)부터 5(매우 높음)까지 카테고리를 부여합니다.",
+        a: "PI-RADS(전립선 영상 보고 데이터 시스템)는 전립선 multiparametric MRI를 평가하는 표준으로, 각 병변에 1(clinically significant cancer의 가능성 매우 낮음)부터 5(매우 높음)까지 카테고리를 부여합니다.",
       },
       {
-        q: "구역(zone)이 점수에 어떻게 영향을 주나요?",
-        a: "말초대(PZ)에서는 DWI가 주 시퀀스이며 DWI 3점은 DCE로 결정됩니다. 이행대(TZ)에서는 T2W가 주 시퀀스이며, T2W 2점은 DWI가 ≥4이면 PI-RADS 3으로, T2W 3점은 DWI가 5이면 PI-RADS 4로 상향됩니다.",
+        q: "Zone이 점수에 어떻게 영향을 주나요?",
+        a: "PZ에서는 DWI가 dominant sequence이며 DWI 3점은 DCE로 결정됩니다. TZ에서는 T2W가 dominant sequence이며, T2W 2점은 DWI가 ≥4이면 PI-RADS 3으로, T2W 3점은 DWI가 5이면 PI-RADS 4로 상향됩니다.",
       },
       {
         q: "의료기기인가요?",
