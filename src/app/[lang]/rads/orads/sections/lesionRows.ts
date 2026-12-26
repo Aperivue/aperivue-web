@@ -10,6 +10,7 @@ import {
   US_LESION_TYPES,
   type Menopausal,
   type OradsSystem,
+  type Presence,
 } from "@/lib/rads/orads";
 import type { MriLesionFields, OradsLesion, UsLesionFields } from "../report/types";
 
@@ -49,6 +50,26 @@ const FLUID = [
   { value: "hemorrhagic", label: "Hemorrhagic" },
   { value: "proteinaceous", label: "Proteinaceous / mucinous" },
 ];
+const SHADOWING = [
+  { value: "present", label: "Shadowing" },
+  { value: "absent", label: "No shadowing" },
+];
+const WALL_ENHANCEMENT = [
+  { value: "absent", label: "No wall enhancement" },
+  { value: "present", label: "Smooth wall enhancement" },
+];
+const FAT_SOLID = [
+  { value: "absent", label: "None, or minimal in a Rokitansky nodule" },
+  { value: "present", label: "Large volume" },
+];
+const TUBE_FLUID = [
+  { value: "simple", label: "Simple fluid" },
+  { value: "nonsimple", label: "Non-simple fluid" },
+];
+const TUBE_WALL = [
+  { value: "thin", label: "Thin, smooth" },
+  { value: "thick", label: "Thick, smooth" },
+];
 const TIC = [
   { value: "low", label: "Low risk" },
   { value: "intermediate", label: "Intermediate risk" },
@@ -73,10 +94,10 @@ export function lesionRows(
   updateMri: (patch: Partial<MriLesionFields>) => void,
   size: SizeCheck,
 ): RadsRow[] {
-  const physiologicMri = system === "mri" && l.mri.lesionType === "physiologic";
+  const physiologic = (system === "mri" ? l.mri : l.us).lesionType === "physiologic";
   return [
     {
-      kind: "choice", id: "menopausal", label: "Menopausal status", options: MENOPAUSAL_OPTIONS, required: physiologicMri,
+      kind: "choice", id: "menopausal", label: "Menopausal status", options: MENOPAUSAL_OPTIONS, required: physiologic,
       value: patient.menopausal, onChange: (v) => patient.set(v as Menopausal),
     },
     {
@@ -108,6 +129,7 @@ export const shownUs = (us: UsLesionFields, blank: UsLesionFields) =>
 export const shownMri = (mri: MriLesionFields, blank: MriLesionFields) =>
   keepShown(mri, blank, (m) => mriRows(m, () => {}), {
     locularity: ["locularity"], fluid: ["fluid"], wallEnhancement: ["wallEnhancement"], fatEnhancingSolid: ["fatEnhancingSolid"],
+    tubeFluid: ["tubeFluid"], tubeWall: ["tubeWall"], cystWall: ["cystWall"],
     darkT2Dwi: ["darkT2Dwi"], tic: ["tic"], nonDce: ["nonDce"],
   });
 
@@ -178,9 +200,12 @@ function usRows(u: UsLesionFields, update: (patch: Partial<UsLesionFields>) => v
       kind: "choice", id: "color", label: "Color score (vascularity)", required: true, value: u.colorScore,
       options: COLOR_SCORES.map((o) => ({ value: String(o.value), label: o.label })),
       onChange: (colorScore) => update({ colorScore }),
-      toggles: u.lesionType === "solid" && (u.colorScore === "2" || u.colorScore === "3")
-        ? [{ id: "shadowing", label: "Shadowing present (diffuse/broad)", checked: u.shadowing, onChange: () => update({ shadowing: !u.shadowing }) }]
-        : [],
+    });
+  }
+  if (u.lesionType === "solid" && u.outerContour === "smooth" && (u.colorScore === "2" || u.colorScore === "3")) {
+    rows.push({
+      kind: "choice", id: "shadowing", label: "Shadowing (diffuse/broad)", options: SHADOWING, required: true, value: u.shadowing,
+      onChange: (v) => update({ shadowing: v as Presence }),
     });
   }
   rows.push(peritoneum("Ascites and/or peritoneal nodules (not otherwise explained)", u.ascitesNodules,
@@ -190,17 +215,12 @@ function usRows(u: UsLesionFields, update: (patch: Partial<UsLesionFields>) => v
 
 function mriRows(m: MriLesionFields, update: (patch: Partial<MriLesionFields>) => void): RadsRow[] {
   const toggles =
-    m.lesionType === "fat"
+    m.lesionType === "solid_tissue"
       ? [{
-          id: "fatEnhancingSolid", label: "Large volume of enhancing solid tissue within the fatty lesion", checked: m.fatEnhancingSolid,
-          onChange: () => update({ fatEnhancingSolid: !m.fatEnhancingSolid }),
+          id: "darkT2Dwi", label: "Solid tissue homogeneously dark on T2 AND high-b DWI (fibrous)", checked: m.darkT2Dwi,
+          onChange: () => update({ darkT2Dwi: !m.darkT2Dwi }),
         }]
-      : m.lesionType === "solid_tissue"
-        ? [{
-            id: "darkT2Dwi", label: "Solid tissue homogeneously dark on T2 AND high-b DWI (fibrous)", checked: m.darkT2Dwi,
-            onChange: () => update({ darkT2Dwi: !m.darkT2Dwi }),
-          }]
-        : [];
+      : [];
   const rows: RadsRow[] = [
     {
       kind: "choice", id: "type", label: "Lesion type", options: short(MRI_LESION_TYPES), required: !m.peritonealImplants, value: m.lesionType,
@@ -219,14 +239,35 @@ function mriRows(m: MriLesionFields, update: (patch: Partial<MriLesionFields>) =
       rows.push({
         kind: "choice", id: "fluid", label: "Fluid content", options: FLUID, required: true, value: m.fluid,
         onChange: (v) => update({ fluid: v as MriLesionFields["fluid"] }),
-        toggles: MRI_WALL_ENHANCEMENT_RELEVANT.includes(m.fluid)
-          ? [{
-              id: "wallEnhancement", label: "Smooth wall enhancement present (upgrades to O-RADS MRI 3)", checked: m.wallEnhancement,
-              onChange: () => update({ wallEnhancement: !m.wallEnhancement }),
-            }]
-          : [],
       });
+      if (MRI_WALL_ENHANCEMENT_RELEVANT.includes(m.fluid)) {
+        rows.push({
+          kind: "choice", id: "wallEnhancement", label: "Wall enhancement", options: WALL_ENHANCEMENT, required: true, value: m.wallEnhancement,
+          onChange: (v) => update({ wallEnhancement: v as Presence }),
+        });
+      }
     }
+  }
+  if (m.lesionType === "fallopian_tube") {
+    rows.push({
+      kind: "choice", id: "tubeFluid", label: "Fluid content", options: TUBE_FLUID, required: true, value: m.tubeFluid,
+      onChange: (v) => update({ tubeFluid: v as MriLesionFields["tubeFluid"] }),
+    }, {
+      kind: "choice", id: "tubeWall", label: "Wall / endosalpingeal folds", options: TUBE_WALL, required: true, value: m.tubeWall,
+      onChange: (v) => update({ tubeWall: v as MriLesionFields["tubeWall"] }),
+    });
+  }
+  if (m.lesionType === "paraovarian") {
+    rows.push({
+      kind: "choice", id: "cystWall", label: "Cyst wall", options: TUBE_WALL, required: true, value: m.cystWall,
+      onChange: (v) => update({ cystWall: v as MriLesionFields["cystWall"] }),
+    });
+  }
+  if (m.lesionType === "fat") {
+    rows.push({
+      kind: "choice", id: "fatEnhancingSolid", label: "Enhancing solid tissue", options: FAT_SOLID, required: true, value: m.fatEnhancingSolid,
+      onChange: (v) => update({ fatEnhancingSolid: v as Presence }),
+    });
   }
   if (m.lesionType === "solid_tissue" && !m.darkT2Dwi) {
     rows.push({

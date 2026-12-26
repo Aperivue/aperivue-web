@@ -25,11 +25,8 @@ function ReportContent() {
   const id = activeLesion.id;
   const update = (payload: Partial<Omit<OradsLesion, "us" | "mri">>) => dispatch({ type: "UPDATE_LESION", id, payload });
   const { result } = activeScored;
-  const afterMenopause = state.system === "mri" && activeLesion.mri.lesionType === "physiologic" && state.clinicalInfo.menopausal === "post";
   // The default message is replaced by the list of missing descriptors.
-  const pending = afterMenopause
-    ? "Physiologic findings are premenopausal. Choose another lesion type."
-    : activeScored.pending === ORADS_PENDING_DEFAULT ? undefined : activeScored.pending;
+  const pending = activeScored.pending === ORADS_PENDING_DEFAULT ? undefined : activeScored.pending;
 
   return (
     <RadsWorkspace
