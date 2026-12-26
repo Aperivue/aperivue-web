@@ -275,6 +275,8 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Multiple nodules, all <6 mm, most suspicious nodule solid, high risk.": "여러 결절, 모두 <6 mm, 가장 의심스러운 결절은 solid, high risk.",
   "Multiple nodules, at least one ≥6 mm, most suspicious nodule solid, low risk.": "여러 결절, 하나 이상 ≥6 mm, 가장 의심스러운 결절은 solid, low risk.",
   "Multiple nodules, at least one ≥6 mm, most suspicious nodule solid, high risk.": "여러 결절, 하나 이상 ≥6 mm, 가장 의심스러운 결절은 solid, high risk.",
+  "Multiple nodules, most suspicious nodule solid, >8 mm, low risk.": "여러 결절, 가장 의심스러운 결절은 solid, >8 mm, low risk.",
+  "Multiple nodules, most suspicious nodule solid, >8 mm, high risk.": "여러 결절, 가장 의심스러운 결절은 solid, >8 mm, high risk.",
   "Single pure ground-glass nodule, <6 mm.": "단일 pure ground-glass nodule, <6 mm.",
   "Single pure ground-glass nodule, ≥6 mm.": "단일 pure ground-glass nodule, ≥6 mm.",
   "Single part-solid nodule, <6 mm.": "단일 part-solid nodule, <6 mm.",

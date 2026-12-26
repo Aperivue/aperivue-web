@@ -10,7 +10,10 @@ const base: FleischnerInput = {
 const rec = (o: Partial<FleischnerInput>) => scoreFleischner({ ...base, ...o })?.recommendation ?? null;
 
 // Written from Table 1 of the 2017 guideline, not from the engine.
-describe("Table 1A, solid nodules", () => {
+// Recommendation 2: a larger or more suspicious nodule follows the guidelines for solitary nodules.
+const SOLITARY = " The most suspicious nodule is >8 mm, so also consider the options for a solitary nodule: CT at 3 months, PET/CT, or tissue sampling.";
+
+describe("Table 1A and recommendation 2, solid nodules", () => {
   it.each([
     ["single", "low", 5, "No routine follow-up."],
     ["single", "high", 5, "Optional CT at 12 months."],
@@ -21,9 +24,11 @@ describe("Table 1A, solid nodules", () => {
     ["single", "low", 9, "Consider CT at 3 months, PET/CT, or tissue sampling."],
     ["single", "high", 9, "Consider CT at 3 months, PET/CT, or tissue sampling."],
     ["multiple", "low", 6, "CT at 3–6 months, then consider CT at 18–24 months."],
-    ["multiple", "low", 12, "CT at 3–6 months, then consider CT at 18–24 months."],
+    ["multiple", "low", 8, "CT at 3–6 months, then consider CT at 18–24 months."],
+    ["multiple", "low", 9, `CT at 3–6 months, then consider CT at 18–24 months.${SOLITARY}`],
     ["multiple", "high", 6, "CT at 3–6 months, then CT at 18–24 months."],
-    ["multiple", "high", 12, "CT at 3–6 months, then CT at 18–24 months."],
+    ["multiple", "high", 8, "CT at 3–6 months, then CT at 18–24 months."],
+    ["multiple", "high", 20, `CT at 3–6 months, then CT at 18–24 months.${SOLITARY}`],
   ] as const)("%s, %s risk, %d mm", (count, risk, sizeMm, expected) => {
     expect(rec({ count, risk, sizeMm })).toBe(expected);
   });

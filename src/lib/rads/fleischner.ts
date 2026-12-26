@@ -9,6 +9,9 @@
 //  1. Exclusions (age under 35, screening CT, known primary cancer,
 //     immunosuppression) end the assessment: the guideline does not apply.
 //  2. Solid nodules: Table 1A, by number, size and risk.
+//     Among multiple solid nodules, a dominant nodule above 8 mm also gets the
+//     options for a solitary one: recommendation 2 in the text sends a larger
+//     or more suspicious nodule to the guidelines for solitary nodules.
 //  3. Subsolid nodules: Table 1B, by number, type and size. Risk is not used.
 //  4. A single part-solid nodule of 6 mm or more also needs the size of its
 //     solid component. Above 8 mm, or from 6 mm with suspicious morphology,
@@ -119,7 +122,7 @@ export function scoreFleischner(input: FleischnerInput): FleischnerResult | null
     // The table asks whether at least one nodule is 6 mm or larger, whichever nodule is dominant.
     if (size < 6 && input.otherSixMm === "") return null;
     const anySix = size >= 6 || input.otherSixMm === "yes";
-    return type === "solid" ? multipleSolid(anySix, risk) : multipleSubsolid(anySix);
+    return type === "solid" ? multipleSolid(anySix, size > 8, risk) : multipleSubsolid(anySix);
   }
   if (type === "solid") return singleSolid(size, risk);
   if (type === "ground_glass") return singleGroundGlass(size);
@@ -149,13 +152,19 @@ function singleSolid(size: number, risk: FleischnerRisk): FleischnerResult | nul
     : make("6–8 mm", "CT at 6–12 months", "CT at 6–12 months, then CT at 18–24 months.", "Single solid nodule, 6–8 mm, high risk.");
 }
 
-function multipleSolid(anySix: boolean, risk: FleischnerRisk): FleischnerResult | null {
+function multipleSolid(anySix: boolean, dominantOver8: boolean, risk: FleischnerRisk): FleischnerResult | null {
   if (risk === "") return null;
   if (!anySix)
     return risk === "low"
       ? make("<6 mm", "No routine follow-up", "No routine follow-up.", "Multiple nodules, all <6 mm, most suspicious nodule solid, low risk.", MULTIPLE_NOTE)
       : make("<6 mm", "Optional CT at 12 months", "Optional CT at 12 months.", "Multiple nodules, all <6 mm, most suspicious nodule solid, high risk.", MULTIPLE_NOTE);
-  // The 6–8 mm and >8 mm columns of the table give the same recommendation.
+  if (dominantOver8) {
+    const solitary = "The most suspicious nodule is >8 mm, so also consider the options for a solitary nodule: CT at 3 months, PET/CT, or tissue sampling.";
+    const action = "CT at 3–6 months, or solitary nodule options";
+    return risk === "low"
+      ? make(">8 mm", action, `CT at 3–6 months, then consider CT at 18–24 months. ${solitary}`, "Multiple nodules, most suspicious nodule solid, >8 mm, low risk.", MULTIPLE_NOTE)
+      : make(">8 mm", action, `CT at 3–6 months, then CT at 18–24 months. ${solitary}`, "Multiple nodules, most suspicious nodule solid, >8 mm, high risk.", MULTIPLE_NOTE);
+  }
   return risk === "low"
     ? make("≥6 mm", "CT at 3–6 months", "CT at 3–6 months, then consider CT at 18–24 months.", "Multiple nodules, at least one ≥6 mm, most suspicious nodule solid, low risk.", MULTIPLE_NOTE)
     : make("≥6 mm", "CT at 3–6 months", "CT at 3–6 months, then CT at 18–24 months.", "Multiple nodules, at least one ≥6 mm, most suspicious nodule solid, high risk.", MULTIPLE_NOTE);
