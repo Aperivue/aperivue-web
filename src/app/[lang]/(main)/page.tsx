@@ -76,12 +76,12 @@ export default async function Home({
             </Link>
           </div>
           <p className="mt-3 max-w-2xl break-keep text-foreground/80">{t.toolsSub}</p>
-          <div className="mt-8 grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid border-l border-t border-border sm:grid-cols-2 lg:grid-cols-3">
             {RADS_REGISTRY.map((r) => (
               <Link
                 key={r.slug}
                 href={`/${lang}/rads/${r.slug}`}
-                className="group flex flex-col justify-between gap-5 bg-surface p-5"
+                className="group flex flex-col justify-between gap-5 border-b border-r border-border bg-surface p-5"
               >
                 <span>
                   <span className="flex items-baseline justify-between gap-4">

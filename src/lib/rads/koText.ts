@@ -171,7 +171,8 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Solid lesion, smooth, CS 4, ± shadowing, any size → O-RADS 5.": "Smooth solid lesion, CS 4, shadowing 유무와 크기 무관 → O-RADS 5.",
   "Solid lesion, smooth, CS 2–3, with shadowing, any size → O-RADS 3.": "Smooth solid lesion, CS 2–3, shadowing 있음, 크기 무관 → O-RADS 3.",
   "Solid lesion, smooth, CS 2–3, non-shadowing, any size → O-RADS 4.": "Smooth solid lesion, CS 2–3, shadowing 없음, 크기 무관 → O-RADS 4.",
-  "Peritoneal/omental disease present → O-RADS MRI 5.": "Peritoneal/omental disease 있음 → O-RADS MRI 5.",
+  "Peritoneal, mesenteric, or omental nodularity or irregular thickening → O-RADS MRI 5.":
+    "Peritoneal, mesenteric 또는 omental nodularity나 irregular thickening → O-RADS MRI 5.",
   "No adnexal lesion → O-RADS MRI 1 (normal ovaries).": "Adnexal lesion 없음 → O-RADS MRI 1 (normal ovaries).",
   "Premenopausal physiologic finding (follicle, corpus luteum, or hemorrhagic cyst ≤3 cm) → O-RADS MRI 1.":
     "폐경 전 physiologic finding (follicle, corpus luteum 또는 hemorrhagic cyst ≤3 cm) → O-RADS MRI 1.",
@@ -188,6 +189,30 @@ export const RADS_KO_TEXT: Record<string, string> = {
     "Proteinaceous/mucinous fluid가 찬 unilocular cyst, wall enhancement 없음 → O-RADS MRI 2.",
   "Unilocular cyst with proteinaceous/mucinous fluid and smooth wall enhancement, no solid tissue → O-RADS MRI 3.":
     "Proteinaceous/mucinous fluid가 찬 unilocular cyst, smooth wall enhancement 있음, solid tissue 없음 → O-RADS MRI 3.",
+  "Dilated fallopian tube, simple fluid, thin smooth wall / folds, no enhancing solid tissue → O-RADS MRI 2.":
+    "Simple fluid가 찬 dilated fallopian tube, thin smooth wall / folds, enhancing solid tissue 없음 → O-RADS MRI 2.",
+  "Dilated fallopian tube, simple fluid, thick smooth wall / folds, no enhancing solid tissue → O-RADS MRI 3.":
+    "Simple fluid가 찬 dilated fallopian tube, thick smooth wall / folds, enhancing solid tissue 없음 → O-RADS MRI 3.",
+  "Dilated fallopian tube, non-simple fluid, thin wall / folds, no enhancing solid tissue → O-RADS MRI 3.":
+    "Non-simple fluid가 찬 dilated fallopian tube, thin wall / folds, enhancing solid tissue 없음 → O-RADS MRI 3.",
+  "Para-ovarian cyst, any fluid, thin smooth wall, no enhancing solid tissue → O-RADS MRI 2.":
+    "Para-ovarian cyst, fluid 종류 무관, thin smooth wall, enhancing solid tissue 없음 → O-RADS MRI 2.",
+  "No shadowing": "Shadowing 없음",
+  "No wall enhancement": "Wall enhancement 없음",
+  "None, or minimal in a Rokitansky nodule": "없거나 Rokitansky nodule에 소량",
+  "The O-RADS MRI table has no score for a para-ovarian cyst with a thick wall.":
+    "Wall이 두꺼운 para-ovarian cyst는 O-RADS MRI 표에 점수가 없습니다.",
+  "O-RADS MRI assumes an average-risk patient with no acute symptoms.": "O-RADS MRI는 급성 증상이 없는 average-risk 환자를 전제로 합니다.",
+  "A corpus luteum is a premenopausal finding. After menopause, score the lesion with other lexicon descriptors.":
+    "Corpus luteum은 폐경 전 소견입니다. 폐경 후에는 다른 lexicon descriptor로 다시 평가하세요.",
+  "A physiologic finding is scored only before menopause. Select the menopausal status.":
+    "Physiologic finding은 폐경 전에만 점수를 매깁니다. 폐경 여부를 선택하세요.",
+  "A physiologic finding is premenopausal. After menopause, score a cyst as a cystic lesion and normal ovaries as no adnexal lesion.":
+    "Physiologic finding은 폐경 전 소견입니다. 폐경 후에는 cyst는 cystic lesion으로, 정상 난소는 no adnexal lesion으로 평가하세요.",
+  "A follicle is a premenopausal finding. After menopause, score a simple cyst as a unilocular cyst.":
+    "Follicle은 폐경 전 소견입니다. 폐경 후 simple cyst는 unilocular cyst로 평가하세요.",
+  "The O-RADS MRI table has no score for non-simple fluid with a thick wall or folds.":
+    "Non-simple fluid와 thick wall / folds가 함께 있는 경우는 O-RADS MRI 표에 점수가 없습니다.",
   "Fat-containing lesion with no (or minimal Rokitansky) enhancing solid tissue → O-RADS MRI 2.":
     "Enhancing solid tissue가 없거나 소량(Rokitansky)인 fat-containing lesion → O-RADS MRI 2.",
   "Fat-containing lesion with a large volume of enhancing solid tissue → O-RADS MRI 4.":
@@ -249,8 +274,6 @@ export const RADS_KO_TEXT: Record<string, string> = {
     "한 단계 상향하며, LR-5로는 올리지 않습니다. 양쪽 소견이 모두 있으면 조정하지 않습니다.",
   "Downgrades by one category, LR-5 included. With features of both kinds there is no adjustment.":
     "LR-5를 포함해 한 단계 하향합니다. 양쪽 소견이 모두 있으면 조정하지 않습니다.",
-  "Physiologic findings are premenopausal. Choose another lesion type.":
-    "Physiologic finding은 폐경 전에만 해당합니다. 다른 lesion type을 고르세요.",
   "Follicle, corpus luteum, or hemorrhagic cyst ≤ 3 cm before menopause. A normal postmenopausal ovary is scored as no adnexal lesion.":
     "폐경 전의 ≤ 3 cm follicle, corpus luteum, hemorrhagic cyst에 해당합니다. 폐경 후 정상 난소는 no adnexal lesion으로 평가합니다.",
 
@@ -259,6 +282,44 @@ export const RADS_KO_TEXT: Record<string, string> = {
     "BI-RADS category를 선택하세요. 계산기가 category를 정하지는 않습니다.",
   "The category does not fit the finding type. An examination without a finding cannot be category 3, 4 or 5, and an abnormal finding such as a mass cannot be category 1. Correct one of them.":
     "카테고리와 finding type이 맞지 않습니다. 소견이 없으면 카테고리 3, 4, 5를 고를 수 없고, mass 같은 이상 소견이 있으면 카테고리 1을 고를 수 없습니다. 둘 중 하나를 고치세요.",
+
+  // ── Fleischner 2017 ──
+  "Enter the most suspicious nodule below. It may not be the largest.": "아래에는 가장 의심스러운 결절을 입력합니다. 가장 큰 결절이 아닐 수도 있습니다.",
+  "Older age, heavy smoking, larger size, irregular or spiculated margin and upper lobe location raise the risk.": "고령, 많은 흡연력, 큰 크기, irregular 또는 spiculated margin, upper lobe 위치는 위험도를 높입니다.",
+  "The size must be 1 to 30 mm. A larger lesion is a mass, and this guideline does not cover it.":
+    "크기는 1–30 mm로 입력하세요. 더 큰 병변은 mass이며, 이 가이드라인의 대상이 아닙니다.",
+  "The solid component is larger than the nodule. Check the sizes, or type both axes of the nodule.":
+    "Solid component가 결절보다 큽니다. 크기를 확인하거나 결절의 장경과 단경을 모두 입력하세요.",
+  "Type the long axis.": "장경을 입력하세요.",
+  "Age under 35.": "35세 미만.",
+  "Lung cancer screening CT.": "폐암 검진 CT.",
+  "Known primary cancer.": "Primary cancer가 있는 환자.",
+  "Immunosuppressed patient.": "면역저하 환자.",
+  "Suspicious morphology, an upper lobe location, or both may warrant the 12-month CT.": "Suspicious morphology나 upper lobe 위치가 있으면 12개월 후 CT가 필요할 수 있습니다.",
+  "The most suspicious nodule guides management. It may not be the largest.": "가장 의심스러운 결절을 기준으로 판단합니다. 가장 큰 결절이 아닐 수도 있습니다.",
+  "For selected suspicious nodules, consider CT at 2 and 4 years.": "의심스러운 일부 결절은 2년과 4년에 CT를 고려합니다.",
+  "If a solid component or growth develops, consider resection.": "Solid component가 생기거나 커지면 resection을 고려합니다.",
+  "A persistent solid component ≥6 mm is highly suspicious. If it grows, PET/CT, biopsy, or resection is recommended.": "지속되는 ≥6 mm solid component는 highly suspicious입니다. 커지면 PET/CT, biopsy 또는 resection을 권고합니다.",
+  "Single solid nodule, >8 mm, either risk group.": "단일 solid nodule, >8 mm, 위험도 무관.",
+  "Single solid nodule, <6 mm, low risk.": "단일 solid nodule, <6 mm, low risk.",
+  "Single solid nodule, <6 mm, high risk.": "단일 solid nodule, <6 mm, high risk.",
+  "Single solid nodule, 6–8 mm, low risk.": "단일 solid nodule, 6–8 mm, low risk.",
+  "Single solid nodule, 6–8 mm, high risk.": "단일 solid nodule, 6–8 mm, high risk.",
+  "Multiple nodules, all <6 mm, most suspicious nodule solid, low risk.": "여러 결절, 모두 <6 mm, 가장 의심스러운 결절은 solid, low risk.",
+  "Multiple nodules, all <6 mm, most suspicious nodule solid, high risk.": "여러 결절, 모두 <6 mm, 가장 의심스러운 결절은 solid, high risk.",
+  "Multiple nodules, at least one ≥6 mm, most suspicious nodule solid, low risk.": "여러 결절, 하나 이상 ≥6 mm, 가장 의심스러운 결절은 solid, low risk.",
+  "Multiple nodules, at least one ≥6 mm, most suspicious nodule solid, high risk.": "여러 결절, 하나 이상 ≥6 mm, 가장 의심스러운 결절은 solid, high risk.",
+  "Multiple nodules, most suspicious nodule solid, >8 mm, low risk.": "여러 결절, 가장 의심스러운 결절은 solid, >8 mm, low risk.",
+  "Multiple nodules, most suspicious nodule solid, >8 mm, high risk.": "여러 결절, 가장 의심스러운 결절은 solid, >8 mm, high risk.",
+  "Single pure ground-glass nodule, <6 mm.": "단일 pure ground-glass nodule, <6 mm.",
+  "Single pure ground-glass nodule, ≥6 mm.": "단일 pure ground-glass nodule, ≥6 mm.",
+  "Single part-solid nodule, <6 mm.": "단일 part-solid nodule, <6 mm.",
+  "Single part-solid nodule, ≥6 mm, solid component <6 mm.": "단일 part-solid nodule, ≥6 mm, solid component <6 mm.",
+  "Single part-solid nodule, solid component >8 mm.": "단일 part-solid nodule, solid component >8 mm.",
+  "Single part-solid nodule, solid component 6–8 mm, suspicious morphology.": "단일 part-solid nodule, solid component 6–8 mm, suspicious morphology.",
+  "Single part-solid nodule, solid component 6–8 mm.": "단일 part-solid nodule, solid component 6–8 mm.",
+  "Multiple nodules, at least one ≥6 mm, most suspicious nodule subsolid.": "여러 결절, 하나 이상 ≥6 mm, 가장 의심스러운 결절은 subsolid.",
+  "Multiple nodules, all <6 mm, most suspicious nodule subsolid.": "여러 결절, 모두 <6 mm, 가장 의심스러운 결절은 subsolid.",
 };
 
 /** Rationale sentences that the engines build from the input, such as a size or a list of features. */
@@ -272,7 +333,7 @@ const PATTERNS: [RegExp, (...groups: string[]) => string][] = [
       `${size} mm observation, ${list} → CT/MRI v2018 진단표에서 ${cat}.${ancillary ? ` ${koreanRadsText(ancillary)}` : ""}`,
   ],
   [
-    /^(.+) (Suspicious ascites and\/or peritoneal nodules present → O-RADS 5\.|Peritoneal\/omental disease present → O-RADS MRI 5\.)$/,
+    /^(.+) (Suspicious ascites and\/or peritoneal nodules present → O-RADS 5\.|Peritoneal, mesenteric, or omental nodularity or irregular thickening → O-RADS MRI 5\.)$/,
     (lesion, peritoneal) => `${koreanRadsText(lesion)} ${koreanRadsText(peritoneal)}`,
   ],
 ];

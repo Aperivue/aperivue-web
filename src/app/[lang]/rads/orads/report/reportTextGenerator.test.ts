@@ -17,7 +17,7 @@ function lesion(overrides: Partial<OradsLesion> = {}): OradsLesion {
       solidComponent: "none",
       papillaryProjections: "",
       outerContour: "",
-      shadowing: false,
+      shadowing: "",
       colorScore: "",
       classicBenignType: "",
       ascitesNodules: false,
@@ -26,8 +26,11 @@ function lesion(overrides: Partial<OradsLesion> = {}): OradsLesion {
       lesionType: "cystic_no_solid",
       locularity: "unilocular",
       fluid: "simple",
-      wallEnhancement: false,
-      fatEnhancingSolid: false,
+      wallEnhancement: "",
+      tubeFluid: "",
+      tubeWall: "",
+      cystWall: "",
+      fatEnhancingSolid: "",
       darkT2Dwi: false,
       tic: "",
       nonDce: "",
@@ -119,16 +122,35 @@ describe("O-RADS report text", () => {
 
   it("drops answers to questions that are no longer on the screen", () => {
     const blankUs = { ...lesion().us, lesionType: "" as const, innerWall: "" as const, cystContent: "" as const, solidComponent: "" as const };
-    const us = shownUs({ ...lesion().us, lesionType: "solid", outerContour: "smooth", colorScore: "4", shadowing: true, papillaryProjections: "5" }, blankUs);
-    expect(us).toMatchObject({ lesionType: "solid", outerContour: "smooth", colorScore: "4", shadowing: false, solidComponent: "", papillaryProjections: "" });
+    const us = shownUs({ ...lesion().us, lesionType: "solid", outerContour: "smooth", colorScore: "4", shadowing: "present", papillaryProjections: "5" }, blankUs);
+    expect(us).toMatchObject({ lesionType: "solid", outerContour: "smooth", colorScore: "4", shadowing: "", solidComponent: "", papillaryProjections: "" });
     const blankMri = { ...lesion().mri, lesionType: "" as const, locularity: "" as const, fluid: "" as const };
-    const mri = shownMri({ ...blankMri, lesionType: "cystic_no_solid", locularity: "multilocular", fluid: "hemorrhagic", wallEnhancement: true, tic: "high" }, blankMri);
-    expect(mri).toMatchObject({ locularity: "multilocular", fluid: "", wallEnhancement: false, tic: "" });
+    const mri = shownMri({ ...blankMri, lesionType: "cystic_no_solid", locularity: "multilocular", fluid: "hemorrhagic", wallEnhancement: "present", tic: "high" }, blankMri);
+    expect(mri).toMatchObject({ locularity: "multilocular", fluid: "", wallEnhancement: "", tic: "" });
+    const tube = shownMri({ ...blankMri, lesionType: "paraovarian", tubeFluid: "simple", tubeWall: "thin", cystWall: "thick" }, blankMri);
+    expect(tube).toMatchObject({ tubeFluid: "", tubeWall: "", cystWall: "thick" });
   });
 
   it("does not claim DCE when the time-intensity curve is not available", () => {
     const mri = { ...lesion().mri, lesionType: "solid_tissue" as const, tic: "no_dce" as const, nonDce: "gt_myometrium" as const };
     const s = state({ system: "mri", lesions: [lesion({ mri })] });
     expect(generateOradsReportText(s, scoreAll(s))).toMatch(/TECHNIQUE: .*no dynamic contrast-enhanced time-intensity curve/);
+  });
+
+  it("ignores a curve answer that no longer counts in the technique", () => {
+    const stale = { ...lesion().mri, lesionType: "fat" as const, tic: "no_dce" as const };
+    const curve = { ...lesion().mri, lesionType: "solid_tissue" as const, tic: "low" as const };
+    const alone = state({ system: "mri", lesions: [lesion({ mri: stale })] });
+    expect(generateOradsReportText(alone, scoreAll(alone))).not.toContain("TECHNIQUE");
+    const both = state({ system: "mri", lesions: [lesion({ mri: stale }), lesion({ id: "2", mri: curve })] });
+    expect(generateOradsReportText(both, scoreAll(both))).toContain("TECHNIQUE: Pelvic MRI with dynamic contrast-enhanced sequences.");
+  });
+
+  it("gives the reason in the impression when the table has no score", () => {
+    const mri = { ...lesion().mri, lesionType: "fallopian_tube" as const, tubeFluid: "nonsimple" as const, tubeWall: "thick" as const };
+    const s = state({ system: "mri", lesions: [lesion({ mri })] });
+    const impression = generateOradsReportText(s, scoreAll(s)).split("IMPRESSION:")[1];
+    expect(impression).toContain("The O-RADS MRI table has no score for non-simple fluid with a thick wall or folds.");
+    expect(impression).not.toContain("Complete the lexicon descriptors");
   });
 });
