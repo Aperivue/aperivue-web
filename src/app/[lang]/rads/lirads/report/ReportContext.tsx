@@ -1,22 +1,22 @@
 "use client";
 
-import { createContext, useContext, useReducer, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 import {
   type LiradsReportState,
   type LiradsReportAction,
   type LiradsObservation,
   type ScoredLiradsObservation,
 } from "./types";
+import { nextNumber, useRadsForm, type RadsSettings } from "@/components/rads/workspace/useRadsForm";
 import {
   scoreLirads,
   describeLiradsFeatures,
   LIRADS_SEGMENTS,
   type LiradsInput,
 } from "@/lib/rads/lirads";
+import { maxSize } from "@/lib/rads/measure";
 
 // ── Helpers ───────────────────────────────────────────────────────────────
-
-let _nextId = 1;
 
 function emptyLrm() {
   return {
@@ -61,8 +61,7 @@ function emptyAncillaryBenign() {
   };
 }
 
-function createObservation(): LiradsObservation {
-  const id = String(_nextId++);
+function createObservation(id: string): LiradsObservation {
   return {
     id,
     label: `Observation ${id}`,
@@ -82,15 +81,12 @@ function createObservation(): LiradsObservation {
 }
 
 export function parseMm(val: string): number | null {
-  const n = parseFloat(val);
-  return isNaN(n) || n <= 0 ? null : n;
+  return maxSize(val);
 }
 
 // ── Initial state ─────────────────────────────────────────────────────────
 
-const firstObservation = createObservation();
-
-const initialState: LiradsReportState = {
+const createBlank = (): LiradsReportState => ({
   modality: "mri",
   contrastAgent: "eca",
   clinicalInfo: {
@@ -99,39 +95,38 @@ const initialState: LiradsReportState = {
     customIndication: "",
     comparison: "",
   },
-  observations: [firstObservation],
-  activeObservationId: firstObservation.id,
+  observations: [createObservation("1")],
+  activeObservationId: "1",
   otherFindings: "",
   impressionOverride: null,
-};
+});
+
+const SETTINGS: RadsSettings<LiradsReportState> = { modality: ["ct", "mri"] as const, contrastAgent: ["eca", "hba"] as const };
 
 // ── Reducer ───────────────────────────────────────────────────────────────
 
 function reducer(state: LiradsReportState, action: LiradsReportAction): LiradsReportState {
   switch (action.type) {
-    case "SET_MODALITY":
-      // LI-RADS covers hepatobiliary agents on MRI only.
-      return {
-        ...state,
-        modality: action.value,
-        contrastAgent: action.value === "ct" ? "eca" : state.contrastAgent,
-      };
-
-    case "SET_CONTRAST_AGENT":
-      return { ...state, contrastAgent: action.value };
-
     case "SET_CLINICAL_INFO":
       return { ...state, clinicalInfo: { ...state.clinicalInfo, ...action.payload } };
 
     case "ADD_OBSERVATION": {
-      const o = createObservation();
+      const o = createObservation(nextNumber(state.observations));
       return { ...state, observations: [...state.observations, o], activeObservationId: o.id };
+    }
+
+    case "DUPLICATE_OBSERVATION": {
+      const source = state.observations.find((x) => x.id === action.id);
+      if (!source) return state;
+      const { id, label } = createObservation(nextNumber(state.observations));
+      const copy = { ...source, id, label, segment: "", sizeMm: "" } satisfies LiradsObservation;
+      return { ...state, observations: [...state.observations, copy], activeObservationId: id };
     }
 
     case "REMOVE_OBSERVATION": {
       const next = state.observations.filter((o) => o.id !== action.id);
       if (next.length === 0) {
-        const fresh = createObservation();
+        const fresh = createObservation("1");
         return { ...state, observations: [fresh], activeObservationId: fresh.id };
       }
       const activeId = state.activeObservationId === action.id ? next[0].id : state.activeObservationId;
@@ -202,7 +197,8 @@ function scoreObservation(
 
 interface LiradsReportContextValue {
   state: LiradsReportState;
-  dispatch: React.Dispatch<LiradsReportAction>;
+  dispatch: (action: LiradsReportAction) => void;
+  form: ReturnType<typeof useRadsForm<LiradsReportState, LiradsReportAction>>;
   activeObservation: LiradsObservation;
   scoredObservations: ScoredLiradsObservation[];
   activeScored: ScoredLiradsObservation;
@@ -211,7 +207,8 @@ interface LiradsReportContextValue {
 const LiradsReportContext = createContext<LiradsReportContextValue | null>(null);
 
 export function LiradsReportProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, initialState);
+  const form = useRadsForm("lirads", reducer, createBlank, SETTINGS);
+  const { state, dispatch } = form;
 
   const activeObservation =
     state.observations.find((o) => o.id === state.activeObservationId) ?? state.observations[0];
@@ -224,12 +221,11 @@ export function LiradsReportProvider({ children }: { children: ReactNode }) {
   const activeScored =
     scoredObservations.find((s) => s.observation.id === state.activeObservationId) ?? scoredObservations[0];
 
-  const value = useMemo(
-    () => ({ state, dispatch, activeObservation, scoredObservations, activeScored }),
-    [state, activeObservation, scoredObservations, activeScored],
+  return (
+    <LiradsReportContext value={{ state, dispatch, form, activeObservation, scoredObservations, activeScored }}>
+      {children}
+    </LiradsReportContext>
   );
-
-  return <LiradsReportContext value={value}>{children}</LiradsReportContext>;
 }
 
 export function useLiradsReport() {

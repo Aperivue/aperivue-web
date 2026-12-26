@@ -81,8 +81,10 @@ for (const special of SPECIAL_CATEGORIES) for (const type of NODULE_TYPES) for (
 
 // PI-RADS, LI-RADS, O-RADS and BI-RADS option lists. Abbreviations and bare numbers stay as they are.
 const addWords = (...texts: (string | undefined)[]) => add(...texts.filter((s) => s && /[a-z]/.test(s)));
+// The score itself is on the button; its definition stands beside it.
+for (const o of [...T2W_PZ_SCORES, ...T2W_TZ_SCORES, ...DWI_SCORES]) addWords(o.label.split(" — ")[1]);
 for (const o of [
-  ...PROSTATE_ZONES, ...PROSTATE_SIDES, ...PROSTATE_LEVELS, ...T2W_PZ_SCORES, ...T2W_TZ_SCORES, ...DWI_SCORES,
+  ...PROSTATE_ZONES, ...PROSTATE_SIDES, ...PROSTATE_LEVELS,
   ...DCE_OPTIONS, ...PIRADS_INDICATIONS,
   ...li.LIRADS_SEGMENTS, ...li.DIAGNOSTIC_QUALITY_OPTIONS, ...li.WASHOUT_OPTIONS, ...li.ANCILLARY_MALIGNANCY_OPTIONS,
   ...li.ANCILLARY_BENIGN_OPTIONS, ...LIRADS_APPLICABLE_CONTEXTS, ...LIRADS_INDICATIONS,
@@ -98,7 +100,7 @@ for (const o of [
   ...BIRADS_INDICATIONS,
 ]) addWords(o.label);
 for (const o of [...li.CONTRAST_AGENTS, ...li.APHE_OPTIONS, ...li.LRM_FEATURE_OPTIONS]) addWords(o.label, o.desc);
-for (const o of ORADS_LATERALITY) addWords(o.label.replace(" adnexa", ""));
+for (const o of [...or.US_LESION_TYPES, ...or.MRI_LESION_TYPES, ...DCE_OPTIONS, ...PROSTATE_ZONES]) addWords(o.desc);
 for (const o of bi.MRI_FINDING_TYPES) addWords(o.desc);
 for (const o of bi.BREAST_COMPOSITIONS) addWords(o.value && o.label.split(" — ")[0], o.desc);
 for (const o of bi.MRI_BPE_OPTIONS) addWords(o.value && o.label.split(" (")[0], o.desc);
@@ -166,6 +168,7 @@ for (const r of rationales) {
 
 // Text written in the components
 add("One line", "Impression", "Full report", "Copied", "Copy failed", "Still needed:", "pt", "+ Add");
+add("Sizes are in cm. Please check the value.", "Physiologic findings are premenopausal. Choose another lesion type.");
 const slugs = ["tirads", "lungrads", "pirads", "lirads", "orads", "birads"];
 const WORKSPACE = "src/components/rads/workspace";
 const files = readdirSync(WORKSPACE).map((f) => `${WORKSPACE}/${f}`).concat(slugs.flatMap((slug) => [

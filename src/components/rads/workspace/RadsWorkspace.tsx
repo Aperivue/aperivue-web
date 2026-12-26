@@ -48,14 +48,18 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
   const [marked, setMarked] = useState("");
   const [format, setFormat] = useStored("rads-format", REPORT_FORMATS, "impression");
   const [keys, setKeys] = useStored("rads-keys", ["on", "off"], "on");
+  const [unfolded, setUnfolded] = useState<string[]>([]);
   const [copied, setCopied] = useState<{ text: string; ok: boolean } | null>(null);
 
   const activeRow = rows.find((r) => r.id === marked) ?? rows[0];
+  const isFolded = (row: RadsRow) => !!row.folded && isEmpty(row) && !unfolded.includes(`${activeId}-${row.id}`);
   const text = form.touched ? reports[format] : "";
   const missing = rows.filter((r) => r.required && isEmpty(r)).map((r) => t(r.label));
-  const pending = !form.touched
-    ? t("Enter the findings to see the category here.")
-    : t(props.pending ?? "Still needed:") + (props.pending ? "" : ` ${missing.join(", ")}`);
+  const pending = form.touched && props.pending
+    ? t(props.pending)
+    : form.touched && missing.length > 0
+      ? `${t("Still needed:")} ${missing.join(", ")}`
+      : t("Enter the findings to see the category here.");
 
   async function copy() {
     if (!text) return;
@@ -80,6 +84,11 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
     el?.scrollIntoView({ block: "nearest" });
   }
 
+  function unfold(row: RadsRow) {
+    setMarked(row.id);
+    setUnfolded([...unfolded, `${activeId}-${row.id}`]);
+  }
+
   function pick(row: RadsRow, value: string, byKey = false) {
     if (row.kind === "text") return;
     setMarked(row.id);
@@ -102,6 +111,7 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
   }
 
   function restart(action: () => void) {
+    setUnfolded([]);
     flushSync(action);
     goTo(latest.current.rows[0], true);
   }
@@ -127,7 +137,8 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
     const digit = /^(?:Digit|Numpad)([1-9])$/.exec(e.code)?.[1];
     const row = latest.current.activeRow;
     const option = digit && row.kind !== "text" ? row.options[Number(digit) - 1] : undefined;
-    if (option) {
+    if (option && isFolded(row)) unfold(row);
+    else if (option) {
       e.preventDefault();
       pick(row, option.value, true);
     } else if (e.code === "KeyC") copy();
@@ -233,6 +244,8 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
               row={row}
               active={row.id === activeRow.id}
               shortcuts={keys === "on"}
+              folded={isFolded(row)}
+              onUnfold={() => unfold(row)}
               onPick={pick}
               onActivate={() => setMarked(row.id)}
             />

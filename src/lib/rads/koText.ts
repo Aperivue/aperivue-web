@@ -12,10 +12,7 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Custom indication": "검사 목적 직접 입력",
   "Specify indication...": "검사 목적을 입력하세요",
   "Comparison": "비교 검사",
-  "Nodule Assessment": "결절 평가",
-  "Nodules": "결절",
   "+ Add Nodule": "+ 결절 추가",
-  "Remove nodule": "결절 삭제:",
   "Label": "이름",
   "Location": "위치",
   "Not specified": "지정 안 함",
@@ -28,7 +25,6 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Report Preview": "판독문 미리보기",
   "Copied!": "복사했습니다",
   "Copy Full Report": "전체 판독문 복사",
-  "Follow-up:": "추적:",
 
   // ── TI-RADS: clinical information and gland ──
   "Palpable thyroid nodule": "만져지는 갑상선 결절",
@@ -127,9 +123,6 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Never smoker": "비흡연",
   "e.g. 30": "예: 30",
   "e.g. Prior LDCT dated 2025-04-01": "예: Prior LDCT dated 2025-04-01",
-  "Pre-assessment": "사전 평가",
-  "Select if the study is incomplete (Cat 0) or if there are no nodules / only benign findings (Cat 1). Otherwise, leave as \"None\" to proceed to nodule assessment.":
-    "카테고리 0에 해당하는 상황이거나, 결절이 없거나 benign 소견뿐이면(카테고리 1) 고릅니다. 그 밖에는 \"없음\"으로 두고 결절 평가로 넘어갑니다.",
   "None (proceed to nodule assessment)": "없음 (결절 평가로 진행)",
   "Prior CT being located for comparison": "비교할 이전 CT를 아직 확보하지 못함",
   "Lung(s) not fully imaged": "폐가 완전히 촬영되지 않음",
@@ -141,7 +134,6 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Completely solid attenuation": "전체가 solid attenuation",
   "Both ground-glass and solid components": "Ground-glass와 solid component가 모두 있음",
   "Scan Context": "이전 검사와의 비교",
-  "Is this nodule seen on a baseline scan, a new finding, stable, or growing?": "첫 검사에서 보인 결절인지, 새로 생겼는지, 변화가 없는지, 자라는지 고릅니다.",
   "First LDCT scan, no prior comparison": "첫 LDCT, 비교할 이전 검사 없음",
   "Not seen on prior LDCT": "이전 LDCT에서 보이지 않음",
   "First seen on the 1–3 month LDCT that follows a category 0 exam": "카테고리 0 검사 후 1–3개월 LDCT에서 처음 보임",
@@ -156,23 +148,14 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Category 4B, stable or decreased at 3-month CT, no diagnostic evaluation": "카테고리 4B, 3개월 CT에서 변화 없거나 감소, 진단적 평가 안 함",
   "Category 2 to 4X, proven benign after workup": "카테고리 2–4X, 정밀 검사에서 benign으로 확인",
   "A stable or decreased nodule steps down from its previous category.": "변화가 없거나 감소한 결절은 이전 카테고리에서 단계적으로 내려갑니다.",
-  "Mean of the long and short axes, in whole millimetres. Decimals are rounded.": "장축과 단축의 평균이며 정수 mm로 적습니다. 소수는 반올림합니다.",
-  "Total mean diameter (mm)": "전체 평균 직경 (mm)",
   "e.g. 12": "예: 12",
   "Prior size (mm)": "이전 크기 (mm)",
-  "e.g. 8": "예: 8",
-  "Solid component mean diameter (mm)": "Solid component 평균 직경 (mm)",
-  "e.g. 5": "예: 5",
   "Any of these features turns a category 3 or 4 nodule into category 4X.": "하나라도 있으면 카테고리 3 또는 4 결절이 4X가 됩니다.",
   "New or increasing pleural effusion": "새로 생기거나 증가하는 pleural effusion",
   "e.g. overt metastatic disease, or a GGN that doubles in size within 1 year": "예: 명백한 metastasis, 1년 안에 크기가 두 배가 된 GGN",
-  "Select nodule type to begin.": "Nodule type을 먼저 고르세요.",
-  "Enter nodule size to see results.": "결절 크기를 입력하면 결과가 나옵니다.",
-  "Enter the solid component size to see results.": "Solid component 크기를 입력하면 결과가 나옵니다.",
   "The solid component cannot be larger than the whole nodule.": "Solid component는 결절 전체보다 클 수 없습니다.",
   "Lung-RADS v2026 gives no category for a slow-growing part-solid nodule with a solid component under 4 mm.":
     "Solid component가 4 mm 미만인 slow-growing part-solid nodule에는 Lung-RADS v2026 카테고리가 없습니다.",
-  "Select the previous Lung-RADS category to see results.": "이전 Lung-RADS 카테고리를 고르면 결과가 나옵니다.",
 
   // ── Lung-RADS: other findings ──
   "No mediastinal / hilar lymphadenopathy": "Mediastinal / hilar lymphadenopathy 없음",
@@ -185,10 +168,8 @@ export const RADS_KO_TEXT: Record<string, string> = {
     "예: Emphysema, interstitial lung disease, pleural abnormality, bone lesion, coronary calcification...",
   "Clinically significant or potentially significant finding unrelated to lung cancer": "폐암과 무관하지만 임상적으로 유의하거나 유의할 수 있는 소견",
   "Appears when every nodule has a category.": "모든 결절의 카테고리가 정해지면 나옵니다.",
-  "Complete the nodule assessment, or select a category 0 or 1 finding, to generate the report.": "결절 평가를 마치거나 카테고리 0 또는 1 소견을 고르면 판독문이 만들어집니다.",
 
   // ── Lung-RADS results ──
-  "Recommendation:": "권고:",
   "Comparison to prior chest CT.": "이전 흉부 CT와 비교.",
   "Temporary until the prior CT is available.": "이전 CT를 확보할 때까지의 임시 분류.",
   "Additional lung cancer screening CT imaging needed.": "추가 폐암 검진 CT 촬영 필요.",
@@ -205,16 +186,10 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Tissue sampling, and/or referral for further clinical evaluation.": "조직 검사 및/또는 추가 임상 평가 의뢰.",
 
   // ── Shared by PI-RADS, LI-RADS, O-RADS and BI-RADS ──
-  "Lesion Assessment": "병변 평가",
-  "Lesions": "병변",
   "+ Add Lesion": "+ 병변 추가",
-  "Remove lesion": "병변 삭제:",
   "Other Findings": "기타 소견",
   "Auto-generated from lesions": "입력한 병변으로 자동 작성",
   "Size (mm)": "크기 (mm)",
-  "Rationale:": "판정 근거:",
-  "Management:": "권고:",
-  "Note:": "참고:",
 
   // ── PI-RADS ──
   "Elevated PSA": "PSA 상승",
@@ -223,27 +198,11 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "e.g. 6.5": "예: 6.5",
   "e.g. 45": "예: 45",
   "e.g. Prior mpMRI dated 2024-09-01": "예: Prior mpMRI dated 2024-09-01",
-  "Select zone...": "Zone 선택",
-  "Select a zone — DWI is the dominant sequence in the peripheral zone, T2W in the transition zone.":
-    "Zone을 고르세요. PZ에서는 DWI, TZ에서는 T2W가 dominant sequence입니다.",
-  "Extraprostatic extension (EPE) — used for index-lesion tie-break": "Extraprostatic extension (EPE). 점수가 같을 때 index lesion을 정하는 데 씁니다",
-  "Sequence Scores (1–5)": "Sequence별 점수 (1–5)",
-  " — dominant (TZ)": " (TZ의 dominant sequence)",
-  " — dominant (PZ)": " (PZ의 dominant sequence)",
-  " — required (PZ, DWI 3)": " (필수: PZ, DWI 3)",
-  "Not scored": "점수 없음",
-  "Select DCE...": "DCE 선택",
-  "DCE only changes the category for a peripheral-zone DWI score of 3 (positive → 4, negative → 3).":
-    "DCE는 PZ의 DWI가 3점일 때만 카테고리를 바꿉니다 (positive → 4, negative → 3).",
   "T2W is 2 in the transition zone — DWI ≥4 upgrades to PI-RADS 3.": "TZ T2W 2점입니다. DWI ≥4이면 PI-RADS 3으로 올라갑니다.",
   "T2W is 3 in the transition zone — DWI 5 upgrades to PI-RADS 4, otherwise PI-RADS 3.": "TZ T2W 3점입니다. DWI 5이면 PI-RADS 4로 올라가고, 아니면 PI-RADS 3입니다.",
-  "Select a zone to begin.": "Zone을 먼저 고르세요.",
-  "Enter the dominant-sequence score to see the category. PZ DWI 3 also needs DCE, and TZ T2W 2 or 3 also needs DWI.":
-    "Dominant sequence 점수를 입력하면 카테고리가 나옵니다. PZ DWI 3이면 DCE도, TZ T2W 2 또는 3이면 DWI도 필요합니다.",
   "Other / Staging Findings": "기타 / staging 소견",
   "e.g. Extraprostatic extension, seminal vesicle invasion, lymphadenopathy, bone lesions...":
     "예: Extraprostatic extension, seminal vesicle invasion, lymphadenopathy, bone lesions...",
-  "Clinical note:": "임상 참고:",
   "Clinically significant cancer is highly unlikely.": "Clinically significant cancer의 가능성이 매우 낮음.",
   "Clinically significant cancer is unlikely.": "Clinically significant cancer의 가능성이 낮음.",
   "The presence of clinically significant cancer is equivocal (intermediate).": "Clinically significant cancer의 유무가 equivocal (intermediate).",
@@ -260,8 +219,6 @@ export const RADS_KO_TEXT: Record<string, string> = {
 
   // ── LI-RADS: technique and clinical information ──
   "Technique": "검사 방법",
-  "Set the modality and contrast agent for the whole study. Diagnostic adequacy (the LR-NC gate) is assessed per observation below.":
-    "검사 전체에 적용할 modality와 조영제를 고릅니다. 영상이 진단에 충분한지(LR-NC 여부)는 아래에서 observation마다 평가합니다.",
   "Contrast agent": "조영제",
   "Nonperipheral washout assessed in the portal venous or delayed phase.": "Nonperipheral washout을 portal venous phase 또는 delayed phase에서 평가합니다.",
   "Major washout assessed in the portal venous phase only; hepatobiliary-phase hypointensity is an ancillary feature, not washout.":
@@ -287,22 +244,15 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Auto-generated from observations": "입력한 observation으로 자동 작성",
 
   // ── LI-RADS: observation ──
-  "Observation Assessment": "Observation 평가",
   "+ Add Observation": "+ Observation 추가",
-  "Remove observation": "Observation 삭제:",
   "e.g. 18": "예: 18",
-  "Diagnostic quality (LR-NC gate)": "Diagnostic quality (LR-NC 여부)",
   "Adequate": "적합",
   "Limited but categorizable": "제한적이지만 분류 가능",
   "Nondiagnostic (omitted/degraded)": "진단 불가 (영상 누락 또는 질 저하)",
   "No nonrim arterial phase hyperenhancement.": "Nonrim APHE가 없음.",
   "Peripheral/rim arterial hyperenhancement — a targetoid feature → LR-M.": "Peripheral/rim arterial hyperenhancement. Targetoid feature → LR-M.",
-  "Select washout...": "Washout 선택",
-  "Not a definite/probable benign entity": "Definite/probable benign 아님",
   "A benign diagnosis is assigned before LR-M and the diagnostic table, so it overrides APHE, washout, and LR-M features.":
     "Benign diagnosis는 LR-M과 진단표보다 먼저 적용되므로 APHE, washout, LR-M feature보다 우선합니다.",
-  "Rim APHE is selected above. Any targetoid feature assigns LR-M. Nontargetoid features assign LR-M only when LR-5 criteria are not met.":
-    "Rim APHE는 위에서 고릅니다. Targetoid feature가 하나라도 있으면 LR-M입니다. Nontargetoid feature는 LR-5 기준을 충족하지 않을 때만 LR-M이 됩니다.",
   "Targetoid — peripheral washout appearance.": "Targetoid. Peripheral washout이 보임.",
   "Targetoid — progressive central enhancement.": "Targetoid. Progressive central enhancement가 보임.",
   "Peripheral restriction with central sparing.": "Peripheral restriction, 중심부는 sparing.",
@@ -310,14 +260,8 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Nontargetoid — infiltrative mass; does not override LR-5.": "Nontargetoid. Infiltrative mass. LR-5보다 우선하지 않음.",
   "Nontargetoid — marked, non-targetoid restriction; does not override LR-5.": "Nontargetoid. Targetoid가 아닌 marked restriction. LR-5보다 우선하지 않음.",
   "Nontargetoid — marked necrosis or ischemia; does not override LR-5.": "Nontargetoid. Marked necrosis 또는 ischemia. LR-5보다 우선하지 않음.",
-  "Favoring malignancy can upgrade by one category (never to LR-5); favoring benignity downgrades by one, LR-5 included. Both present → no adjustment.":
-    "Favoring malignancy는 한 단계 올릴 수 있으나 LR-5로는 올리지 못합니다. Favoring benignity는 LR-5를 포함해 한 단계 내립니다. 둘 다 있으면 조정하지 않습니다.",
-  "Complete APHE, size, and washout to categorize.": "APHE, 크기, washout을 모두 입력하면 카테고리가 나옵니다.",
-  "Select APHE and washout, and enter observation size, to see the LI-RADS category.": "APHE와 washout을 고르고 크기를 입력하면 LI-RADS 카테고리가 나옵니다.",
   "With a hepatobiliary agent, hypointensity in the transitional phase is not washout. Record it under Ancillary Features.":
     "Hepatobiliary agent에서 transitional phase hypointensity는 washout이 아닙니다. 아래 Ancillary Features에서 고르세요.",
-  "Features that cannot be evaluated with the selected modality and contrast agent are not listed.":
-    "선택한 검사와 조영제로 평가할 수 없는 feature는 나오지 않습니다.",
 
   // ── LI-RADS results ──
   "Category cannot be assigned due to image omission or degradation. Repeat or alternative imaging, generally within 3 months.":
@@ -351,26 +295,16 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Palpable / known pelvic mass": "만져지거나 이미 알려진 pelvic mass",
   "Characterization of indeterminate adnexal lesion": "Indeterminate adnexal lesion의 감별",
   "Surveillance of known adnexal lesion": "알려진 adnexal lesion의 추적",
-  "Menopausal status (affects O-RADS US management)": "폐경 여부 (O-RADS US 권고에 영향)",
-  "Menopausal status (required for physiologic findings)": "폐경 여부 (physiologic finding에 필요)",
   "Premenopausal": "폐경 전",
   "Postmenopausal (amenorrhea ≥1 year)": "폐경 후 (무월경 ≥1년)",
   "e.g. Prior pelvic US dated 2024-09-01": "예: Prior pelvic US dated 2024-09-01",
   "e.g. Uterus, free fluid, lymphadenopathy, other pelvic findings...": "예: Uterus, free fluid, lymphadenopathy, other pelvic findings...",
   "largest diameter": "최대 직경",
-  "Select lesion type...": "Lesion type 선택",
-  "Select...": "선택",
-  "Select type...": "유형 선택",
-  "Select CS...": "CS 선택",
-  "Select TIC...": "TIC 선택",
-  "Optional...": "선택 사항",
   "Papillary projections (count)": "Papillary projections (개수)",
   "e.g. 2": "예: 2",
   "≥ 4 papillary projections → O-RADS 5; fewer (or a non-pp solid component) → O-RADS 4.":
     "Papillary projection ≥ 4개 → O-RADS 5. 그보다 적거나 papillary projection이 아닌 solid component → O-RADS 4.",
   "Ascites and/or peritoneal nodules (not otherwise explained)": "Ascites 및/또는 peritoneal nodule (다른 원인으로 설명되지 않음)",
-  "Applies to a premenopausal follicle, corpus luteum, or hemorrhagic cyst ≤ 3 cm → O-RADS MRI 1. Set the menopausal status above (premenopausal). A normal postmenopausal ovary should be scored as \"No adnexal lesion\".":
-    "폐경 전 여성의 ≤ 3 cm follicle, corpus luteum, hemorrhagic cyst에 적용합니다 → O-RADS MRI 1. 위에서 폐경 여부를 \"폐경 전\"으로 고르세요. 폐경 후의 정상 난소는 \"No adnexal lesion\"으로 채점합니다.",
   "Smooth wall enhancement present (upgrades to O-RADS MRI 3)": "Smooth wall enhancement 있음 (O-RADS MRI 3으로 상향)",
   "Large volume of enhancing solid tissue within the fatty lesion": "Fatty lesion 안에 large volume의 enhancing solid tissue가 있음",
   "Solid tissue homogeneously dark on T2 AND high-b DWI (fibrous)": "Solid tissue가 T2와 high-b DWI 모두에서 homogeneously dark (fibrous)",
@@ -592,6 +526,55 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "High-suspicion feature: non-oval shape, irregular margin, microcalcification or marked hypoechogenicity":
     "High-suspicion feature 있음: non-oval shape, irregular margin, microcalcification 또는 marked hypoechogenicity",
   "+ Add": "+ 추가",
+
+  // ── Lung-RADS, PI-RADS, LI-RADS and O-RADS input rows ──
+  "Show options": "항목 보기",
+  "Nodule to classify": "분류할 결절",
+  "Exam": "검사",
+  "Suspected infection or inflammation": "감염·염증 의심",
+  "Mean diameter (mm)": "평균 직경 (mm)",
+  "Mean diameter:": "평균 직경:",
+  "e.g. 7 or 8 6": "예: 7 또는 8 6",
+  "e.g. 5 or 6 4": "예: 5 또는 6 4",
+  "Type the mean, or the long and short axes.": "평균값이나 장경·단경을 입력합니다.",
+  "Sizes are in mm. Please check the value.": "단위는 mm입니다. 값을 확인하세요.",
+  "Any targetoid feature assigns LR-M. Nontargetoid features assign LR-M only when LR-5 criteria are not met.":
+    "Targetoid feature가 하나라도 있으면 LR-M입니다. Nontargetoid feature는 LR-5 기준을 만족하지 않을 때만 LR-M입니다.",
+  "Upgrades by one category, never to LR-5. With features of both kinds there is no adjustment.":
+    "한 단계 상향하며, LR-5로는 올리지 않습니다. 양쪽 소견이 모두 있으면 조정하지 않습니다.",
+  "Downgrades by one category, LR-5 included. With features of both kinds there is no adjustment.":
+    "LR-5를 포함해 한 단계 하향합니다. 양쪽 소견이 모두 있으면 조정하지 않습니다.",
+  "Benign diagnosis or tumor in vein": "Benign 진단 또는 tumor in vein",
+  "Diagnostic quality": "영상 품질",
+  "Other major features": "그 밖의 major feature",
+  "DWI is the dominant sequence.": "DWI가 dominant sequence",
+  "T2W is the dominant sequence.": "T2W가 dominant sequence",
+  "No early/contemporaneous focal enhancement, or enhancement not corresponding to a T2W/DWI finding.":
+    "Early 또는 contemporaneous focal enhancement가 없거나, 조영증강이 T2W/DWI 소견과 일치하지 않음",
+  "Focal enhancement earlier than or contemporaneous with adjacent normal prostate, corresponding to a T2W/DWI finding.":
+    "주변 정상 전립선보다 빠르거나 동시에 나타나는 focal enhancement가 T2W/DWI 소견과 일치함",
+  "DCE not performed or non-diagnostic. The DWI category is final (a DWI 3 stays PI-RADS 3).":
+    "DCE를 시행하지 않았거나 판정할 수 없음. DWI 카테고리가 최종입니다 (DWI 3은 PI-RADS 3 유지).",
+  "no DCE": "DCE 없음",
+  "Menopausal status": "폐경 여부",
+  "Physiologic findings are premenopausal. Choose another lesion type.":
+    "Physiologic finding은 폐경 전에만 해당합니다. 다른 lesion type을 고르세요.",
+  "Follicle, corpus luteum, or hemorrhagic cyst ≤ 3 cm before menopause. A normal postmenopausal ovary is scored as no adnexal lesion.":
+    "폐경 전의 ≤ 3 cm follicle, corpus luteum, hemorrhagic cyst에 해당합니다. 폐경 후 정상 난소는 no adnexal lesion으로 평가합니다.",
+  "Follicle or corpus luteum (premenopausal).": "Follicle 또는 corpus luteum (폐경 전)",
+  "Single locule, no septation.": "Locule 하나, septation 없음",
+  "Two locules (lower risk than multilocular).": "Locule 두 개 (multilocular보다 위험도 낮음)",
+  "Three or more locules.": "Locule 세 개 이상",
+  "Typical hemorrhagic cyst, dermoid, endometrioma, paraovarian, peritoneal inclusion, or hydrosalpinx.":
+    "전형적인 hemorrhagic cyst, dermoid, endometrioma, paraovarian cyst, peritoneal inclusion cyst, hydrosalpinx",
+  "Uni- or multilocular; assess fluid and wall enhancement.":
+    "Unilocular 또는 multilocular. Fluid와 wall enhancement를 평가합니다.",
+  "Follicle, corpus luteum, or hemorrhagic cyst ≤3 cm.": "≤3 cm follicle, corpus luteum 또는 hemorrhagic cyst",
+  "Non-fatty enhancing solid tissue present.": "지방이 아닌 enhancing solid tissue가 있음",
+  "Normal ovary.": "정상 난소",
+  "Normal ovaries.": "정상 난소",
+  "Prior CT pending": "이전 CT 확보 전",
+  "Lungs not fully imaged": "폐 일부 미촬영",
 };
 
 /** Rationale sentences that the engines build from the input, such as a size or a list of features. */

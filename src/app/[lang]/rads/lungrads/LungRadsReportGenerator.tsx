@@ -1,66 +1,107 @@
 "use client";
 
-import { LungReportProvider, useLungReport } from "./report/ReportContext";
+import { LungReportProvider, parseMm, useLungReport } from "./report/ReportContext";
 import ClinicalInfoSection from "./sections/ClinicalInfoSection";
-import SpecialCategorySection from "./sections/SpecialCategorySection";
-import NoduleSidebar from "./sections/NoduleSidebar";
-import NoduleDetailPanel from "./sections/NoduleDetailPanel";
 import MediastinumSection from "./sections/MediastinumSection";
 import OtherFindingsSection from "./sections/OtherFindingsSection";
 import ImpressionSection from "./sections/ImpressionSection";
-import ReportPreview from "./sections/ReportPreview";
-import { generateLungReportText } from "./report/reportTextGenerator";
-import ResultBar from "@/components/rads/ResultBar";
+import { noCategoryReason, noduleRows } from "./sections/noduleRows";
+import { generateAutoImpression, generateLungReportText } from "./report/reportTextGenerator";
+import type { LungReportNodule, ScoredLungNodule } from "./report/types";
+import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
+import type { RadsResultView } from "@/components/rads/workspace/types";
 import { useRadsText } from "@/components/rads/useRadsText";
+import {
+  NODULE_TYPES,
+  NO_SUSPICIOUS_FEATURES,
+  SCAN_TYPES,
+  SPECIAL_CATEGORIES,
+  SUSPICIOUS_FEATURE_OPTIONS,
+  scoreLungRads,
+  type LungRadsResult,
+} from "@/lib/rads/lungrads";
+import { parseSizes } from "@/lib/rads/measure";
+import { firstItem } from "@/lib/rads/reportLine";
 
 function ReportContent() {
   const t = useRadsText();
-  const { state, scoredNodules, activeScored } = useLungReport();
-  const result = activeScored.result;
-  const showNoduleAssessment = !state.specialCategory;
+  const { state, dispatch, form, activeNodule, scoredNodules, activeScored } = useLungReport();
+  const id = activeNodule.id;
+  const exam = state.specialCategory;
+  const update = (payload: Partial<LungReportNodule>) => dispatch({ type: "UPDATE_NODULE", id, payload });
+  const mean = (field: string) => {
+    const mm = parseMm(field);
+    if (mm === null) return undefined;
+    if (mm > 100) return t("Sizes are in mm. Please check the value.");
+    return parseSizes(field).length > 1 ? `${t("Mean diameter:")} ${mm} mm` : undefined;
+  };
+
+  // Category 0 and 1 belong to the exam, so no nodule is involved.
+  const examResult = exam
+    ? scoreLungRads({
+        specialCategory: exam, noduleType: "", scanType: "baseline", sizeMm: null, solidComponentMm: null,
+        priorCategory: "", suspicious: NO_SUSPICIOUS_FEATURES, significantFinding: state.significantFinding,
+      })
+    : null;
+  const examReason = SPECIAL_CATEGORIES.find((s) => s.value === exam)?.label;
+  const nodules = exam
+    ? {}
+    : {
+        addLabel: "+ Add Nodule",
+        onAdd: () => dispatch({ type: "ADD_NODULE" }),
+        onDuplicate: () => dispatch({ type: "DUPLICATE_NODULE", id }),
+        onRemove: () => dispatch({ type: "REMOVE_NODULE", id }),
+        name: { value: activeNodule.label, onChange: (label: string) => update({ label }) },
+      };
 
   return (
-    <div className="space-y-4">
-      {/* Clinical Info */}
+    <RadsWorkspace
+      slug="lungrads"
+      form={form}
+      items={exam ? [{ id, title: "" }] : scoredNodules.map(({ nodule, sizeMmNum, result }) => ({
+        id: nodule.id,
+        title: [nodule.location === "lingula" ? "Lingula" : nodule.location, sizeMmNum && `${sizeMmNum} mm`]
+          .filter(Boolean).join(", ") || nodule.label,
+        category: result?.displayCategory,
+      }))}
+      activeId={id}
+      onSelect={(next) => dispatch({ type: "SET_ACTIVE_NODULE", id: next })}
+      {...nodules}
+      rows={noduleRows(activeNodule, exam, (value) => dispatch({ type: "SET_SPECIAL_CATEGORY", value }), update, mean)}
+      result={examResult ? view(examResult, examReason) : activeScored.result && view(activeScored.result, findings(activeScored))}
+      pending={noCategoryReason(activeNodule)}
+      reports={{
+        line: examResult || activeScored.result ? firstItem(generateAutoImpression(state, [activeScored])) : "",
+        impression: state.impressionOverride ?? generateAutoImpression(state, scoredNodules),
+        full: generateLungReportText(state, scoredNodules),
+      }}
+    >
       <ClinicalInfoSection />
-
-      {/* Pre-assessment (Cat 0/1) */}
-      <SpecialCategorySection />
-
-      {/* Nodules — split panel */}
-      {showNoduleAssessment && (
-        <section className="rounded-xl border border-border p-4">
-          <h3 className="mb-3 text-sm font-semibold">{t("Nodule Assessment")}</h3>
-          <div className="flex flex-col gap-4 md:flex-row">
-            <NoduleSidebar />
-            <div className="hidden w-px bg-border md:block" />
-            <NoduleDetailPanel />
-          </div>
-        </section>
-      )}
-
-      {/* Mediastinum */}
       <MediastinumSection />
-
-      {/* Other Findings */}
       <OtherFindingsSection />
-
-      {/* Impression */}
       <ImpressionSection />
-
-      {/* Report Preview */}
-      <ReportPreview />
-      <ResultBar
-        slug="lungrads"
-        state={state}
-        itemLabel={state.nodules.length > 1 ? activeScored.nodule.label : undefined}
-        category={result?.displayCategory}
-        level={result ? t(result.level) : undefined}
-        advice={result ? t(result.recommendation) : undefined}
-        getReport={() => generateLungReportText(state, scoredNodules)}
-      />
-    </div>
+    </RadsWorkspace>
   );
+}
+
+function view(r: LungRadsResult, why: RadsResultView["why"]): RadsResultView {
+  const followUp = r.followUpInterval === r.recommendation ? "" : r.followUpInterval;
+  return { category: r.displayCategory, level: r.level, advice: [r.recommendation, followUp], why };
+}
+
+/** The findings that the category table was read with. */
+function findings({ nodule: n, sizeMmNum, solidComponentMmNum }: ScoredLungNodule): RadsResultView["why"] {
+  const label = (options: readonly { value: string; label: string }[], value: string) =>
+    options.find((o) => o.value === value)?.label ?? "";
+  return [
+    { label: label(NODULE_TYPES, n.noduleType), value: `${sizeMmNum} mm` },
+    ...(n.noduleType === "part_solid" ? [{ label: "Solid component", value: `${solidComponentMmNum} mm` }] : []),
+    { label: label(SCAN_TYPES, n.scanType), value: "" },
+    ...(n.scanType === "stable" && n.noduleType !== "ground_glass"
+      ? [{ label: "Previous Lung-RADS category", value: n.priorCategory }]
+      : []),
+    ...SUSPICIOUS_FEATURE_OPTIONS.filter((o) => n.suspicious[o.key]).map((o) => ({ label: o.label, value: "" })),
+  ];
 }
 
 export default function LungRadsReportGenerator() {

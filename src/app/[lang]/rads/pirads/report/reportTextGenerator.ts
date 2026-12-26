@@ -9,8 +9,9 @@ export function generatePiradsReportText(
   const lines: string[] = [];
 
   const noDce =
-    scored.some((s) => s.lesion.dce === "unavailable") &&
-    !scored.some((s) => s.lesion.dce === "positive" || s.lesion.dce === "negative");
+    state.protocol === "bp" ||
+    (scored.some((s) => s.input.dce === "unavailable") &&
+      !scored.some((s) => s.input.dce === "positive" || s.input.dce === "negative"));
   lines.push(`${noDce ? "" : "MULTIPARAMETRIC "}MRI OF THE PROSTATE — PI-RADS v2.1`);
   lines.push("");
   lines.push(

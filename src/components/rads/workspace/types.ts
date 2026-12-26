@@ -21,6 +21,8 @@ interface RowBase {
   required?: boolean;
   /** Findings that qualify the row and can be on or off. */
   toggles?: RadsToggle[];
+  /** Rarely needed: one button stands for the options until it is opened or something is selected. */
+  folded?: boolean;
 }
 
 export interface ChoiceRow extends RowBase {

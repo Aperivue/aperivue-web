@@ -198,7 +198,7 @@ export default async function LiradsPage({
           subtitle={t.subtitle}
         />
 
-        <LiverReportGenerator locale={locale} />
+        <LiverReportGenerator />
 
         <div className="max-w-4xl">
           <CriteriaSection content={t.criteria} />

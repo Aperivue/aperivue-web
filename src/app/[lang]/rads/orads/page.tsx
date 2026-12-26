@@ -239,7 +239,7 @@ export default async function OradsPage({
           subtitle={t.subtitle}
         />
 
-        <AdnexalReportGenerator locale={locale} />
+        <AdnexalReportGenerator />
 
         <div className="max-w-4xl">
           <CriteriaSection content={t.criteriaUs} />

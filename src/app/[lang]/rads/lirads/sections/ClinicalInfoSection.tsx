@@ -17,7 +17,7 @@ export default function ClinicalInfoSection() {
   const notApplicable = applicableContext === "not_applicable";
 
   return (
-    <CollapsibleSection title={t("Clinical Information")} defaultOpen={true}>
+    <CollapsibleSection title={t("Clinical Information")} defaultOpen={false}>
       <div className="space-y-3">
         <div>
           <LabeledSelect

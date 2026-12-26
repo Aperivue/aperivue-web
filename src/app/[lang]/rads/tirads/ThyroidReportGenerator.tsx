@@ -3,9 +3,9 @@
 import { ReportProvider, useReport } from "./report/ReportContext";
 import { ACR_FEATURES, isAcrSpongiform, type TiradsSystem } from "@/lib/rads/tirads";
 import { toTiradsInputs } from "@/lib/rads/tiradsCompare";
-import { parseSizes } from "@/lib/rads/measure";
 import { firstItem } from "@/lib/rads/reportLine";
 import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
+import { useSizeNote } from "@/components/rads/workspace/useSizeNote";
 import type { RadsResultView } from "@/components/rads/workspace/types";
 import { useRadsText } from "@/components/rads/useRadsText";
 import ClinicalInfoSection from "./sections/ClinicalInfoSection";
@@ -25,16 +25,10 @@ const SYSTEMS = [
 
 function ReportContent() {
   const t = useRadsText();
+  const sizeNote = useSizeNote("cm", 10);
   const { state, dispatch, form, activeNodule, scoredNodules, activeScored } = useReport();
   const id = activeNodule.id;
   const update = (payload: Partial<ReportNodule>) => dispatch({ type: "UPDATE_NODULE", id, payload });
-
-  const max = activeScored.maxDiameter;
-  const sizeNote =
-    max === null ? undefined
-    : max > 10 ? t("Sizes are in cm. Please check the value.")
-    : parseSizes(activeNodule.size).length > 1 ? `${t("max diameter:")} ${max} cm`
-    : undefined;
 
   return (
     <RadsWorkspace
@@ -57,11 +51,11 @@ function ReportContent() {
       onDuplicate={() => dispatch({ type: "DUPLICATE_NODULE", id })}
       onRemove={() => dispatch({ type: "REMOVE_NODULE", id })}
       name={{ value: activeNodule.label, onChange: (label) => update({ label }) }}
-      rows={noduleRows(activeNodule, state.system, update, sizeNote)}
+      rows={noduleRows(activeNodule, state.system, update, sizeNote(activeNodule.size))}
       result={resultView(activeScored, t)}
       aside={<OtherSystems scored={activeScored} system={state.system} />}
       reports={{
-        line: firstItem(generateAutoImpression(state, [activeScored])),
+        line: activeScored.result ? firstItem(generateAutoImpression(state, [activeScored])) : "",
         impression: state.impressionOverride ?? generateAutoImpression(state, scoredNodules),
         full: generateReportText(state, scoredNodules),
       }}

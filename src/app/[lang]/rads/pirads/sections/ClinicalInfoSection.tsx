@@ -19,7 +19,7 @@ export default function ClinicalInfoSection() {
   const density = !isNaN(psaNum) && !isNaN(volNum) && volNum > 0 ? (psaNum / volNum).toFixed(2) : null;
 
   return (
-    <CollapsibleSection title={t("Clinical Information")} defaultOpen={true}>
+    <CollapsibleSection title={t("Clinical Information")} defaultOpen={false}>
       <div className="space-y-3">
         <div>
           <LabeledSelect

@@ -188,7 +188,7 @@ export default async function PiradsPage({
           subtitle={t.subtitle}
         />
 
-        <ProstateReportGenerator locale={locale} />
+        <ProstateReportGenerator />
 
         <div className="max-w-4xl">
           <CriteriaSection content={t.criteria} />
