@@ -8,10 +8,13 @@ import type {
   UsCystContent,
   SolidComponent,
   OuterContour,
+  Presence,
   ClassicBenignType,
   MriLesionType,
   MriLocularity,
   MriFluid,
+  MriTubeFluid,
+  MriTubeWall,
   MriTic,
   MriNonDce,
 } from "@/lib/rads/orads";
@@ -59,7 +62,7 @@ export interface UsLesionFields {
   solidComponent: SolidComponent;
   papillaryProjections: string; // count
   outerContour: OuterContour;
-  shadowing: boolean;
+  shadowing: Presence;
   colorScore: string; // "" | "1".."4"
   classicBenignType: ClassicBenignType;
   ascitesNodules: boolean;
@@ -70,8 +73,11 @@ export interface MriLesionFields {
   lesionType: MriLesionType;
   locularity: MriLocularity;
   fluid: MriFluid;
-  wallEnhancement: boolean;
-  fatEnhancingSolid: boolean;
+  wallEnhancement: Presence;
+  tubeFluid: MriTubeFluid;
+  tubeWall: MriTubeWall;
+  cystWall: MriTubeWall;
+  fatEnhancingSolid: Presence;
   darkT2Dwi: boolean;
   tic: MriTic;
   nonDce: MriNonDce;
