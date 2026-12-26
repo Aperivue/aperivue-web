@@ -73,6 +73,8 @@ export type ScoredNodule = {
   maxDiameter: number | null;
   result: AcrResult | KtiradsResult | EutiradsResult | null;
   featureDescription: string;
+  /** K-TIRADS advice on extra-thyroidal extension; "" when it does not apply. */
+  extensionAdvice: string;
   /** The same findings in all three systems. */
   allResults: CompareResult;
 };

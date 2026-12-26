@@ -2,6 +2,7 @@ import type {
   LungNoduleLocation,
   NoduleType,
   ScanType,
+  SolidGrew,
   SpecialCategory,
   PriorCategory,
   SuspiciousFeatures,
@@ -47,6 +48,7 @@ export interface LungReportNodule {
   priorSizeMm: string;     // prior size for comparison
   solidComponentMm: string;
   priorSolidMm: string; // for part-solid
+  solidGrew: SolidGrew; // for growing part-solid
   suspicious: SuspiciousFeatures;
 }
 
@@ -57,6 +59,8 @@ export type ScoredLungNodule = {
   sizeMmNum: number | null;
   solidComponentMmNum: number | null;
   result: LungRadsResult | null;
+  /** Classified by size because it passed a threshold without matching a growth row (Note 3). */
+  crossedThreshold: boolean;
   featureDescription: string;
 };
 

@@ -56,7 +56,6 @@ export function usedFindings(form: FleischnerForm) {
 }
 
 export const FLEISCHNER_SIZE_PROBLEMS = {
-  small: "The size is under 1 mm. Please check that it was typed in mm.",
   range: "The size must be 1 to 30 mm. A larger lesion is a mass, and this guideline does not cover it.",
   solid: "The solid component is larger than the nodule. Check the sizes, or type both axes of the nodule.",
 };
@@ -73,15 +72,12 @@ export function sizeProblem(form: FleischnerForm): { field: "size" | "solidSize"
   const unread = readSizes(form.size, "mm", 2).error;
   if (unread) return { field: "size", text: unread };
   const size = meanSize(form.size, "mm");
-  if (size !== null && size < 1) return { field: "size", text: FLEISCHNER_SIZE_PROBLEMS.small };
   // An excluded patient gets no recommendation from the size, so a mass can be described.
   const excluded = form.applicability !== "" && form.applicability !== "applies";
   if (size !== null && !isNoduleSize(size) && !excluded) return { field: "size", text: FLEISCHNER_SIZE_PROBLEMS.range };
   if (!usedFindings(form).solidSize) return null;
   const unreadSolid = readSizes(form.solidSize, "mm", 2).error;
   if (unreadSolid) return { field: "solidSize", text: unreadSolid };
-  const solid = maxSize(form.solidSize, "mm");
-  if (solid !== null && solid < 1) return { field: "solidSize", text: FLEISCHNER_SIZE_PROBLEMS.small };
   return solidTooLong(toFleischnerInput(form)) || solidTooWide(form) ? { field: "solidSize", text: FLEISCHNER_SIZE_PROBLEMS.solid } : null;
 }
 

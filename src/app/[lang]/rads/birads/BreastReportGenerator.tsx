@@ -23,7 +23,7 @@ const MODALITIES = [
 ];
 
 // 0 cm is a valid distance, unlike a size of 0.
-const distanceError = (text: string) => (Number(text) === 0 ? undefined : readSizes(text, "cm", 1).error);
+const distanceError = (text: string) => (/^\s*0+(\.0*)?(\s*cm)?\s*$/i.test(text) ? undefined : readSizes(text, "cm", 1).error);
 
 function ReportContent() {
   const t = useRadsText();
@@ -33,6 +33,8 @@ function ReportContent() {
   const checkSize = useSizeCheck(unit, unit === "mm" ? 200 : 20);
   const id = activeLesion.id;
   const update = (payload: Partial<BiRadsLesion>) => dispatch({ type: "UPDATE_LESION", id, payload });
+  /** The place and size of "no finding" are not on the screen, so they count for nothing. */
+  const isLocated = (l: BiRadsLesion) => l.findingType[modality] !== "no_finding";
   const sizeText = (l: BiRadsLesion) => {
     const sizes = parseSizes(l.size[modality], unit);
     return sizes.length > 0 && `${sizes.join(" x ")} ${unit}`;
@@ -57,10 +59,10 @@ function ReportContent() {
       }]}
       items={state.lesions.map((l) => ({
         id: l.id,
-        title: [label(LATERALITY_OPTIONS, l.laterality), label(BREAST_LOCATIONS, l.position), sizeText(l)]
+        title: [label(LATERALITY_OPTIONS, l.laterality), ...(isLocated(l) ? [label(BREAST_LOCATIONS, l.position), sizeText(l)] : [])]
           .filter(Boolean).join(", ") || l.label,
         category: infoOf(l)?.label,
-        error: checkSize(l.size[modality]).error ?? distanceError(l.distanceFromNippleCm)
+        error: (isLocated(l) ? checkSize(l.size[modality]).error ?? distanceError(l.distanceFromNippleCm) : undefined)
           ?? (hasCategoryConflict(l.findingType[modality], l.selectedCategory[modality]) ? CATEGORY_CONFLICT : undefined),
       }))}
       activeId={id}

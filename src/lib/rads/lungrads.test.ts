@@ -2,12 +2,14 @@ import { describe, it, expect } from "vitest";
 import {
   meanDiameterMm,
   scoreLungRads,
+  sizeConflict,
   describeLungRadsFeatures,
   NO_SUSPICIOUS_FEATURES,
   type LungRadsInput,
   type NoduleType,
   type PriorCategory,
   type ScanType,
+  type SolidGrew,
 } from "./lungrads";
 
 // ---------------------------------------------------------------------------
@@ -24,6 +26,9 @@ function base(overrides: Partial<LungRadsInput> = {}): LungRadsInput {
     sizeMm: 10,
     solidComponentMm: null,
     priorCategory: "",
+    priorSizeMm: null,
+    priorSolidMm: null,
+    solidGrew: "",
     suspicious: NO_SUSPICIOUS_FEATURES,
     significantFinding: false,
     ...overrides,
@@ -86,9 +91,37 @@ describe("part-solid nodule", () => {
   ] as [ScanType, number, number, string][])(
     "%s %d mm with a %d mm solid component is category %s",
     (scanType, sizeMm, solidComponentMm, expected) => {
-      expect(cat({ noduleType: "part_solid", scanType, sizeMm, solidComponentMm })).toBe(expected);
+      expect(cat({ noduleType: "part_solid", scanType, sizeMm, solidComponentMm, solidGrew: scanType === "growing" ? "yes" : "" })).toBe(expected);
     },
   );
+
+  // The 4A and 4B rows name a growing solid component. Growth of the rest of the nodule has no row,
+  // so only a passed size threshold (Note 3) gives a category.
+  describe("growing, solid component not growing", () => {
+    const grown = (sizeMm: number, solidComponentMm: number, o: Partial<LungRadsInput> = {}) =>
+      cat({ noduleType: "part_solid", scanType: "growing", solidGrew: "no", sizeMm, solidComponentMm, ...o });
+    it("has no category without a passed threshold", () => {
+      expect(grown(12, 5)).toBeNull();
+      expect(grown(12, 5, { priorSizeMm: 10, priorSolidMm: 5 })).toBeNull();
+      expect(grown(12, 9, { priorSizeMm: 10, priorSolidMm: 9 })).toBeNull();
+    });
+    it("is classified by size past a threshold", () => {
+      expect(grown(7, 3, { priorSizeMm: 5, priorSolidMm: 3 })).toBe("3");
+      expect(grown(7, 3, { priorSizeMm: 5 })).toBe("3");
+      expect(grown(12, 6, { priorSizeMm: 10, priorSolidMm: 5 })).toBe("4A");
+      expect(grown(12, 8, { priorSizeMm: 10, priorSolidMm: 7 })).toBe("4B");
+    });
+    it("needs the answer on the solid component", () => {
+      expect(grown(12, 5, { solidGrew: "" })).toBeNull();
+    });
+    it("reports an answer that the sizes contradict", () => {
+      const s = { noduleType: "part_solid", scanType: "growing", sizeMm: 12, priorSizeMm: 10, solidComponentMm: 5, priorSolidMm: 5 } as const;
+      expect(sizeConflict({ ...s, solidGrew: "yes" })).toContain("do not match");
+      expect(sizeConflict({ ...s, solidGrew: "no" })).toBeUndefined();
+      expect(sizeConflict({ ...s, priorSolidMm: 3, solidGrew: "no" })).toContain("do not match");
+      expect(sizeConflict({ ...s, priorSizeMm: 11, priorSolidMm: null, solidGrew: "no" })).toContain("less than 2 mm");
+    });
+  });
 
   // Reading, not table text: these inputs match two rows (category 3 by total
   // size, 4A or 4B by solid component) and the table does not rank them.
@@ -124,6 +157,63 @@ describe("ground-glass nodule", () => {
     for (const scanType of ["stable", "slow_growing", "growing"] as const) {
       expect(cat({ noduleType: "ground_glass", scanType, sizeMm: 5 })).toBe("1");
     }
+  });
+});
+
+describe("growth under 2 mm past a size threshold (Note 3)", () => {
+  it.each([
+    // [previous category, prior mm, current mm, expected]
+    ["2", 5, 6, "3"],
+    ["3", 7, 8, "4A"],
+    ["2", 7, 8, "4A"], // stepped down before
+    ["4A", 14, 15, "4B"],
+    ["3", 6, 7, "2"], // no threshold passed
+    ["3", 7, 7, "2"],
+    ["4A", 8, 7, "3"], // decreased
+    ["4A", 8, 9, "3"],
+    ["4B", 7, 8, "4A"], // never below the stepped category
+    ["benign", 7, 8, "1"],
+    ["3", null, 8, "2"], // prior size unknown
+  ] as [PriorCategory, number | null, number, string][])("solid, previous %s, %s to %s mm: %s", (priorCategory, priorSizeMm, sizeMm, expected) => {
+    expect(cat({ scanType: "stable", priorCategory, priorSizeMm, sizeMm })).toBe(expected);
+  });
+
+  it.each([
+    // [previous category, prior total, prior solid, total, solid, expected]
+    ["2", 5, 3, 6, 3, "3"],
+    ["2", 5, null, 6, 3, "3"],
+    ["3", 9, 5, 9, 6, "4A"],
+    ["4A", 9, 7, 9, 8, "4B"],
+    ["3", 9, null, 9, 6, "2"], // prior solid component unknown
+    ["3", 9, 4, 10, 5, "2"],
+    ["3", null, 5, 9, 6, "4A"], // the solid component alone passes the threshold
+    ["4A", null, 7, 9, 8, "4B"],
+    ["2", null, 3, 6, 3, "2"], // prior total unknown
+    ["3", null, null, 9, 6, "2"],
+    ["4B", 5, 4, 6, 4, "4A"], // by size alone it would be 3
+  ] as [PriorCategory, number | null, number | null, number, number, string][])(
+    "part-solid, previous %s, %s/%s to %s/%s mm: %s",
+    (priorCategory, priorSizeMm, priorSolidMm, sizeMm, solidComponentMm, expected) => {
+      expect(cat({ noduleType: "part_solid", scanType: "stable", priorCategory, priorSizeMm, priorSolidMm, sizeMm, solidComponentMm })).toBe(expected);
+    },
+  );
+
+  it("keeps a stable ground-glass nodule of 30 mm or more in category 2, as the table states", () => {
+    expect(cat({ noduleType: "ground_glass", scanType: "stable", priorSizeMm: 29, sizeMm: 30 })).toBe("2");
+  });
+
+  it("follows Note 8, not this rule, for slow-growing nodules", () => {
+    expect(cat({ scanType: "slow_growing", priorSizeMm: 5, sizeMm: 6 })).toBe("2");
+  });
+
+  it("claims no small growth when the sizes show 2 mm or more", () => {
+    expect(describeLungRadsFeatures(base({ scanType: "stable", priorCategory: "3", priorSizeMm: 7, sizeMm: 10 }))).not.toContain("less than 2 mm");
+  });
+
+  it("does not call the nodule stable", () => {
+    const text = describeLungRadsFeatures(base({ scanType: "stable", priorCategory: "3", priorSizeMm: 7, sizeMm: 8 }));
+    expect(text).toContain("grown by less than 2 mm, past a size threshold");
+    expect(text).not.toContain("stable");
   });
 });
 
@@ -265,10 +355,18 @@ describe("fuzz", () => {
         sizeMm: mm(40),
         solidComponentMm: mm(20),
         priorCategory: pick<PriorCategory>(["", "2", "3", "4A", "4B", "benign"]),
+        priorSizeMm: rand() < 0.5 ? null : mm(40),
+        priorSolidMm: rand() < 0.5 ? null : mm(20),
+        solidGrew: pick<SolidGrew>(["", "yes", "no"]),
         suspicious: { ...NO_SUSPICIOUS_FEATURES, other: rand() < 0.3 },
         significantFinding: rand() < 0.3,
       });
       const { noduleType, scanType, priorCategory } = input;
+      // Growth outside the solid component has a category only past a threshold; the cases above cover it.
+      if (noduleType === "part_solid" && scanType === "growing" && input.solidGrew !== "yes") {
+        if (input.solidGrew === "") expect(scoreLungRads(input)).toBeNull();
+        continue;
+      }
       const sizeMm = Math.round(input.sizeMm ?? 0);
       const solid = Math.round(input.solidComponentMm ?? 0);
       const partSolidOk = noduleType !== "part_solid" || (solid > 0 && solid <= sizeMm && !(scanType === "slow_growing" && solid < 4));

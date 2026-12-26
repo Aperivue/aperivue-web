@@ -11,10 +11,14 @@ export async function generateMetadata({
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
   const { lang } = await params;
+  const ko = lang === "ko";
   return {
-    title: "Run Your First Pipeline — MedSci Skills Guide",
-    description:
-      "End-to-end demo: generate a manuscript draft, 4 figures, STARD audit, and presentation slides from public data.",
+    title: ko
+      ? "첫 파이프라인 실행: 공개 데이터로 논문 초안까지 — MedSci Skills 가이드"
+      : "Run Your First Pipeline — MedSci Skills Guide",
+    description: ko
+      ? "유방암 공개 데이터로 원고 초안, 그림 4개, STARD 보고지침 점검, 발표 슬라이드까지 만들어 보는 예제입니다."
+      : "End-to-end demo: generate a manuscript draft, 4 figures, STARD audit, and presentation slides from public data.",
     alternates: buildAlternates(lang, "/skills/guide/first-pipeline"),
   };
 }

@@ -27,6 +27,8 @@ export function readSizes(text: string, unit: SizeUnit, max = 3): SizeReading {
 
   const sizes = (source.match(/\d+\.?\d*|\.\d+/g) ?? []).map(Number);
   if (sizes.some((n) => n === 0)) return refuse("A size must be larger than 0.");
+  // A size this small in mm was probably typed in cm.
+  if (unit === "mm" && sizes.some((n) => n < 1)) return refuse("Sizes in mm must be 1 or larger. Check that the size was not typed in cm.");
   if (sizes.length > max) return refuse(max === 1 ? "Type one number." : max === 2 ? "Type one or two sizes." : "Type up to three sizes.");
   return { sizes };
 }

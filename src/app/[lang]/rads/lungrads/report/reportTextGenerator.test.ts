@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { NO_SUSPICIOUS_FEATURES, scoreLungRads } from "@/lib/rads/lungrads";
 import { generateAutoImpression, generateLungReportText } from "./reportTextGenerator";
 import { scoreNodule } from "./ReportContext";
-import { shownNodule } from "../sections/noduleRows";
+import { contradiction, shownNodule } from "../sections/noduleRows";
 import type { LungReportNodule, LungReportState, ScoredLungNodule } from "./types";
 
 function nodule(sizeMm: number | null): ScoredLungNodule {
@@ -16,7 +16,7 @@ function nodule(sizeMm: number | null): ScoredLungNodule {
     sizeMm: sizeMm === null ? "" : String(sizeMm),
     priorSizeMm: "",
     solidComponentMm: "",
-    priorSolidMm: "",
+    priorSolidMm: "", solidGrew: "",
     suspicious: NO_SUSPICIOUS_FEATURES,
   };
   const result = scoreLungRads({
@@ -26,10 +26,12 @@ function nodule(sizeMm: number | null): ScoredLungNodule {
     sizeMm,
     solidComponentMm: null,
     priorCategory: "",
+    priorSizeMm: null,
+    priorSolidMm: null, solidGrew: "",
     suspicious: entry.suspicious,
     significantFinding: false,
   });
-  return { nodule: entry, sizeMmNum: sizeMm, solidComponentMmNum: null, result, featureDescription: "" };
+  return { nodule: entry, sizeMmNum: sizeMm, solidComponentMmNum: null, result, crossedThreshold: false, featureDescription: "" };
 }
 
 function state(overrides: Partial<LungReportState> = {}): LungReportState {
@@ -89,16 +91,25 @@ describe("Lung-RADS report text", () => {
   it("gives no category while the sizes contradict the scan context", () => {
     const n: LungReportNodule = { ...nodule(8).nodule, scanType: "stable", priorCategory: "3", priorSizeMm: "6" };
     expect(scoreNodule(n, state()).result).toBeNull();
-    expect(scoreNodule({ ...n, priorSizeMm: "7" }, state()).result?.category).toBe("2");
+    expect(scoreNodule({ ...n, priorSizeMm: "7" }, state()).result?.category).toBe("4A");
+    expect(scoreNodule({ ...n, priorSizeMm: "8" }, state()).result?.category).toBe("2");
     const ps: LungReportNodule = { ...n, noduleType: "part_solid", sizeMm: "9", priorSizeMm: "9", solidComponentMm: "4", priorSolidMm: "2" };
     expect(scoreNodule(ps, state()).result).toBeNull();
     expect(scoreNodule({ ...ps, priorSolidMm: "3" }, state()).result?.category).toBe("2");
     expect(scoreNodule({ ...n, scanType: "growing", priorSizeMm: "8" }, state()).result).toBeNull();
   });
 
+  it("names sizes that contradict each other, which hold back the report", () => {
+    const n: LungReportNodule = { ...nodule(10).nodule, scanType: "stable", priorCategory: "3", priorSizeMm: "7" };
+    expect(contradiction(n)).toContain("not stable");
+    expect(contradiction({ ...n, priorSizeMm: "9" })).toBeUndefined();
+    expect(contradiction({ ...n, scanType: "baseline", noduleType: "part_solid", solidComponentMm: "12" })).toContain("cannot be larger");
+    expect(contradiction({ ...n, scanType: "slow_growing", noduleType: "part_solid", solidComponentMm: "3", priorSizeMm: "9" })).toBeUndefined();
+  });
+
   it("drops the prior answers of a nodule that is no longer followed", () => {
     const n: LungReportNodule = { ...nodule(8).nodule, scanType: "baseline", priorCategory: "3", priorSizeMm: "6", solidComponentMm: "4", priorSolidMm: "2" };
-    expect(shownNodule(n, nodule(null).nodule)).toMatchObject({ priorCategory: "", priorSizeMm: "", solidComponentMm: "", priorSolidMm: "", sizeMm: "8" });
+    expect(shownNodule(n, nodule(null).nodule)).toMatchObject({ priorCategory: "", priorSizeMm: "", solidComponentMm: "", priorSolidMm: "", solidGrew: "", sizeMm: "8" });
   });
 
   it("states nothing about lymph nodes until the reader does", () => {
