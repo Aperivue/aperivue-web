@@ -169,22 +169,24 @@ export default async function CadradsPage({ params }: { params: Promise<{ lang: 
   };
 
   return (
-    <main className="flex-1 px-4 py-10 md:px-6 md:py-16">
+    <main className="flex-1 px-4 py-5 md:px-6 md:py-6">
       <JsonLd data={medicalWebPageJsonLd} />
       <JsonLd data={buildBreadcrumb(lang, radsBreadcrumbItems(lang, "cadrads"))} />
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-6xl">
         <RadsPageHeader slug="cadrads" lang={locale} title={t.title} subtitle={t.subtitle} />
-        <CadradsReportGenerator locale={locale} />
-        <CriteriaSection content={t.criteria} />
-        <RadsPageInfo lang={lang} slug="cadrads" faq={buildFaqJsonLd(t.faq, lang)} />
-        <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
-          <p>
-            <strong>{t.disclaimerLabel}:</strong> {t.disclaimer}
-          </p>
-          <p>
-            <strong>{t.referenceLabel}:</strong> {REFERENCE}
-          </p>
-        </footer>
+        <CadradsReportGenerator />
+        <div className="max-w-4xl">
+          <CriteriaSection content={t.criteria} />
+          <RadsPageInfo lang={lang} slug="cadrads" faq={buildFaqJsonLd(t.faq, lang)} />
+          <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
+            <p>
+              <strong>{t.disclaimerLabel}:</strong> {t.disclaimer}
+            </p>
+            <p>
+              <strong>{t.referenceLabel}:</strong> {REFERENCE}
+            </p>
+          </footer>
+        </div>
       </div>
     </main>
   );

@@ -1,299 +1,100 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
 import { LabeledInput, LabeledTextarea } from "@/components/rads/LabeledField";
-import ResultBar from "@/components/rads/ResultBar";
-import {
-  CTP_RESULTS,
-  HRP_FEATURES,
-  ISCHEMIA_MISMATCHES,
-  ISCHEMIA_TESTS,
-  PLAQUE_VISUALS,
-  PRESENTATIONS,
-  STENOSES,
-  cadradsConflicts,
-  isAbnormalIschemia,
-  isHighRiskPlaque,
-  scoreCadrads,
-  type YesNo,
-} from "@/lib/rads/cadrads";
-import { clearHiddenAnswers, EMPTY_CADRADS_REPORT, toCadradsInput, type CadradsReportState } from "./report/types";
-import { generateCadradsReportText } from "./report/reportTextGenerator";
-import { CADRADS_KO_NOTES } from "./koText";
+import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
+import { useRadsForm } from "@/components/rads/workspace/useRadsForm";
+import { useRadsText } from "@/components/rads/useRadsText";
+import { cadradsConflicts, scoreCadrads } from "@/lib/rads/cadrads";
+import CollapsibleSection from "../tirads/sections/CollapsibleSection";
+import { EMPTY_CADRADS_REPORT, numberError, toCadradsInput, type CadradsReportState } from "./report/types";
+import { generateCadradsImpression, generateCadradsLine, generateCadradsReportText } from "./report/reportTextGenerator";
+import { cadradsRows, shownAnswers } from "./sections/cadradsRows";
 
-const EN = {
-  intro: "Choose the findings to get the CAD-RADS 2.0 code and a report in English. The assessment is per patient.",
-  presentation: "Clinical presentation",
-  presentationHint: "Selects the management table. The code does not depend on it.",
-  stenosis: "Most severe stenosis",
-  stenosisHint: "Grade vessels wider than 1.5 mm, stents and grafts included. With a bypass graft, leave out the native segments proximal to its anastomosis.",
-  readable: "Is every segment > 1.5 mm readable?",
-  readableYes: "Yes, all readable",
-  readableNo: "No, at least one is not",
-  leftMain: "Left main stenosis ≥ 50%?",
-  threeVessel: "Stenosis ≥ 70% in all three vessels?",
-  yes: "Yes",
-  no: "No",
-  over90: "Stenosis > 90%",
-  location: "Location",
-  locationPlaceholder: "e.g. proximal LAD",
-  plaque: "Plaque burden",
-  plaqueHint: "Count calcified and non-calcified plaque, in native vessels and grafts. With more than one method, the most severe P is used.",
-  cac: "Calcium score (optional)",
-  cacHint: "Needs a visual estimate or SIS beside it, because it misses non-calcified plaque.",
-  sis: "SIS, 0–16 (optional)",
-  hrp: "High-risk plaque features",
-  hrpHint: "HRP is added when one plaque shows two or more.",
-  hrpOne: "One feature: HRP is not added.",
-  ischemia: "CT ischemia test",
-  ctffr: "Lesion-specific CT-FFR",
-  ctffrHint: "Value 1–2 cm distal to the stenosis. I+ applies to a vessel large enough for PCI.",
-  ctp: "Stress CTP result",
-  mismatch: "Abnormal result and stenosis",
-  other: "Other modifiers",
-  stent: "S: coronary stent",
-  graft: "G: bypass graft",
-  exception: "E: non-atherosclerotic abnormality",
-  exceptionHint: "Dissection, anomalous origin, aneurysm, vasculitis, fistula, extrinsic compression and similar",
-  comparison: "Comparison",
-  otherFindings: "Other cardiac and extracardiac findings",
-  result: "Result",
-  investigation: "Further testing",
-  treatment: "Management",
-  notes: "Notes",
-  conflict: "Check the entries",
-  choosePresentation: "Choose stable or acute chest pain to see the management considerations.",
-  pending: "Some findings are still missing.",
-  preview: "Report",
-  reset: "Clear all",
-};
+const reducer = (state: CadradsReportState, patch: Partial<CadradsReportState>) => shownAnswers({ ...state, ...patch });
+const createBlank = () => ({ ...EMPTY_CADRADS_REPORT });
+const SETTINGS = {};
 
-/** On the Korean page only the explanations are Korean; labels, options and headings stay in English. */
-const TEXT: Record<"en" | "ko", typeof EN> = {
-  en: EN,
-  ko: {
-    ...EN,
-    intro: "소견을 고르면 CAD-RADS 2.0 code와 영문 판독문이 나옵니다. 환자 단위로 평가합니다.",
-    presentationHint: "어느 관리 표를 쓸지 정합니다. Code에는 영향을 주지 않습니다.",
-    stenosisHint: "직경 1.5 mm를 넘는 혈관을 평가하며 stent와 graft도 포함합니다. Bypass graft가 있으면 anastomosis보다 proximal인 native segment는 제외합니다.",
-    plaqueHint: "Native vessel과 graft의 calcified, non-calcified plaque를 모두 평가합니다. 여러 방법을 쓰면 가장 심한 P를 사용합니다.",
-    cacHint: "Non-calcified plaque를 반영하지 못하므로 visual estimate나 SIS를 함께 입력해야 합니다.",
-    hrpHint: "한 plaque에 두 가지 이상 있으면 HRP를 붙입니다.",
-    hrpOne: "한 가지만 있어 HRP를 붙이지 않습니다.",
-    ctffrHint: "Stenosis에서 1–2 cm distal의 값입니다. I+는 PCI가 가능한 크기의 vessel에 적용합니다.",
-    choosePresentation: "Stable 또는 acute chest pain을 고르면 관리 권고가 나옵니다.",
-    pending: "아직 입력하지 않은 소견이 있습니다.",
-  },
-};
-
-type Option<T extends string> = { value: T; label: string; desc?: string };
-
-function Choice<T extends string>({
-  legend,
-  hint,
-  options,
-  value,
-  onChange,
-}: {
-  legend: string;
-  hint?: string;
-  options: readonly Option<T>[];
-  value: string;
-  onChange: (value: T) => void;
-}) {
-  const name = useId();
-  return (
-    <fieldset>
-      <legend className="text-sm font-semibold">{legend}</legend>
-      {hint && <p className="mt-1 break-keep text-xs leading-relaxed text-foreground/70">{hint}</p>}
-      <div className="mt-2 flex flex-wrap gap-2">
-        {options.map((o) => (
-          <label
-            key={o.value}
-            className="flex min-h-11 cursor-pointer flex-col justify-center rounded-lg border border-border px-3 py-1.5 text-sm hover:bg-muted has-checked:border-primary has-checked:bg-primary/10 has-focus-visible:outline-2 has-focus-visible:outline-primary"
-          >
-            <input type="radio" name={name} className="sr-only" checked={value === o.value} onChange={() => onChange(o.value)} />
-            <span className="font-medium">{o.label}</span>
-            {o.desc && <span className="text-xs text-foreground/70">{o.desc}</span>}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
-function Check({ label, desc, checked, onChange }: { label: string; desc?: string; checked: boolean; onChange: (checked: boolean) => void }) {
-  return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border px-3 py-1.5 text-sm hover:bg-muted has-checked:border-primary has-checked:bg-primary/10">
-      <input type="checkbox" className="accent-primary" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span>
-        <span className="font-medium">{label}</span>
-        {desc && <span className="block text-xs text-foreground/70">{desc}</span>}
-      </span>
-    </label>
-  );
-}
-
-const Card = ({ children }: { children: ReactNode }) => (
-  <section className="space-y-5 rounded-xl border border-border p-4">{children}</section>
-);
-
-export default function CadradsReportGenerator({ locale }: { locale: "en" | "ko" }) {
-  const t = TEXT[locale];
-  const note = (text: string) => (locale === "ko" ? (CADRADS_KO_NOTES[text] ?? text) : text);
-  const [state, setState] = useState<CadradsReportState>(EMPTY_CADRADS_REPORT);
-  const set = (patch: Partial<CadradsReportState>) => setState((s) => clearHiddenAnswers({ ...s, ...patch }));
+export default function CadradsReportGenerator() {
+  const t = useRadsText();
+  const form = useRadsForm("cadrads", reducer, createBlank, SETTINGS);
+  const { state, dispatch: update } = form;
 
   const input = toCadradsInput(state);
   const result = scoreCadrads(input);
-  const conflicts = cadradsConflicts(input).map(note);
-  const report = generateCadradsReportText(state);
-  const yesNo: Option<Exclude<YesNo, "">>[] = [
-    { value: "no", label: t.no },
-    { value: "yes", label: t.yes },
-  ];
-  const obstructive = state.stenosis === "50-69" || state.stenosis === "70-99";
-  const features = Object.values(state.hrp).filter(Boolean).length;
+  const impression = state.impressionOverride ?? (result ? generateCadradsImpression(state) : "");
+  const noPlaqueAnswer = state.stenosis === "0" && state.nonDiagnosticSegment === "no" && state.plaqueVisual === "unreliable";
+  const management = result?.management;
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-4">
-        <p className="break-keep text-sm text-foreground/70">{t.intro}</p>
-        <button
-          type="button"
-          onClick={() => setState(EMPTY_CADRADS_REPORT)}
-          className="min-h-11 shrink-0 rounded-lg border border-border px-4 text-sm text-foreground/80 hover:bg-muted"
-        >
-          {t.reset}
-        </button>
-      </div>
-
-      <Card>
-        <Choice legend={t.presentation} hint={t.presentationHint} options={PRESENTATIONS} value={state.presentation} onChange={(presentation) => set({ presentation })} />
-      </Card>
-
-      <Card>
-        <Choice legend={t.stenosis} hint={t.stenosisHint} options={STENOSES} value={state.stenosis} onChange={(stenosis) => set({ stenosis })} />
-        {state.stenosis !== "unreadable" && (
-          <Choice
-            legend={t.readable}
-            options={[
-              { value: "no", label: t.readableYes },
-              { value: "yes", label: t.readableNo },
-            ]}
-            value={state.nonDiagnosticSegment}
-            onChange={(nonDiagnosticSegment) => set({ nonDiagnosticSegment })}
+    <RadsWorkspace
+      slug="cadrads"
+      form={form}
+      items={[{
+        id: "study", title: "", category: result?.code,
+        error: numberError("cac", state.cac) ?? numberError("sis", state.sis) ?? numberError("ctffr", state.ctffr),
+      }]}
+      activeId="study"
+      onSelect={() => {}}
+      rows={cadradsRows(state, update)}
+      result={result && {
+        category: result.code,
+        level: management?.interpretation,
+        advice: management
+          ? [...management.investigation, ...management.treatment]
+          : ["Choose stable or acute chest pain to see the management considerations."],
+      }}
+      pending={cadradsConflicts(input)[0] ?? (noPlaqueAnswer && !result
+        ? "With a stenosis of 0%, the category depends on whether there is any plaque. Choose no plaque or a P category."
+        : undefined)}
+      aside={result && <Notes lines={[...result.notes, ...result.checks]} />}
+      reports={{
+        line: generateCadradsLine(state),
+        impression,
+        full: generateCadradsReportText(state),
+      }}
+    >
+      <CollapsibleSection title={t("Comparison and other findings")}>
+        <div className="space-y-3">
+          <LabeledInput label={t("Comparison")} value={state.comparison} onChange={(e) => update({ comparison: e.target.value })} />
+          <LabeledTextarea
+            label={t("Other cardiac and extracardiac findings")}
+            rows={2}
+            value={state.otherFindings}
+            onChange={(e) => update({ otherFindings: e.target.value })}
           />
-        )}
-        {obstructive && <Choice legend={t.leftMain} options={yesNo} value={state.leftMain} onChange={(leftMain) => set({ leftMain })} />}
-        {state.stenosis === "70-99" && state.leftMain === "no" && (
-          <Choice legend={t.threeVessel} options={yesNo} value={state.threeVessel} onChange={(threeVessel) => set({ threeVessel })} />
-        )}
-        {state.stenosis === "70-99" && <Check label={t.over90} checked={state.over90} onChange={(over90) => set({ over90 })} />}
-        {state.stenosis !== "" && state.stenosis !== "0" && state.stenosis !== "unreadable" && (
-          <LabeledInput label={t.location} placeholder={t.locationPlaceholder} value={state.location} onChange={(e) => set({ location: e.target.value })} />
-        )}
-      </Card>
-
-      <Card>
-        <Choice legend={t.plaque} hint={t.plaqueHint} options={PLAQUE_VISUALS} value={state.plaqueVisual} onChange={(plaqueVisual) => set({ plaqueVisual })} />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <LabeledInput label={t.cac} type="number" min={0} max={20000} inputMode="decimal" value={state.cac} onChange={(e) => set({ cac: e.target.value })} />
-            <p className="mt-1 break-keep text-xs text-foreground/70">{t.cacHint}</p>
-          </div>
-          <LabeledInput label={t.sis} type="number" min={0} max={16} step={1} inputMode="numeric" value={state.sis} onChange={(e) => set({ sis: e.target.value })} />
         </div>
-      </Card>
-
-      <Card>
-        <fieldset>
-          <legend className="text-sm font-semibold">{t.hrp}</legend>
-          <p className="mt-1 break-keep text-xs text-foreground/70">{features === 1 && !isHighRiskPlaque(state.hrp) ? t.hrpOne : t.hrpHint}</p>
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            {HRP_FEATURES.map((f) => (
-              <Check key={f.key} label={f.label} desc={f.desc} checked={state.hrp[f.key]} onChange={(on) => set({ hrp: { ...state.hrp, [f.key]: on } })} />
-            ))}
-          </div>
-        </fieldset>
-      </Card>
-
-      <Card>
-        <Choice legend={t.ischemia} options={ISCHEMIA_TESTS} value={state.ischemiaTest} onChange={(ischemiaTest) => set({ ischemiaTest })} />
-        {state.ischemiaTest === "ctffr" && (
-          <div>
-            <LabeledInput label={t.ctffr} type="number" min={0} max={1} step={0.01} inputMode="decimal" value={state.ctffr} onChange={(e) => set({ ctffr: e.target.value })} />
-            <p className="mt-1 break-keep text-xs text-foreground/70">{t.ctffrHint}</p>
-          </div>
-        )}
-        {state.ischemiaTest === "ctp" && <Choice legend={t.ctp} options={CTP_RESULTS} value={state.ctp} onChange={(ctp) => set({ ctp })} />}
-        {isAbnormalIschemia(input) && (
-          <Choice legend={t.mismatch} options={ISCHEMIA_MISMATCHES} value={state.ischemiaMismatch} onChange={(ischemiaMismatch) => set({ ischemiaMismatch })} />
-        )}
-      </Card>
-
-      <Card>
-        <fieldset>
-          <legend className="text-sm font-semibold">{t.other}</legend>
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            <Check label={t.stent} checked={state.stent} onChange={(stent) => set({ stent })} />
-            <Check label={t.graft} checked={state.graft} onChange={(graft) => set({ graft })} />
-            <Check label={t.exception} desc={t.exceptionHint} checked={state.exception} onChange={(exception) => set({ exception })} />
-          </div>
-        </fieldset>
-        <LabeledInput label={t.comparison} value={state.comparison} onChange={(e) => set({ comparison: e.target.value })} />
-        <LabeledTextarea label={t.otherFindings} rows={2} value={state.otherFindings} onChange={(e) => set({ otherFindings: e.target.value })} />
-      </Card>
-
-      <section className="rounded-xl border border-border p-4">
-        <h2 className="text-sm font-semibold">{t.result}</h2>
-        {conflicts.length > 0 ? (
-          <div className="mt-2 break-keep text-sm text-foreground/80">
-            <Lines title={t.conflict} lines={conflicts} />
-          </div>
-        ) : !result ? (
-          <p className="mt-2 text-sm text-foreground/70">{t.pending}</p>
-        ) : (
-          <div className="mt-2 space-y-3 break-keep text-sm text-foreground/80">
-            <p className="text-xl font-bold tracking-tight text-foreground">{result.code}</p>
-            {result.management ? (
-              <>
-                <p>{result.management.interpretation}</p>
-                <Lines title={t.investigation} lines={result.management.investigation} />
-                <Lines title={t.treatment} lines={result.management.treatment} />
-              </>
-            ) : (
-              <p>{t.choosePresentation}</p>
-            )}
-            <Lines title={t.notes} lines={[...result.notes, ...result.checks].map(note)} />
-          </div>
-        )}
-        <h3 className="mt-5 text-sm font-semibold">{t.preview}</h3>
-        <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-muted p-4 font-mono text-xs leading-relaxed text-foreground/80">
-          {report}
-        </pre>
-      </section>
-
-      <ResultBar
-        slug="cadrads"
-        state={state}
-        category={result?.code ?? (conflicts.length > 0 ? t.conflict : undefined)}
-        advice={result ? result.management?.investigation.join(" ") : conflicts[0]}
-        getReport={() => report}
-      />
-    </div>
+      </CollapsibleSection>
+      <CollapsibleSection title={t("Impression")} defaultOpen>
+        <div className="flex items-center justify-between">
+          <p className="text-xs text-foreground/70">
+            {state.impressionOverride !== null ? t("Manually edited") : t("Auto-generated from findings")}
+          </p>
+          {state.impressionOverride !== null && (
+            <button type="button" onClick={() => update({ impressionOverride: null })} className="text-xs text-primary hover:underline">
+              {t("Reset to auto")}
+            </button>
+          )}
+        </div>
+        <textarea
+          aria-label={t("Impression")}
+          rows={6}
+          value={impression}
+          onChange={(e) => update({ impressionOverride: e.target.value })}
+          className="mt-2 w-full rounded-lg border border-border bg-surface px-3 py-2 font-mono text-sm leading-relaxed"
+        />
+      </CollapsibleSection>
+    </RadsWorkspace>
   );
 }
 
-function Lines({ title, lines }: { title: string; lines: string[] }) {
+function Notes({ lines }: { lines: string[] }) {
+  const t = useRadsText();
   if (lines.length === 0) return null;
   return (
-    <div>
-      <h3 className="font-semibold text-foreground">{title}</h3>
-      <ul className="mt-1 list-disc space-y-1 pl-5">
-        {lines.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
+    <div className="border-t border-border pt-3 text-sm">
+      <h3 className="mb-1 font-semibold">{t("Notes")}</h3>
+      <ul className="list-disc space-y-1 break-keep pl-4 text-foreground/80">
+        {lines.map((line) => <li key={line}>{t(line)}</li>)}
       </ul>
     </div>
   );

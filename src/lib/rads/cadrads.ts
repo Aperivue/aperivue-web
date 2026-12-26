@@ -532,8 +532,7 @@ export const HRP_FEATURES: { key: HrpFeature; label: string; desc: string }[] = 
   { key: "napkinRing", label: "Napkin-ring sign", desc: "Low-attenuation center with a denser rim" },
 ];
 
-export const ISCHEMIA_TESTS: Option<IschemiaTest>[] = [
-  { value: "", label: "Not performed" },
+export const ISCHEMIA_TESTS: Option<Exclude<IschemiaTest, "">>[] = [
   { value: "ctffr", label: "CT-FFR" },
   { value: "ctp", label: "Stress CTP" },
   { value: "nondiagnostic", label: "Non-diagnostic" },

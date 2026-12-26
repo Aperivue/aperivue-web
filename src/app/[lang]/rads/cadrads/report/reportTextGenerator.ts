@@ -21,8 +21,16 @@ export function generateCadradsReportText(state: CadradsReportState): string {
   if (state.comparison.trim()) lines.push(`COMPARISON: ${state.comparison.trim()}`);
   lines.push("", "FINDINGS:", ...findings(state));
   if (state.otherFindings.trim()) lines.push(`Other cardiac and extracardiac findings: ${state.otherFindings.trim()}`);
-  lines.push("", "IMPRESSION:", ...impression(state, result));
+  lines.push("", "IMPRESSION:", ...(state.impressionOverride === null ? impression(state, result) : [state.impressionOverride]));
   return lines.join("\n").replace(/\n{3,}/g, "\n\n");
+}
+
+/** The code with its meaning and the next step, or nothing while there is no code. */
+export function generateCadradsLine(state: CadradsReportState): string {
+  const result = scoreCadrads(toCadradsInput(state));
+  if (!result) return "";
+  const m = result.management;
+  return [`${result.code}.`, ...(m ? [`${m.interpretation}.`, ...m.investigation] : [])].join(" ");
 }
 
 /** Impression only: the code, what it means and the management considerations. */

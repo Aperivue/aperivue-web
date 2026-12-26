@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { generateCadradsImpression, generateCadradsReportText } from "./reportTextGenerator";
-import { clearHiddenAnswers, EMPTY_CADRADS_REPORT, type CadradsReportState } from "./types";
+import { generateCadradsImpression, generateCadradsLine, generateCadradsReportText } from "./reportTextGenerator";
+import { EMPTY_CADRADS_REPORT, numberError, type CadradsReportState } from "./types";
+import { shownAnswers } from "../sections/cadradsRows";
 
 const state = (o: Partial<CadradsReportState> = {}): CadradsReportState => ({
   ...EMPTY_CADRADS_REPORT,
@@ -74,6 +75,22 @@ describe("CAD-RADS report text", () => {
     expect(generateCadradsReportText(state({ cac: "1e309" }))).not.toMatch(/Infinity/);
   });
 
+  it("reads a number only when it can mean one thing", () => {
+    for (const bad of ["1,200", "<100", "-5", "1e3", "300 mm", "20001"]) expect(numberError("cac", bad), bad).toBeDefined();
+    for (const good of ["", "0", "247", " 1200 ", "12.5"]) expect(numberError("cac", good), good).toBeUndefined();
+    expect(numberError("sis", "2.5")).toBeDefined();
+    expect(numberError("ctffr", "78")).toBeDefined();
+    expect(generateCadradsImpression(state({ cac: "1,200" }))).toMatch(/^Incomplete/);
+  });
+
+  it("writes one line with the next step, and the edited impression in the full report", () => {
+    expect(generateCadradsLine(state())).toMatch(/^CAD-RADS 3\/P2\. Moderate stenosis\. Consider functional testing/);
+    expect(generateCadradsLine(EMPTY_CADRADS_REPORT)).toBe("");
+    const edited = generateCadradsReportText(state({ impressionOverride: "My text." }));
+    expect(edited).toMatch(/IMPRESSION:\nMy text\.$/);
+    expect(edited).not.toContain("CAD-RADS 3");
+  });
+
   it("uses plain ASCII, which every PACS accepts", () => {
     const text = generateCadradsReportText(state({ stenosis: "70-99", threeVessel: "no", over90: true, ischemiaTest: "ctp", ctp: "borderline", exception: true }));
     expect(text).toMatch(/^[\x20-\x7e\n]*$/);
@@ -82,17 +99,17 @@ describe("CAD-RADS report text", () => {
 
 describe("answers to questions that are no longer shown", () => {
   it("does not carry a false-positive CT-FFR over to CT perfusion", () => {
-    const ffr = clearHiddenAnswers(state({ ischemiaTest: "ctffr", ctffr: "0.7", ischemiaMismatch: "false_positive" }));
+    const ffr = shownAnswers(state({ ischemiaTest: "ctffr", ctffr: "0.7", ischemiaMismatch: "false_positive" }));
     expect(ffr.ischemiaMismatch).toBe("false_positive");
-    const ctp = clearHiddenAnswers({ ...clearHiddenAnswers({ ...ffr, ischemiaTest: "ctp" }), ctp: "reversible" });
+    const ctp = shownAnswers({ ...shownAnswers({ ...ffr, ischemiaTest: "ctp" }), ctp: "reversible" });
     expect(ctp).toMatchObject({ ctffr: "", ischemiaMismatch: "" });
     expect(generateCadradsReportText(ctp)).toContain("CAD-RADS 3/P2/I+");
   });
 
   it("clears the answers that belong to another stenosis", () => {
     const severe = state({ stenosis: "70-99", threeVessel: "yes", over90: true });
-    expect(clearHiddenAnswers(severe)).toEqual(severe);
-    expect(clearHiddenAnswers({ ...severe, stenosis: "50-69" })).toMatchObject({ leftMain: "no", threeVessel: "", over90: false });
-    expect(clearHiddenAnswers({ ...severe, stenosis: "unreadable" })).toMatchObject({ leftMain: "", nonDiagnosticSegment: "", location: "" });
+    expect(shownAnswers(severe)).toEqual(severe);
+    expect(shownAnswers({ ...severe, stenosis: "50-69" })).toMatchObject({ leftMain: "no", threeVessel: "", over90: false });
+    expect(shownAnswers({ ...severe, stenosis: "unreadable" })).toMatchObject({ leftMain: "", nonDiagnosticSegment: "", location: "" });
   });
 });
