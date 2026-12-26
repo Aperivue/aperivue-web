@@ -52,7 +52,7 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText> = {
     ],
     faq: [
       { q: "Which algorithm applies to which treatment?", a: "The nonradiation algorithm covers ablation, embolization (TAE, cTACE, DEB-TACE) and the surgical margin after resection. The radiation algorithm covers SBRT and TARE." },
-      { q: "What is the difference between Equivocal and Nonprogressing?", a: "LR-TR Equivocal belongs to the nonradiation algorithm and means that masslike enhancement is uncertain. LR-TR Nonprogressing belongs to the radiation algorithm and means that masslike enhancement is stable or decreased." },
+      { q: "What is the difference between Equivocal and Nonprogressing?", a: "LR-TR Equivocal belongs to the nonradiation algorithm and means that masslike enhancement is uncertain. LR-TR Nonprogressing belongs to the radiation algorithm and means that masslike enhancement is stable or decreased, or that its presence or change is uncertain." },
       { q: "Is this a medical device?", a: "No. It is for educational and research purposes only, is not a regulatory-cleared medical device, and does not replace professional medical judgment." },
     ],
     disclaimer:
@@ -104,7 +104,7 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText> = {
     ],
     faq: [
       { q: "치료에 따라 어떤 algorithm을 쓰나요?", a: "Ablation, embolization(TAE, cTACE, DEB-TACE), 절제 후 surgical margin에는 nonradiation algorithm을, SBRT와 TARE에는 radiation algorithm을 씁니다." },
-      { q: "Equivocal과 Nonprogressing은 어떻게 다른가요?", a: "LR-TR Equivocal은 nonradiation algorithm의 카테고리로, masslike enhancement가 불확실할 때 씁니다. LR-TR Nonprogressing은 radiation algorithm의 카테고리로, masslike enhancement에 변화가 없거나 감소했을 때 씁니다." },
+      { q: "Equivocal과 Nonprogressing은 어떻게 다른가요?", a: "LR-TR Equivocal은 nonradiation algorithm의 카테고리로, masslike enhancement가 불확실할 때 씁니다. LR-TR Nonprogressing은 radiation algorithm의 카테고리로, masslike enhancement에 변화가 없거나 감소했을 때, 또는 유무나 변화가 불확실할 때 씁니다." },
       { q: "의료기기인가요?", a: "아닙니다. 교육 및 연구 목적의 도구이며, 규제 인증을 받은 의료기기가 아니고, 전문적인 의학적 판단을 대체하지 않습니다." },
     ],
     disclaimer:

@@ -63,6 +63,22 @@ export const US_AFP_OPTIONS: { value: Exclude<UsAfp, "">; label: string }[] = [
 
 export const US_AFP_DEFINITION = "Positive: ≥ 20 ng/mL, at least doubled, or rising on two consecutive tests.";
 
+export type AfpValue = { sign: "" | "<" | "≤" | ">" | "≥"; ngMl: number; text: string };
+
+/** Reads one AFP value in ng/mL, such as "4.2", "1,200" or "<2.0". Null for anything else, another unit included. */
+export function parseAfp(input: string): AfpValue | null {
+  const m = /^(<=|>=|[<>≤≥])?\s*(\d+(?:\.\d+)?|\d{1,3}(?:,\d{3})+(?:\.\d+)?)\s*(?:ng\/ml)?$/i.exec(input.trim());
+  if (!m) return null;
+  const sign = ((m[1] ?? "").replace("<=", "≤").replace(">=", "≥")) as AfpValue["sign"];
+  return { sign, ngMl: Number(m[2].replace(/,/g, "")), text: `${sign && `${sign} `}${m[2]} ng/mL` };
+}
+
+/** A value of 20 ng/mL or more is positive by definition (p. 13). A lower one may still be, by its rise, so the reader decides. */
+export function resolveAfp(choice: UsAfp, value: AfpValue | null): UsAfp {
+  const reaches20 = value !== null && !["<", "≤"].includes(value.sign) && value.ngMl >= 20;
+  return reaches20 ? "positive" : choice;
+}
+
 export interface UsSurveillanceInput {
   population: UsPopulation;
   observation: UsObservation;
@@ -144,13 +160,15 @@ export function scoreUsSurveillance(input: UsSurveillanceInput): UsSurveillanceR
   if (input.population === "not_high_risk") {
     return { kind: "not_applicable", reason: "LI-RADS US Surveillance applies only to patients at high risk for HCC." };
   }
-  const result = categorize(input);
+  // The follow-up is asked for a nodule only. An answer left over from one must not decide about distortion.
+  const current: UsSurveillanceInput = input.observation === "not_benign" ? input : { ...input, followUp: "" };
+  const result = categorize(current);
   if (!result) return null;
   return {
     kind: "category",
     ...result,
     level: LEVEL[result.category],
     vis: input.vis || null,
-    management: manage(result.category, input),
+    management: manage(result.category, current),
   };
 }

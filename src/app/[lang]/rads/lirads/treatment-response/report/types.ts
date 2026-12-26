@@ -40,7 +40,7 @@ export type ScoredTraLesion = { lesion: TraLesion; result: TraResult | null };
 
 export function createTraLesion(id: string): TraLesion {
   return {
-    id, label: `Treated lesion ${id}`, segment: "", pretreatmentCategory: "", pretreatmentSizeMm: "", treatment: "",
+    id, label: `Lesion ${id}`, segment: "", pretreatmentCategory: "", pretreatmentSizeMm: "", treatment: "",
     treatmentDate: "", exclusion: "", enhancement: "", change: "", sizeMm: "", diffusionRestriction: "",
     t2Hyperintensity: "", applyUpgrade: false, limitation: "",
   };

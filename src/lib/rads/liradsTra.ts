@@ -40,8 +40,8 @@ export const TRA_TREATMENTS: { value: Exclude<TraTreatment, "">; short: string; 
   { value: "cryoablation", short: "Cryoablation", label: "Cryoablation", algorithm: "nonradiation" },
   { value: "pea", short: "PEA", label: "Percutaneous ethanol ablation (PEA)", algorithm: "nonradiation" },
   { value: "tae", short: "TAE", label: "Transarterial embolization (TAE)", algorithm: "nonradiation" },
-  { value: "nonradiation_other", short: "Other nonradiation", label: "Nonradiation-based treatment, type not known", algorithm: "nonradiation" },
-  { value: "radiation_other", short: "Other radiation", label: "Radiation-based treatment, type not known", algorithm: "radiation" },
+  { value: "nonradiation_other", short: "Other nonradiation", label: "Other nonradiation-based treatment", algorithm: "nonradiation" },
+  { value: "radiation_other", short: "Other radiation", label: "Other radiation-based treatment", algorithm: "radiation" },
 ];
 
 export function traAlgorithm(treatment: TraTreatment): TraAlgorithm | null {
@@ -55,7 +55,7 @@ export const TRA_EXCLUSIONS: { value: Exclude<TraExclusion, "">; label: string; 
   {
     value: "not_high_risk",
     label: "Patient not at high risk for HCC",
-    reason: "The patient has no cirrhosis, chronic hepatitis B, or current or prior HCC.",
+    reason: "The algorithms apply only to patients at high risk for HCC: cirrhosis, chronic hepatitis B, or current or prior HCC.",
   },
   {
     value: "not_multiphase",
@@ -160,12 +160,13 @@ const SYSTEMIC_NOTE = "Combined with systemic therapy: apply the treatment respo
 
 /**
  * Whether ancillary features matter for this lesion: an area of uncertain enhancement after nonradiation
- * treatment, or of stable or decreased enhancement after radiation (p. 7 of both Cores). MRI only.
+ * treatment, or of stable or decreased enhancement after radiation (p. 7 of both Cores). MRI only, so the
+ * modality has to be chosen first.
  */
 export function traAncillaryApplies(
   { modality, treatment, enhancement, change }: Pick<TraInput, "modality" | "treatment" | "enhancement" | "change">,
 ): boolean {
-  if (modality === "ct") return false;
+  if (modality !== "mri_eca" && modality !== "mri_hba") return false;
   const algorithm = traAlgorithm(treatment);
   if (algorithm === "nonradiation") return enhancement === "uncertain";
   return algorithm === "radiation" && enhancement === "present" && (change === "stable" || change === "decreased");

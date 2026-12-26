@@ -40,4 +40,24 @@ describe("LI-RADS US surveillance report", () => {
     expect(generateUsImpression(state({}))).toContain("findings incomplete");
     expect(generateUsImpression(state({ population: "not_high_risk", observation: "none" }))).toContain("not assigned");
   });
+
+  it("takes an AFP value of 20 ng/mL or more as positive, whatever is chosen", () => {
+    for (const afp of ["", "negative"] as const) {
+      const text = generateUsReport(state({ observation: "none", vis: "A", afp, afpValue: "20" }));
+      expect(text).toContain("AFP: 20 ng/mL, positive");
+      expect(text).toContain("Diagnostic multiphase CT or MRI because of positive AFP");
+    }
+    expect(generateUsReport(state({ observation: "none", vis: "A", afpValue: "1,200" }))).toContain("AFP: 1,200 ng/mL, positive");
+    const low = generateUsReport(state({ observation: "none", vis: "A", afpValue: "<2.0" }));
+    expect(low).toContain("AFP: < 2.0 ng/mL\n");
+    expect(low).toContain("review AFP");
+  });
+
+  it("does not print hidden findings for a patient outside the population", () => {
+    const text = generateUsReport(state({
+      population: "not_high_risk", observation: "not_benign", sizeMm: "12", newThrombus: true, vis: "B", afpValue: "40", otherFindings: "Gallstones.",
+    }));
+    expect(text).not.toMatch(/AFP|12 mm|thrombus|VIS-|Classification/);
+    expect(text).toContain("Other findings: Gallstones.");
+  });
 });

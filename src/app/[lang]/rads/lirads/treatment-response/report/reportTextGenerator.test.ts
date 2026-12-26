@@ -15,11 +15,11 @@ describe("LI-RADS TRA report", () => {
     ));
     for (const part of [
       "LI-RADS CT/MRI Radiation TRA v2024", "MODALITY: MRI, extracellular agent", "COMPARISON: MRI 2026-09-01",
-      "1. Treated lesion 1 (Segment VIII):", "Pretreatment: LR-5, 24 mm.",
+      "1. Lesion 1 (Segment VIII):", "Pretreatment: LR-5, 24 mm.",
       "Treatment: Transarterial radioembolization (TARE), 2026-08.",
       "Masslike enhancement, largest component 15 mm, decreased in size since prior.", "No diffusion restriction.",
       "Category: LR-TR Nonprogressing (radiation algorithm).",
-      "1. Treated lesion 1 (Segment VIII): LR-TR Nonprogressing, 15 mm. Continue monitoring in about 3 months.",
+      "1. Lesion 1 (Segment VIII): LR-TR Nonprogressing, 15 mm. Continue monitoring in about 3 months.",
     ]) expect(text).toContain(part);
     expect(text).not.toContain("T2 hyperintensity");
   });
@@ -60,5 +60,17 @@ describe("LI-RADS TRA report", () => {
     expect(lines[2]).toContain("algorithm not applied");
     expect(lines[4]).toContain("caution");
     expect(generateTraReport(s)).toContain("LI-RADS CT/MRI TRA v2024");
+  });
+
+  it("prints only the reason for a lesion outside the algorithm", () => {
+    const text = generateTraReport(state(
+      [{ exclusion: "systemic_only", treatment: "tare", treatmentDate: "2026-08", pretreatmentCategory: "Biopsy-proven HCC", enhancement: "present", sizeMm: "15" }],
+      { combinedSystemic: true }));
+    expect(text).not.toMatch(/TARE|2026-08|Biopsy|15 mm|SYSTEMIC|Radiation TRA|Treated lesion/);
+    expect(text).toContain("algorithm not applied");
+  });
+
+  it("names a treatment of another kind without calling it unknown", () => {
+    expect(generateTraReport(state([{ treatment: "radiation_other", enhancement: "none" }]))).toContain("Treatment: Other radiation-based treatment.");
   });
 });

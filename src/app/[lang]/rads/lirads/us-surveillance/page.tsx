@@ -42,14 +42,15 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText> = {
         ],
         rulesHeading: "After VIS-C",
         rules: [
+          "These rules apply to US-1 and US-2 without a positive AFP.",
           "Consider another modality at once if a risk factor makes a second VIS-C likely: MASH or alcohol-related cirrhosis, Child-Pugh B or C, or BMI ≥ 35 kg/m².",
           "Without a risk factor, repeat US once within 3 months. If it is VIS-C again, consider another modality, such as abbreviated MRI or multiphase CT.",
         ],
       },
     ],
     faq: [
-      { q: "What do US-1, US-2 and US-3 mean?", a: "US-1 is negative: no observation, or definitely benign only. US-2 is subthreshold: an observation under 10 mm that is not definitely benign. US-3 is positive: an observation of 10 mm or more that is not definitely benign, or a new thrombus in a portal or hepatic vein." },
-      { q: "What happens after VIS-C?", a: "Without a risk factor for another VIS-C, repeat US once within 3 months. With a risk factor, or if the repeat exam is VIS-C again, consider another modality." },
+      { q: "What do US-1, US-2 and US-3 mean?", a: "US-1 is negative: no observation, or definitely benign only. An observation that stays under 10 mm on two consecutive follow-up exams also returns to US-1. US-2 is subthreshold: an observation under 10 mm that is not definitely benign. US-3 is positive: an observation of 10 mm or more that is not definitely benign, or a new thrombus in a portal or hepatic vein." },
+      { q: "What happens after VIS-C?", a: "A US-3 finding or a positive AFP comes first and leads to diagnostic imaging, whatever the score. Otherwise, without a risk factor for another VIS-C, repeat US once within 3 months. With a risk factor, or if the repeat exam is VIS-C again, consider another modality." },
       { q: "Is this a medical device?", a: "No. It is for educational and research purposes only, is not a regulatory-cleared medical device, and does not replace professional medical judgment." },
     ],
     disclaimer:
@@ -91,14 +92,15 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText> = {
         ],
         rulesHeading: "After VIS-C",
         rules: [
+          "AFP가 positive가 아닌 US-1과 US-2에 적용합니다.",
           "다시 VIS-C가 나올 위험 인자가 있으면 바로 다른 modality를 고려합니다. MASH 또는 알코올성 cirrhosis, Child-Pugh B나 C, BMI ≥ 35 kg/m²가 해당합니다.",
           "위험 인자가 없으면 3개월 이내에 US를 한 번 반복합니다. 다시 VIS-C이면 abbreviated MRI나 multiphase CT 같은 다른 modality를 고려합니다.",
         ],
       },
     ],
     faq: [
-      { q: "US-1, US-2, US-3는 무엇을 뜻하나요?", a: "US-1은 negative로, observation이 없거나 definitely benign만 있는 경우입니다. US-2는 subthreshold로, definitely benign이 아닌 < 10 mm observation입니다. US-3는 positive로, definitely benign이 아닌 ≥ 10 mm observation이나 portal vein 또는 hepatic vein의 새로운 thrombus가 해당합니다." },
-      { q: "VIS-C가 나오면 어떻게 하나요?", a: "다시 VIS-C가 나올 위험 인자가 없으면 3개월 이내에 US를 한 번 반복합니다. 위험 인자가 있거나 반복 검사도 VIS-C이면 다른 modality를 고려합니다." },
+      { q: "US-1, US-2, US-3는 무엇을 뜻하나요?", a: "US-1은 negative로, observation이 없거나 definitely benign만 있는 경우입니다. 연속 두 번의 추적 검사에서 계속 < 10 mm인 observation도 US-1로 되돌립니다. US-2는 subthreshold로, definitely benign이 아닌 < 10 mm observation입니다. US-3는 positive로, definitely benign이 아닌 ≥ 10 mm observation이나 portal vein 또는 hepatic vein의 새로운 thrombus가 해당합니다." },
+      { q: "VIS-C가 나오면 어떻게 하나요?", a: "US-3 소견이 있거나 AFP가 positive이면 visualization score와 관계없이 진단용 영상검사가 먼저입니다. 그렇지 않은 경우, 다시 VIS-C가 나올 위험 인자가 없으면 3개월 이내에 US를 한 번 반복합니다. 위험 인자가 있거나 반복 검사도 VIS-C이면 다른 modality를 고려합니다." },
       { q: "의료기기인가요?", a: "아닙니다. 교육 및 연구 목적의 도구이며, 규제 인증을 받은 의료기기가 아니고, 전문적인 의학적 판단을 대체하지 않습니다." },
     ],
     disclaimer:

@@ -51,14 +51,15 @@ function findings({ lesion, result }: ScoredTraLesion, state: TraReportState, nu
   const lines = [`${num}. ${lesion.label}${where ? ` (${where})` : ""}:`];
   const add = (text: string) => text && lines.push(`   ${text}.`);
 
-  const before = [lesion.pretreatmentCategory, mm(lesion.pretreatmentSizeMm)].filter(Boolean).join(", ");
-  add(before && `Pretreatment: ${before}`);
-  add(treatmentText(lesion));
-
+  // The other answers are hidden once the algorithm does not apply, so they stay out of the report.
   if (result?.kind === "not_applicable") {
     lines.push(`   LI-RADS treatment response algorithm not applied. ${result.reason}`);
     return lines.join("\n");
   }
+
+  const before = [lesion.pretreatmentCategory, mm(lesion.pretreatmentSizeMm)].filter(Boolean).join(", ");
+  add(before && `Pretreatment: ${before}`);
+  add(treatmentText(lesion));
 
   const measured = lesion.enhancement === "uncertain" || lesion.enhancement === "present";
   add([
@@ -105,7 +106,7 @@ export function generateTraImpression(state: TraReportState): string {
 export function generateTraReport(state: TraReportState): string {
   const scored = state.lesions.map((l) => scoreTraLesion(state, l));
   const modality = TRA_MODALITIES.find((m) => m.value === state.modality)?.label;
-  const algorithms = new Set(state.lesions.map((l) => traAlgorithm(l.treatment)).filter(Boolean));
+  const algorithms = new Set(state.lesions.map((l) => (l.exclusion ? null : traAlgorithm(l.treatment))).filter(Boolean));
 
   const lines = [
     "LIVER CT/MRI, TREATMENT RESPONSE ASSESSMENT",
@@ -114,7 +115,7 @@ export function generateTraReport(state: TraReportState): string {
   ];
   if (modality) lines.push(`MODALITY: ${modality}`);
   if (state.comparison.trim()) lines.push(`COMPARISON: ${state.comparison.trim()}`);
-  if (state.combinedSystemic) lines.push("SYSTEMIC THERAPY: Combined with locoregional treatment");
+  if (state.combinedSystemic && algorithms.size > 0) lines.push("SYSTEMIC THERAPY: Combined with locoregional treatment");
   if (lines.at(-1) !== "") lines.push("");
 
   lines.push("FINDINGS:", ...scored.map((s, i) => findings(s, state, i + 1)), "");

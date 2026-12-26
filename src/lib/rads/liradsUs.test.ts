@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  US_AFP_OPTIONS, US_FOLLOW_UPS, US_OBSERVATIONS, US_VIS_C_CONTEXTS, US_VIS_SCORES, scoreUsSurveillance,
+  US_AFP_OPTIONS, US_FOLLOW_UPS, US_OBSERVATIONS, US_VIS_C_CONTEXTS, US_VIS_SCORES, parseAfp, resolveAfp, scoreUsSurveillance,
   type UsSurveillanceInput,
 } from "./liradsUs";
 
@@ -24,6 +24,7 @@ const CATEGORY: [Partial<UsSurveillanceInput>, string, string][] = [
   [{ observation: "distortion" }, "US-3", "p. 7"],
   [{ observation: "distortion", sizeMm: 30 }, "US-3", "p. 16"],
   [{ observation: "distortion", sizeMm: 8 }, "US-2", "p. 16: distortion is ≥ 10 mm by definition"],
+  [{ observation: "distortion", sizeMm: 8, followUp: "two_stable" }, "US-2", "the follow-up belongs to a nodule"],
   [{ observation: "none", newThrombus: true }, "US-3", "pp. 6-7, 16"],
   [{ observation: "", newThrombus: true }, "US-3", "pp. 6-7, 16"],
   [{ observation: "not_benign", sizeMm: 5, newThrombus: true }, "US-3", "p. 7"],
@@ -109,9 +110,21 @@ describe("LI-RADS US Surveillance v2024", () => {
       if (input.newThrombus) expect(r.category).toBe("US-3");
       else if (input.observation === "none" || input.observation === "benign_only") expect(r.category).toBe("US-1");
       else if (!small) expect(r.category).toBe("US-3");
-      else expect(r.category).toBe(input.followUp === "two_stable" ? "US-1" : "US-2");
+      else expect(r.category).toBe(input.followUp === "two_stable" && input.observation === "not_benign" ? "US-1" : "US-2");
       if (r.management === null) expect(input.vis).toBe("");
       if (r.category !== "US-3" && r.management) expect(r.management).not.toContain("or CEUS");
     }
+  });
+
+  it("reads an AFP value, and refuses what is not one", () => {
+    const read = (t: string) => { const v = parseAfp(t); return v && [v.sign, v.ngMl]; };
+    expect(["20", "4.2 ng/mL", "1,200", "<2.0", "> 1000", ">=20"].map(read)).toEqual([["", 20], ["", 4.2], ["", 1200], ["<", 2], [">", 1000], ["≥", 20]]);
+    for (const t of ["", "-15", "1,6", "20 IU/mL", "8 to 18", "10 / 20", "high", "1.2.3"]) expect(parseAfp(t), t).toBeNull();
+  });
+
+  it("is positive from 20 ng/mL (p. 13) and leaves lower values to the reader", () => {
+    expect(["20", "35", ">20", "≥ 20"].map((t) => resolveAfp("negative", parseAfp(t)))).toEqual(Array(4).fill("positive"));
+    expect(["19.9", "<20", "≤20", ">10", "text"].map((t) => resolveAfp("", parseAfp(t)))).toEqual(Array(5).fill(""));
+    expect(resolveAfp("positive", parseAfp("18"))).toBe("positive");
   });
 });

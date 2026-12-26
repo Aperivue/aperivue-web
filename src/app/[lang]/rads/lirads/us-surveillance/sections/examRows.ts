@@ -3,7 +3,8 @@ import { LIRADS_SEGMENTS } from "@/lib/rads/lirads";
 import { mmNote } from "@/lib/rads/liradsExtRows";
 import { maxSize } from "@/lib/rads/measure";
 import {
-  US_AFP_DEFINITION, US_AFP_OPTIONS, US_FOLLOW_UPS, US_OBSERVATIONS, US_POPULATIONS, US_VIS_C_CONTEXTS, US_VIS_SCORES,
+  US_AFP_DEFINITION, US_AFP_OPTIONS, US_FOLLOW_UPS, US_OBSERVATIONS, US_POPULATIONS, US_VIS_C_CONTEXTS, US_VIS_SCORES, parseAfp, resolveAfp,
+  type UsObservation,
 } from "@/lib/rads/liradsUs";
 import type { UsReportState } from "../report/types";
 
@@ -15,6 +16,8 @@ export function examRows(state: UsReportState, update: (patch: Partial<UsReportS
   const set = <K extends keyof UsReportState>(key: K) => (value: string) => update({ [key]: value } as Partial<UsReportState>);
   const size = maxSize(state.sizeMm);
   const { observation, newThrombus } = state;
+  const afpValue = parseAfp(state.afpValue);
+  const afp = resolveAfp(state.afp, afpValue);
 
   const population: RadsRow = {
     kind: "choice", id: "population", label: "HCC risk", options: US_POPULATIONS, value: state.population, onChange: set("population"),
@@ -22,7 +25,13 @@ export function examRows(state: UsReportState, update: (patch: Partial<UsReportS
   if (state.population === "not_high_risk") return [population];
 
   const rows: RadsRow[] = [{
-    kind: "choice", id: "observation", label: "Observation", options: labels(US_OBSERVATIONS), value: observation, onChange: set("observation"),
+    kind: "choice", id: "observation", label: "Observation", options: labels(US_OBSERVATIONS), value: observation,
+    onChange: (value) => {
+      const next = value as UsObservation;
+      // A benign observation is another one than a suspicious one: its size and description do not carry over.
+      const other = next !== observation && (next === "benign_only" || observation === "benign_only");
+      update({ observation: next, ...(other ? { sizeMm: "", segment: "", description: "", followUp: "" } : {}) });
+    },
     // A new thrombus settles the category on its own.
     required: !newThrombus,
     hint: US_OBSERVATIONS.find((o) => o.value === (observation || "not_benign"))!.desc,
@@ -52,7 +61,15 @@ export function examRows(state: UsReportState, update: (patch: Partial<UsReportS
       onChange: set("visCContext"), hint: US_VIS_C_CONTEXTS.find((o) => o.value === "risk_factor")!.desc,
     });
   }
-  rows.push({ kind: "choice", id: "afp", label: "AFP", options: US_AFP_OPTIONS, value: state.afp, onChange: set("afp"), hint: US_AFP_DEFINITION });
+  rows.push(
+    { kind: "choice", id: "afp", label: "AFP", options: US_AFP_OPTIONS, value: afp, onChange: set("afp"), hint: US_AFP_DEFINITION },
+    {
+      kind: "text", id: "afpValue", label: "AFP value (ng/mL)", placeholder: "e.g. 4.2", value: state.afpValue, onChange: set("afpValue"),
+      note: state.afpValue.trim() && !afpValue
+        ? "Not read as a value in ng/mL. Enter one number."
+        : afp !== state.afp ? "A value of 20 ng/mL or more counts as positive." : undefined,
+    },
+  );
   if (observation !== "" && observation !== "none") {
     rows.push({ kind: "choice", id: "segment", label: "Segment", options: SEGMENTS, value: state.segment, onChange: set("segment") });
   }

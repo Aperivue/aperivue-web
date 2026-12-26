@@ -1,10 +1,12 @@
 import { LIRADS_SEGMENTS } from "@/lib/rads/lirads";
 import { maxSize } from "@/lib/rads/measure";
-import { US_VIS_SCORES, scoreUsSurveillance, type UsSurveillanceResult } from "@/lib/rads/liradsUs";
+import { US_VIS_SCORES, parseAfp, resolveAfp, scoreUsSurveillance, type UsSurveillanceResult } from "@/lib/rads/liradsUs";
 import type { UsReportState } from "./types";
 
+const resolvedAfp = (state: UsReportState) => resolveAfp(state.afp, parseAfp(state.afpValue));
+
 export function scoreUsState(state: UsReportState): UsSurveillanceResult | null {
-  return scoreUsSurveillance({ ...state, sizeMm: maxSize(state.sizeMm) });
+  return scoreUsSurveillance({ ...state, sizeMm: maxSize(state.sizeMm), afp: resolvedAfp(state) });
 }
 
 const sentence = (text: string) => text.trim().replace(/\.$/, "");
@@ -53,29 +55,35 @@ export function generateUsImpression(state: UsReportState): string {
   lines.push(vis ? `Visualization score: ${vis}.` : "Visualization score: not assigned.");
   if (result.management) {
     // AFP does not change the recommendation once the exam is US-3.
-    const reminder = result.category !== "US-3" && state.afp === "" ? ` ${AFP_REMINDER}` : "";
+    const reminder = result.category !== "US-3" && resolvedAfp(state) === "" ? ` ${AFP_REMINDER}` : "";
     lines.push(`Recommendation: ${result.management}${reminder}`);
   }
   return lines.map((l, i) => `${i + 1}. ${l}`).join("\n");
 }
 
 export function generateUsReport(state: UsReportState): string {
-  const lines = ["LIVER ULTRASOUND, HCC SURVEILLANCE", "Classification: LI-RADS US Surveillance v2024", ""];
+  // The findings are hidden for a patient outside the surveillance population, so they stay out of the report.
+  const applies = state.population !== "not_high_risk";
+  const lines = applies ? ["LIVER ULTRASOUND, HCC SURVEILLANCE", "Classification: LI-RADS US Surveillance v2024", ""] : ["LIVER ULTRASOUND", ""];
   if (state.liverDisease.trim()) lines.push(`HISTORY: ${state.liverDisease.trim()}`);
   if (state.comparison.trim()) lines.push(`COMPARISON: ${state.comparison.trim()}`);
-  const afpValue = maxSize(state.afpValue);
-  const afp = [afpValue && `${afpValue} ng/mL`, { "": "", negative: "not positive", positive: "positive" }[state.afp]].filter(Boolean).join(", ");
-  if (afp) lines.push(`AFP: ${afp}`);
+  // A value that cannot be read is printed as typed.
+  const afpValue = parseAfp(state.afpValue)?.text ?? state.afpValue.trim();
+  const afp = [afpValue, { "": "", negative: "not positive", positive: "positive" }[resolvedAfp(state)]].filter(Boolean).join(", ");
+  if (applies && afp) lines.push(`AFP: ${afp}`);
   if (lines.at(-1) !== "") lines.push("");
 
-  lines.push("FINDINGS:");
+  if (applies || state.otherFindings.trim()) lines.push("FINDINGS:");
   const add = (label: string, text: string) => text && lines.push(`${label}: ${text}.`);
-  add("Visualization", visText(state));
-  add("Liver observation", observationText(state));
-  add("Follow-up", followUpText(state));
-  if (state.newThrombus) lines.push("Vessels: New thrombus in a portal or hepatic vein.");
+  if (applies) {
+    add("Visualization", visText(state));
+    add("Liver observation", observationText(state));
+    add("Follow-up", followUpText(state));
+  }
+  if (applies && state.newThrombus) lines.push("Vessels: New thrombus in a portal or hepatic vein.");
   if (state.otherFindings.trim()) lines.push(`Other findings: ${state.otherFindings.trim()}`);
-  lines.push("", "IMPRESSION:", generateUsImpression(state));
+  if (lines.at(-1) !== "") lines.push("");
+  lines.push("IMPRESSION:", generateUsImpression(state));
   return lines.join("\n");
 }
 

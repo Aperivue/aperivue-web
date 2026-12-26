@@ -73,4 +73,26 @@ describe("US surveillance rows", () => {
     const size = rows({ observation: "not_benign", sizeMm: "1.5" }).find((r) => r.id === "size");
     expect(size?.kind === "text" && size.note).toContain("mm");
   });
+
+  it("does not carry the size and description of a nodule over to a benign observation", () => {
+    let patch: Partial<UsReportState> = {};
+    const from = { ...initialUsState(), observation: "not_benign" as const, sizeMm: "8", description: "solid nodule" };
+    const choose = (value: string) => {
+      const row = examRows(from, (p) => { patch = p; }).find((r) => r.id === "observation");
+      if (row?.kind === "choice") row.onChange(value);
+    };
+    choose("benign_only");
+    expect(patch).toMatchObject({ observation: "benign_only", sizeMm: "", description: "" });
+    choose("distortion");
+    expect(patch).toEqual({ observation: "distortion" });
+  });
+
+  it("shows a high AFP value as positive and says when it cannot be read", () => {
+    const row = (afpValue: string, id: string) => rows({ afpValue, afp: "negative" }).find((r) => r.id === id);
+    expect(row("20", "afp")).toMatchObject({ value: "positive" });
+    const note = (v: string) => { const r = row(v, "afpValue"); return r?.kind === "text" ? r.note : undefined; };
+    expect(note("20")).toContain("counts as positive");
+    expect(note("20 IU/mL")).toContain("Not read");
+    expect(note("4.2")).toBeUndefined();
+  });
 });

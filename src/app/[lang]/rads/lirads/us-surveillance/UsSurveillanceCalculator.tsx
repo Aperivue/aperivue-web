@@ -31,7 +31,8 @@ export default function UsSurveillanceCalculator({ lang }: { lang: "en" | "ko" }
   const t = lang === "ko" ? koreanLiradsExtText : english;
   const form = useRadsForm("lirads-us", reducer, initialUsState, SETTINGS);
   const { state, dispatch } = form;
-  const field = (label: string, key: "liverDisease" | "comparison" | "description" | "visReason" | "afpValue" | "otherFindings") => ({
+  const applies = state.population !== "not_high_risk";
+  const field = (label: string, key: "liverDisease" | "comparison" | "description" | "visReason" | "otherFindings") => ({
     label: t(label), value: state[key], onChange: (value: string) => dispatch({ [key]: value }),
   });
 
@@ -51,9 +52,8 @@ export default function UsSurveillanceCalculator({ lang }: { lang: "en" | "ko" }
         fields={[
           field("Liver disease", "liverDisease"),
           field("Comparison", "comparison"),
-          field("Observation description", "description"),
-          field("Reason for VIS-B or VIS-C", "visReason"),
-          field("AFP value (ng/mL)", "afpValue"),
+          ...(applies && state.observation !== "" && state.observation !== "none" ? [field("Observation description", "description")] : []),
+          ...(applies && (state.vis === "B" || state.vis === "C") ? [field("Reason for VIS-B or VIS-C", "visReason")] : []),
           { ...field("Other findings", "otherFindings"), multiline: true },
         ]}
       />

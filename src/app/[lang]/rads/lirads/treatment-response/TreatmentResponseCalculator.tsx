@@ -3,7 +3,7 @@
 import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
 import type { RadsResultView } from "@/components/rads/workspace/types";
 import { nextNumber, useRadsForm } from "@/components/rads/workspace/useRadsForm";
-import { TRA_MODALITIES, type TraModality, type TraResult } from "@/lib/rads/liradsTra";
+import { TRA_MODALITIES, traAncillaryApplies, type TraModality, type TraResult } from "@/lib/rads/liradsTra";
 import { koreanLiradsExtText } from "@/lib/rads/liradsExtKo";
 import { translateRows } from "@/lib/rads/liradsExtRows";
 import { maxSize } from "@/lib/rads/measure";
@@ -16,13 +16,14 @@ const reducer = (state: TraReportState, patch: Partial<TraReportState>): TraRepo
 const SETTINGS = {};
 const english = (text: string) => text;
 
-function resultView(result: TraResult | null, t: (text: string) => string): RadsResultView | null {
+function resultView(result: TraResult | null, needsModality: boolean, t: (text: string) => string): RadsResultView | null {
   if (!result) return null;
   if (result.kind === "not_applicable") return { category: t("Not applicable"), advice: [t(result.reason)] };
   return {
     category: result.category,
     advice: [
       result.management,
+      needsModality ? "Choose CT or MRI. On MRI, ancillary features can be entered." : "",
       result.upgradeAvailable ? "Ancillary features allow an optional upgrade to LR-TR Viable." : "",
       result.note ?? "",
     ].filter(Boolean).map(t),
@@ -61,7 +62,7 @@ export default function TreatmentResponseCalculator({ lang }: { lang: "en" | "ko
       }]}
       items={scored.map(({ lesion: l, result }) => ({
         id: l.id,
-        title: [l.segment && `S${l.segment}`, maxSize(l.sizeMm) && `${maxSize(l.sizeMm)} mm`].filter(Boolean).join(", ") || l.label,
+        title: [l.segment && `S${l.segment}`, !l.exclusion && maxSize(l.sizeMm) && `${maxSize(l.sizeMm)} mm`].filter(Boolean).join(", ") || l.label,
         category: result?.kind === "category" ? result.category.replace("LR-TR ", "") : undefined,
       }))}
       activeId={lesion.id}
@@ -72,14 +73,16 @@ export default function TreatmentResponseCalculator({ lang }: { lang: "en" | "ko
       onRemove={remove}
       name={{ value: lesion.label, onChange: (label) => update({ label }) }}
       rows={translateRows(lesionRows(state, lesion, update, (combinedSystemic) => dispatch({ combinedSystemic })), t)}
-      result={resultView(active.result, t)}
+      result={resultView(active.result, state.modality === "" && traAncillaryApplies({ ...lesion, modality: "mri_eca" }), t)}
       reports={{ line: traImpressionLine(active), impression: generateTraImpression(state), full: generateTraReport(state) }}
     >
       <DetailFields
         title={t("Lesion and exam details")}
         fields={[
-          { label: t("Treatment date"), value: lesion.treatmentDate, onChange: (treatmentDate) => update({ treatmentDate }) },
-          ...(lesion.enhancement === "not_assessable"
+          ...(lesion.exclusion
+            ? []
+            : [{ label: t("Treatment date"), value: lesion.treatmentDate, onChange: (treatmentDate: string) => update({ treatmentDate }) }]),
+          ...(lesion.enhancement === "not_assessable" && !lesion.exclusion
             ? [{ label: t("Cause of the limitation"), value: lesion.limitation, onChange: (limitation: string) => update({ limitation }) }]
             : []),
           { label: t("Comparison"), value: state.comparison, onChange: (comparison) => dispatch({ comparison }) },

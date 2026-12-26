@@ -129,4 +129,10 @@ describe("LI-RADS TRA v2024", () => {
       expect(r.management).not.toBe("");
     }
   });
+
+  it("opens the upgrade only once an MRI is chosen (p. 7)", () => {
+    const input = { ...base, treatment: "rfa", enhancement: "uncertain", diffusionRestriction: "present", applyUpgrade: true } as const;
+    expect(scoreTra({ ...input, modality: "" })).toMatchObject({ category: "LR-TR Equivocal", upgradeAvailable: false, upgraded: false });
+    expect(scoreTra({ ...input, modality: "mri_hba" })).toMatchObject({ category: "LR-TR Viable" });
+  });
 });

@@ -21,8 +21,11 @@ const KO: Record<string, string> = {
   "Ancillary features allow an optional upgrade to LR-TR Viable.": "Ancillary feature가 있어 LR-TR Viable로 올릴 수 있습니다 (선택 사항).",
   "Sizes are in mm. Please check the value.": "단위는 mm입니다. 값을 확인하세요.",
 
+  "Choose CT or MRI. On MRI, ancillary features can be entered.": "CT 또는 MRI를 고르세요. MRI이면 ancillary feature를 입력할 수 있습니다.",
+
   // ── Treatment response: results ──
-  "The patient has no cirrhosis, chronic hepatitis B, or current or prior HCC.": "Cirrhosis, chronic hepatitis B, 현재 또는 과거의 HCC가 모두 없는 환자입니다.",
+  "The algorithms apply only to patients at high risk for HCC: cirrhosis, chronic hepatitis B, or current or prior HCC.":
+    "HCC 고위험군에만 적용합니다. Cirrhosis, chronic hepatitis B, 현재 또는 과거의 HCC가 있는 환자입니다.",
   "Treatment response needs a multiphase contrast-enhanced CT or MRI.": "Treatment response 평가에는 multiphase contrast-enhanced CT 또는 MRI가 필요합니다.",
   "Use the CT/MRI diagnostic algorithm for this observation.": "이 병변에는 CT/MRI diagnostic algorithm을 적용하세요.",
   "The algorithms cover locoregional treatment and the surgical margin, not systemic therapy alone.":
@@ -60,6 +63,8 @@ const KO: Record<string, string> = {
     "Severe limitation입니다. 한 lobe나 diaphragm의 > 50%가 보이지 않는 경우 등이며, sensitivity가 뚜렷이 낮습니다.",
   "MASH or alcohol-related cirrhosis, Child-Pugh B or C, or BMI ≥ 35 kg/m².": "MASH 또는 알코올성 cirrhosis, Child-Pugh B나 C, BMI ≥ 35 kg/m²입니다.",
   "Positive: ≥ 20 ng/mL, at least doubled, or rising on two consecutive tests.": "Positive: ≥ 20 ng/mL, 두 배 이상 증가, 또는 연속 두 번 검사에서 상승.",
+  "Not read as a value in ng/mL. Enter one number.": "ng/mL 값으로 읽지 못했습니다. 숫자 하나를 입력하세요.",
+  "A value of 20 ng/mL or more counts as positive.": "20 ng/mL 이상은 positive로 처리합니다.",
   "Largest diameter. Below 10 mm, distortion does not meet its definition.": "최대 직경입니다. 10 mm보다 작으면 distortion의 정의에 맞지 않습니다.",
   "Choose the visualization score to see the recommendation.": "Visualization score를 고르면 권고가 나옵니다.",
 
