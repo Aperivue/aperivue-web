@@ -9,9 +9,9 @@
     "siteHome": "Aperivue 홈"
   },
   "home": {
-    "hero": "영상의학과 의사가 만든",
-    "heroHighlight": "RADS 계산기와 연구 도구",
-    "intro": "RADS 계산기 {count}종과 의학 연구용 오픈소스 스킬 모음 MedSci Skills가 있습니다. 모두 무료이고 가입이 필요 없습니다.",
+    "hero": "Opening what",
+    "heroHighlight": "cannot be seen",
+    "intro": "영상의학과 의사가 만든 RADS 계산기 {count}종과 의학 연구용 오픈소스 스킬 모음 MedSci Skills가 있습니다. 모두 무료이고 가입이 필요 없습니다.",
     "ctaRads": "RADS 계산기 열기",
     "ctaSkills": "MedSci Skills 보기",
     "toolsTitle": "RADS 계산기",

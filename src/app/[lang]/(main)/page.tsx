@@ -36,7 +36,8 @@ export default async function Home({
       <section className="py-12 md:py-14">
         <div className="mx-auto grid max-w-6xl px-6 items-center gap-12 lg:grid-cols-[5fr_7fr] lg:gap-14">
           <div>
-            <h1 className="break-keep text-3xl font-semibold leading-[1.3] tracking-tight md:text-[2.5rem]">
+            {/* The headline is English on both home pages. */}
+            <h1 lang="en" className="text-4xl font-semibold leading-[1.2] tracking-tight md:text-5xl">
               {t.hero}{" "}
               <span className="block">{t.heroHighlight}</span>
             </h1>

@@ -185,7 +185,7 @@ export default async function LungRadsPage({
           lang={locale}
           title={
             locale === "ko"
-              ? "Lung-RADS 계산기 · 폐암 검진 CT 판독문 생성기"
+              ? "Lung-RADS Calculator"
               : "Lung-RADS Calculator & Lung Screening CT Report Generator"
           }
           subtitle={t.subtitle}

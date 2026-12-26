@@ -58,7 +58,7 @@ const PAGE_TEXT = {
     description:
       "갑상선 결절 소견을 한 번만 입력하면 2021 K-TIRADS, ACR TI-RADS, EU-TIRADS 카테고리와 크기별 FNA 기준을 나란히 보여 줍니다. 무료이며 로그인이 필요 없습니다.",
     keywords: ["K-TIRADS", "K-TIRADS 계산기", "2021 K-TIRADS", "K-TIRADS FNA 기준", "ACR TI-RADS 비교", "EU-TIRADS", "갑상선 결절"],
-    heading: "K-TIRADS 계산기 · ACR·EU 한눈에 비교",
+    heading: "K-TIRADS, ACR and EU-TIRADS Calculator",
     intro: "소견을 한 번만 입력하면 같은 결절을 세 체계로 함께 채점합니다.",
     full: "결절이 여러 개이거나 림프절과 전체 판독문이 필요하면 TI-RADS 판독문 생성기를 쓰세요",
     tableHeading: "K-TIRADS, ACR TI-RADS, EU-TIRADS 비교",

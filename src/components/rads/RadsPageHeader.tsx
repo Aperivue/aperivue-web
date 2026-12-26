@@ -28,7 +28,7 @@ export default function RadsPageHeader({
           <p className="mt-3 break-keep text-sm leading-relaxed text-foreground/80">{subtitle}</p>
           {children}
           <p className="mt-4 text-xs text-foreground/70">
-            {organ[lang]}, <span className="font-mono">{version}</span>
+            {lang === "ko" ? `${organ.ko} 판독용 계산기` : organ.en}, <span className="font-mono">{version}</span>
           </p>
         </div>
         <div className="flex items-end gap-4 sm:block">

@@ -94,7 +94,7 @@ const PAGE_TEXT = {
   },
   ko: {
     badge: "Aperivue RADS",
-    title: "LI-RADS 계산기 · 간 영상 판독문 생성기",
+    title: "LI-RADS Calculator",
     subtitle: "LI-RADS CT/MRI v2018 기반 구조화 리포트 · 다중 병변 · PACS 바로 복사",
     disclaimer:
       "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 임상적 진단이나 치료 결정에 사용될 수 없으며, 전문적인 의학적 판단을 대체하지 않습니다. LI-RADS는 간세포암 고위험군 환자에게만 적용됩니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",

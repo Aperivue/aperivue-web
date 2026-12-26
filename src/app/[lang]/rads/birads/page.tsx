@@ -98,7 +98,7 @@ const PAGE_TEXT = {
   },
   ko: {
     badge: "Aperivue RADS",
-    title: "BI-RADS 계산기 · 유방 영상 판독문 생성기",
+    title: "BI-RADS Calculator",
     subtitle:
       "BI-RADS 평가를 포함한 구조화 리포트 · 유방촬영, 초음파 & MRI · PACS 바로 복사",
     disclaimer:

@@ -263,7 +263,7 @@ export default async function TiradsPage({
           lang={locale}
           title={
             locale === "ko"
-              ? "TI-RADS 계산기 · 갑상선 초음파 판독문 생성기"
+              ? "TI-RADS Calculator"
               : "TI-RADS Calculator & Thyroid US Report Generator"
           }
           subtitle={t.subtitle}
