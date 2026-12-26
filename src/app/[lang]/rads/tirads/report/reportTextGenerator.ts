@@ -190,5 +190,6 @@ function formatLymphNodes(state: ReportState): string {
 }
 
 function locLabel(loc: string): string {
+  if (!loc) return "";
   return NODULE_LOCATIONS.find((l) => l.value === loc)?.label ?? "";
 }

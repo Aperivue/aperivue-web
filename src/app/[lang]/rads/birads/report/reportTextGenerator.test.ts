@@ -9,4 +9,15 @@ describe("BI-RADS auto-impression", () => {
     expect(text).toContain("No BI-RADS category selected");
     expect(text).not.toContain("Negative");
   });
+
+  it.each([
+    ["mammo", { mammoFindingType: "asymmetry", asymmetryType: "" }, "Asymmetry"],
+    ["us", { usFindingType: "special_case", usSpecialCase: "" }, "Special case"],
+    ["mri", { mriFindingType: "non_enhancing_finding", mriNonEnhancingType: "" }, "Non-enhancing finding"],
+  ])("%s: names the finding when its type was not selected", (modality, finding, expected) => {
+    const lesion = { label: "Finding 1", selectedCategory: "2", laterality: "", clockPosition: "", depth: "", ...finding };
+    const text = generateAutoImpression({ modality, lesions: [lesion] } as unknown as BiRadsReportState);
+    expect(text).toContain(`Finding 1 — ${expected}.`);
+    expect(text).not.toContain("Not selected");
+  });
 });

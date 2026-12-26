@@ -128,5 +128,6 @@ function locationText(sn: ScoredLiradsObservation): string {
 }
 
 function segmentLabel(seg: string): string {
+  if (!seg) return "";
   return LIRADS_SEGMENTS.find((s) => s.value === seg)?.label ?? "";
 }

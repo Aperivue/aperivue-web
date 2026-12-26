@@ -194,5 +194,6 @@ function formatMediastinum(state: LungReportState): string {
 }
 
 function locLabel(loc: string): string {
+  if (!loc) return "";
   return LUNG_NODULE_LOCATIONS.find((l) => l.value === loc)?.label ?? "";
 }

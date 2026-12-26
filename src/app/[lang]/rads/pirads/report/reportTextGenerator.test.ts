@@ -87,4 +87,15 @@ describe("PI-RADS report text — required lines", () => {
     const impression = generateAutoImpression(state, scoreAll(state));
     expect(impression).not.toMatch(/index lesion/);
   });
+
+  it("leaves out a side or level that was not selected", () => {
+    const text = (o: Partial<PiradsLesion>) => {
+      const state = makeState({ lesions: [lesion(o)] });
+      return generatePiradsReportText(state, scoreAll(state));
+    };
+    expect(text({ side: "", level: "" })).toContain("Lesion 1 (peripheral zone, 12 mm)");
+    expect(text({ level: "" })).toContain("Lesion 1 (Right, peripheral zone, 12 mm)");
+    expect(text({ side: "" })).toContain("Lesion 1 (Base, peripheral zone, 12 mm)");
+    expect(text({ side: "", level: "" })).not.toMatch(/not specified/i);
+  });
 });

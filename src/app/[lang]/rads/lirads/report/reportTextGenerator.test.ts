@@ -121,4 +121,11 @@ describe("LI-RADS report text — required lines", () => {
     expect(text).toContain("LR-NC");
     expect(text).toMatch(/omission or degradation/i);
   });
+
+  it("leaves out a segment that was not selected", () => {
+    const state = makeState({ observations: [emptyObservation({ segment: "" })] });
+    const text = generateLiradsReportText(state, scoreAll(state));
+    expect(text).toContain("Observation 1 (40 mm)");
+    expect(text).not.toMatch(/not specified/i);
+  });
 });

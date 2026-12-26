@@ -157,7 +157,7 @@ function buildShortDescriptor(
       return "Architectural distortion";
     }
     if (lesion.mammoFindingType === "asymmetry") {
-      const a = ASYMMETRY_TYPES.find((t) => t.value === lesion.asymmetryType);
+      const a = lesion.asymmetryType && ASYMMETRY_TYPES.find((t) => t.value === lesion.asymmetryType);
       return a ? a.label : "Asymmetry";
     }
     if (lesion.mammoFindingType === "intramammary_ln") return "Intramammary lymph node";
@@ -174,7 +174,7 @@ function buildShortDescriptor(
       );
     }
     if (lesion.usFindingType === "special_case") {
-      const s = US_SPECIAL_CASES.find((c) => c.value === lesion.usSpecialCase);
+      const s = lesion.usSpecialCase && US_SPECIAL_CASES.find((c) => c.value === lesion.usSpecialCase);
       return s ? s.label : "Special case";
     }
     if (lesion.usFindingType === "no_finding") return "No abnormality";
@@ -200,7 +200,7 @@ function buildShortDescriptor(
     }
     if (lesion.mriFindingType === "focus") return "Focus (<5 mm)";
     if (lesion.mriFindingType === "non_enhancing_finding") {
-      const t = MRI_NON_ENHANCING_TYPES.find((n) => n.value === lesion.mriNonEnhancingType);
+      const t = lesion.mriNonEnhancingType && MRI_NON_ENHANCING_TYPES.find((n) => n.value === lesion.mriNonEnhancingType);
       return t ? t.label : "Non-enhancing finding";
     }
     if (lesion.mriFindingType === "no_finding") return "No abnormal enhancement";
