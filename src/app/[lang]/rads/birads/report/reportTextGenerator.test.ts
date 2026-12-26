@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { generateAutoImpression, generateBiRadsReportText, impressionSource, isImpressionOutdated } from "./reportTextGenerator";
+import { generateAutoImpression, generateBiRadsReportText } from "./reportTextGenerator";
 import { withFindingType, type BiRadsLesion, type BiRadsReportState } from "./types";
 
 const MODALITIES = ["mammo", "us", "mri"] as const;
@@ -7,7 +7,7 @@ const MODALITIES = ["mammo", "us", "mri"] as const;
 const lesion = (changes: Partial<BiRadsLesion> = {}): BiRadsLesion => ({
   id: "1", label: "Finding 1",
   laterality: "", position: "", depth: "", distanceFromNippleCm: "",
-  size: { mammo: ["", "", ""], us: ["", "", ""], mri: ["", "", ""] },
+  size: { mammo: "", us: "", mri: "" },
   selectedCategory: { mammo: "", us: "", mri: "" },
   findingType: { mammo: "", us: "", mri: "" },
   descriptors: { mammo: {}, us: {}, mri: {} },
@@ -23,7 +23,6 @@ const report = (changes: Partial<BiRadsReportState> = {}): BiRadsReportState => 
   activeLesionId: "1",
   otherFindings: "",
   impressionOverride: null,
-  impressionBasis: "",
   ...changes,
 });
 
@@ -69,7 +68,7 @@ describe("BI-RADS report", () => {
         tissue: { mammo: { density: "c" }, us: {}, mri: {} },
         lesions: [
           lesion({
-            laterality: "left", position: "upper_outer", distanceFromNippleCm: "4", size: { mammo: ["1.2", "", ""], us: ["9", "", ""], mri: ["", "", ""] },
+            laterality: "left", position: "upper_outer", distanceFromNippleCm: "4", size: { mammo: "1.2", us: "9", mri: "" },
             selectedCategory: { mammo: "4C", us: "2", mri: "" },
             findingType: { mammo: "mass", us: "", mri: "" },
             descriptors: {
@@ -101,7 +100,7 @@ describe("BI-RADS report consistency", () => {
 
   it("does not carry a size or a category over to another modality", () => {
     const lesions = [
-      lesion({ size: { mammo: ["", "", ""], us: ["12", "", ""], mri: ["", "", ""] }, selectedCategory: { mammo: "", us: "4A", mri: "" } }),
+      lesion({ size: { mammo: "", us: "12", mri: "" }, selectedCategory: { mammo: "", us: "4A", mri: "" } }),
     ];
     const us = generateBiRadsReportText(report({ modality: "us", lesions }));
     expect(us).toContain("12 mm");
@@ -142,27 +141,12 @@ describe("BI-RADS report consistency", () => {
     expect(generateBiRadsReportText(report({ clinicalInfo }))).toContain("COMPARISON: Mammography 2025-04");
   });
 
-  it("tells when an edited impression is out of date", () => {
-    const before = report({ lesions: [lesion({ selectedCategory: cat("2") })] });
-    const edited = { ...before, impressionOverride: "Benign.", impressionBasis: impressionSource(before) };
-    expect(isImpressionOutdated(before)).toBe(false);
-    expect(isImpressionOutdated(edited)).toBe(false);
-    expect(isImpressionOutdated({ ...edited, lesions: [lesion({ selectedCategory: cat("5") })] })).toBe(true);
-    expect(isImpressionOutdated({ ...edited, modality: "us" })).toBe(true);
-    expect(isImpressionOutdated({ ...edited, otherFindings: "New axillary adenopathy" })).toBe(true);
-    // Nothing chosen yet: both modalities have the same automatic impression
-    const empty = report();
-    const early = { ...empty, impressionOverride: "Benign.", impressionBasis: impressionSource(empty) };
-    expect(isImpressionOutdated(early)).toBe(false);
-    expect(isImpressionOutdated({ ...early, modality: "mri" })).toBe(true);
-  });
-
   it("an abnormal finding with category 1 is a conflict, not a negative assessment", () => {
     const text = generateBiRadsReportText(
       report({
         lesions: [
           lesion({
-            size: { mammo: ["2.5", "", ""], us: ["", "", ""], mri: ["", "", ""] },
+            size: { mammo: "2.5", us: "", mri: "" },
             findingType: type("mass"),
             descriptors: { mammo: { massShape: "irregular", massMargin: "spiculated" }, us: {}, mri: {} },
             selectedCategory: cat("1"),
@@ -185,7 +169,7 @@ describe("BI-RADS report consistency", () => {
         lesions: [
           lesion({
             laterality: "right", position: "10", depth: "middle", distanceFromNippleCm: "4",
-            size: { mammo: ["1.5", "", ""], us: ["", "", ""], mri: ["", "", ""] },
+            size: { mammo: "1.5", us: "", mri: "" },
             findingType: type("no_finding"), selectedCategory: cat("1"),
           }),
         ],
@@ -198,7 +182,7 @@ describe("BI-RADS report consistency", () => {
   it("leaves out sizes of 0 or less and negative distances", () => {
     const at = (size: string, distanceFromNippleCm: string) =>
       generateBiRadsReportText(
-        report({ lesions: [lesion({ size: { mammo: [size, "", ""], us: ["", "", ""], mri: ["", "", ""] }, distanceFromNippleCm })] }),
+        report({ lesions: [lesion({ size: { mammo: size, us: "", mri: "" }, distanceFromNippleCm })] }),
       );
     for (const size of ["0", "-2"]) expect(at(size, "-3")).toContain("1. Finding 1:");
     expect(at("0.4", "0")).toContain("1. Finding 1 (0 cm from nipple, 0.4 cm):");

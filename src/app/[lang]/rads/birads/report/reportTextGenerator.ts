@@ -1,3 +1,4 @@
+import { parseSizes } from "@/lib/rads/measure";
 import type { BiRadsReportState, BiRadsLesion } from "./types";
 import { BIRADS_INDICATIONS } from "./types";
 import {
@@ -8,7 +9,6 @@ import {
   describeLocation,
   getCategoryInfo,
   hasCategoryConflict,
-  isValidSize,
 } from "@/lib/rads/birads";
 
 // ── Main generator ────────────────────────────────────────────────────────
@@ -28,6 +28,7 @@ export function generateBiRadsReportText(state: BiRadsReportState): string {
   // Clinical info
   const ind = formatIndication(state);
   if (ind) lines.push(`CLINICAL INDICATION: ${ind}`);
+  // Nothing entered is not the same as no prior exam.
   if (state.clinicalInfo.comparison) lines.push(`COMPARISON: ${state.clinicalInfo.comparison}`);
   if (ind || state.clinicalInfo.comparison) lines.push("");
   lines.push("FINDINGS:");
@@ -98,16 +99,6 @@ function assessment(lesion: BiRadsLesion, modality: BiRadsReportState["modality"
   return `${info.label} (${info.level}). ${info.management}`;
 }
 
-/** What an impression is based on. It names the modality, because two empty examinations read the same. */
-export function impressionSource(state: BiRadsReportState): string {
-  return [state.modality, ...state.lesions.map((l, i) => formatLesionBlock(l, i + 1, state.modality)), state.otherFindings.trim()].join("\n");
-}
-
-/** An edited impression that was written before the findings or the modality changed. */
-export function isImpressionOutdated(state: BiRadsReportState): boolean {
-  return state.impressionOverride !== null && state.impressionBasis !== impressionSource(state);
-}
-
 // ── Helpers ───────────────────────────────────────────────────────────────
 
 function formatIndication(state: BiRadsReportState): string {
@@ -128,7 +119,7 @@ function formatLocationAndSize(lesion: BiRadsLesion, modality: BiRadsReportState
 function formatSize(lesion: BiRadsLesion, modality: BiRadsReportState["modality"]): string {
   // US: mm. Mammo and MRI: cm.
   const unit = modality === "us" ? "mm" : "cm";
-  const dims = lesion.size[modality].filter(isValidSize);
+  const dims = parseSizes(lesion.size[modality], unit);
   if (dims.length === 0) return "";
   return dims.join(" x ") + " " + unit;
 }

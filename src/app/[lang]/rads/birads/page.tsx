@@ -53,7 +53,7 @@ const PAGE_TEXT = {
     disclaimer:
       "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It is not intended for clinical diagnosis or treatment decisions. It does not replace professional medical judgment. Always correlate with clinical findings and institutional protocols.",
     reference:
-      "Reference: ACR BI-RADS v2025 Manual, lexicon summary forms for mammography, ultrasound and MRI. Reston, VA: American College of Radiology; 2025.",
+      "ACR BI-RADS v2025 Manual, lexicon summary forms for mammography, ultrasound and MRI. Reston, VA: American College of Radiology; 2025.",
     mwpName: "BI-RADS Calculator & Report Generator",
     mwpDescription:
       "Free breast imaging structured report generator with BI-RADS assessment for mammography, ultrasound, and MRI.",
@@ -106,15 +106,15 @@ const PAGE_TEXT = {
     disclaimer:
       "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 임상적 진단이나 치료 결정에 사용될 수 없으며, 전문적인 의학적 판단을 대체하지 않습니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
     reference:
-      "참고문헌: ACR BI-RADS v2025 Manual, lexicon summary forms (mammography, ultrasound, MRI). Reston, VA: American College of Radiology; 2025.",
+      "ACR BI-RADS v2025 Manual, lexicon summary forms (mammography, ultrasound, MRI). Reston, VA: American College of Radiology; 2025.",
     mwpName: "BI-RADS 계산기 및 리포트 생성기",
     mwpDescription:
       "유방촬영, 초음파, MRI를 위한 BI-RADS 평가 기반 무료 유방 영상 구조화 리포트 생성기.",
     criteria: {
-      heading: "BI-RADS — 평가 카테고리",
+      heading: "BI-RADS — assessment categories",
       caption:
         "ACR BI-RADS v2025 카테고리별 악성 위험도와 관리. 계산기도 같은 값을 씁니다.",
-      columnLabels: { category: "카테고리", risk: "악성 위험도", management: "관리" },
+      columnLabels: { category: "Category", risk: "Malignancy risk", management: "Management" },
       categories: [
         { category: "BI-RADS 0", risk: "N/A", management: "Need Additional Imaging Evaluation: 추가 영상 검사. Need Prior Imaging for Comparison: 이전 검사와 비교." },
         { category: "BI-RADS 1", risk: "사실상 0%", management: "정기 검진. MRI에서는 주요 가이드라인에 따라 적절하면 MRI 포함." },
@@ -126,7 +126,7 @@ const PAGE_TEXT = {
         { category: "BI-RADS 5", risk: "≥95%", management: "조직 진단." },
         { category: "BI-RADS 6", risk: "N/A", management: "외과 및/또는 종양내과 임상 추적. 임상적으로 적절하면 definitive local therapy(대개 수술)." },
       ],
-      rulesHeading: "핵심 카테고리 규칙",
+      rulesHeading: "Key category rules",
       rules: [
         "BI-RADS 평가 카테고리는 mammography, US, MRI에서 공통으로 사용되며 동일한 0–6 척도가 모든 modality에 적용됩니다.",
         "BI-RADS 0은 불완전한 평가입니다. v2025에서는 Need Additional Imaging Evaluation과 Need Prior Imaging for Comparison(mammography에서는 prior mammograms) 두 가지로 나뉩니다.",
@@ -195,10 +195,10 @@ export default async function BiRadsPage({
   };
 
   return (
-    <main className="flex-1 px-4 py-10 md:px-6 md:py-16">
+    <main className="flex-1 px-4 py-5 md:px-6 md:py-6">
       <JsonLd data={medicalWebPageJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-6xl">
         <RadsPageHeader
           slug="birads"
           lang={locale}
@@ -206,20 +206,22 @@ export default async function BiRadsPage({
           subtitle={t.subtitle}
         />
 
-        <BreastReportGenerator locale={locale} />
+        <BreastReportGenerator />
 
-        <CriteriaSection content={t.criteria} />
+        <div className="max-w-4xl">
+          <CriteriaSection content={t.criteria} />
 
-        <RadsPageInfo lang={lang} slug="birads" faq={faqJsonLd} />
+          <RadsPageInfo lang={lang} slug="birads" faq={faqJsonLd} />
 
-        <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
-          <p>
-            <strong>Disclaimer:</strong> {t.disclaimer}
-          </p>
-          <p>
-            <strong>Reference:</strong> {t.reference}
-          </p>
-        </footer>
+          <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
+            <p>
+              <strong>Disclaimer:</strong> {t.disclaimer}
+            </p>
+            <p>
+              <strong>Reference:</strong> {t.reference}
+            </p>
+          </footer>
+        </div>
       </div>
     </main>
   );

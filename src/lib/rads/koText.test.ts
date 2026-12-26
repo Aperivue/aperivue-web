@@ -4,6 +4,7 @@ import { RADS_KO_TEXT, koreanRadsText } from "./koText";
 import { RADS_KO_ENGLISH } from "./koTextEnglish";
 import {
   ACR_FEATURES,
+  KTIRADS_EXTENSION_ADVICE,
   NODULE_LOCATIONS,
   scoreAcrTirads,
   scoreEutirads,
@@ -18,10 +19,13 @@ import {
   NO_SUSPICIOUS_FEATURES,
   PRIOR_CATEGORIES,
   SCAN_TYPES,
+  SOLID_GREW_OPTIONS,
   SPECIAL_CATEGORIES,
   SUSPICIOUS_FEATURE_OPTIONS,
   scoreLungRads,
+  sizeConflict,
 } from "./lungrads";
+import { readSizes } from "./measure";
 import { DCE_OPTIONS, DWI_SCORES, PROSTATE_LEVELS, PROSTATE_SIDES, PROSTATE_ZONES, T2W_PZ_SCORES, T2W_TZ_SCORES, scorePirads } from "./pirads";
 import * as li from "./lirads";
 import * as or from "./orads";
@@ -31,6 +35,7 @@ import { LIRADS_APPLICABLE_CONTEXTS, LIRADS_INDICATIONS } from "@/app/[lang]/rad
 import { ORADS_INDICATIONS, ORADS_LATERALITY } from "@/app/[lang]/rads/orads/report/types";
 import { BIRADS_INDICATIONS } from "@/app/[lang]/rads/birads/report/types";
 import { INDICATIONS, LN_FEATURES } from "@/app/[lang]/rads/tirads/report/types";
+import { EU_WHY } from "@/app/[lang]/rads/tirads/sections/noduleRows";
 import { LUNG_INDICATIONS } from "@/app/[lang]/rads/lungrads/report/types";
 
 const RADS = "src/app/[lang]/rads";
@@ -38,7 +43,8 @@ const used = new Set<string>();
 const add = (...texts: (string | undefined)[]) => texts.forEach((s) => s && used.add(s));
 
 // Option lists
-for (const f of ACR_FEATURES) add(f.name, f.description, ...f.options.map((o) => o.label));
+add(...Object.values(EU_WHY));
+for (const f of ACR_FEATURES) add(...f.options.map((o) => o.label));
 for (const o of [
   ...NODULE_LOCATIONS, ...INDICATIONS, ...LN_FEATURES, ...LUNG_NODULE_LOCATIONS,
   ...LUNG_INDICATIONS, ...PRIOR_CATEGORIES, ...SPECIAL_CATEGORIES,
@@ -72,15 +78,17 @@ for (const special of SPECIAL_CATEGORIES) for (const type of NODULE_TYPES) for (
       const r = scoreLungRads({
         specialCategory: special.value, noduleType: type.value, scanType: scan.value, sizeMm,
         solidComponentMm: solid, priorCategory: prior.value,
-        suspicious: { ...NO_SUSPICIOUS_FEATURES, spiculation }, significantFinding: false,
+        priorSizeMm: null, priorSolidMm: null, solidGrew: "yes", suspicious: { ...NO_SUSPICIOUS_FEATURES, spiculation }, significantFinding: false,
       });
       add(r?.level, r?.recommendation, r?.followUpInterval);
     }
 
 // PI-RADS, LI-RADS, O-RADS and BI-RADS option lists. Abbreviations and bare numbers stay as they are.
 const addWords = (...texts: (string | undefined)[]) => add(...texts.filter((s) => s && /[a-z]/.test(s)));
+// The score itself is on the button; its definition stands beside it.
+for (const o of [...T2W_PZ_SCORES, ...T2W_TZ_SCORES, ...DWI_SCORES]) addWords(o.label.split(" — ")[1]);
 for (const o of [
-  ...PROSTATE_ZONES, ...PROSTATE_SIDES, ...PROSTATE_LEVELS, ...T2W_PZ_SCORES, ...T2W_TZ_SCORES, ...DWI_SCORES,
+  ...PROSTATE_ZONES, ...PROSTATE_SIDES, ...PROSTATE_LEVELS,
   ...DCE_OPTIONS, ...PIRADS_INDICATIONS,
   ...li.LIRADS_SEGMENTS, ...li.DIAGNOSTIC_QUALITY_OPTIONS, ...li.WASHOUT_OPTIONS, ...li.ANCILLARY_MALIGNANCY_OPTIONS,
   ...li.ANCILLARY_BENIGN_OPTIONS, ...LIRADS_APPLICABLE_CONTEXTS, ...LIRADS_INDICATIONS,
@@ -90,14 +98,14 @@ for (const o of [
   ...BIRADS_INDICATIONS,
 ]) addWords(o.label);
 for (const o of [...li.CONTRAST_AGENTS, ...li.APHE_OPTIONS, ...li.LRM_FEATURE_OPTIONS]) addWords(o.label, o.desc);
-for (const o of ORADS_LATERALITY) addWords(o.label.replace(" adnexa", ""));
+for (const o of [...or.US_LESION_TYPES, ...or.MRI_LESION_TYPES, ...DCE_OPTIONS, ...PROSTATE_ZONES]) addWords(o.desc);
 for (const mod of ["mammo", "us", "mri"] as const) {
   for (const f of bi.FINDINGS[mod]) addWords(f.label, f.desc);
   for (const f of [...bi.TISSUE_FIELDS[mod], ...bi.FINDINGS[mod].flatMap((x) => x.fields)])
     addWords(f.label, f.hint, ...f.options.flatMap((o) => [o.label, o.desc]));
   for (const c of bi.getCategories(mod)) addWords(c.button, c.level, c.malignancyRisk, c.management);
 }
-addWords(bi.CATEGORY_CONFLICT);
+addWords(bi.CATEGORY_CONFLICT, "Choose the BI-RADS category. The calculator does not assign it.");
 addWords("Size (mm)"); // built from the unit on the BI-RADS screen
 
 // Every result of the PI-RADS, LI-RADS and O-RADS engines. Rationales can be built from the input,
@@ -160,22 +168,34 @@ for (const r of rationales) {
 }
 
 // Text written in the components
+add("One line", "Impression", "Full report", "Copied", "Copy failed", "Still needed:", "pt", "+ Add", "Why this category");
+add("The report text appears here.", "The findings changed after you edited the impression.", "Sizes are in mm. Please check the value.");
+for (const unit of ["mm", "cm"] as const) for (const max of [1, 2, 3])
+  for (const text of ["0.9", "1,2", "5 mm", "5 cm", "<5", "0", "1 2 3 4"]) add(readSizes(text, unit, max).error);
+for (const scanType of ["stable", "slow_growing", "growing"] as const) for (const now of [4, 8]) for (const before of [4, 5, 8]) for (const priorSolidMm of [null, 3, 9])
+  add(sizeConflict({ noduleType: priorSolidMm ? "part_solid" : "solid", scanType, sizeMm: now, priorSizeMm: before, solidComponentMm: 3, priorSolidMm, solidGrew: "" }));
+add(sizeConflict({ noduleType: "part_solid", scanType: "growing", sizeMm: 12, priorSizeMm: 9, solidComponentMm: 5, priorSolidMm: 5, solidGrew: "yes" }));
+add("Passed a size threshold (Note 3)", KTIRADS_EXTENSION_ADVICE);
+for (const o of SOLID_GREW_OPTIONS) add(o.label);
+add("Grew less than 2 mm, past a size threshold (Note 3)");
+add("LI-RADS does not apply to this patient, so no category is given.");
+add("Sizes are in cm. Please check the value.", "Physiologic findings are premenopausal. Choose another lesion type.");
 const slugs = ["tirads", "lungrads", "pirads", "lirads", "orads", "birads"];
-const files = slugs.flatMap((slug) => [
+const WORKSPACE = "src/components/rads/workspace";
+const files = readdirSync(WORKSPACE).map((f) => `${WORKSPACE}/${f}`).concat(slugs.flatMap((slug) => [
   ...readdirSync(`${RADS}/${slug}/sections`).map((f) => `${RADS}/${slug}/sections/${f}`),
   ...readdirSync(`${RADS}/${slug}`).filter((f) => f.endsWith(".tsx") && f !== "page.tsx").map((f) => `${RADS}/${slug}/${f}`),
-]);
-const unquote = (s: string) => s.replace(/\\u([0-9a-f]{4})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));
+]));
 for (const file of files) {
   const src = readFileSync(file, "utf8");
+  // Row definitions hold ids and display text; the text has a capital letter first or a space in it.
+  if (file.endsWith("Rows.ts"))
+    for (const m of src.matchAll(/"([^"\n]*)"/g)) if (/^[A-Z]| /.test(m[1])) addWords(m[1]);
   for (const m of src.matchAll(/\bt\(\s*(?:"([^"]+)"|'([^']+)')/g)) add(m[1] ?? m[2]);
-  // Literals handed to a component that translates them, such as CheckRow or SelectField
-  if (/\/(pirads|lirads|orads|birads)\//.test(file))
-    for (const m of src.matchAll(/\b(?:label|title|placeholder|desc|sub|empty)(?: = |=|: )"([^"]+)"/g)) addWords(m[1]);
+  // Literals handed to a component that translates them, such as the rows of the workspace
+  for (const m of src.matchAll(/\b(?:label|addLabel|title|placeholder|desc|hint|sub|whyLabel|pending)(?:=|: )"([^"]+)"/g)) addWords(m[1]);
   if (file.endsWith("NoduleDetailPanel.tsx"))
     for (const m of src.matchAll(/return "([^"]+)"/g)) add(m[1]);
-  if (file.endsWith("ControlledCalculators.tsx"))
-    for (const m of src.matchAll(/\b(?:legend=|desc=|label: |desc: |text=|text=\{composition \? |results\." : )"([^"]+)"/g)) add(unquote(m[1]));
 }
 
 const numbers = (s: string) => (s.match(/\d+(?:\.\d+)?/g) ?? []).sort();

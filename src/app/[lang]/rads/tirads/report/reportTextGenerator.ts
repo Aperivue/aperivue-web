@@ -1,6 +1,7 @@
 import type { ReportState, ScoredNodule } from "./types";
 import { INDICATIONS, LN_FEATURES } from "./types";
 import { NODULE_LOCATIONS } from "@/lib/rads/tirads";
+import { parseSizes } from "@/lib/rads/measure";
 
 const SYSTEM_LABELS: Record<string, string> = {
   acr: "ACR TI-RADS",
@@ -17,11 +18,8 @@ export function generateReportText(state: ReportState, scored: ScoredNodule[]): 
   // Clinical info
   const ind = formatIndication(state);
   if (ind) lines.push(`CLINICAL INDICATION: ${ind}`);
-  if (state.clinicalInfo.comparison) {
-    lines.push(`COMPARISON: ${state.clinicalInfo.comparison}`);
-  } else {
-    lines.push("COMPARISON: None available.");
-  }
+  // Nothing entered is not the same as no prior exam.
+  if (state.clinicalInfo.comparison) lines.push(`COMPARISON: ${state.clinicalInfo.comparison}`);
   lines.push("");
   lines.push("FINDINGS:");
   lines.push("");
@@ -79,7 +77,9 @@ export function generateAutoImpression(state: ReportState, scored: ScoredNodule[
     }
     const cat = sn.result.category;
     const level = sn.result.level;
-    const advice = [sn.result.fna, sn.result.followUp]
+    // ACR counts the extension in its points; the other two systems do not, so the impression names it.
+    const extension = sn.nodule.findings.extrathyroidal && state.system !== "acr" ? "Extra-thyroidal extension" : "";
+    const advice = [extension, sn.result.fna, sn.result.followUp, sn.extensionAdvice]
       .filter(Boolean)
       .map((s) => (s.endsWith(".") ? s : `${s}.`))
       .join(" ");
@@ -152,7 +152,7 @@ function formatGland(state: ReportState): string {
 function formatNoduleLine(sn: ScoredNodule, num: number, system: string): string {
   const n = sn.nodule;
   const loc = locLabel(n.location);
-  const sizes = [n.sizeL, n.sizeW, n.sizeH].filter(Boolean);
+  const sizes = parseSizes(n.size, "cm");
   const sizeStr = sizes.length > 0 ? sizes.join(" x ") + " cm" : "";
   const where = [loc, sizeStr].filter(Boolean).join(", ");
   const header = `${num}. ${n.label}${where ? ` (${where})` : ""}:`;

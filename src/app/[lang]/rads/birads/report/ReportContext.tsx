@@ -3,8 +3,6 @@
 import {
   createContext,
   useContext,
-  useReducer,
-  useMemo,
   type ReactNode,
 } from "react";
 import type {
@@ -12,15 +10,11 @@ import type {
   BiRadsAction,
   BiRadsLesion,
 } from "./types";
-
-import { impressionSource } from "./reportTextGenerator";
+import { nextNumber, useRadsForm, type RadsSettings } from "@/components/rads/workspace/useRadsForm";
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 
-let _nextId = 1;
-
-function createLesion(): BiRadsLesion {
-  const id = String(_nextId++);
+function createLesion(id: string): BiRadsLesion {
   return {
     id,
     label: `Finding ${id}`,
@@ -28,7 +22,7 @@ function createLesion(): BiRadsLesion {
     position: "",
     depth: "",
     distanceFromNippleCm: "",
-    size: { mammo: ["", "", ""], us: ["", "", ""], mri: ["", "", ""] },
+    size: { mammo: "", us: "", mri: "" },
     selectedCategory: { mammo: "", us: "", mri: "" },
     findingType: { mammo: "", us: "", mri: "" },
     descriptors: { mammo: {}, us: {}, mri: {} },
@@ -38,26 +32,22 @@ function createLesion(): BiRadsLesion {
 
 // ── Initial state ─────────────────────────────────────────────────────────
 
-const firstLesion = createLesion();
-
-const initialState: BiRadsReportState = {
+const createBlank = (): BiRadsReportState => ({
   modality: "mammo",
   clinicalInfo: { indication: "", customIndication: "", comparison: "" },
   tissue: { mammo: {}, us: {}, mri: {} },
-  lesions: [firstLesion],
-  activeLesionId: firstLesion.id,
+  lesions: [createLesion("1")],
+  activeLesionId: "1",
   otherFindings: "",
   impressionOverride: null,
-  impressionBasis: "",
-};
+});
+
+const SETTINGS: RadsSettings<BiRadsReportState> = { modality: ["mammo", "us", "mri"] as const };
 
 // ── Reducer ───────────────────────────────────────────────────────────────
 
 function reducer(state: BiRadsReportState, action: BiRadsAction): BiRadsReportState {
   switch (action.type) {
-    case "SET_MODALITY":
-      return { ...state, modality: action.modality };
-
     case "SET_CLINICAL_INFO":
       return { ...state, clinicalInfo: { ...state.clinicalInfo, ...action.payload } };
 
@@ -71,14 +61,23 @@ function reducer(state: BiRadsReportState, action: BiRadsAction): BiRadsReportSt
       };
 
     case "ADD_LESION": {
-      const n = createLesion();
+      const n = createLesion(nextNumber(state.lesions));
       return { ...state, lesions: [...state.lesions, n], activeLesionId: n.id };
+    }
+
+    // The descriptors are copied; place, size, notes and category belong to one finding.
+    case "DUPLICATE_LESION": {
+      const source = state.lesions.find((l) => l.id === action.id);
+      if (!source) return state;
+      const { findingType, descriptors } = source;
+      const copy = { ...createLesion(nextNumber(state.lesions)), findingType, descriptors };
+      return { ...state, lesions: [...state.lesions, copy], activeLesionId: copy.id };
     }
 
     case "REMOVE_LESION": {
       const next = state.lesions.filter((l) => l.id !== action.id);
       if (next.length === 0) {
-        const fresh = createLesion();
+        const fresh = createLesion("1");
         return { ...state, lesions: [fresh], activeLesionId: fresh.id };
       }
       const activeId =
@@ -101,7 +100,7 @@ function reducer(state: BiRadsReportState, action: BiRadsAction): BiRadsReportSt
       return { ...state, otherFindings: action.value };
 
     case "SET_IMPRESSION_OVERRIDE":
-      return { ...state, impressionOverride: action.value, impressionBasis: impressionSource(state) };
+      return { ...state, impressionOverride: action.value };
 
     default:
       return state;
@@ -112,24 +111,21 @@ function reducer(state: BiRadsReportState, action: BiRadsAction): BiRadsReportSt
 
 interface ReportContextValue {
   state: BiRadsReportState;
-  dispatch: React.Dispatch<BiRadsAction>;
+  dispatch: (action: BiRadsAction) => void;
+  form: ReturnType<typeof useRadsForm<BiRadsReportState, BiRadsAction>>;
   activeLesion: BiRadsLesion;
 }
 
 const ReportContext = createContext<ReportContextValue | null>(null);
 
 export function BiRadsReportProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, initialState);
+  const form = useRadsForm("birads", reducer, createBlank, SETTINGS);
+  const { state, dispatch } = form;
 
   const activeLesion =
     state.lesions.find((l) => l.id === state.activeLesionId) ?? state.lesions[0];
 
-  const value = useMemo(
-    () => ({ state, dispatch, activeLesion }),
-    [state, activeLesion],
-  );
-
-  return <ReportContext value={value}>{children}</ReportContext>;
+  return <ReportContext value={{ state, dispatch, form, activeLesion }}>{children}</ReportContext>;
 }
 
 export function useBiRadsReport() {

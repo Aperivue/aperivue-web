@@ -19,8 +19,6 @@ export interface BiRadsReportState {
 
   otherFindings: string;
   impressionOverride: string | null;
-  /** Findings at the time of the edit, to tell when the edit is out of date. */
-  impressionBasis: string;
 }
 
 // ── A single lesion ───────────────────────────────────────────────────────
@@ -32,8 +30,8 @@ export interface BiRadsLesion extends FindingLocation {
   // Everything below is kept apart for each modality: another examination has its own
   // measurement, in its own unit, and its own assessment.
 
-  // Up to three diameters, the largest first (cm for mammography and MRI, mm for US)
-  size: Record<BiRadsModality, string[]>;
+  /** One to three diameters as typed: cm for mammography and MRI, mm for US. */
+  size: Record<BiRadsModality, string>;
 
   // Radiologist-selected category
   selectedCategory: Record<BiRadsModality, BiRadsCategory | "">;
@@ -57,10 +55,10 @@ export function withFindingType(lesion: BiRadsLesion, modality: BiRadsModality, 
 // ── Reducer Actions ───────────────────────────────────────────────────────
 
 export type BiRadsAction =
-  | { type: "SET_MODALITY"; modality: BiRadsModality }
   | { type: "SET_CLINICAL_INFO"; payload: Partial<BiRadsReportState["clinicalInfo"]> }
   | { type: "SET_TISSUE"; key: string; value: string }
   | { type: "ADD_LESION" }
+  | { type: "DUPLICATE_LESION"; id: string }
   | { type: "REMOVE_LESION"; id: string }
   | { type: "SET_ACTIVE_LESION"; id: string }
   | { type: "UPDATE_LESION"; id: string; payload: Partial<BiRadsLesion> }

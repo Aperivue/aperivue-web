@@ -47,7 +47,7 @@ const PAGE_TEXT = {
     disclaimer:
       "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It is not intended for clinical diagnosis or treatment decisions. It does not replace professional medical judgment. PI-RADS is a risk category; biopsy decisions are made clinically. Always correlate with clinical findings and institutional protocols.",
     reference:
-      "Reference: Turkbey B, et al. Prostate Imaging Reporting and Data System Version 2.1: 2019 Update of PI-RADS Version 2. Eur Urol. 2019;76(3):340-351.",
+      "Turkbey B, et al. Prostate Imaging Reporting and Data System Version 2.1: 2019 Update of PI-RADS Version 2. Eur Urol. 2019;76(3):340-351.",
     mwpName: "PI-RADS Calculator & Report Generator",
     mwpDescription:
       "Free prostate multiparametric MRI structured report generator with PI-RADS v2.1 scoring.",
@@ -69,6 +69,7 @@ const PAGE_TEXT = {
         "In the PZ, the DWI score sets the category directly, except for DWI 3 which DCE resolves: a positive DCE upgrades DWI 3 to PI-RADS 4.",
         "When DCE is negative, unavailable, or inadequate, a PZ DWI 3 stays PI-RADS 3 (the DWI category is final).",
         "In the TZ, the T2W score sets the category; a T2W 2 with DWI ≥4 is upgraded to PI-RADS 3, and a T2W 3 with DWI 5 is upgraded to PI-RADS 4.",
+        "Not covered by this calculator: examinations without adequate DWI, where T2W sets the category and DCE resolves a T2W score of 3 in both zones.",
         "PI-RADS is a risk category, not a management prescription; biopsy decisions are made clinically per risk factors and local protocol.",
       ],
     },
@@ -94,15 +95,15 @@ const PAGE_TEXT = {
     disclaimer:
       "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 임상적 진단이나 치료 결정에 사용될 수 없으며, 전문적인 의학적 판단을 대체하지 않습니다. PI-RADS는 위험도 분류이며, 생검 결정은 임상적으로 이루어집니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
     reference:
-      "참고문헌: Turkbey B, et al. Prostate Imaging Reporting and Data System Version 2.1: 2019 Update of PI-RADS Version 2. Eur Urol. 2019;76(3):340-351.",
+      "Turkbey B, et al. Prostate Imaging Reporting and Data System Version 2.1: 2019 Update of PI-RADS Version 2. Eur Urol. 2019;76(3):340-351.",
     mwpName: "PI-RADS 계산기 및 리포트 생성기",
     mwpDescription:
       "PI-RADS v2.1 기반 전립선 다중매개변수 MRI 구조화 리포트 생성기.",
     criteria: {
-      heading: "PI-RADS v2.1 — 평가 카테고리",
+      heading: "PI-RADS v2.1 — assessment categories",
       caption:
         "PI-RADS v2.1 카테고리별 clinically significant cancer의 가능성으로, 계산기와 동일하게 구성됩니다.",
-      columnLabels: { category: "카테고리", risk: "Clinically significant cancer의 가능성", management: "임상 참고" },
+      columnLabels: { category: "Category", risk: "Likelihood of clinically significant cancer", management: "Clinical note" },
       categories: [
         { category: "PI-RADS 1", risk: "매우 낮음 (very low).", management: "PI-RADS는 위험도 분류입니다; 임상 위험 인자와 기관 프로토콜에 따라 관리합니다." },
         { category: "PI-RADS 2", risk: "낮음 (low).", management: "PI-RADS는 위험도 분류입니다; 임상 위험 인자와 기관 프로토콜에 따라 관리합니다." },
@@ -110,12 +111,13 @@ const PAGE_TEXT = {
         { category: "PI-RADS 4", risk: "높음 (high).", management: "PSA density 및 임상 위험 인자와 함께 판단하며, 기관 프로토콜에 따라 targeted biopsy를 고려할 수 있습니다." },
         { category: "PI-RADS 5", risk: "매우 높음 (very high).", management: "PSA density 및 임상 위험 인자와 함께 판단하며, 기관 프로토콜에 따라 targeted biopsy를 고려할 수 있습니다." },
       ],
-      rulesHeading: "핵심 결정 규칙 (v2.1)",
+      rulesHeading: "Key decision rules (v2.1)",
       rules: [
         "PI-RADS v2.1은 zone을 고려합니다: PZ에서는 DWI, TZ에서는 T2W가 dominant sequence입니다.",
         "PZ에서는 DWI 점수가 카테고리를 직접 결정하나, DWI 3점은 DCE로 결정됩니다: DCE positive이면 DWI 3을 PI-RADS 4로 상향합니다.",
         "DCE가 negative, unavailable 또는 inadequate이면 PZ DWI 3은 PI-RADS 3으로 유지됩니다(DWI 카테고리가 최종).",
         "TZ에서는 T2W 점수가 카테고리를 결정하며, T2W 2점은 DWI가 ≥4이면 PI-RADS 3으로, T2W 3점은 DWI가 5이면 PI-RADS 4로 상향됩니다.",
+        "본 계산기가 다루지 않는 항목: 적절한 DWI가 없는 검사. 이 경우 두 구역 모두 T2W가 카테고리를 정하고 T2W 3점은 DCE로 결정됩니다.",
         "PI-RADS는 관리 처방이 아닌 위험도 분류이며, 생검 결정은 위험 인자와 기관 프로토콜에 따라 임상적으로 이루어집니다.",
       ],
     },
@@ -177,10 +179,10 @@ export default async function PiradsPage({
   };
 
   return (
-    <main className="flex-1 px-4 py-10 md:px-6 md:py-16">
+    <main className="flex-1 px-4 py-5 md:px-6 md:py-6">
       <JsonLd data={medicalWebPageJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-6xl">
         <RadsPageHeader
           slug="pirads"
           lang={locale}
@@ -188,20 +190,22 @@ export default async function PiradsPage({
           subtitle={t.subtitle}
         />
 
-        <ProstateReportGenerator locale={locale} />
+        <ProstateReportGenerator />
 
-        <CriteriaSection content={t.criteria} />
+        <div className="max-w-4xl">
+          <CriteriaSection content={t.criteria} />
 
-        <RadsPageInfo lang={lang} slug="pirads" faq={faqJsonLd} />
+          <RadsPageInfo lang={lang} slug="pirads" faq={faqJsonLd} />
 
-        <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
-          <p>
-            <strong>Disclaimer:</strong> {t.disclaimer}
-          </p>
-          <p>
-            <strong>Reference:</strong> {t.reference}
-          </p>
-        </footer>
+          <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
+            <p>
+              <strong>Disclaimer:</strong> {t.disclaimer}
+            </p>
+            <p>
+              <strong>Reference:</strong> {t.reference}
+            </p>
+          </footer>
+        </div>
       </div>
     </main>
   );

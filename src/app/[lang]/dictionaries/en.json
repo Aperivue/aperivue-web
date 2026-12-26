@@ -276,7 +276,7 @@
   },
   "privacy": {
     "title": "Privacy Policy",
-    "effective": "Effective date: November 26, 2026",
+    "effective": "Effective date: December 26, 2026",
     "intro": "This policy explains what information Aperivue collects through aperivue.com and through Aperivue's internal Google Workspace tool, and how it is used.",
     "sections": [
       {
@@ -284,7 +284,7 @@
         "paragraphs": [
           "The website has no user accounts and no forms. You can read every page without giving us any personal information.",
           "We use Google Analytics 4 to count page views and a few events (for example, which RADS calculator's report was copied, or how far an intro video was played). Google Analytics records information such as the pages you visit, your browser and device type, and approximate location. Google processes this data under its own privacy policy.",
-          "The RADS calculators run entirely in your browser. The findings you enter and the report text are not sent to Aperivue or stored by us.",
+          "The RADS calculators run entirely in your browser. The findings you enter and the report text are not sent to Aperivue or stored. Your settings (guideline, modality or protocol, copy format, keyboard shortcuts) are kept in your browser only.",
           "A cookie named NEXT_LOCALE remembers your language choice for one year. The skills page embeds a YouTube video in privacy-enhanced mode (youtube-nocookie.com); YouTube may collect data when you play it.",
           "The site is hosted on Vercel, which keeps standard server logs (such as IP address and requested page) to operate and secure the service."
         ]

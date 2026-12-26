@@ -151,11 +151,11 @@ export function hasCategoryConflict(findingType: string, category: BiRadsCategor
   return findingType === "no_finding" && ["3", "4A", "4B", "4C", "5"].includes(category);
 }
 
-/** A diameter must be above 0. */
-export const isValidSize = (value: string) => Number.isFinite(Number(value)) && Number(value) > 0;
-
-/** A distance from the nipple may be 0, but not negative. */
-export const isValidDistance = (value: string) => /^\d*\.?\d+$/.test(value);
+/** Distance from the nipple in cm: 0 or more, with or without the unit. Empty when the text is anything else. */
+function readDistance(text: string): string {
+  const value = text.replace(/\s*cm\s*$/i, "").trim();
+  return /^(\d+\.?\d*|\.\d+)$/.test(value) ? value : "";
+}
 
 // ── Risk color helpers ────────────────────────────────────────────────────
 
@@ -994,11 +994,12 @@ export function describeLocation(location: FindingLocation): string {
     const o = options.find((x) => x.value === value);
     return o ? optionText(o) : "";
   };
+  const distance = readDistance(location.distanceFromNippleCm);
   return [
     pick(LATERALITY_OPTIONS, location.laterality),
     pick(BREAST_LOCATIONS, location.position),
     pick(DEPTHS, location.depth),
-    isValidDistance(location.distanceFromNippleCm) && `${location.distanceFromNippleCm} cm from nipple`,
+    distance && `${distance} cm from nipple`,
   ]
     .filter(Boolean)
     .join(", ");
