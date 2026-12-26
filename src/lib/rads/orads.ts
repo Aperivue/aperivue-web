@@ -69,6 +69,9 @@ export type InnerWall = "" | "smooth" | "irregular";
 // in a premenopausal patient is a follicle (O-RADS 1).
 export type UsCystContent = "" | "simple" | "nonsimple";
 
+// A yes/no finding that decides the score. "" = not answered, kept apart from "absent".
+export type Presence = "" | "present" | "absent";
+
 // Solid component within a cystic lesion (protrudes ≥ 3 mm off a wall/septum).
 export type SolidComponent = "" | "none" | "present";
 
@@ -119,7 +122,7 @@ export interface OradsUsInput {
 
   // Solid lesion descriptors
   outerContour: OuterContour;
-  shadowing: boolean;
+  shadowing: Presence;
 
   colorScore: ColorScore;
 
@@ -293,7 +296,8 @@ export function scoreOradsUs(input: OradsUsInput): OradsResult | null {
     if (lesionType === "physiologic") {
       if (physiologicType === "") return null;
       // A follicle is ≤3 cm by definition. A larger one is a simple cyst (pendingOradsUs).
-      if (physiologicType === "follicle" && sizeCm !== null && sizeCm > 3) return null;
+      // After menopause the table scores a simple cyst ≤3 cm as O-RADS 2, not as a follicle.
+      if (physiologicType === "follicle" && ((sizeCm !== null && sizeCm > 3) || menopausal === "post")) return null;
       const note =
         menopausal === "post"
           ? "Physiologic cysts are not expected after menopause; if present, recharacterize with lexicon descriptors."
@@ -422,7 +426,8 @@ export function scoreOradsUs(input: OradsUsInput): OradsResult | null {
         return makeUs(5, "Solid lesion, smooth, CS 4, ± shadowing, any size → O-RADS 5.", input);
       }
       // CS 2–3 — shadowing distinguishes O-RADS 3 (shadowing) vs 4 (non-shadowing).
-      if (shadowing) {
+      if (shadowing === "") return null;
+      if (shadowing === "present") {
         return makeUs(3, "Solid lesion, smooth, CS 2–3, with shadowing, any size → O-RADS 3.", input);
       }
       return makeUs(4, "Solid lesion, smooth, CS 2–3, non-shadowing, any size → O-RADS 4.", input);
@@ -432,10 +437,13 @@ export function scoreOradsUs(input: OradsUsInput): OradsResult | null {
   }
 }
 
-const PENDING_DEFAULT = "Select the lesion type and the required descriptors to assign an O-RADS score.";
+export const PENDING_DEFAULT = "Select the lesion type and the required descriptors to assign an O-RADS score.";
 
 /** What to enter next when scoreOradsUs returns null. */
 export function pendingOradsUs(input: OradsUsInput): string {
+  if (input.lesionType === "physiologic" && input.physiologicType === "follicle" && input.menopausal === "post") {
+    return "A follicle is a premenopausal finding. After menopause, score a simple cyst as a unilocular cyst.";
+  }
   if (input.lesionType === "physiologic" && input.physiologicType === "follicle" && input.sizeCm !== null && input.sizeCm > 3) {
     return "A follicle is ≤3 cm. Score a larger simple cyst as a unilocular cyst.";
   }
@@ -468,8 +476,8 @@ export const MRI_LESION_TYPES: { value: Exclude<MriLesionType, "">; label: strin
   { value: "no_lesion", label: "No adnexal lesion", desc: "Normal ovaries." },
   { value: "physiologic", label: "Physiologic finding (premenopausal)", desc: "Follicle, corpus luteum, or hemorrhagic cyst ≤3 cm." },
   { value: "cystic_no_solid", label: "Cystic, no enhancing solid tissue", desc: "Uni- or multilocular; assess fluid and wall enhancement." },
-  { value: "fallopian_tube", label: "Dilated fallopian tube", desc: "No enhancing solid tissue; assess fluid and wall / folds." },
-  { value: "paraovarian", label: "Para-ovarian cyst", desc: "Any fluid, thin smooth wall, no enhancing solid tissue." },
+  { value: "fallopian_tube", label: "Dilated fallopian tube, no enhancing solid tissue", desc: "Assess fluid and wall / folds." },
+  { value: "paraovarian", label: "Para-ovarian cyst, no enhancing solid tissue", desc: "Any fluid; assess the wall." },
   { value: "fat", label: "Fat-containing lesion", desc: "Mature teratoma / dermoid." },
   { value: "solid_tissue", label: "Enhancing solid tissue", desc: "Non-fatty enhancing solid tissue present." },
 ];
@@ -503,14 +511,14 @@ export interface OradsMriInput {
   // cystic_no_solid
   locularity: MriLocularity;
   fluid: MriFluid;
-  wallEnhancement: boolean; // wall/septal enhancement
+  wallEnhancement: Presence; // smooth wall enhancement
 
-  // fallopian_tube
+  // fallopian_tube; tubeWall also for paraovarian
   tubeFluid: MriTubeFluid;
   tubeWall: MriTubeWall;
 
   // fat
-  fatEnhancingSolid: boolean; // large-volume enhancing solid tissue within fat
+  fatEnhancingSolid: Presence; // large-volume enhancing solid tissue within fat
 
   // solid_tissue
   darkT2Dwi: boolean; // homogeneous dark T2 AND dark DWI (fibroma) → O-RADS MRI 2
@@ -566,6 +574,9 @@ function makeMri(score: number, rationale: string, note?: string): OradsResult {
   };
 }
 
+// Governing Concepts (May 2024), item 1. Tubal inflammation is a common acute cause.
+const TUBE_NOTE = "O-RADS MRI assumes an average-risk patient with no acute symptoms.";
+
 export function scoreOradsMri(input: OradsMriInput): OradsResult | null {
   const {
     lesionType,
@@ -593,7 +604,7 @@ export function scoreOradsMri(input: OradsMriInput): OradsResult | null {
   if (peritonealImplants) {
     if (lesion && lesion.score === 5) return lesion;
     const prefix = lesion ? `${lesion.rationale} ` : "";
-    return makeMri(5, `${prefix}Peritoneal/omental disease present → O-RADS MRI 5.`, peritonealNote);
+    return makeMri(5, `${prefix}Peritoneal, mesenteric, or omental nodularity or irregular thickening → O-RADS MRI 5.`, peritonealNote);
   }
 
   return lesion;
@@ -655,7 +666,8 @@ export function scoreOradsMri(input: OradsMriInput): OradsResult | null {
       }
       // Hemorrhagic or proteinaceous/mucinous fluid: wall enhancement → O-RADS MRI 3.
       const fluidLabel = fluid === "hemorrhagic" ? "hemorrhagic" : "proteinaceous/mucinous";
-      if (!wallEnhancement) {
+      if (wallEnhancement === "") return null;
+      if (wallEnhancement === "absent") {
         return makeMri(2, `Unilocular cyst with ${fluidLabel} fluid and no wall enhancement → O-RADS MRI 2.`, note);
       }
       return makeMri(3, `Unilocular cyst with ${fluidLabel} fluid and smooth wall enhancement, no solid tissue → O-RADS MRI 3.`, note);
@@ -666,24 +678,27 @@ export function scoreOradsMri(input: OradsMriInput): OradsResult | null {
     if (lesionType === "fallopian_tube") {
       if (tubeFluid === "" || tubeWall === "") return null;
       if (tubeFluid === "simple" && tubeWall === "thin") {
-        return makeMri(2, "Dilated fallopian tube, simple fluid, thin smooth wall / folds, no enhancing solid tissue → O-RADS MRI 2.");
+        return makeMri(2, "Dilated fallopian tube, simple fluid, thin smooth wall / folds, no enhancing solid tissue → O-RADS MRI 2.", TUBE_NOTE);
       }
       if (tubeFluid === "simple") {
-        return makeMri(3, "Dilated fallopian tube, simple fluid, thick smooth wall / folds, no enhancing solid tissue → O-RADS MRI 3.");
+        return makeMri(3, "Dilated fallopian tube, simple fluid, thick smooth wall / folds, no enhancing solid tissue → O-RADS MRI 3.", TUBE_NOTE);
       }
       if (tubeWall === "thin") {
-        return makeMri(3, "Dilated fallopian tube, non-simple fluid, thin wall / folds, no enhancing solid tissue → O-RADS MRI 3.");
+        return makeMri(3, "Dilated fallopian tube, non-simple fluid, thin wall / folds, no enhancing solid tissue → O-RADS MRI 3.", TUBE_NOTE);
       }
       return null;
     }
 
+    // The table has a para-ovarian cyst only with a thin, smooth wall.
     if (lesionType === "paraovarian") {
+      if (tubeWall !== "thin") return null;
       return makeMri(2, "Para-ovarian cyst, any fluid, thin smooth wall, no enhancing solid tissue → O-RADS MRI 2.");
     }
 
     // Fat-containing lesion (mature teratoma / dermoid).
     if (lesionType === "fat") {
-      if (!fatEnhancingSolid) {
+      if (fatEnhancingSolid === "") return null;
+      if (fatEnhancingSolid === "absent") {
         return makeMri(2, "Fat-containing lesion with no (or minimal Rokitansky) enhancing solid tissue → O-RADS MRI 2.");
       }
       return makeMri(4, "Fat-containing lesion with a large volume of enhancing solid tissue → O-RADS MRI 4.");
@@ -723,6 +738,9 @@ export function pendingOradsMri(input: OradsMriInput): string {
   }
   if (input.lesionType === "fallopian_tube" && input.tubeFluid === "nonsimple" && input.tubeWall === "thick") {
     return "The O-RADS MRI table has no score for non-simple fluid with a thick wall or folds.";
+  }
+  if (input.lesionType === "paraovarian" && input.tubeWall === "thick") {
+    return "The O-RADS MRI table has no score for a para-ovarian cyst with a thick wall.";
   }
   return PENDING_DEFAULT;
 }
@@ -764,10 +782,12 @@ export function describeOradsUsFeatures(input: OradsUsInput): string {
     parts.push(`${outerContour} contour`);
     if (outerContour === "smooth") {
       parts.push(...cs);
-      if (colorScore === 2 || colorScore === 3) parts.push(input.shadowing ? "shadowing" : "no shadowing");
+      if (colorScore === 2 || colorScore === 3) {
+        if (input.shadowing) parts.push(input.shadowing === "present" ? "shadowing" : "no shadowing");
+      }
     }
   }
-  if (input.ascitesNodules) parts.push("ascites/peritoneal nodules");
+  if (input.ascitesNodules) parts.push("ascites and/or peritoneal nodules");
   return parts.join(", ");
 }
 
@@ -784,25 +804,27 @@ export function describeOradsMriFeatures(input: OradsMriInput): string {
       hemorrhagic: "hemorrhagic fluid",
       proteinaceous: "proteinaceous/mucinous fluid",
     };
-    if (input.fluid) parts.push(fluidLabel[input.fluid]);
-    if (MRI_WALL_ENHANCEMENT_RELEVANT.includes(input.fluid)) {
-      parts.push(input.wallEnhancement ? "wall enhancement" : "no wall enhancement");
+    // Fluid and wall are asked for a unilocular cyst only; the form keeps the old answers.
+    if (input.locularity === "unilocular" && input.fluid) parts.push(fluidLabel[input.fluid]);
+    if (input.locularity === "unilocular" && input.wallEnhancement && MRI_WALL_ENHANCEMENT_RELEVANT.includes(input.fluid)) {
+      parts.push(input.wallEnhancement === "present" ? "smooth wall enhancement" : "no wall enhancement");
     }
   }
   if (input.lesionType === "fallopian_tube") {
     if (input.tubeFluid) parts.push(input.tubeFluid === "simple" ? "simple fluid" : "non-simple fluid");
     if (input.tubeWall) parts.push(`${input.tubeWall} smooth wall/folds`);
-    parts.push("no enhancing solid tissue");
   }
-  if (input.lesionType === "paraovarian") parts.push("thin smooth wall", "no enhancing solid tissue");
-  if (input.lesionType === "fat") parts.push(input.fatEnhancingSolid ? "large enhancing solid tissue" : "no enhancing solid tissue");
+  if (input.lesionType === "paraovarian" && input.tubeWall) parts.push(`${input.tubeWall} smooth wall`);
+  if (input.lesionType === "fat" && input.fatEnhancingSolid) {
+    parts.push(input.fatEnhancingSolid === "present" ? "large volume of enhancing solid tissue" : "no or minimal enhancing solid tissue");
+  }
   if (input.lesionType === "solid_tissue") {
     if (input.darkT2Dwi) parts.push("dark T2 / dark DWI");
     else if (input.tic === "no_dce") {
       if (input.nonDce) parts.push(input.nonDce === "le_myometrium" ? "enhancement ≤ myometrium" : "enhancement > myometrium");
     } else if (input.tic) parts.push(`${input.tic}-risk TIC`);
   }
-  if (input.peritonealImplants) parts.push("peritoneal/omental disease");
+  if (input.peritonealImplants) parts.push("peritoneal, mesenteric, or omental nodularity or irregular thickening");
   return parts.join(", ");
 }
 

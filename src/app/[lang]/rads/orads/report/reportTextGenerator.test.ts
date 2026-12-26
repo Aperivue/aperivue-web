@@ -16,7 +16,7 @@ function lesion(overrides: Partial<OradsLesion> = {}): OradsLesion {
       solidComponent: "none",
       papillaryProjections: "",
       outerContour: "",
-      shadowing: false,
+      shadowing: "",
       colorScore: "",
       classicBenignType: "",
       ascitesNodules: false,
@@ -25,10 +25,10 @@ function lesion(overrides: Partial<OradsLesion> = {}): OradsLesion {
       lesionType: "cystic_no_solid",
       locularity: "unilocular",
       fluid: "simple",
-      wallEnhancement: false,
+      wallEnhancement: "",
       tubeFluid: "",
       tubeWall: "",
-      fatEnhancingSolid: false,
+      fatEnhancingSolid: "",
       darkT2Dwi: false,
       tic: "",
       nonDce: "",
@@ -117,5 +117,19 @@ describe("O-RADS report text", () => {
     const mri = { ...lesion().mri, lesionType: "solid_tissue" as const, tic: "no_dce" as const, nonDce: "gt_myometrium" as const };
     const s = state({ system: "mri", lesions: [lesion({ mri })] });
     expect(generateOradsReportText(s, scoreAll(s))).toMatch(/TECHNIQUE: .*no dynamic contrast-enhanced time-intensity curve/);
+  });
+
+  it("keeps the no-DCE technique after the curve is no longer asked", () => {
+    const mri = { ...lesion().mri, lesionType: "solid_tissue" as const, tic: "no_dce" as const, darkT2Dwi: true };
+    const s = state({ system: "mri", lesions: [lesion({ mri })] });
+    expect(generateOradsReportText(s, scoreAll(s))).toMatch(/TECHNIQUE: .*no dynamic contrast-enhanced time-intensity curve/);
+  });
+
+  it("gives the reason in the impression when the table has no score", () => {
+    const mri = { ...lesion().mri, lesionType: "fallopian_tube" as const, tubeFluid: "nonsimple" as const, tubeWall: "thick" as const };
+    const s = state({ system: "mri", lesions: [lesion({ mri })] });
+    const impression = generateOradsReportText(s, scoreAll(s)).split("IMPRESSION:")[1];
+    expect(impression).toContain("The O-RADS MRI table has no score for non-simple fluid with a thick wall or folds.");
+    expect(impression).not.toContain("Complete the lexicon descriptors");
   });
 });

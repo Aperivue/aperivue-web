@@ -9,6 +9,7 @@ import {
   CLASSIC_BENIGN_TYPES,
   COLOR_SCORES,
   MRI_LESION_TYPES,
+  type Presence,
   oradsRiskBg,
   type OradsResult,
 } from "@/lib/rads/orads";
@@ -45,14 +46,26 @@ const MRI_FLUID = [
   { value: "hemorrhagic", label: "Hemorrhagic" },
   { value: "proteinaceous", label: "Proteinaceous / mucinous" },
 ] as const;
+const SHADOWING = [
+  { value: "present", label: "Shadowing" },
+  { value: "absent", label: "No shadowing" },
+];
+const MRI_WALL_ENHANCEMENT = [
+  { value: "absent", label: "No wall enhancement" },
+  { value: "present", label: "Smooth wall enhancement" },
+];
+const MRI_FAT_SOLID = [
+  { value: "absent", label: "None, or minimal in a Rokitansky nodule" },
+  { value: "present", label: "Large volume" },
+];
 const MRI_TUBE_FLUID = [
   { value: "simple", label: "Simple fluid" },
   { value: "nonsimple", label: "Non-simple fluid" },
-] as const;
+];
 const MRI_TUBE_WALL = [
   { value: "thin", label: "Thin, smooth" },
   { value: "thick", label: "Thick, smooth" },
-] as const;
+];
 const MRI_TIC = [
   { value: "low", label: "Low-risk time-intensity curve" },
   { value: "intermediate", label: "Intermediate-risk time-intensity curve" },
@@ -182,8 +195,8 @@ function UsFields({ l, updateUs }: { l: { us: UsLesionFields }; updateUs: (p: Pa
       )}
 
       {u.lesionType === "solid" && u.outerContour === "smooth" && (u.colorScore === "2" || u.colorScore === "3") && (
-        <Checkbox label="Shadowing present (diffuse/broad)" checked={u.shadowing}
-          onChange={() => updateUs({ shadowing: !u.shadowing })} />
+        <Select label="Shadowing (diffuse/broad)" value={u.shadowing} placeholder="Select..." options={SHADOWING}
+          onChange={(v) => updateUs({ shadowing: v as Presence })} />
       )}
 
       <div className="border-t border-border pt-3">
@@ -228,33 +241,28 @@ function MriFields({ l, updateMri }: { l: { mri: MriLesionFields }; updateMri: (
       )}
 
       {m.lesionType === "cystic_no_solid" && m.locularity === "unilocular" && (m.fluid === "hemorrhagic" || m.fluid === "proteinaceous") && (
-        <Checkbox label="Smooth wall enhancement present (upgrades to O-RADS MRI 3)" checked={m.wallEnhancement}
-          onChange={() => updateMri({ wallEnhancement: !m.wallEnhancement })} />
-      )}
-
-      {(m.lesionType === "fallopian_tube" || m.lesionType === "paraovarian") && (
-        <p className="rounded-lg border border-dashed border-border px-3 py-2 text-xs text-foreground/60">
-          {m.lesionType === "fallopian_tube"
-            ? t("Applies when there is no enhancing solid tissue. If there is, select Enhancing solid tissue.")
-            : t("Applies to a thin, smooth wall with any fluid and no enhancing solid tissue. If there is solid tissue, select Enhancing solid tissue.")}
-        </p>
+        <Select label="Wall enhancement" value={m.wallEnhancement} placeholder="Select..." options={MRI_WALL_ENHANCEMENT}
+          onChange={(v) => updateMri({ wallEnhancement: v as Presence })} />
       )}
 
       {m.lesionType === "fallopian_tube" && (
-        <>
-          <Select label="Fluid content" value={m.tubeFluid} placeholder="Select..."
-            options={MRI_TUBE_FLUID.map((x) => ({ value: x.value, label: x.label }))}
-            onChange={(v) => updateMri({ tubeFluid: v as MriLesionFields["tubeFluid"] })} />
-          <Select label="Wall / endosalpingeal folds" value={m.tubeWall} placeholder="Select..."
-            options={MRI_TUBE_WALL.map((x) => ({ value: x.value, label: x.label }))}
-            onChange={(v) => updateMri({ tubeWall: v as MriLesionFields["tubeWall"] })} />
-        </>
+        <Select label="Fluid content" value={m.tubeFluid} placeholder="Select..." options={MRI_TUBE_FLUID}
+          onChange={(v) => updateMri({ tubeFluid: v as MriLesionFields["tubeFluid"] })} />
+      )}
+
+      {m.lesionType === "fallopian_tube" && (
+        <Select label="Wall / endosalpingeal folds" value={m.tubeWall} placeholder="Select..." options={MRI_TUBE_WALL}
+          onChange={(v) => updateMri({ tubeWall: v as MriLesionFields["tubeWall"] })} />
+      )}
+
+      {m.lesionType === "paraovarian" && (
+        <Select label="Cyst wall" value={m.tubeWall} placeholder="Select..." options={MRI_TUBE_WALL}
+          onChange={(v) => updateMri({ tubeWall: v as MriLesionFields["tubeWall"] })} />
       )}
 
       {m.lesionType === "fat" && (
-        <Checkbox label="Large volume of enhancing solid tissue within the fatty lesion"
-          checked={m.fatEnhancingSolid}
-          onChange={() => updateMri({ fatEnhancingSolid: !m.fatEnhancingSolid })} />
+        <Select label="Enhancing solid tissue" value={m.fatEnhancingSolid} placeholder="Select..." options={MRI_FAT_SOLID}
+          onChange={(v) => updateMri({ fatEnhancingSolid: v as Presence })} />
       )}
 
       {m.lesionType === "solid_tissue" && (

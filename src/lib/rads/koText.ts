@@ -405,8 +405,6 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Ascites and/or peritoneal nodules (not otherwise explained)": "Ascites 및/또는 peritoneal nodule (다른 원인으로 설명되지 않음)",
   "Applies to a premenopausal follicle, corpus luteum, or hemorrhagic cyst ≤ 3 cm → O-RADS MRI 1. Set the menopausal status above (premenopausal). A normal postmenopausal ovary should be scored as \"No adnexal lesion\".":
     "폐경 전 여성의 ≤ 3 cm follicle, corpus luteum, hemorrhagic cyst에 적용합니다 → O-RADS MRI 1. 위에서 폐경 여부를 \"폐경 전\"으로 고르세요. 폐경 후의 정상 난소는 \"No adnexal lesion\"으로 채점합니다.",
-  "Smooth wall enhancement present (upgrades to O-RADS MRI 3)": "Smooth wall enhancement 있음 (O-RADS MRI 3으로 상향)",
-  "Large volume of enhancing solid tissue within the fatty lesion": "Fatty lesion 안에 large volume의 enhancing solid tissue가 있음",
   "Solid tissue homogeneously dark on T2 AND high-b DWI (fibrous)": "Solid tissue가 T2와 high-b DWI 모두에서 homogeneously dark (fibrous)",
   "Select the lesion type and the required descriptors to assign an O-RADS score.": "Lesion type과 필요한 descriptor를 고르면 O-RADS 점수가 나옵니다.",
 
@@ -491,7 +489,8 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Solid lesion, smooth, CS 2–3, non-shadowing, any size → O-RADS 4.": "Smooth solid lesion, CS 2–3, shadowing 없음, 크기 무관 → O-RADS 4.",
   "Peritoneal, mesenteric, or omental nodularity / irregular thickening present.":
     "Peritoneal, mesenteric 또는 omental nodularity / irregular thickening 있음.",
-  "Peritoneal/omental disease present → O-RADS MRI 5.": "Peritoneal/omental disease 있음 → O-RADS MRI 5.",
+  "Peritoneal, mesenteric, or omental nodularity or irregular thickening → O-RADS MRI 5.":
+    "Peritoneal, mesenteric 또는 omental nodularity나 irregular thickening → O-RADS MRI 5.",
   "No adnexal lesion → O-RADS MRI 1 (normal ovaries).": "Adnexal lesion 없음 → O-RADS MRI 1 (normal ovaries).",
   "Premenopausal physiologic finding (follicle, corpus luteum, or hemorrhagic cyst ≤3 cm) → O-RADS MRI 1.":
     "폐경 전 physiologic finding (follicle, corpus luteum 또는 hemorrhagic cyst ≤3 cm) → O-RADS MRI 1.",
@@ -516,12 +515,18 @@ export const RADS_KO_TEXT: Record<string, string> = {
     "Non-simple fluid가 찬 dilated fallopian tube, thin wall / folds, enhancing solid tissue 없음 → O-RADS MRI 3.",
   "Para-ovarian cyst, any fluid, thin smooth wall, no enhancing solid tissue → O-RADS MRI 2.":
     "Para-ovarian cyst, fluid 종류 무관, thin smooth wall, enhancing solid tissue 없음 → O-RADS MRI 2.",
+  "Dilated fallopian tube, no enhancing solid tissue": "Dilated fallopian tube, enhancing solid tissue 없음",
+  "Para-ovarian cyst, no enhancing solid tissue": "Para-ovarian cyst, enhancing solid tissue 없음",
+  "No shadowing": "Shadowing 없음",
+  "No wall enhancement": "Wall enhancement 없음",
+  "None, or minimal in a Rokitansky nodule": "없거나 Rokitansky nodule에 소량",
+  "The O-RADS MRI table has no score for a para-ovarian cyst with a thick wall.":
+    "Wall이 두꺼운 para-ovarian cyst는 O-RADS MRI 표에 점수가 없습니다.",
+  "O-RADS MRI assumes an average-risk patient with no acute symptoms.": "O-RADS MRI는 급성 증상이 없는 average-risk 환자를 전제로 합니다.",
+  "A follicle is a premenopausal finding. After menopause, score a simple cyst as a unilocular cyst.":
+    "Follicle은 폐경 전 소견입니다. 폐경 후 simple cyst는 unilocular cyst로 평가하세요.",
   "The O-RADS MRI table has no score for non-simple fluid with a thick wall or folds.":
     "Non-simple fluid와 thick wall / folds가 함께 있는 경우는 O-RADS MRI 표에 점수가 없습니다.",
-  "Applies when there is no enhancing solid tissue. If there is, select Enhancing solid tissue.":
-    "Enhancing solid tissue가 없을 때 고릅니다. 있으면 Enhancing solid tissue를 고르세요.",
-  "Applies to a thin, smooth wall with any fluid and no enhancing solid tissue. If there is solid tissue, select Enhancing solid tissue.":
-    "Wall이 thin, smooth하고 enhancing solid tissue가 없을 때 고릅니다. Fluid 종류는 상관없습니다. Solid tissue가 있으면 Enhancing solid tissue를 고르세요.",
   "Fat-containing lesion with no (or minimal Rokitansky) enhancing solid tissue → O-RADS MRI 2.":
     "Enhancing solid tissue가 없거나 소량(Rokitansky)인 fat-containing lesion → O-RADS MRI 2.",
   "Fat-containing lesion with a large volume of enhancing solid tissue → O-RADS MRI 4.":
@@ -619,7 +624,7 @@ const PATTERNS: [RegExp, (...groups: string[]) => string][] = [
       `${size} mm observation, ${list} → CT/MRI v2018 진단표에서 ${cat}.${ancillary ? ` ${koreanRadsText(ancillary)}` : ""}`,
   ],
   [
-    /^(.+) (Suspicious ascites and\/or peritoneal nodules present → O-RADS 5\.|Peritoneal\/omental disease present → O-RADS MRI 5\.)$/,
+    /^(.+) (Suspicious ascites and\/or peritoneal nodules present → O-RADS 5\.|Peritoneal, mesenteric, or omental nodularity or irregular thickening → O-RADS MRI 5\.)$/,
     (lesion, peritoneal) => `${koreanRadsText(lesion)} ${koreanRadsText(peritoneal)}`,
   ],
 ];

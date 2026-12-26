@@ -8,6 +8,7 @@ import type {
   UsCystContent,
   SolidComponent,
   OuterContour,
+  Presence,
   ClassicBenignType,
   MriLesionType,
   MriLocularity,
@@ -61,7 +62,7 @@ export interface UsLesionFields {
   solidComponent: SolidComponent;
   papillaryProjections: string; // count
   outerContour: OuterContour;
-  shadowing: boolean;
+  shadowing: Presence;
   colorScore: string; // "" | "1".."4"
   classicBenignType: ClassicBenignType;
   ascitesNodules: boolean;
@@ -72,10 +73,10 @@ export interface MriLesionFields {
   lesionType: MriLesionType;
   locularity: MriLocularity;
   fluid: MriFluid;
-  wallEnhancement: boolean;
+  wallEnhancement: Presence;
   tubeFluid: MriTubeFluid;
   tubeWall: MriTubeWall;
-  fatEnhancingSolid: boolean;
+  fatEnhancingSolid: Presence;
   darkT2Dwi: boolean;
   tic: MriTic;
   nonDce: MriNonDce;

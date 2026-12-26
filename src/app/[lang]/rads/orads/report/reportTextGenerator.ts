@@ -1,5 +1,5 @@
 import type { OradsReportState, ScoredOradsLesion } from "./types";
-import type { OradsResult } from "@/lib/rads/orads";
+import { PENDING_DEFAULT, type OradsResult } from "@/lib/rads/orads";
 import { ORADS_INDICATIONS, ORADS_LATERALITY } from "./types";
 
 export function generateOradsReportText(
@@ -8,9 +8,8 @@ export function generateOradsReportText(
 ): string {
   const isUs = state.system === "us";
   const lines: string[] = [];
-  const noDce = scored.some(
-    ({ lesion: { mri } }) => mri.lesionType === "solid_tissue" && !mri.darkT2Dwi && mri.tic === "no_dce",
-  );
+  // About the examination, so it stands even when the lesion no longer needs the curve.
+  const noDce = scored.some((s) => s.lesion.mri.tic === "no_dce");
 
   lines.push(isUs ? "PELVIC ULTRASOUND — O-RADS US v2022" : "PELVIC MRI — O-RADS MRI 2022");
   lines.push("");
@@ -71,7 +70,7 @@ export function generateAutoImpression(
       return (b.sizeCmNum ?? 0) - (a.sizeCmNum ?? 0);
     });
 
-  if (sorted.length === 0) {
+  if (sorted.length === 0 && scored.every((s) => s.pending === PENDING_DEFAULT)) {
     return "No categorizable lesion. Complete the lexicon descriptors to assign an O-RADS score.";
   }
 
@@ -88,7 +87,7 @@ export function generateAutoImpression(
 
   scored.filter((s) => !s.result).forEach((sn) => {
     const where = locationText(sn);
-    items.push(`${num}. ${sn.lesion.label}${where ? ` (${where})` : ""}: Category not assigned. Complete the lexicon descriptors.`);
+    items.push(`${num}. ${sn.lesion.label}${where ? ` (${where})` : ""}: Category not assigned. ${sn.pending === PENDING_DEFAULT ? "Complete the lexicon descriptors." : sn.pending}`);
     num++;
   });
 
