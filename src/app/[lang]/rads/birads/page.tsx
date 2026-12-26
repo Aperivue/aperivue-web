@@ -114,9 +114,9 @@ const PAGE_TEXT = {
         "ACR BI-RADS Atlas 5th Edition 카테고리별 악성 위험도 및 관리. 동일한 값이 이 계산기를 구동합니다.",
       columnLabels: { category: "카테고리", risk: "악성 위험도", management: "관리" },
       categories: [
-        { category: "BI-RADS 0", risk: "N/A", management: "추가 영상 평가 및/또는 비교를 위한 이전 유방촬영이 필요합니다." },
-        { category: "BI-RADS 1", risk: "사실상 0%", management: "정기 선별검사." },
-        { category: "BI-RADS 2", risk: "사실상 0%", management: "정기 선별검사." },
+        { category: "BI-RADS 0", risk: "N/A", management: "추가 영상 평가 및/또는 비교를 위한 이전 mammography가 필요합니다." },
+        { category: "BI-RADS 1", risk: "사실상 0%", management: "Routine screening." },
+        { category: "BI-RADS 2", risk: "사실상 0%", management: "Routine screening." },
         { category: "BI-RADS 3", risk: ">0%–≤2%", management: "단기간(6개월) 추적 검사." },
         { category: "BI-RADS 4A", risk: ">2%–≤10%", management: "조직 검사." },
         { category: "BI-RADS 4B", risk: ">10%–≤50%", management: "조직 검사." },
@@ -126,11 +126,11 @@ const PAGE_TEXT = {
       ],
       rulesHeading: "핵심 카테고리 규칙",
       rules: [
-        "BI-RADS 평가 카테고리는 유방촬영, 초음파, MRI에서 공통으로 사용되며 동일한 0–6 척도가 모든 모달리티에 적용됩니다.",
+        "BI-RADS 평가 카테고리는 mammography, US, MRI에서 공통으로 사용되며 동일한 0–6 척도가 모든 modality에 적용됩니다.",
         "BI-RADS 0은 불완전한 평가로, 최종 카테고리를 부여하기 전에 추가 영상 및/또는 비교를 위한 이전 검사가 필요합니다.",
         "BI-RADS 3(probably benign)은 >0%–≤2%의 악성 위험도를 의미하며, 즉시 조직 검사보다는 단기간(일반적으로 6개월) 추적 검사로 관리합니다.",
         "BI-RADS 4는 의심도가 증가함에 따라 4A, 4B, 4C로 세분되며(각각 >2%–≤10%, >10%–≤50%, >50%–<95%), 모두 조직 검사가 필요합니다.",
-        "BI-RADS 5는 ≥95%의 악성 위험도를 가지며, BI-RADS 6는 영상 검사 이전에 이미 확인된 조직검사로 입증된 악성을 의미합니다.",
+        "BI-RADS 5는 ≥95%의 악성 위험도를 가지며, BI-RADS 6는 영상 검사 이전에 이미 확인된 조직검사로 입증된 malignancy를 의미합니다.",
       ],
     },
     faq: [
@@ -139,8 +139,8 @@ const PAGE_TEXT = {
         a: "BI-RADS(유방 영상 보고 데이터 시스템)는 유방 영상 소견을 기술하고 평가 카테고리(0–6)와 권고 사항을 부여하는 ACR 표준입니다.",
       },
       {
-        q: "어떤 모달리티를 지원하나요?",
-        a: "유방촬영, 초음파, MRI를 지원하며 ACR BI-RADS 5판 기술어, 조영 증강 곡선 분석, 다중 소견 입력을 제공합니다.",
+        q: "어떤 modality를 지원하나요?",
+        a: "Mammography, US, MRI를 지원하며 ACR BI-RADS 5판 descriptor, kinetic curve 분석, 다중 소견 입력을 제공합니다.",
       },
       {
         q: "의료기기인가요?",
