@@ -43,9 +43,6 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "length (cm)": "길이 (cm)",
   "width (cm)": "폭 (cm)",
   "height (cm)": "높이 (cm)",
-  "Length (cm)": "길이 (cm)",
-  "Width (cm)": "폭 (cm)",
-  "Height (cm)": "높이 (cm)",
   "e.g. 0.3": "예: 0.3",
   "None": "없음",
   "Additional gland findings": "그 밖의 갑상선 소견",
@@ -57,39 +54,8 @@ export const RADS_KO_TEXT: Record<string, string> = {
 
   // ── ACR TI-RADS ──
   "If calcification hides the composition, choose solid.": "Calcification 때문에 composition을 알 수 없으면 solid를 고릅니다.",
-  "Relative to thyroid parenchyma. For a mixed nodule, rate the solid part. If calcification hides it, choose isoechoic.":
-    "Thyroid parenchyma와 비교합니다. Mixed nodule은 solid 부분을 평가합니다. Calcification 때문에 알 수 없으면 isoechoic을 고릅니다.",
-  "Assessed on transverse image": "Transverse image에서 평가합니다",
   "If the margin cannot be determined, choose ill-defined.": "Margin을 판단할 수 없으면 ill-defined를 고릅니다.",
-  "Select all that apply. Points are added.": "해당하는 것을 모두 고릅니다. 점수를 더합니다.",
   "pt": "점",
-  " points": "점",
-  "Select a finding in every category to see results.": "모든 항목에서 소견을 고르면 결과가 나옵니다.",
-
-  // ── K-TIRADS ──
-  "No obvious cystic component": "뚜렷한 cystic component 없음",
-  "Microcystic changes > 50% of solid component": "Microcystic change가 solid component의 > 50%",
-  "Complete posterior acoustic shadowing, no soft tissue": "완전한 posterior acoustic shadowing, soft tissue가 보이지 않음",
-  "Relative to thyroid parenchyma and anterior neck muscles": "Thyroid parenchyma 및 anterior neck muscle과 비교합니다",
-  "Relative to anterior neck muscles": "Anterior neck muscle 기준",
-  "Hypoechoic to thyroid, hyperechoic to muscles": "Thyroid parenchyma보다 어둡고 근육보다 밝음",
-  "Same as thyroid parenchyma": "Thyroid parenchyma와 같음",
-  "Brighter than thyroid parenchyma": "Thyroid parenchyma보다 밝음",
-  "The 3 features per 2021 K-TIRADS algorithm": "2021 K-TIRADS 알고리즘의 소견 3가지",
-  "≤ 1 mm hyperechoic foci within solid component": "Solid component 안의 ≤ 1 mm hyperechoic foci",
-  "Select composition to see results.": "Composition을 고르면 결과가 나옵니다.",
-  "Select echogenicity to see results.": "Echogenicity를 고르면 결과가 나옵니다.",
-
-  "Intracystic echogenic foci with comet-tail artifact": "Intracystic echogenic foci에 comet-tail artifact가 보임",
-
-  // ── EU-TIRADS ──
-  "Anechoic, no solid component": "Anechoic, solid component 없음",
-  "No hypoechoic tissue": "Hypoechoic tissue 없음",
-  "Hypoechoic relative to thyroid; any hypoechoic tissue counts": "Thyroid parenchyma보다 어두움. Hypoechoic tissue가 조금이라도 있으면 해당",
-  "Hypoechoic relative to muscles; EU-TIRADS 5 on its own": "근육보다 어두움. 이 소견만으로 EU-TIRADS 5",
-  "If present, upgrades to EU-TIRADS 5": "있으면 EU-TIRADS 5가 됩니다",
-  "Any: non-oval shape (including taller-than-wide), irregular margins, or microcalcifications":
-    "하나라도 해당: non-oval shape (taller-than-wide 포함), irregular margin, microcalcification",
 
   // ── TI-RADS results ──
   "Risk": "악성 위험도",
@@ -592,6 +558,40 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "10 o'clock": "10시",
   "11 o'clock": "11시",
   "12 o'clock": "12시",
+
+  // ── One-screen workspace ──
+  "Enter the findings to see the category here.": "소견을 입력하면 여기에 카테고리가 나옵니다.",
+  "Still needed:": "더 입력할 항목:",
+  "Copy": "복사",
+  "Copied": "복사했습니다",
+  "Copy failed": "복사하지 못했습니다",
+  "Undo": "되돌리기",
+  "Next patient": "다음 환자",
+  "Duplicate": "복제",
+  "Delete": "삭제",
+  "Keyboard: 1–9 pick, ↑ ↓ move, N add, C copy, R next patient": "단축키: 1–9 선택, ↑ ↓ 이동, N 추가, C 복사, R 다음 환자",
+  "Result": "결과",
+  "Why this category": "카테고리 근거",
+  "Report": "판독문",
+  "Copy format": "복사 형식",
+  "One line": "한 줄",
+  "Full report": "전체",
+  "The report text appears here.": "판독문이 여기에 나옵니다.",
+  "Guideline": "가이드라인",
+  "Total": "합계",
+  "Rate the solid part.": "Solid 부분을 평가합니다.",
+  "If calcification hides it, choose isoechoic.": "Calcification 때문에 알 수 없으면 isoechoic을 고릅니다.",
+  "e.g. 1.6 or 1.6 1.2 1.1": "예: 1.6 또는 1.6 1.2 1.1",
+  "Sizes are in cm. Please check the value.": "단위는 cm입니다. 값을 확인하세요.",
+  "brighter than neck muscles": "목 근육보다 밝음",
+  "Similar to neck muscles": "목 근육과 비슷",
+  "Darker than neck muscles": "목 근육보다 어두움",
+  "or large comet-tail artifacts only": "또는 large comet-tail artifact만",
+  "Isoechoic or hyperechoic, no high-suspicion feature": "Isoechoic 또는 hyperechoic, high-suspicion feature 없음",
+  "Hypoechoic tissue, no high-suspicion feature": "Hypoechoic tissue 있음, high-suspicion feature 없음",
+  "High-suspicion feature: non-oval shape, irregular margin, microcalcification or marked hypoechogenicity":
+    "High-suspicion feature 있음: non-oval shape, irregular margin, microcalcification 또는 marked hypoechogenicity",
+  "+ Add": "+ 추가",
 };
 
 /** Rationale sentences that the engines build from the input, such as a size or a list of features. */

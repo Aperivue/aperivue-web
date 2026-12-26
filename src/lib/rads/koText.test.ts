@@ -31,6 +31,7 @@ import { LIRADS_APPLICABLE_CONTEXTS, LIRADS_INDICATIONS } from "@/app/[lang]/rad
 import { ORADS_INDICATIONS, ORADS_LATERALITY } from "@/app/[lang]/rads/orads/report/types";
 import { BIRADS_INDICATIONS } from "@/app/[lang]/rads/birads/report/types";
 import { INDICATIONS, LN_FEATURES } from "@/app/[lang]/rads/tirads/report/types";
+import { EU_WHY } from "@/app/[lang]/rads/tirads/sections/noduleRows";
 import { LUNG_INDICATIONS } from "@/app/[lang]/rads/lungrads/report/types";
 
 const RADS = "src/app/[lang]/rads";
@@ -38,7 +39,8 @@ const used = new Set<string>();
 const add = (...texts: (string | undefined)[]) => texts.forEach((s) => s && used.add(s));
 
 // Option lists
-for (const f of ACR_FEATURES) add(f.name, f.description, ...f.options.map((o) => o.label));
+add(...Object.values(EU_WHY));
+for (const f of ACR_FEATURES) add(...f.options.map((o) => o.label));
 for (const o of [
   ...NODULE_LOCATIONS, ...INDICATIONS, ...LN_FEATURES, ...LUNG_NODULE_LOCATIONS,
   ...LUNG_INDICATIONS, ...PRIOR_CATEGORIES, ...SPECIAL_CATEGORIES,
@@ -163,22 +165,23 @@ for (const r of rationales) {
 }
 
 // Text written in the components
+add("One line", "Impression", "Full report", "Copied", "Copy failed", "Still needed:", "pt", "+ Add");
 const slugs = ["tirads", "lungrads", "pirads", "lirads", "orads", "birads"];
-const files = slugs.flatMap((slug) => [
+const WORKSPACE = "src/components/rads/workspace";
+const files = readdirSync(WORKSPACE).map((f) => `${WORKSPACE}/${f}`).concat(slugs.flatMap((slug) => [
   ...readdirSync(`${RADS}/${slug}/sections`).map((f) => `${RADS}/${slug}/sections/${f}`),
   ...readdirSync(`${RADS}/${slug}`).filter((f) => f.endsWith(".tsx") && f !== "page.tsx").map((f) => `${RADS}/${slug}/${f}`),
-]);
-const unquote = (s: string) => s.replace(/\\u([0-9a-f]{4})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));
+]));
 for (const file of files) {
   const src = readFileSync(file, "utf8");
+  // Row definitions hold ids and display text; the text has a capital letter first or a space in it.
+  if (file.endsWith("Rows.ts"))
+    for (const m of src.matchAll(/"([^"\n]*)"/g)) if (/^[A-Z]| /.test(m[1])) addWords(m[1]);
   for (const m of src.matchAll(/\bt\(\s*(?:"([^"]+)"|'([^']+)')/g)) add(m[1] ?? m[2]);
-  // Literals handed to a component that translates them, such as CheckRow or SelectField
-  if (/\/(pirads|lirads|orads|birads)\//.test(file))
-    for (const m of src.matchAll(/\b(?:label|title|placeholder|desc|sub)(?:=|: )"([^"]+)"/g)) addWords(m[1]);
+  // Literals handed to a component that translates them, such as the rows of the workspace
+  for (const m of src.matchAll(/\b(?:label|addLabel|title|placeholder|desc|hint|sub)(?:=|: )"([^"]+)"/g)) addWords(m[1]);
   if (file.endsWith("NoduleDetailPanel.tsx"))
     for (const m of src.matchAll(/return "([^"]+)"/g)) add(m[1]);
-  if (file.endsWith("ControlledCalculators.tsx"))
-    for (const m of src.matchAll(/\b(?:legend=|desc=|label: |desc: |text=|text=\{composition \? |results\." : )"([^"]+)"/g)) add(unquote(m[1]));
 }
 
 const numbers = (s: string) => (s.match(/\d+(?:\.\d+)?/g) ?? []).sort();
