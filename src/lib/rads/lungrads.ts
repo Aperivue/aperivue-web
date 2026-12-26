@@ -19,6 +19,8 @@ export interface LungNoduleEntry {
   priorSizeMm: number | null; // prior exam size for growth assessment
 }
 
+import { parseSizes } from "./measure";
+
 export type LungNoduleLocation =
   | "RUL"
   | "RML"
@@ -62,7 +64,7 @@ export const SCAN_TYPES: { value: ScanType; label: string; desc: string }[] = [
   { value: "baseline", label: "Baseline", desc: "First LDCT scan, no prior comparison" },
   { value: "new", label: "New", desc: "Not seen on prior LDCT" },
   { value: "new_after_0", label: "New at category 0 follow-up", desc: "First seen on the 1–3 month LDCT that follows a category 0 exam" },
-  { value: "stable", label: "Stable", desc: "Stable or decreased in size at follow-up LDCT" },
+  { value: "stable", label: "Stable", desc: "Stable, decreased, or grown by less than 2 mm at follow-up LDCT" },
   { value: "slow_growing", label: "Slow-growing", desc: "Growth over multiple screening exams, never 2 mm or more within 12 months" },
   { value: "growing", label: "Growing", desc: "Mean diameter increased by 2 mm or more within 12 months" },
 ];
@@ -73,7 +75,8 @@ export type SpecialCategory =
   | "" // not applicable
   | "incomplete_no_prior"
   | "incomplete_lung_not_imaged"
-  | "infectious_inflammatory"
+  | "infectious_consolidation"
+  | "infectious_nodule"
   | "negative_no_nodule"
   | "benign_calcification"
   | "benign_fat";
@@ -82,7 +85,8 @@ export const SPECIAL_CATEGORIES: { value: SpecialCategory; label: string; catego
   { value: "", label: "None (proceed to nodule assessment)", category: "" },
   { value: "incomplete_no_prior", label: "Prior CT being located for comparison", category: "0" },
   { value: "incomplete_lung_not_imaged", label: "Lung(s) not fully imaged", category: "0" },
-  { value: "infectious_inflammatory", label: "Segmental or lobar consolidation, or solid nodule ≥ 8 mm highly suspicious for infection or inflammation", category: "0" },
+  { value: "infectious_consolidation", label: "Segmental or lobar consolidation, suspected infection or inflammation", category: "0" },
+  { value: "infectious_nodule", label: "Solid nodule ≥ 8 mm, suspected infection or inflammation", category: "0" },
   { value: "negative_no_nodule", label: "No pulmonary nodules", category: "1" },
   { value: "benign_calcification", label: "Completely calcified nodule (benign)", category: "1" },
   { value: "benign_fat", label: "Nodule with fat density (hamartoma)", category: "1" },
@@ -131,6 +135,16 @@ export const SUSPICIOUS_FEATURE_OPTIONS: { key: keyof SuspiciousFeatures; label:
   { key: "other", label: "Other suspicious finding", desc: "e.g. overt metastatic disease, or a GGN that doubles in size within 1 year" },
 ];
 
+// ── Growth of the solid component (growing part-solid nodules) ───────────
+
+// The 4A and 4B rows name a growing solid component, not growth of the whole nodule.
+export type SolidGrew = "" | "yes" | "no";
+
+export const SOLID_GREW_OPTIONS: { value: SolidGrew; label: string }[] = [
+  { value: "yes", label: "Grew by 2 mm or more" },
+  { value: "no", label: "Did not grow by 2 mm" },
+];
+
 // ── Input and result types ───────────────────────────────────────────────
 
 export interface LungRadsInput {
@@ -140,6 +154,9 @@ export interface LungRadsInput {
   sizeMm: number | null; // total mean diameter
   solidComponentMm: number | null; // part-solid only: mean diameter of the solid component
   priorCategory: PriorCategory; // stable solid and part-solid nodules only
+  priorSizeMm: number | null; // followed nodules: total mean diameter on the prior exam
+  priorSolidMm: number | null; // followed part-solid nodules only
+  solidGrew: SolidGrew; // growing part-solid nodules only
   suspicious: SuspiciousFeatures;
   significantFinding: boolean; // S modifier: significant finding unrelated to lung cancer
 }
@@ -179,10 +196,16 @@ export function scoreLungRads(input: LungRadsInput): LungRadsResult | null {
     // The solid component is part of the nodule, so it cannot be the larger of the two.
     if (solidMm === null || solidMm > sizeMm) return null;
     sizeCategory = scorePartSolid(sizeMm, solidMm, scanType, priorCategory);
+    if (scanType === "growing" && input.solidGrew !== "yes") {
+      // No row covers growth outside the solid component. Only a passed size threshold gives a category (Note 3).
+      sizeCategory = input.solidGrew === "no" ? crossedThreshold(input) : null;
+    }
   } else {
     sizeCategory = scoreGroundGlass(sizeMm, scanType);
   }
   if (sizeCategory === null) return null;
+  const crossed = crossedThreshold(input);
+  if (crossed && RANK.indexOf(crossed) > RANK.indexOf(sizeCategory)) sizeCategory = crossed;
 
   // 4X applies to category 3 and 4 nodules only (Note 14).
   const hasSuspiciousFeature = Object.values(input.suspicious).some(Boolean);
@@ -204,6 +227,105 @@ export function toWholeMm(mm: number | null): number | null {
   if (mm === null || !Number.isFinite(mm)) return null;
   const whole = Math.round(mm);
   return whole > 0 ? whole : null;
+}
+
+/**
+ * Mean diameter from the text of a size field. Each axis is rounded to a whole millimetre
+ * before averaging, and the mean is rounded again (Note 2). One number is taken as the mean.
+ */
+export function meanDiameterMm(text: string): number | null {
+  const axes = parseSizes(text, "mm", 2).map(Math.round);
+  return axes.length > 0 ? toWholeMm(axes.reduce((a, b) => a + b, 0) / axes.length) : null;
+}
+
+// ── Current and prior sizes against the scan context (Notes 3 and 8) ─────
+
+export interface LungSizes {
+  noduleType: NoduleType;
+  scanType: ScanType;
+  sizeMm: number | null;
+  priorSizeMm: number | null;
+  solidComponentMm: number | null;
+  priorSolidMm: number | null;
+  solidGrew: SolidGrew;
+}
+
+/** Growth is an increase of 2 mm or more in mean diameter (Note 3). */
+const GROWTH_MM = 2;
+
+/** Why the entered sizes and the scan context cannot both be right. The reader has to correct one of them. */
+export function sizeConflict(s: LungSizes): string | undefined {
+  if (!["stable", "slow_growing", "growing"].includes(s.scanType)) return undefined;
+  const partSolid = s.noduleType === "part_solid";
+  if (partSolid && s.priorSizeMm !== null && s.priorSolidMm !== null && s.priorSolidMm > s.priorSizeMm)
+    return "The prior solid component cannot be larger than the whole prior nodule.";
+
+  const change = (now: number | null, before: number | null) => (now === null || before === null ? null : now - before);
+  const changes = [
+    change(s.sizeMm, s.priorSizeMm),
+    ...(partSolid ? [change(s.solidComponentMm, s.priorSolidMm)] : []),
+  ];
+  const known = changes.filter((c) => c !== null);
+  if (partSolid && s.scanType === "growing" && s.solidGrew) {
+    const [total, solid] = changes;
+    if (solid !== null && solid >= GROWTH_MM !== (s.solidGrew === "yes"))
+      return "The sizes of the solid component do not match the answer on its growth. Check one of them.";
+    if (s.solidGrew === "no" && total !== null && total < GROWTH_MM)
+      return "The sizes show growth of less than 2 mm. Check the sizes or the scan context.";
+  }
+  if (s.scanType === "stable")
+    return known.some((c) => c >= GROWTH_MM)
+      ? "The sizes show growth of 2 mm or more, so the nodule is not stable. Check the sizes or the scan context."
+      : undefined;
+  // Growth can be in either diameter, so it is ruled out only when every one of them is known.
+  if (known.length < changes.length) return undefined;
+  if (s.scanType === "growing" && known.every((c) => c < GROWTH_MM))
+    return "The sizes show growth of less than 2 mm. Check the sizes or the scan context.";
+  if (s.scanType === "slow_growing" && known.every((c) => c <= 0) && known.some((c) => c < 0))
+    return "The sizes show a decrease. Check the sizes or the scan context.";
+  return undefined;
+}
+
+const RANK: SizeCategory[] = ["1", "2", "3", "4A", "4B"];
+
+/**
+ * Category by size of a nodule that enlarged past a size threshold (Note 3) without matching a growth
+ * row, or null: a nodule entered as stable that grew by less than 2 mm, or a growing part-solid nodule
+ * whose solid component did not grow. The thresholds are those of first detection, read for both exams.
+ * The table names ground-glass nodules >= 30 mm that are stable, so they stay in category 2, and a
+ * nodule proven benign stays in category 1.
+ */
+export function crossedThreshold(input: LungRadsInput): SizeCategory | null {
+  const { noduleType, scanType, priorCategory } = input;
+  const growing = scanType === "growing" && noduleType === "part_solid" && input.solidGrew === "no";
+  if (!growing && (scanType !== "stable" || priorCategory === "benign")) return null;
+  const size = toWholeMm(input.sizeMm);
+  const priorSize = toWholeMm(input.priorSizeMm);
+  if (size === null) return null;
+  // Growth of 2 mm or more contradicts "stable" (sizeConflict), so nothing is concluded from it.
+  if (!growing && priorSize !== null && size - priorSize >= GROWTH_MM) return null;
+
+  let now: SizeCategory | null;
+  let before: SizeCategory | null;
+  if (noduleType === "solid") {
+    if (priorSize === null) return null;
+    now = scoreSolid(size, "baseline", "");
+    before = scoreSolid(priorSize, "baseline", "");
+  } else if (noduleType === "part_solid") {
+    const solid = toWholeMm(input.solidComponentMm);
+    const priorSolid = toWholeMm(input.priorSolidMm);
+    if (solid === null || (priorSolid !== null && solid - priorSolid >= GROWTH_MM)) return null;
+    now = scorePartSolid(size, solid, "baseline", "");
+    if (priorSolid === null) {
+      // Under 6 mm in total the prior solid component does not change the category.
+      if (priorSize === null || priorSize >= 6) return null;
+      before = "2";
+    } else {
+      // Without the prior total, the highest category that the prior solid component allows.
+      before = scorePartSolid(priorSize ?? Math.max(6, priorSolid), priorSolid, "baseline", "");
+    }
+  } else return null;
+  return now && before && RANK.indexOf(now) > RANK.indexOf(before) ? now : null;
 }
 
 // ── Solid nodules ────────────────────────────────────────────────────────
@@ -318,6 +440,11 @@ const LEVELS: Record<LungRadsCategory, string> = {
   "4X": "Very High Suspicion for Malignancy",
 };
 
+const SHORT_FOLLOW_UP: Management = {
+  recommendation: "LDCT in 1–3 months.",
+  followUpInterval: "LDCT in 1–3 months.",
+};
+
 const CATEGORY_0_MANAGEMENT: Record<string, Management> = {
   incomplete_no_prior: {
     recommendation: "Comparison to prior chest CT.",
@@ -327,10 +454,8 @@ const CATEGORY_0_MANAGEMENT: Record<string, Management> = {
     recommendation: "Additional lung cancer screening CT imaging needed.",
     followUpInterval: "Requires complete lung imaging.",
   },
-  infectious_inflammatory: {
-    recommendation: "LDCT in 1–3 months.",
-    followUpInterval: "LDCT in 1–3 months.",
-  },
+  infectious_consolidation: SHORT_FOLLOW_UP,
+  infectious_nodule: SHORT_FOLLOW_UP,
 };
 
 const ANNUAL_SCREENING: Management = {
@@ -397,7 +522,10 @@ export function describeLungRadsFeatures(input: LungRadsInput): string {
     slow_growing: "slow-growing",
     growing: "growing",
   };
-  if (scanType) parts.push(scanMap[scanType] ?? scanType);
+  if (noduleType === "part_solid" && scanType === "growing" && input.solidGrew) {
+    parts.push(input.solidGrew === "yes" ? "growing solid component" : "growing, solid component not growing");
+  } else if (crossedThreshold(input)) parts.push("grown by less than 2 mm, past a size threshold");
+  else if (scanType) parts.push(scanMap[scanType] ?? scanType);
   if (scanType === "stable" && noduleType !== "ground_glass" && priorCategory) {
     parts.push(
       priorCategory === "benign" ? "proven benign after workup" : `previously category ${priorCategory}`,

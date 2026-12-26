@@ -1,64 +1,92 @@
 "use client";
 
 import { OradsReportProvider, useOradsReport } from "./report/ReportContext";
-import SystemSelector from "./sections/SystemSelector";
 import ClinicalInfoSection from "./sections/ClinicalInfoSection";
-import LesionSidebar from "./sections/LesionSidebar";
-import LesionDetailPanel from "./sections/LesionDetailPanel";
 import OtherFindingsSection from "./sections/OtherFindingsSection";
 import ImpressionSection from "./sections/ImpressionSection";
-import ReportPreview from "./sections/ReportPreview";
-import { generateOradsReportText } from "./report/reportTextGenerator";
-import ResultBar from "@/components/rads/ResultBar";
+import { countError, lesionRows } from "./sections/lesionRows";
+import { generateAutoImpression, generateOradsReportText } from "./report/reportTextGenerator";
+import { ORADS_LATERALITY, type MriLesionFields, type OradsLesion, type OradsSystem, type UsLesionFields } from "./report/types";
+import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
+import { useSizeCheck } from "@/components/rads/workspace/useSizeCheck";
 import { useRadsText } from "@/components/rads/useRadsText";
+import { ORADS_PENDING_DEFAULT } from "@/lib/rads/orads";
+import { firstItem } from "@/lib/rads/reportLine";
 
-const INTRO = {
-  en: "Calculator inputs are in English. Choose the imaging system, then complete the lexicon descriptors to generate a PACS-ready report.",
-  ko: "영상 시스템을 선택한 뒤 항목을 채우면 PACS용 영문 판독문이 생성됩니다.",
-} as const;
+const SYSTEMS = [
+  { value: "us", label: "O-RADS US", desc: "v2022" },
+  { value: "mri", label: "O-RADS MRI", desc: "2022" },
+];
 
-function ReportContent({ locale }: { locale: "en" | "ko" }) {
+function ReportContent() {
   const t = useRadsText();
-  const { state, scoredLesions, activeScored } = useOradsReport();
-  const result = activeScored.result;
+  const checkSize = useSizeCheck("cm", 40);
+  const { state, dispatch, form, activeLesion, scoredLesions, activeScored } = useOradsReport();
+  const id = activeLesion.id;
+  const update = (payload: Partial<Omit<OradsLesion, "us" | "mri">>) => dispatch({ type: "UPDATE_LESION", id, payload });
+  const { result } = activeScored;
+  // The default message is replaced by the list of missing descriptors.
+  const pending = activeScored.pending === ORADS_PENDING_DEFAULT ? undefined : activeScored.pending;
 
   return (
-    <div className="space-y-4">
-      <p className="text-xs text-foreground/45">{INTRO[locale]}</p>
-
-      <SystemSelector />
-
+    <RadsWorkspace
+      slug="orads"
+      form={form}
+      modes={[{
+        label: "System", options: SYSTEMS, value: state.system,
+        onChange: (system) => form.setSettings({ system: system as OradsSystem }),
+      }]}
+      items={scoredLesions.map(({ lesion: l, sizeCmNum, result: r }) => ({
+        id: l.id,
+        title: [l.laterality && t(ORADS_LATERALITY.find((x) => x.value === l.laterality)?.label ?? ""), sizeCmNum && `${sizeCmNum} cm`]
+          .filter(Boolean).join(", ") || l.label,
+        category: r?.category,
+        error: checkSize(l.sizeCm).error ?? (state.system === "us" ? countError(l.us.papillaryProjections) : undefined),
+      }))}
+      activeId={id}
+      onSelect={(next) => dispatch({ type: "SET_ACTIVE_LESION", id: next })}
+      addLabel="+ Add Lesion"
+      onAdd={() => dispatch({ type: "ADD_LESION" })}
+      onDuplicate={() => dispatch({ type: "DUPLICATE_LESION", id })}
+      onRemove={() => dispatch({ type: "REMOVE_LESION", id })}
+      name={{ value: activeLesion.label, onChange: (label) => update({ label }) }}
+      rows={lesionRows(
+        activeLesion,
+        state.system,
+        {
+          menopausal: state.clinicalInfo.menopausal,
+          set: (menopausal) => dispatch({ type: "SET_CLINICAL_INFO", payload: { menopausal } }),
+        },
+        update,
+        (payload: Partial<UsLesionFields>) => dispatch({ type: "UPDATE_US", id, payload }),
+        (payload: Partial<MriLesionFields>) => dispatch({ type: "UPDATE_MRI", id, payload }),
+        checkSize(activeLesion.sizeCm),
+      )}
+      result={result && {
+        category: result.category,
+        level: result.riskCategory,
+        risk: result.riskPercent === "N/A" ? undefined : result.riskPercent,
+        advice: [result.management, result.note ?? ""],
+        why: result.rationale,
+      }}
+      pending={pending}
+      reports={{
+        line: result ? firstItem(generateAutoImpression(state, [activeScored])) : "",
+        impression: state.impressionOverride ?? generateAutoImpression(state, scoredLesions),
+        full: generateOradsReportText(state, scoredLesions),
+      }}
+    >
       <ClinicalInfoSection />
-
-      <section className="rounded-xl border border-border p-4">
-        <h3 className="mb-3 text-sm font-semibold">{t("Lesion Assessment")}</h3>
-        <div className="flex flex-col gap-4 md:flex-row">
-          <LesionSidebar />
-          <div className="hidden w-px bg-border md:block" />
-          <LesionDetailPanel />
-        </div>
-      </section>
-
       <OtherFindingsSection />
       <ImpressionSection />
-      <ReportPreview />
-      <ResultBar
-        slug="orads"
-        state={state}
-        itemLabel={state.lesions.length > 1 ? activeScored.lesion.label : undefined}
-        category={result?.category}
-        level={result ? t(result.riskCategory) : undefined}
-        advice={result ? t(result.management) : undefined}
-        getReport={() => generateOradsReportText(state, scoredLesions)}
-      />
-    </div>
+    </RadsWorkspace>
   );
 }
 
-export default function AdnexalReportGenerator({ locale }: { locale: "en" | "ko" }) {
+export default function AdnexalReportGenerator() {
   return (
     <OradsReportProvider>
-      <ReportContent locale={locale} />
+      <ReportContent />
     </OradsReportProvider>
   );
 }

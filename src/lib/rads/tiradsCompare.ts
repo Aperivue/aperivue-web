@@ -1,14 +1,14 @@
 // ---------------------------------------------------------------------------
 // One set of ultrasound findings, scored with K-TIRADS, ACR TI-RADS and EU-TIRADS.
 // This file only translates the findings into the terms of each system; the scoring stays
-// in tirads.ts. The options are as fine as the strictest definition among the three:
+// in tirads.ts. The TI-RADS calculator and the K-TIRADS comparison page both use it. The options are as fine as the strictest definition among the three:
 //   K-TIRADS:    Ha EJ, et al. Korean J Radiol 2021;22(12):2094-2123, Table 1.
 //   ACR TI-RADS: Tessler FN, et al. J Am Coll Radiol 2017;14(5):587-595.
 //   EU-TIRADS:   Russ G, et al. Eur Thyroid J 2017;6(5):225-237, text and appendix.
 //
-// Not covered, because the systems describe them in terms that do not translate:
-// entirely calcified nodules, intracystic echogenic foci with comet-tail artifact,
-// and extrathyroidal extension.
+// Three findings belong to one system only and are not translated into the others: entirely
+// calcified nodules and intracystic echogenic foci with comet-tail artifact (K-TIRADS), and
+// extrathyroidal extension (ACR). The comparison page does not offer them.
 // ---------------------------------------------------------------------------
 
 import {
@@ -19,6 +19,7 @@ import {
   type AcrSelections,
   type EutiradsComposition,
   type EutiradsResult,
+  type KtiradsSuspiciousFeatures,
   type KtiradsComposition,
   type KtiradsEchogenicity,
   type KtiradsResult,
@@ -34,6 +35,7 @@ export type CompareComposition =
   | "solid";
 
 export type CompareEchogenicity =
+  | "anechoic" // ACR, for an almost completely cystic nodule only
   | "hyperechoic"
   | "isoechoic"
   | "mild_hypo"
@@ -53,6 +55,24 @@ export interface CompareInput {
   margin: CompareMargin | null;
   /** Empty means not selected; ["none"] means none of the others. */
   foci: CompareFocus[];
+  /** ACR margin option with 3 points. The other systems use `margin`. */
+  extrathyroidal?: boolean;
+  /** K-TIRADS 4 whatever the other features are. The other systems use the features entered. */
+  entirelyCalcified?: boolean;
+  /** Partially cystic nodule with intracystic echogenic foci and comet-tail artifact: K-TIRADS 2. */
+  intracysticCometTail?: boolean;
+}
+
+const PARTIALLY_CYSTIC: readonly (CompareComposition | null)[] = ["almost_cystic", "predominantly_cystic", "predominantly_solid"];
+
+/** Drops what no longer applies after the composition was changed. */
+export function applicableFindings(input: CompareInput): CompareInput {
+  return {
+    ...input,
+    echogenicity: input.echogenicity === "anechoic" && input.composition !== "almost_cystic" ? null : input.echogenicity,
+    entirelyCalcified: !!input.entirelyCalcified && input.composition !== "cyst",
+    intracysticCometTail: !!input.intracysticCometTail && PARTIALLY_CYSTIC.includes(input.composition),
+  };
 }
 
 export const EMPTY_COMPARE_INPUT: CompareInput = {
@@ -87,17 +107,37 @@ export function toggleFocus(foci: CompareFocus[], focus: CompareFocus): CompareF
   return focus === "none" ? ["none"] : [...foci.filter((f) => f !== "none"), focus];
 }
 
-export function compareTirads(input: CompareInput, sizeCm: number | null): CompareResult {
-  const { composition } = input;
-  if (!composition) return { ktirads: null, acr: null, eutirads: null };
-
-  const complete =
-    input.echogenicity !== null && input.shape !== null && input.margin !== null && input.foci.length > 0;
+/** The three results for one nodule; each is null while that system still needs a finding. */
+export function compareTirads(findings: CompareInput, sizeCm: number | null): CompareResult {
+  if (!findings.composition) return { ktirads: null, acr: null, eutirads: null };
+  const { ktirads: k, acr, eutirads: eu } = toTiradsInputs(findings);
   return {
-    ktirads: scoreK(input, complete, sizeCm),
-    acr: scoreAcrTirads(toAcr(input), sizeCm),
-    eutirads: scoreEu(input, complete, sizeCm),
+    ktirads: k && scoreKtirads(k.composition, k.echogenicity, k.suspicious, k.entirelyCalcified, sizeCm),
+    acr: scoreAcrTirads(acr, sizeCm),
+    eutirads: eu && scoreEutirads(eu.composition, eu.highRisk, sizeCm),
   };
+}
+
+export interface TiradsInputs {
+  ktirads: {
+    composition: KtiradsComposition;
+    echogenicity: KtiradsEchogenicity | null;
+    suspicious: KtiradsSuspiciousFeatures;
+    entirelyCalcified: boolean;
+  } | null;
+  acr: AcrSelections;
+  eutirads: { composition: EutiradsComposition; highRisk: boolean } | null;
+}
+
+/** The findings in the terms of each scoring engine; null while a needed finding is missing. */
+export function toTiradsInputs(findings: CompareInput): TiradsInputs {
+  const input = applicableFindings(findings);
+  if (!input.composition) return { ktirads: null, acr: toAcr(input), eutirads: null };
+  // Anechoic describes the fluid; K-TIRADS and EU-TIRADS rate the solid part.
+  const solidPart = input.echogenicity === "anechoic" ? { ...input, echogenicity: null } : input;
+  const complete =
+    solidPart.echogenicity !== null && input.shape !== null && input.margin !== null && input.foci.length > 0;
+  return { ktirads: toK(solidPart, complete), acr: toAcr(input), eutirads: toEu(solidPart, complete) };
 }
 
 // ── K-TIRADS ─────────────────────────────────────────────────────────────
@@ -113,7 +153,7 @@ const K_COMPOSITION: Record<CompareComposition, KtiradsComposition> = {
   solid: "solid",
 };
 
-const K_ECHOGENICITY: Record<CompareEchogenicity, KtiradsEchogenicity> = {
+const K_ECHOGENICITY: Record<Exclude<CompareEchogenicity, "anechoic">, KtiradsEchogenicity> = {
   hyperechoic: "hyperechoic",
   isoechoic: "isoechoic",
   mild_hypo: "mild_hypo",
@@ -121,20 +161,19 @@ const K_ECHOGENICITY: Record<CompareEchogenicity, KtiradsEchogenicity> = {
   marked_hypo: "marked_hypo",
 };
 
-function scoreK(input: CompareInput, complete: boolean, sizeCm: number | null): KtiradsResult | null {
-  const composition = K_COMPOSITION[input.composition!];
-  if (!complete && neededFindings(input).features) return null;
-  return scoreKtirads(
-    composition,
-    input.echogenicity && K_ECHOGENICITY[input.echogenicity],
-    {
+function toK(input: CompareInput, complete: boolean): TiradsInputs["ktirads"] {
+  const { composition, echogenicity, intracysticCometTail, entirelyCalcified = false } = input;
+  if (!complete && !intracysticCometTail && !entirelyCalcified && neededFindings(input).features) return null;
+  return {
+    composition: intracysticCometTail ? "comet_tail" : K_COMPOSITION[composition!],
+    echogenicity: echogenicity && echogenicity !== "anechoic" ? K_ECHOGENICITY[echogenicity] : null,
+    suspicious: {
       punctateEchogenicFoci: input.foci.includes("punctate"),
       nonparallelOrientation: input.shape === "taller", // a round nodule is parallel (AP ≤ transverse)
       irregularMargin: input.margin === "irregular",
     },
-    false,
-    sizeCm,
-  );
+    entirelyCalcified,
+  };
 }
 
 // ── ACR TI-RADS (indexes into ACR_FEATURES) ──────────────────────────────
@@ -149,6 +188,7 @@ const ACR_COMPOSITION: Record<CompareComposition, number> = {
   solid: 3,
 };
 const ACR_ECHOGENICITY: Record<CompareEchogenicity, number> = {
+  anechoic: 0,
   hyperechoic: 1,
   isoechoic: 1,
   mild_hypo: 2,
@@ -156,25 +196,26 @@ const ACR_ECHOGENICITY: Record<CompareEchogenicity, number> = {
   marked_hypo: 3,
 };
 const ACR_MARGIN: Record<CompareMargin, number> = { smooth: 0, ill_defined: 1, irregular: 2 };
+const ACR_EXTRATHYROIDAL = 3;
 const ACR_FOCI: Record<CompareFocus, number> = { none: 0, macro: 1, rim: 2, punctate: 3 };
 
-function toAcr({ composition, echogenicity, shape, margin, foci }: CompareInput): AcrSelections {
+function toAcr({ composition, echogenicity, shape, margin, foci, extrathyroidal }: CompareInput): AcrSelections {
   if (composition === "cyst") return [[0], [0], [0], [0], [0]];
   return [
-    [ACR_COMPOSITION[composition!]],
+    composition ? [ACR_COMPOSITION[composition]] : [],
     echogenicity ? [ACR_ECHOGENICITY[echogenicity]] : [],
     shape ? [shape === "taller" ? 1 : 0] : [],
-    margin ? [ACR_MARGIN[margin]] : [],
+    extrathyroidal ? [ACR_EXTRATHYROIDAL] : margin ? [ACR_MARGIN[margin]] : [],
     foci.map((f) => ACR_FOCI[f]),
   ];
 }
 
 // ── EU-TIRADS ────────────────────────────────────────────────────────────
 
-function scoreEu(input: CompareInput, complete: boolean, sizeCm: number | null): EutiradsResult | null {
+function toEu(input: CompareInput, complete: boolean): TiradsInputs["eutirads"] {
   const { composition, echogenicity, shape, margin, foci } = input;
-  if (composition === "cyst") return scoreEutirads("cystic", false, sizeCm);
-  if (composition === "spongiform") return scoreEutirads("spongiform", false, sizeCm);
+  if (composition === "cyst") return { composition: "cystic", highRisk: false };
+  if (composition === "spongiform") return { composition: "spongiform", highRisk: false };
   if (!complete) return null;
 
   let echo: EutiradsComposition;
@@ -184,8 +225,7 @@ function scoreEu(input: CompareInput, complete: boolean, sizeCm: number | null):
   // Any hypoechoic tissue classifies a heterogeneous nodule as intermediate risk.
   else echo = input.someHypoechoicTissue ? "mildly_hypo" : "solid_iso_hyper";
 
-  const highRisk = shape !== "oval" || margin === "irregular" || foci.includes("punctate");
-  return scoreEutirads(echo, highRisk, sizeCm);
+  return { composition: echo, highRisk: shape !== "oval" || margin === "irregular" || foci.includes("punctate") };
 }
 
 // ── Where the definitions part ───────────────────────────────────────────

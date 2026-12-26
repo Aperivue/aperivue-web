@@ -2,59 +2,75 @@
 
 import { PiradsReportProvider, usePiradsReport } from "./report/ReportContext";
 import ClinicalInfoSection from "./sections/ClinicalInfoSection";
-import LesionSidebar from "./sections/LesionSidebar";
-import LesionDetailPanel from "./sections/LesionDetailPanel";
 import OtherFindingsSection from "./sections/OtherFindingsSection";
 import ImpressionSection from "./sections/ImpressionSection";
-import ReportPreview from "./sections/ReportPreview";
-import { generatePiradsReportText } from "./report/reportTextGenerator";
-import ResultBar from "@/components/rads/ResultBar";
+import { lesionRows } from "./sections/lesionRows";
+import { generateAutoImpression, generatePiradsReportText } from "./report/reportTextGenerator";
+import type { PiradsLesion, PiradsReportState } from "./report/types";
+import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
+import { useSizeCheck } from "@/components/rads/workspace/useSizeCheck";
 import { useRadsText } from "@/components/rads/useRadsText";
+import { PROSTATE_LEVELS, PROSTATE_SIDES } from "@/lib/rads/pirads";
+import { firstItem } from "@/lib/rads/reportLine";
 
-const INTRO = {
-  en: "Calculator inputs are in English. Complete the fields below to generate a PACS-ready report.",
-  ko: "아래 항목을 채우면 PACS용 영문 판독문이 생성됩니다.",
-} as const;
+const PROTOCOLS = [
+  { value: "mp", label: "Multiparametric MRI" },
+  { value: "bp", label: "Biparametric MRI", desc: "no DCE" },
+];
 
-function ReportContent({ locale }: { locale: "en" | "ko" }) {
+function ReportContent() {
   const t = useRadsText();
-  const { state, scoredLesions, activeScored } = usePiradsReport();
+  const checkSize = useSizeCheck("mm", 100);
+  const { state, dispatch, form, activeLesion, scoredLesions, activeScored } = usePiradsReport();
+  const id = activeLesion.id;
+  const update = (payload: Partial<PiradsLesion>) => dispatch({ type: "UPDATE_LESION", id, payload });
   const result = activeScored.result;
 
   return (
-    <div className="space-y-4">
-      <p className="text-xs text-foreground/45">{INTRO[locale]}</p>
-
+    <RadsWorkspace
+      slug="pirads"
+      form={form}
+      modes={[{
+        label: "Protocol", options: PROTOCOLS, value: state.protocol,
+        onChange: (v) => form.setSettings({ protocol: v as PiradsReportState["protocol"] }),
+      }]}
+      items={scoredLesions.map(({ lesion: l, sizeMmNum, result: r }) => {
+        const side = l.side && t(PROSTATE_SIDES.find((s) => s.value === l.side)?.label ?? "");
+        const level = l.level && t(PROSTATE_LEVELS.find((s) => s.value === l.level)?.label ?? "");
+        return {
+          id: l.id,
+          title: [[side, level, l.zone.toUpperCase()].filter(Boolean).join(" "), sizeMmNum && `${sizeMmNum} mm`]
+            .filter(Boolean).join(", ") || l.label,
+          category: r?.category,
+          error: checkSize(l.sizeMm).error,
+        };
+      })}
+      activeId={id}
+      onSelect={(next) => dispatch({ type: "SET_ACTIVE_LESION", id: next })}
+      addLabel="+ Add Lesion"
+      onAdd={() => dispatch({ type: "ADD_LESION" })}
+      onDuplicate={() => dispatch({ type: "DUPLICATE_LESION", id })}
+      onRemove={() => dispatch({ type: "REMOVE_LESION", id })}
+      name={{ value: activeLesion.label, onChange: (label) => update({ label }) }}
+      rows={lesionRows(activeLesion, state.protocol, update, checkSize(activeLesion.sizeMm))}
+      result={result && { category: result.category, level: result.risk, advice: [result.clinicalNote], why: result.rationale }}
+      reports={{
+        line: result ? firstItem(generateAutoImpression(state, [activeScored])) : "",
+        impression: state.impressionOverride ?? generateAutoImpression(state, scoredLesions),
+        full: generatePiradsReportText(state, scoredLesions),
+      }}
+    >
       <ClinicalInfoSection />
-
-      <section className="rounded-xl border border-border p-4">
-        <h3 className="mb-3 text-sm font-semibold">{t("Lesion Assessment")}</h3>
-        <div className="flex flex-col gap-4 md:flex-row">
-          <LesionSidebar />
-          <div className="hidden w-px bg-border md:block" />
-          <LesionDetailPanel />
-        </div>
-      </section>
-
       <OtherFindingsSection />
       <ImpressionSection />
-      <ReportPreview />
-      <ResultBar
-        slug="pirads"
-        state={state}
-        itemLabel={state.lesions.length > 1 ? activeScored.lesion.label : undefined}
-        category={result?.category}
-        advice={result ? t(result.risk) : undefined}
-        getReport={() => generatePiradsReportText(state, scoredLesions)}
-      />
-    </div>
+    </RadsWorkspace>
   );
 }
 
-export default function ProstateReportGenerator({ locale }: { locale: "en" | "ko" }) {
+export default function ProstateReportGenerator() {
   return (
     <PiradsReportProvider>
-      <ReportContent locale={locale} />
+      <ReportContent />
     </PiradsReportProvider>
   );
 }

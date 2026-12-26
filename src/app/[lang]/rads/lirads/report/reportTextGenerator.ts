@@ -22,16 +22,8 @@ export function generateLiradsReportText(
 
   const ind = formatIndication(state);
   if (ind) lines.push(`CLINICAL INDICATION: ${ind}`);
-  // Growth, stability and size reduction need a prior exam, so "none available" would contradict them.
-  const usesPrior = scored.some(
-    ({ observation: o }) =>
-      o.thresholdGrowth ||
-      o.ancillaryMalignancy.subthresholdGrowth ||
-      o.ancillaryBenign.sizeStabilityTwoYears ||
-      o.ancillaryBenign.sizeReduction,
-  );
+  // Nothing entered is not the same as no prior exam.
   if (state.clinicalInfo.comparison) lines.push(`COMPARISON: ${state.clinicalInfo.comparison}`);
-  else if (!usesPrior) lines.push("COMPARISON: None available.");
 
   lines.push("");
   lines.push("FINDINGS:");
@@ -40,7 +32,8 @@ export function generateLiradsReportText(
   if (scored.length === 0) {
     lines.push("No LI-RADS observations identified.");
   } else {
-    scored.forEach((sn, idx) => lines.push(formatObservationLine(sn, idx + 1)));
+    const applies = state.clinicalInfo.applicableContext !== "not_applicable";
+    scored.forEach((sn, idx) => lines.push(formatObservationLine(sn, idx + 1, applies)));
   }
   lines.push("");
 
@@ -66,10 +59,7 @@ export function generateAutoImpression(
   let num = 1;
 
   if (state.clinicalInfo.applicableContext === "not_applicable") {
-    items.push(
-      `${num}. LI-RADS does not apply to this patient (not an LI-RADS high-risk context); categories below are provisional only.`,
-    );
-    num++;
+    return "1. LI-RADS does not apply to this patient (not an LI-RADS high-risk context). No LI-RADS category is given.";
   }
 
   // Highest-concern observation first.
@@ -103,7 +93,7 @@ export function generateAutoImpression(
 function applicabilityLine(state: LiradsReportState): string {
   const ctx = state.clinicalInfo.applicableContext;
   if (ctx === "not_applicable") {
-    return "CLINICAL CONTEXT: LI-RADS does not apply — patient does not meet LI-RADS high-risk criteria. Categories are provisional only.";
+    return "CLINICAL CONTEXT: LI-RADS does not apply — patient does not meet LI-RADS high-risk criteria. No LI-RADS category is given.";
   }
   if (!ctx) {
     return "CLINICAL CONTEXT: LI-RADS applicable high-risk context assumed (specify cirrhosis, chronic HBV, or current/prior HCC).";
@@ -119,7 +109,7 @@ function formatIndication(state: LiradsReportState): string {
   return LIRADS_INDICATIONS.find((i) => i.value === indication)?.label ?? indication;
 }
 
-function formatObservationLine(sn: ScoredLiradsObservation, num: number): string {
+function formatObservationLine(sn: ScoredLiradsObservation, num: number, applies: boolean): string {
   const where = locationText(sn);
   const header = `${num}. ${sn.observation.label}${where ? ` (${where})` : ""}:`;
   const parts = [header];
@@ -128,7 +118,7 @@ function formatObservationLine(sn: ScoredLiradsObservation, num: number): string
     parts.push(`   LI-RADS category: ${sn.result.category}.`);
     parts.push(`   Rationale: ${sn.result.rationale}`);
     parts.push(`   Recommendation: ${sn.result.management}`);
-  } else {
+  } else if (applies) {
     parts.push("   Incomplete input — select APHE and washout, and enter size, to categorize.");
   }
   return parts.join("\n");

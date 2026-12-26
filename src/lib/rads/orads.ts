@@ -435,7 +435,7 @@ export function scoreOradsUs(input: OradsUsInput): OradsResult | null {
   }
 }
 
-export const PENDING_DEFAULT = "Select the lesion type and the required descriptors to assign an O-RADS score.";
+export const ORADS_PENDING_DEFAULT = "Select the lesion type and the required descriptors to assign an O-RADS score.";
 
 const PENDING_STATUS = "A physiologic finding is scored only before menopause. Select the menopausal status.";
 
@@ -451,7 +451,7 @@ export function pendingOradsUs(input: OradsUsInput): string {
   if (input.lesionType === "physiologic" && input.physiologicType === "follicle" && input.sizeCm !== null && input.sizeCm > 3) {
     return "A follicle is ≤3 cm. Score a larger simple cyst as a unilocular cyst.";
   }
-  return PENDING_DEFAULT;
+  return ORADS_PENDING_DEFAULT;
 }
 
 // ===========================================================================
@@ -754,7 +754,7 @@ export function pendingOradsMri(input: OradsMriInput): string {
   if (input.lesionType === "paraovarian" && input.cystWall === "thick") {
     return "The O-RADS MRI table has no score for a para-ovarian cyst with a thick wall.";
   }
-  return PENDING_DEFAULT;
+  return ORADS_PENDING_DEFAULT;
 }
 
 // Feature description for report text (US).

@@ -1,5 +1,5 @@
 import type { OradsReportState, ScoredOradsLesion } from "./types";
-import { PENDING_DEFAULT, type OradsResult } from "@/lib/rads/orads";
+import { ORADS_PENDING_DEFAULT, type OradsResult } from "@/lib/rads/orads";
 import { ORADS_INDICATIONS, ORADS_LATERALITY } from "./types";
 
 export function generateOradsReportText(
@@ -8,16 +8,14 @@ export function generateOradsReportText(
 ): string {
   const isUs = state.system === "us";
   const lines: string[] = [];
-  // Only a time-intensity curve answer that still counts tells whether DCE was read.
+  // A time-intensity curve answer tells whether DCE was read; without one the technique is left out.
   const curves = isUs ? [] : scored.flatMap(({ lesion: { mri } }) =>
     mri.lesionType === "solid_tissue" && !mri.darkT2Dwi && mri.tic ? [mri.tic] : [],
   );
 
   lines.push(isUs ? "PELVIC ULTRASOUND — O-RADS US v2022" : "PELVIC MRI — O-RADS MRI 2022");
   lines.push("");
-  if (isUs) {
-    lines.push("TECHNIQUE: Transvaginal ± transabdominal pelvic ultrasound with color Doppler.");
-  } else if (curves.length > 0) {
+  if (curves.length > 0) {
     lines.push(
       curves.every((tic) => tic === "no_dce")
         ? "TECHNIQUE: Pelvic MRI with contrast-enhanced sequences (no dynamic contrast-enhanced time-intensity curve)."
@@ -30,11 +28,8 @@ export function generateOradsReportText(
   if (state.clinicalInfo.menopausal) {
     lines.push(`MENOPAUSAL STATUS: ${state.clinicalInfo.menopausal === "pre" ? "Premenopausal" : "Postmenopausal"}.`);
   }
-  lines.push(
-    state.clinicalInfo.comparison
-      ? `COMPARISON: ${state.clinicalInfo.comparison}`
-      : "COMPARISON: None available.",
-  );
+  // Nothing entered is not the same as no prior exam.
+  if (state.clinicalInfo.comparison) lines.push(`COMPARISON: ${state.clinicalInfo.comparison}`);
 
   lines.push("");
   lines.push("FINDINGS:");
@@ -74,7 +69,7 @@ export function generateAutoImpression(
       return (b.sizeCmNum ?? 0) - (a.sizeCmNum ?? 0);
     });
 
-  if (sorted.length === 0 && scored.every((s) => s.pending === PENDING_DEFAULT)) {
+  if (sorted.length === 0 && scored.every((s) => s.pending === ORADS_PENDING_DEFAULT)) {
     return "No categorizable lesion. Complete the lexicon descriptors to assign an O-RADS score.";
   }
 
@@ -91,7 +86,7 @@ export function generateAutoImpression(
 
   scored.filter((s) => !s.result).forEach((sn) => {
     const where = locationText(sn);
-    items.push(`${num}. ${sn.lesion.label}${where ? ` (${where})` : ""}: Category not assigned. ${sn.pending === PENDING_DEFAULT ? "Complete the lexicon descriptors." : sn.pending}`);
+    items.push(`${num}. ${sn.lesion.label}${where ? ` (${where})` : ""}: Category not assigned. ${sn.pending === ORADS_PENDING_DEFAULT ? "Complete the lexicon descriptors." : sn.pending}`);
     num++;
   });
 

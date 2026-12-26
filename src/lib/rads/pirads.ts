@@ -163,7 +163,7 @@ export function describePiradsFeatures(input: PiradsInput): string {
   if (input.zone) parts.push(input.zone === "pz" ? "peripheral zone" : "transition zone");
   if (input.t2w !== null) parts.push(`T2W ${input.t2w}`);
   if (input.dwi !== null) parts.push(`DWI ${input.dwi}`);
-  if (input.dce) parts.push(`DCE ${input.dce}`);
+  if (input.dce) parts.push(`DCE ${input.dce === "unavailable" ? "unavailable or inadequate" : input.dce}`);
   return parts.join(", ");
 }
 

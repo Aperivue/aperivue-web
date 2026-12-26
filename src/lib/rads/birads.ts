@@ -1,437 +1,166 @@
 // ---------------------------------------------------------------------------
-// BI-RADS descriptor engine — Mammography, Ultrasound & MRI
-// Phase A: Mammography + US. Phase B: MRI.
+// BI-RADS lexicon and assessment categories: mammography, ultrasound and MRI.
 // All logic runs client-side. Zero server calls.
-// Reference: ACR BI-RADS Atlas 5th Edition (2013)
+// Reference: ACR BI-RADS v2025 Manual, lexicon summary forms
+//   Mammography pp. 173-176, Ultrasound pp. 488-492, MRI pp. 717-720.
+// The radiologist picks the category; nothing here derives it from the descriptors.
 // ---------------------------------------------------------------------------
-
-// ── Modality ─────────────────────────────────────────────────────────────
 
 export type BiRadsModality = "mammo" | "us" | "mri";
 
-export const BIRADS_MODALITIES: { value: BiRadsModality; label: string; desc: string }[] = [
-  { value: "mammo", label: "Mammography", desc: "2D / 3D (tomosynthesis)" },
-  { value: "us", label: "Ultrasound", desc: "B-mode ± Doppler" },
-  { value: "mri", label: "MRI", desc: "Contrast-enhanced breast MRI" },
-];
+// ── Assessment categories ────────────────────────────────────────────────
 
-// ── BI-RADS Assessment Categories ────────────────────────────────────────
-
-export type BiRadsCategory = "0" | "1" | "2" | "3" | "4A" | "4B" | "4C" | "5" | "6";
+/** Category 0 has two assessments, each with its own management. */
+export type BiRadsCategory =
+  | "0-imaging" | "0-prior" | "1" | "2" | "3" | "4A" | "4B" | "4C" | "5" | "6";
 
 export interface BiRadsCategoryInfo {
   category: BiRadsCategory;
   label: string;         // "BI-RADS 0"
-  level: string;         // "Incomplete"
+  button: string;        // short name on the category buttons
+  level: string;         // "Negative"
   malignancyRisk: string;
   management: string;
 }
 
-export const BIRADS_CATEGORIES: BiRadsCategoryInfo[] = [
+type PerModality = Record<BiRadsModality, string>;
+const all = (text: string): PerModality => ({ mammo: text, us: text, mri: text });
+
+const ROUTINE_SCREENING: PerModality = {
+  mammo: "Routine mammography screening.",
+  us: "Routine screening.",
+  mri: "Routine breast screening, including MRI if appropriate according to major guidelines.",
+};
+const FOLLOW_UP_12_MONTH = "Short-interval (6-month) follow-up or continued surveillance (12-month).";
+
+const CATEGORIES: (Omit<BiRadsCategoryInfo, "level" | "management"> & { level: PerModality; management: PerModality })[] = [
   {
-    category: "0",
+    category: "0-imaging",
     label: "BI-RADS 0",
-    level: "Incomplete",
+    button: "0 (imaging)",
+    level: all("Incomplete: Need Additional Imaging Evaluation"),
     malignancyRisk: "N/A",
-    management: "Additional imaging evaluation needed and/or prior mammograms for comparison.",
+    management: all("Recall for additional imaging."),
+  },
+  {
+    category: "0-prior",
+    label: "BI-RADS 0",
+    button: "0 (priors)",
+    level: {
+      ...all("Incomplete: Need Prior Imaging for Comparison"),
+      mammo: "Incomplete: Need Prior Mammograms for Comparison",
+    },
+    malignancyRisk: "N/A",
+    management: all("Comparison to prior examination(s) needed."),
   },
   {
     category: "1",
     label: "BI-RADS 1",
-    level: "Negative",
+    button: "1",
+    level: all("Negative"),
     malignancyRisk: "Essentially 0%",
-    management: "Routine screening.",
+    management: ROUTINE_SCREENING,
   },
   {
     category: "2",
     label: "BI-RADS 2",
-    level: "Benign",
+    button: "2",
+    level: all("Benign"),
     malignancyRisk: "Essentially 0%",
-    management: "Routine screening.",
+    management: ROUTINE_SCREENING,
   },
   {
     category: "3",
     label: "BI-RADS 3",
-    level: "Probably Benign",
+    button: "3",
+    level: all("Probably Benign"),
     malignancyRisk: ">0% but ≤2%",
-    management: "Short-interval follow-up (6-month).",
+    management: {
+      mammo: "Short-interval (6-month) follow-up or continued surveillance mammography.",
+      us: FOLLOW_UP_12_MONTH,
+      mri: FOLLOW_UP_12_MONTH,
+    },
   },
   {
     category: "4A",
     label: "BI-RADS 4A",
-    level: "Low Suspicion for Malignancy",
+    button: "4A",
+    level: all("Low Suspicion for Malignancy"),
     malignancyRisk: ">2% to ≤10%",
-    management: "Tissue sampling.",
+    management: all("Tissue diagnosis."),
   },
   {
     category: "4B",
     label: "BI-RADS 4B",
-    level: "Moderate Suspicion for Malignancy",
+    button: "4B",
+    level: all("Moderate Suspicion for Malignancy"),
     malignancyRisk: ">10% to ≤50%",
-    management: "Tissue sampling.",
+    management: all("Tissue diagnosis."),
   },
   {
     category: "4C",
     label: "BI-RADS 4C",
-    level: "High Suspicion for Malignancy",
+    button: "4C",
+    level: all("High Suspicion for Malignancy"),
     malignancyRisk: ">50% to <95%",
-    management: "Tissue sampling.",
+    management: all("Tissue diagnosis."),
   },
   {
     category: "5",
     label: "BI-RADS 5",
-    level: "Highly Suggestive of Malignancy",
+    button: "5",
+    level: all("Highly Suggestive of Malignancy"),
     malignancyRisk: "≥95%",
-    management: "Tissue sampling.",
+    management: all("Tissue diagnosis."),
   },
   {
     category: "6",
     label: "BI-RADS 6",
-    level: "Known Biopsy-Proven Malignancy",
+    button: "6",
+    level: all("Known Biopsy-Proven Malignancy"),
     malignancyRisk: "N/A",
-    management: "Surgical excision when clinically appropriate.",
+    management: all(
+      "Clinical follow-up with surgeon and/or oncologist, and definitive local therapy (usually surgery) when clinically appropriate.",
+    ),
   },
 ];
 
-export function getCategoryInfo(cat: BiRadsCategory): BiRadsCategoryInfo {
-  return BIRADS_CATEGORIES.find((c) => c.category === cat) ?? BIRADS_CATEGORIES[0];
+/** The categories as worded for one modality. */
+export function getCategories(modality: BiRadsModality): BiRadsCategoryInfo[] {
+  return CATEGORIES.map((c) => ({ ...c, level: c.level[modality], management: c.management[modality] }));
 }
 
-// ── Lesion location ───────────────────────────────────────────────────────
-
-export type Laterality = "right" | "left" | "bilateral" | "";
-
-export type ClockPosition =
-  | "12" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11"
-  | "central" | "axillary_tail" | "";
-
-export type Depth = "anterior" | "middle" | "posterior" | "";
-
-export const LATERALITY_OPTIONS: { value: Laterality; label: string }[] = [
-  { value: "", label: "Not specified" },
-  { value: "right", label: "Right breast" },
-  { value: "left", label: "Left breast" },
-  { value: "bilateral", label: "Bilateral" },
-];
-
-export const CLOCK_POSITIONS: { value: ClockPosition; label: string }[] = [
-  { value: "", label: "Not specified" },
-  { value: "12", label: "12 o'clock" },
-  { value: "1", label: "1 o'clock" },
-  { value: "2", label: "2 o'clock" },
-  { value: "3", label: "3 o'clock" },
-  { value: "4", label: "4 o'clock" },
-  { value: "5", label: "5 o'clock" },
-  { value: "6", label: "6 o'clock" },
-  { value: "7", label: "7 o'clock" },
-  { value: "8", label: "8 o'clock" },
-  { value: "9", label: "9 o'clock" },
-  { value: "10", label: "10 o'clock" },
-  { value: "11", label: "11 o'clock" },
-  { value: "central", label: "Central / subareolar" },
-  { value: "axillary_tail", label: "Axillary tail" },
-];
-
-export const DEPTHS: { value: Depth; label: string }[] = [
-  { value: "", label: "Not specified" },
-  { value: "anterior", label: "Anterior third" },
-  { value: "middle", label: "Middle third" },
-  { value: "posterior", label: "Posterior third" },
-];
-
-// ── Mammography Descriptors ───────────────────────────────────────────────
-
-// Finding type (mutually exclusive primary finding)
-export type MammoFindingType =
-  | "mass"
-  | "calcifications"
-  | "architectural_distortion"
-  | "asymmetry"
-  | "intramammary_ln"
-  | "skin_lesion"
-  | "no_finding"
-  | "";
-
-export const MAMMO_FINDING_TYPES: { value: MammoFindingType; label: string }[] = [
-  { value: "", label: "Select finding type" },
-  { value: "no_finding", label: "No finding (BI-RADS 1)" },
-  { value: "mass", label: "Mass" },
-  { value: "calcifications", label: "Calcifications" },
-  { value: "architectural_distortion", label: "Architectural Distortion" },
-  { value: "asymmetry", label: "Asymmetry" },
-  { value: "intramammary_ln", label: "Intramammary Lymph Node" },
-  { value: "skin_lesion", label: "Skin Lesion" },
-];
-
-// Mass — Shape
-export type MammoMassShape = "oval" | "round" | "irregular" | "";
-export const MAMMO_MASS_SHAPES: { value: MammoMassShape; label: string; desc: string }[] = [
-  { value: "", label: "Not selected", desc: "" },
-  { value: "oval", label: "Oval", desc: "Elliptical or egg-shaped (may have 2–3 undulations)" },
-  { value: "round", label: "Round", desc: "Spherical, ball-shaped, circular" },
-  { value: "irregular", label: "Irregular", desc: "Neither round nor oval" },
-];
-
-// Mass — Margin
-export type MammoMassMargin =
-  | "circumscribed"
-  | "obscured"
-  | "microlobulated"
-  | "indistinct"
-  | "spiculated"
-  | "";
-export const MAMMO_MASS_MARGINS: { value: MammoMassMargin; label: string; desc: string }[] = [
-  { value: "", label: "Not selected", desc: "" },
-  { value: "circumscribed", label: "Circumscribed", desc: "Well-defined, abrupt interface" },
-  { value: "obscured", label: "Obscured", desc: "Hidden by superimposed tissue" },
-  { value: "microlobulated", label: "Microlobulated", desc: "Short-cycle undulations" },
-  { value: "indistinct", label: "Indistinct", desc: "No clear demarcation from surrounding tissue" },
-  { value: "spiculated", label: "Spiculated", desc: "Lines radiating from mass" },
-];
-
-// Mass — Density
-export type MammoMassDensity = "high" | "equal" | "low" | "fat_containing" | "";
-export const MAMMO_MASS_DENSITIES: { value: MammoMassDensity; label: string; desc: string }[] = [
-  { value: "", label: "Not selected", desc: "" },
-  { value: "high", label: "High density", desc: "Denser than surrounding tissue" },
-  { value: "equal", label: "Equal density", desc: "Same density as surrounding tissue" },
-  { value: "low", label: "Low density", desc: "Less dense than surrounding tissue" },
-  { value: "fat_containing", label: "Fat-containing", desc: "Contains fat (hamartoma, galactocele, etc.)" },
-];
-
-// Calcifications — Morphology
-export type CalcMorphology =
-  | "typically_benign"
-  | "skin"
-  | "vascular"
-  | "coarse_popcorn"
-  | "large_rod_like"
-  | "round"
-  | "rim"
-  | "dystrophic"
-  | "milk_of_calcium"
-  | "suture"
-  | "amorphous"
-  | "coarse_heterogeneous"
-  | "fine_pleomorphic"
-  | "fine_linear_branching"
-  | "";
-
-export const CALC_MORPHOLOGIES: { value: CalcMorphology; label: string; suspicion: "benign" | "intermediate" | "suspicious" }[] = [
-  { value: "", label: "Not selected", suspicion: "benign" },
-  // Typically benign
-  { value: "skin", label: "Skin (dermal)", suspicion: "benign" },
-  { value: "vascular", label: "Vascular", suspicion: "benign" },
-  { value: "coarse_popcorn", label: "Coarse / Popcorn", suspicion: "benign" },
-  { value: "large_rod_like", label: "Large rod-like (plasma cell mastitis)", suspicion: "benign" },
-  { value: "round", label: "Round (punctate)", suspicion: "benign" },
-  { value: "rim", label: "Rim (eggshell)", suspicion: "benign" },
-  { value: "dystrophic", label: "Dystrophic", suspicion: "benign" },
-  { value: "milk_of_calcium", label: "Milk of calcium", suspicion: "benign" },
-  { value: "suture", label: "Suture", suspicion: "benign" },
-  // Intermediate concern
-  { value: "amorphous", label: "Amorphous", suspicion: "intermediate" },
-  { value: "coarse_heterogeneous", label: "Coarse heterogeneous", suspicion: "intermediate" },
-  // Suspicious
-  { value: "fine_pleomorphic", label: "Fine pleomorphic", suspicion: "suspicious" },
-  { value: "fine_linear_branching", label: "Fine linear / branching (casting)", suspicion: "suspicious" },
-];
-
-// Calcifications — Distribution
-export type CalcDistribution =
-  | "diffuse"
-  | "regional"
-  | "grouped"
-  | "linear"
-  | "segmental"
-  | "";
-export const CALC_DISTRIBUTIONS: { value: CalcDistribution; label: string; desc: string }[] = [
-  { value: "", label: "Not selected", desc: "" },
-  { value: "diffuse", label: "Diffuse", desc: "Randomly distributed throughout the breast" },
-  { value: "regional", label: "Regional", desc: "Large volume of tissue, not a duct distribution" },
-  { value: "grouped", label: "Grouped (clustered)", desc: "Few calcifications in a small volume (<2 cm)" },
-  { value: "linear", label: "Linear", desc: "In a line, may branch — suggest duct" },
-  { value: "segmental", label: "Segmental", desc: "Triangle or cone pointing toward the nipple" },
-];
-
-// Asymmetry types
-export type AsymmetryType =
-  | "asymmetry"
-  | "global_asymmetry"
-  | "focal_asymmetry"
-  | "developing_asymmetry"
-  | "";
-export const ASYMMETRY_TYPES: { value: AsymmetryType; label: string; desc: string }[] = [
-  { value: "", label: "Not selected", desc: "" },
-  { value: "asymmetry", label: "Asymmetry", desc: "Seen on one view only" },
-  { value: "global_asymmetry", label: "Global asymmetry", desc: "Large volume of fibroglandular tissue" },
-  { value: "focal_asymmetry", label: "Focal asymmetry", desc: "Seen on two views, no convex outward border" },
-  { value: "developing_asymmetry", label: "Developing asymmetry", desc: "New or increasing — higher suspicion" },
-];
-
-// Associated features (mammography)
-export interface MammoAssociatedFeatures {
-  skinRetraction: boolean;
-  nippleRetraction: boolean;
-  skinThickening: boolean;
-  trabecularThickening: boolean;
-  axillaryAdenopathy: boolean;
-  architecturalDistortion: boolean;
+export function getCategoryInfo(category: BiRadsCategory, modality: BiRadsModality): BiRadsCategoryInfo {
+  return getCategories(modality).find((c) => c.category === category)!;
 }
 
-export const MAMMO_ASSOCIATED_FEATURE_OPTIONS: {
-  key: keyof MammoAssociatedFeatures;
-  label: string;
-}[] = [
-  { key: "skinRetraction", label: "Skin retraction" },
-  { key: "nippleRetraction", label: "Nipple retraction" },
-  { key: "skinThickening", label: "Skin thickening" },
-  { key: "trabecularThickening", label: "Trabecular thickening" },
-  { key: "axillaryAdenopathy", label: "Axillary adenopathy" },
-  { key: "architecturalDistortion", label: "Architectural distortion" },
+export const CATEGORY_CONFLICT =
+  "The category does not fit the finding type. An examination without a finding cannot be category 3, 4 or 5, and an abnormal finding such as a mass cannot be category 1. Correct one of them.";
+
+/** Lymph nodes, ducts, skin lesions, implants and benign special cases are not here: they may be left as normal. */
+const ABNORMAL_FINDINGS = [
+  "mass", "calcifications", "architectural_distortion", "asymmetry", "associated_only", "non_mass", "nme",
 ];
 
-// Breast composition (mammography only)
-export type BreastComposition = "a" | "b" | "c" | "d" | "";
-export const BREAST_COMPOSITIONS: { value: BreastComposition; label: string; desc: string }[] = [
-  { value: "", label: "Not selected", desc: "" },
-  { value: "a", label: "Category A — Fatty", desc: "Almost entirely fatty" },
-  { value: "b", label: "Category B — Scattered", desc: "Scattered areas of fibroglandular density" },
-  { value: "c", label: "Category C — Heterogeneous", desc: "Heterogeneously dense (may obscure small masses)" },
-  { value: "d", label: "Category D — Extremely dense", desc: "Extremely dense (lowers sensitivity of mammography)" },
-];
-
-// ── Ultrasound Descriptors ────────────────────────────────────────────────
-
-export type UsFindingType = "mass" | "non_mass" | "special_case" | "no_finding" | "";
-export const US_FINDING_TYPES: { value: UsFindingType; label: string }[] = [
-  { value: "", label: "Select finding type" },
-  { value: "no_finding", label: "No abnormality (BI-RADS 1)" },
-  { value: "mass", label: "Mass" },
-  { value: "non_mass", label: "Non-mass finding" },
-  { value: "special_case", label: "Special case" },
-];
-
-// US Mass — Shape
-export type UsMassShape = "oval" | "round" | "irregular" | "";
-export const US_MASS_SHAPES: { value: UsMassShape; label: string }[] = [
-  { value: "", label: "Not selected" },
-  { value: "oval", label: "Oval" },
-  { value: "round", label: "Round" },
-  { value: "irregular", label: "Irregular" },
-];
-
-// US Mass — Orientation
-export type UsMassOrientation = "parallel" | "not_parallel" | "";
-export const US_MASS_ORIENTATIONS: { value: UsMassOrientation; label: string; desc: string }[] = [
-  { value: "", label: "Not selected", desc: "" },
-  { value: "parallel", label: "Parallel", desc: "Horizontal; long axis parallel to skin (wider-than-tall)" },
-  { value: "not_parallel", label: "Not parallel", desc: "Taller-than-wide (vertical orientation — suspicious)" },
-];
-
-// US Mass — Margin
-export type UsMassMargin =
-  | "circumscribed"
-  | "not_circumscribed_indistinct"
-  | "not_circumscribed_angular"
-  | "not_circumscribed_microlobulated"
-  | "not_circumscribed_spiculated"
-  | "";
-export const US_MASS_MARGINS: { value: UsMassMargin; label: string }[] = [
-  { value: "", label: "Not selected" },
-  { value: "circumscribed", label: "Circumscribed" },
-  { value: "not_circumscribed_indistinct", label: "Not circumscribed — Indistinct" },
-  { value: "not_circumscribed_angular", label: "Not circumscribed — Angular" },
-  { value: "not_circumscribed_microlobulated", label: "Not circumscribed — Microlobulated" },
-  { value: "not_circumscribed_spiculated", label: "Not circumscribed — Spiculated" },
-];
-
-// US Mass — Echo pattern
-export type UsEchoPattern =
-  | "anechoic"
-  | "hyperechoic"
-  | "complex_cystic_solid"
-  | "hypoechoic"
-  | "isoechoic"
-  | "heterogeneous"
-  | "";
-export const US_ECHO_PATTERNS: { value: UsEchoPattern; label: string; desc: string }[] = [
-  { value: "", label: "Not selected", desc: "" },
-  { value: "anechoic", label: "Anechoic", desc: "No internal echoes (simple cyst)" },
-  { value: "hyperechoic", label: "Hyperechoic", desc: "Echogenicity greater than fat" },
-  { value: "complex_cystic_solid", label: "Complex cystic and solid", desc: "Contains both cystic and solid components" },
-  { value: "hypoechoic", label: "Hypoechoic", desc: "Echogenicity less than fat" },
-  { value: "isoechoic", label: "Isoechoic", desc: "Same echogenicity as fat" },
-  { value: "heterogeneous", label: "Heterogeneous", desc: "Mix of echogenicities" },
-];
-
-// US Mass — Posterior features
-export type UsPosteriorFeatures =
-  | "no_posterior"
-  | "enhancement"
-  | "shadowing"
-  | "combined"
-  | "";
-export const US_POSTERIOR_FEATURES: { value: UsPosteriorFeatures; label: string; desc: string }[] = [
-  { value: "", label: "Not selected", desc: "" },
-  { value: "no_posterior", label: "No posterior features", desc: "No posterior change" },
-  { value: "enhancement", label: "Enhancement", desc: "Increased echogenicity posterior to mass" },
-  { value: "shadowing", label: "Shadowing", desc: "Decreased echogenicity posterior to mass" },
-  { value: "combined", label: "Combined pattern", desc: "Both enhancement and shadowing present" },
-];
-
-// US — Special cases
-export type UsSpecialCase =
-  | "simple_cyst"
-  | "clustered_microcysts"
-  | "complicated_cyst"
-  | "mass_in_or_on_skin"
-  | "foreign_body"
-  | "lymph_node_intramammary"
-  | "lymph_node_axillary"
-  | "vascular"
-  | "postsurgical_change"
-  | "fat_necrosis"
-  | "";
-export const US_SPECIAL_CASES: { value: UsSpecialCase; label: string; category: BiRadsCategory }[] = [
-  { value: "", label: "Not selected", category: "1" },
-  { value: "simple_cyst", label: "Simple cyst", category: "2" },
-  { value: "clustered_microcysts", label: "Clustered microcysts", category: "3" },
-  { value: "complicated_cyst", label: "Complicated cyst", category: "3" },
-  { value: "mass_in_or_on_skin", label: "Mass in or on skin", category: "2" },
-  { value: "foreign_body", label: "Foreign body (including implants)", category: "2" },
-  { value: "lymph_node_intramammary", label: "Intramammary lymph node", category: "2" },
-  { value: "lymph_node_axillary", label: "Axillary lymph node", category: "2" },
-  { value: "vascular", label: "Vascular abnormality", category: "2" },
-  { value: "postsurgical_change", label: "Post-surgical collection", category: "2" },
-  { value: "fat_necrosis", label: "Fat necrosis", category: "2" },
-];
-
-// US Associated features
-export interface UsAssociatedFeatures {
-  ductChanges: boolean;
-  skinChanges: boolean;
-  edema: boolean;
-  vascularity: boolean;
-  elasticity: boolean;
+/**
+ * Categories 3 to 5 assess a finding, so they contradict "no finding". 0 and 6 can stand without a visible one.
+ * Category 1 is negative, so it contradicts an abnormal finding.
+ */
+export function hasCategoryConflict(findingType: string, category: BiRadsCategory | ""): boolean {
+  if (category === "1") return ABNORMAL_FINDINGS.includes(findingType);
+  return findingType === "no_finding" && ["3", "4A", "4B", "4C", "5"].includes(category);
 }
 
-export const US_ASSOCIATED_FEATURE_OPTIONS: {
-  key: keyof UsAssociatedFeatures;
-  label: string;
-  desc: string;
-}[] = [
-  { key: "ductChanges", label: "Duct changes", desc: "Ductal extension or duct changes" },
-  { key: "skinChanges", label: "Skin changes", desc: "Skin thickening / retraction / irregularity" },
-  { key: "edema", label: "Edema", desc: "Increased echogenicity of surrounding tissue" },
-  { key: "vascularity", label: "Vascularity", desc: "Internal or rim vascularity on Doppler" },
-  { key: "elasticity", label: "Elasticity", desc: "Soft / hard on elastography" },
-];
+/** Distance from the nipple in cm: 0 or more, with or without the unit. Empty when the text is anything else. */
+function readDistance(text: string): string {
+  const value = text.replace(/\s*cm\s*$/i, "").trim();
+  return /^(\d+\.?\d*|\.\d+)$/.test(value) ? value : "";
+}
 
 // ── Risk color helpers ────────────────────────────────────────────────────
 
 export function biRadsRiskBg(category: BiRadsCategory): string {
-  if (category === "0")
+  if (category === "0-imaging" || category === "0-prior")
     return "bg-gray-50 border-gray-200 dark:bg-gray-950/30 dark:border-gray-800";
   if (category === "1" || category === "2")
     return "bg-green-50 border-green-200 dark:bg-green-950/30 dark:border-green-800";
@@ -448,305 +177,853 @@ export function biRadsRiskBg(category: BiRadsCategory): string {
   return "bg-gray-50 border-gray-200 dark:bg-gray-950/30 dark:border-gray-800";
 }
 
-// ── Feature description helpers ───────────────────────────────────────────
+// ── Lexicon structure ────────────────────────────────────────────────────
 
-export function describeMammoMass(
-  shape: MammoMassShape,
-  margin: MammoMassMargin,
-  density: MammoMassDensity,
-): string {
-  const parts: string[] = [];
-  const shapeMap: Record<string, string> = { oval: "oval", round: "round", irregular: "irregular" };
-  const marginMap: Record<string, string> = {
-    circumscribed: "circumscribed",
-    obscured: "obscured",
-    microlobulated: "microlobulated",
-    indistinct: "indistinct",
-    spiculated: "spiculated",
-  };
-  const densityMap: Record<string, string> = {
-    high: "high density",
-    equal: "equal density",
-    low: "low density",
-    fat_containing: "fat-containing",
-  };
-  if (shape) parts.push(shapeMap[shape]);
-  if (margin) parts.push(marginMap[margin]);
-  if (density) parts.push(densityMap[density]);
-  return parts.length > 0 ? `Mass: ${parts.join(", ")}` : "Mass";
-}
-
-export function describeMammoCalcifications(
-  morphology: CalcMorphology,
-  distribution: CalcDistribution,
-): string {
-  const m = CALC_MORPHOLOGIES.find((c) => c.value === morphology);
-  const d = CALC_DISTRIBUTIONS.find((c) => c.value === distribution);
-  const parts: string[] = [];
-  if (m && m.value) parts.push(m.label.toLowerCase());
-  if (d && d.value) parts.push(`${d.label.toLowerCase()} distribution`);
-  return parts.length > 0 ? `Calcifications: ${parts.join(", ")}` : "Calcifications";
-}
-
-export function describeUsMass(
-  shape: UsMassShape,
-  orientation: UsMassOrientation,
-  margin: UsMassMargin,
-  echo: UsEchoPattern,
-  posterior: UsPosteriorFeatures,
-): string {
-  const parts: string[] = [];
-  if (shape) parts.push(shape);
-  if (orientation) parts.push(orientation === "parallel" ? "parallel orientation" : "not-parallel orientation");
-  if (margin) parts.push(margin.replace("not_circumscribed_", "").replace(/_/g, "-"));
-  if (echo) parts.push(echo.replace(/_/g, " ") + " echo pattern");
-  if (posterior && posterior !== "no_posterior") parts.push(`posterior ${posterior.replace(/_/g, " ")}`);
-  return parts.length > 0 ? `Mass: ${parts.join(", ")}` : "Mass";
-}
-
-export function formatClockLocation(
-  laterality: Laterality,
-  clock: ClockPosition,
-  depth: Depth,
-  distanceMm: string,
-): string {
-  const parts: string[] = [];
-  const lateralMap: Record<string, string> = {
-    right: "Right breast",
-    left: "Left breast",
-    bilateral: "Bilateral",
-  };
-  if (laterality) parts.push(lateralMap[laterality]);
-  if (clock && clock !== "central" && clock !== "axillary_tail") {
-    parts.push(`${clock} o'clock`);
-  } else if (clock === "central") {
-    parts.push("central/subareolar");
-  } else if (clock === "axillary_tail") {
-    parts.push("axillary tail");
-  }
-  if (depth) parts.push(`${depth} third`);
-  if (distanceMm) parts.push(`${distanceMm} mm from nipple`);
-  return parts.join(", ");
-}
-
-// ── MRI Descriptors (ACR BI-RADS 5th Ed. — MRI lexicon) ──────────────────
-// Reference: Morris EA et al. ACR BI-RADS Atlas 5th Ed. 2013, MRI section.
-
-// MRI Finding type
-export type MriFindingType =
-  | "focus"
-  | "mass"
-  | "non_mass_enhancement"
-  | "non_enhancing_finding"
-  | "no_finding"
-  | "";
-
-export const MRI_FINDING_TYPES: { value: MriFindingType; label: string; desc: string }[] = [
-  { value: "", label: "Select finding type", desc: "" },
-  { value: "no_finding", label: "No abnormal enhancement (BI-RADS 1)", desc: "" },
-  { value: "focus", label: "Focus", desc: "<5 mm punctate enhancing dot, too small to characterize" },
-  { value: "mass", label: "Mass", desc: "3D space-occupying lesion with convex outward borders" },
-  { value: "non_mass_enhancement", label: "Non-mass Enhancement (NME)", desc: "Enhancement not a mass; described by distribution and internal pattern" },
-  { value: "non_enhancing_finding", label: "Non-enhancing Finding", desc: "Finding identified on non-contrast sequences (e.g., T2 hyperintense cyst, fat-containing lesion)" },
-];
-
-// MRI Mass — Shape
-export type MriMassShape = "oval" | "round" | "irregular" | "";
-export const MRI_MASS_SHAPES: { value: MriMassShape; label: string }[] = [
-  { value: "", label: "Not selected" },
-  { value: "oval", label: "Oval" },
-  { value: "round", label: "Round" },
-  { value: "irregular", label: "Irregular" },
-];
-
-// MRI Mass — Margin
-export type MriMassMargin =
-  | "circumscribed"
-  | "not_circumscribed_irregular"
-  | "not_circumscribed_spiculated"
-  | "";
-export const MRI_MASS_MARGINS: { value: MriMassMargin; label: string; desc: string }[] = [
-  { value: "", label: "Not selected", desc: "" },
-  { value: "circumscribed", label: "Circumscribed", desc: "Well-defined, abrupt interface" },
-  { value: "not_circumscribed_irregular", label: "Not circumscribed — Irregular", desc: "Uneven, bumpy interface" },
-  { value: "not_circumscribed_spiculated", label: "Not circumscribed — Spiculated", desc: "Lines radiating from mass border" },
-];
-
-// MRI Mass — Internal enhancement pattern
-export type MriMassEnhancement =
-  | "homogeneous"
-  | "heterogeneous"
-  | "rim_enhancement"
-  | "dark_internal_septations"
-  | "enhancing_internal_septations"
-  | "central_enhancement"
-  | "";
-export const MRI_MASS_ENHANCEMENTS: { value: MriMassEnhancement; label: string; desc: string }[] = [
-  { value: "", label: "Not selected", desc: "" },
-  { value: "homogeneous", label: "Homogeneous", desc: "Uniform enhancement throughout the mass" },
-  { value: "heterogeneous", label: "Heterogeneous", desc: "Non-uniform enhancement — variable signal intensity" },
-  { value: "rim_enhancement", label: "Rim enhancement", desc: "Enhancement at periphery — suspicious for malignancy" },
-  { value: "dark_internal_septations", label: "Dark internal septations", desc: "Low-signal internal septa — benign feature" },
-  { value: "enhancing_internal_septations", label: "Enhancing internal septations", desc: "Enhancing septa — suspicious" },
-  { value: "central_enhancement", label: "Central enhancement", desc: "Enhancement centralward — may suggest fibroadenoma" },
-];
-
-// MRI NME — Distribution
-export type MriNmeDistribution =
-  | "focal"
-  | "linear"
-  | "segmental"
-  | "regional"
-  | "multiple_regions"
-  | "diffuse"
-  | "";
-export const MRI_NME_DISTRIBUTIONS: { value: MriNmeDistribution; label: string; desc: string }[] = [
-  { value: "", label: "Not selected", desc: "" },
-  { value: "focal", label: "Focal", desc: "Occupies <25% of a quadrant; round/oval area" },
-  { value: "linear", label: "Linear", desc: "In a line, may branch — suggests duct or segment" },
-  { value: "segmental", label: "Segmental", desc: "Triangle/cone toward nipple — suspicious for DCIS" },
-  { value: "regional", label: "Regional", desc: "Large geographic area of enhancement" },
-  { value: "multiple_regions", label: "Multiple regions", desc: "Two or more regions not in a duct distribution" },
-  { value: "diffuse", label: "Diffuse", desc: "Randomly distributed throughout the breast" },
-];
-
-// MRI NME — Internal enhancement pattern
-export type MriNmePattern =
-  | "homogeneous"
-  | "heterogeneous"
-  | "clumped"
-  | "clustered_ring"
-  | "";
-export const MRI_NME_PATTERNS: { value: MriNmePattern; label: string; desc: string }[] = [
-  { value: "", label: "Not selected", desc: "" },
-  { value: "homogeneous", label: "Homogeneous", desc: "Confluent uniform enhancement" },
-  { value: "heterogeneous", label: "Heterogeneous", desc: "Non-uniform enhancement within the region" },
-  { value: "clumped", label: "Clumped", desc: "Cobblestone or grape-like clusters — suspicious" },
-  { value: "clustered_ring", label: "Clustered ring", desc: "Rings around multiple small foci — highly suspicious for DCIS" },
-];
-
-// MRI — Kinetic curve (enhancement pattern over time)
-export type MriKineticInitial = "slow" | "medium" | "fast" | "";
-export type MriKineticDelayed = "persistent" | "plateau" | "washout" | "";
-
-export const MRI_KINETIC_INITIAL: { value: MriKineticInitial; label: string; desc: string }[] = [
-  { value: "", label: "Not selected", desc: "" },
-  { value: "slow", label: "Slow (<50%)", desc: "Initial signal increase <50% from baseline" },
-  { value: "medium", label: "Medium (50–100%)", desc: "Initial signal increase 50–100%" },
-  { value: "fast", label: "Fast (>100%)", desc: "Initial signal increase >100% — higher suspicion" },
-];
-
-export const MRI_KINETIC_DELAYED: { value: MriKineticDelayed; label: string; desc: string }[] = [
-  { value: "", label: "Not selected", desc: "" },
-  { value: "persistent", label: "Persistent (Type I)", desc: "Signal continues to increase — favors benign" },
-  { value: "plateau", label: "Plateau (Type II)", desc: "Signal stabilizes — intermediate" },
-  { value: "washout", label: "Washout (Type III)", desc: "Signal decreases after peak — suspicious" },
-];
-
-// MRI — T2 signal characteristics
-export type MriT2Signal =
-  | "high"
-  | "intermediate"
-  | "low"
-  | "mixed"
-  | "";
-export const MRI_T2_SIGNALS: { value: MriT2Signal; label: string; desc: string }[] = [
-  { value: "", label: "Not selected", desc: "" },
-  { value: "high", label: "High T2 signal", desc: "Bright on T2 — cyst, mucinous, fibroadenoma" },
-  { value: "intermediate", label: "Intermediate T2 signal", desc: "Similar to parenchyma" },
-  { value: "low", label: "Low T2 signal", desc: "Dark on T2 — invasive carcinoma, fibrosis" },
-  { value: "mixed", label: "Mixed T2 signal", desc: "Heterogeneous T2 signal" },
-];
-
-// MRI — Background parenchymal enhancement (BPE)
-export type MriBpe = "minimal" | "mild" | "moderate" | "marked" | "";
-export const MRI_BPE_OPTIONS: { value: MriBpe; label: string; desc: string }[] = [
-  { value: "", label: "Not selected", desc: "" },
-  { value: "minimal", label: "Minimal (<25%)", desc: "Very little normal parenchymal enhancement" },
-  { value: "mild", label: "Mild (25–50%)", desc: "Mild background enhancement" },
-  { value: "moderate", label: "Moderate (50–75%)", desc: "Moderate; may obscure findings" },
-  { value: "marked", label: "Marked (>75%)", desc: "Extensive; reduces sensitivity" },
-];
-
-// MRI Associated features
-export interface MriAssociatedFeatures {
-  nippleRetraction: boolean;
-  nippleInvasion: boolean;
-  skinThickening: boolean;
-  skinInvasion: boolean;
-  edema: boolean;
-  lymphadenopathy: boolean;
-  pectoralisInvolvement: boolean;
-  chestWallInvolvement: boolean;
-}
-
-export const MRI_ASSOCIATED_FEATURE_OPTIONS: {
-  key: keyof MriAssociatedFeatures;
+export interface LexiconOption {
+  value: string;
   label: string;
-}[] = [
-  { key: "nippleRetraction", label: "Nipple retraction" },
-  { key: "nippleInvasion", label: "Nipple invasion" },
-  { key: "skinThickening", label: "Skin thickening" },
-  { key: "skinInvasion", label: "Skin invasion" },
-  { key: "edema", label: "Edema (skin / trabecular)" },
-  { key: "lymphadenopathy", label: "Axillary lymphadenopathy" },
-  { key: "pectoralisInvolvement", label: "Pectoralis muscle involvement" },
-  { key: "chestWallInvolvement", label: "Chest wall involvement" },
-];
-
-// MRI — Non-enhancing finding types
-export type MriNonEnhancingType =
-  | "ductal_precontrast_high"
-  | "cyst"
-  | "postop_hematoma"
-  | "postop_seroma"
-  | "signal_void_clip"
-  | "signal_void_other"
-  | "";
-export const MRI_NON_ENHANCING_TYPES: { value: MriNonEnhancingType; label: string }[] = [
-  { value: "", label: "Not selected" },
-  { value: "ductal_precontrast_high", label: "Ductal precontrast high signal (T1)" },
-  { value: "cyst", label: "Cyst (T2 hyperintense, no enhancement)" },
-  { value: "postop_hematoma", label: "Post-op hematoma / blood products" },
-  { value: "postop_seroma", label: "Post-op seroma" },
-  { value: "signal_void_clip", label: "Signal void — surgical clip" },
-  { value: "signal_void_other", label: "Signal void — other (calcification, air)" },
-];
-
-// ── MRI feature description helper ───────────────────────────────────────
-
-export function describeMriMass(
-  shape: MriMassShape,
-  margin: MriMassMargin,
-  enhancement: MriMassEnhancement,
-  t2: MriT2Signal,
-  kineticInitial: MriKineticInitial,
-  kineticDelayed: MriKineticDelayed,
-): string {
-  const parts: string[] = [];
-  if (shape) parts.push(shape);
-  if (margin) parts.push(margin.replace("not_circumscribed_", "").replace(/_/g, " ") + " margin");
-  if (enhancement) parts.push(enhancement.replace(/_/g, " ") + " enhancement");
-  if (t2) parts.push(t2.replace(/_/g, " ") + " on T2");
-  const kinetic: string[] = [];
-  if (kineticInitial) kinetic.push(`${kineticInitial} initial`);
-  if (kineticDelayed) kinetic.push(`${kineticDelayed} delayed`);
-  if (kinetic.length > 0) parts.push(`kinetic: ${kinetic.join(", ")}`);
-  return parts.length > 0 ? `Mass: ${parts.join(", ")}` : "Mass";
+  /** Wording in the report when it is not the label in lower case. */
+  report?: string;
+  /** Second line on the tissue buttons. */
+  desc?: string;
 }
 
-export function describeMriNme(
-  distribution: MriNmeDistribution,
-  pattern: MriNmePattern,
-  kineticInitial: MriKineticInitial,
-  kineticDelayed: MriKineticDelayed,
-): string {
-  const parts: string[] = [];
-  if (distribution) parts.push(`${distribution} distribution`);
-  if (pattern) parts.push(`${pattern.replace(/_/g, " ")} internal pattern`);
-  const kinetic: string[] = [];
-  if (kineticInitial) kinetic.push(`${kineticInitial} initial`);
-  if (kineticDelayed) kinetic.push(`${kineticDelayed} delayed`);
-  if (kinetic.length > 0) parts.push(`kinetic: ${kinetic.join(", ")}`);
-  return parts.length > 0 ? `NME: ${parts.join(", ")}` : "Non-mass enhancement";
+export interface LexiconField {
+  /** Unique within the modality, so a value never carries over to a field that means something else. */
+  key: string;
+  label: string;
+  options: LexiconOption[];
+  /** "Select all that apply" on the ACR form. */
+  multi?: true;
+  /** Reading aid under the field. */
+  hint?: string;
+  /** Builds the report phrase from the chosen wording. */
+  phrase?: (text: string) => string;
+  /** Puts the value on its own report line, such as "Associated features". */
+  line?: string;
+  /** Choosing here clears this field: the form allows one or the other. */
+  excludes?: string;
+}
+
+export interface LexiconFinding {
+  value: string;
+  label: string;
+  desc?: string;
+  /** Name of the finding in the report. */
+  report: string;
+  /** The descriptors already name the finding, so the report leaves the name out when one is chosen. */
+  bare?: true;
+  fields: LexiconField[];
+}
+
+const opt = (value: string, label: string, report?: string): LexiconOption => ({ value, label, report });
+
+const ASSOCIATED = "Associated features";
+const NORMAL_ABNORMAL = [opt("normal", "Normal"), opt("abnormal", "Abnormal")];
+
+const MASS_SHAPES = [
+  opt("oval", "Oval"),
+  opt("lobulated", "Lobulated"),
+  opt("round", "Round"),
+  opt("irregular", "Irregular"),
+];
+
+const margin = (text: string) => `${text} margin`;
+const distribution = (text: string) => `${text} distribution`;
+
+// ── Breast tissue (one entry per study) ──────────────────────────────────
+
+export const TISSUE_FIELDS: Record<BiRadsModality, LexiconField[]> = {
+  mammo: [
+    {
+      key: "density",
+      label: "Breast Density",
+      options: [
+        { value: "a", label: "Category A", desc: "Almost entirely fatty", report: "A (almost entirely fatty)" },
+        {
+          value: "b",
+          label: "Category B",
+          desc: "Scattered areas of fibroglandular density",
+          report: "B (scattered areas of fibroglandular density)",
+        },
+        {
+          value: "c",
+          label: "Category C",
+          desc: "Heterogeneously dense (may obscure small masses)",
+          report: "C (heterogeneously dense, which may obscure small masses)",
+        },
+        {
+          value: "d",
+          label: "Category D",
+          desc: "Extremely dense (lowers sensitivity of mammography)",
+          report: "D (extremely dense, which lowers the sensitivity of mammography)",
+        },
+      ],
+    },
+  ],
+  us: [
+    {
+      key: "tissuePattern",
+      label: "Tissue Pattern",
+      options: [
+        {
+          value: "homogeneous_fat",
+          label: "Homogeneous — Fat",
+          report: "homogeneous background echotexture, fat",
+        },
+        {
+          value: "homogeneous_fibroglandular",
+          label: "Homogeneous — Fibroglandular",
+          report: "homogeneous background echotexture, fibroglandular",
+        },
+        { value: "heterogeneous", label: "Heterogeneous", report: "heterogeneous background echotexture" },
+      ],
+    },
+    {
+      key: "gtc",
+      label: "Glandular Tissue Component",
+      options: [
+        { value: "minimal", label: "Minimal", desc: "<25% of fibroglandular tissue" },
+        { value: "mild", label: "Mild", desc: "25–49% of fibroglandular tissue" },
+        { value: "moderate", label: "Moderate", desc: "50–74% of fibroglandular tissue" },
+        { value: "marked", label: "Marked", desc: "≥75% of fibroglandular tissue" },
+      ],
+    },
+  ],
+  mri: [
+    {
+      key: "fgt",
+      label: "Amount of Fibroglandular Tissue (FGT)",
+      options: [
+        { value: "a", label: "Category A", desc: "Almost entirely fatty", report: "almost entirely fatty" },
+        {
+          value: "b",
+          label: "Category B",
+          desc: "Scattered fibroglandular tissue",
+          report: "scattered fibroglandular tissue",
+        },
+        {
+          value: "c",
+          label: "Category C",
+          desc: "Heterogeneous fibroglandular tissue",
+          report: "heterogeneous fibroglandular tissue",
+        },
+        { value: "d", label: "Category D", desc: "Extreme fibroglandular tissue", report: "extreme fibroglandular tissue" },
+      ],
+    },
+    {
+      key: "bpe",
+      label: "Background Parenchymal Enhancement (BPE)",
+      options: [
+        { value: "minimal", label: "Minimal", desc: "Includes no enhancement" },
+        { value: "mild", label: "Mild" },
+        { value: "moderate", label: "Moderate" },
+        { value: "marked", label: "Marked" },
+      ],
+    },
+    {
+      key: "bpeSymmetry",
+      label: "BPE Symmetry",
+      options: [opt("symmetric", "Symmetric"), opt("asymmetric", "Asymmetric")],
+    },
+  ],
+};
+
+// ── Mammography findings ─────────────────────────────────────────────────
+
+const MAMMO_ASSOCIATED: LexiconField = {
+  key: "associated",
+  label: ASSOCIATED,
+  line: ASSOCIATED,
+  multi: true,
+  options: [
+    opt("skin_retraction", "Skin retraction"),
+    opt("nipple_retraction", "Nipple retraction"),
+    opt("skin_thickening", "Skin thickening"),
+    opt("trabecular_thickening", "Trabecular thickening"),
+  ],
+};
+
+/** Moved out of the associated features in v2025. */
+const SECONDARY_OPTIONS = [
+  opt("axillary_adenopathy", "Axillary adenopathy"),
+  opt("architectural_distortion", "Architectural distortion"),
+  opt("calcifications", "Calcifications"),
+];
+const secondary = (options: LexiconOption[]): LexiconField => ({
+  key: "secondary",
+  label: "Secondary findings",
+  line: "Secondary findings",
+  multi: true,
+  options,
+});
+
+const MAMMO_FINDINGS: LexiconFinding[] = [
+  { value: "no_finding", label: "No finding (BI-RADS 1)", report: "No abnormality", fields: [] },
+  {
+    value: "mass",
+    label: "Mass",
+    report: "Mass",
+    fields: [
+      { key: "massShape", label: "Shape", options: MASS_SHAPES },
+      {
+        key: "massMargin",
+        label: "Margin",
+        options: [
+          opt("circumscribed", "Circumscribed"),
+          opt("obscured", "Obscured"),
+          opt("indistinct", "Indistinct"),
+          opt("spiculated", "Spiculated"),
+        ],
+        hint: "Circumscribed: ≥75% of the margin sharply demarcated. Obscured: ≥25% hidden, visible part circumscribed. Microlobulated is now reported as indistinct.",
+        phrase: margin,
+      },
+      {
+        key: "massDensity",
+        label: "Density",
+        options: [
+          opt("fat_containing", "Fat-containing"),
+          opt("low", "Low density"),
+          opt("equal", "Equal density"),
+          opt("high", "High density"),
+        ],
+      },
+      secondary(SECONDARY_OPTIONS),
+      MAMMO_ASSOCIATED,
+    ],
+  },
+  {
+    value: "calcifications",
+    label: "Calcifications",
+    report: "Calcifications",
+    fields: [
+      {
+        key: "calcBenign",
+        label: "Typically benign",
+        multi: true,
+        excludes: "calcSuspicious",
+        options: [
+          opt("skin", "Skin"),
+          opt("vascular", "Vascular"),
+          opt("coarse", "Coarse"),
+          opt("large_rod_like", "Large rod-like"),
+          opt("round", "Round"),
+          opt("rim", "Rim"),
+          opt("layering", "Layering"),
+          opt("suture", "Suture"),
+        ],
+        hint: "Coarse now includes popcorn-like and dystrophic. Layering replaces milk of calcium.",
+      },
+      {
+        key: "calcSuspicious",
+        label: "Suspicious morphology",
+        excludes: "calcBenign",
+        options: [
+          opt("amorphous", "Amorphous"),
+          opt("coarse_heterogeneous", "Coarse heterogeneous"),
+          opt("fine_pleomorphic", "Fine pleomorphic"),
+          opt("fine_linear", "Fine linear or fine linear-branching"),
+        ],
+      },
+      {
+        key: "calcDistribution",
+        label: "Distribution",
+        options: [
+          opt("diffuse", "Diffuse"),
+          opt("regional", "Regional"),
+          opt("grouped", "Grouped"),
+          opt("linear", "Linear"),
+          opt("segmental", "Segmental"),
+        ],
+        phrase: distribution,
+      },
+      secondary(SECONDARY_OPTIONS.filter((o) => o.value !== "calcifications")),
+      MAMMO_ASSOCIATED,
+    ],
+  },
+  {
+    value: "architectural_distortion",
+    label: "Architectural distortion",
+    report: "Architectural distortion",
+    fields: [MAMMO_ASSOCIATED],
+  },
+  {
+    value: "asymmetry",
+    label: "Asymmetry",
+    report: "Asymmetry",
+    bare: true,
+    fields: [
+      {
+        key: "asymmetryType",
+        label: "Asymmetry type",
+        options: [
+          opt("global", "Global asymmetry"),
+          opt("asymmetry", "Asymmetry"),
+          opt("focal", "Focal asymmetry"),
+        ],
+        hint: "Developing asymmetry is no longer a descriptor. Describe a focal asymmetry that is new or more conspicuous in the notes and view it with suspicion.",
+      },
+      secondary(SECONDARY_OPTIONS),
+      MAMMO_ASSOCIATED,
+    ],
+  },
+  {
+    value: "lymph_node",
+    label: "Lymph node",
+    report: "Lymph node",
+    fields: [
+      {
+        key: "nodeSite",
+        label: "Lymph node site",
+        options: [opt("intramammary", "Intramammary"), opt("axillary", "Axillary")],
+      },
+      { key: "nodeStatus", label: "Lymph node appearance", options: NORMAL_ABNORMAL },
+    ],
+  },
+  { value: "skin_lesion", label: "Skin lesion", report: "Skin lesion", fields: [] },
+  {
+    value: "dilated_ducts",
+    label: "Dilated ducts",
+    report: "Dilated ducts",
+    bare: true,
+    fields: [
+      {
+        key: "ductType",
+        label: "Duct type",
+        options: [opt("multiple", "Multiple dilated ducts"), opt("solitary", "Solitary dilated duct")],
+        hint: "Multiple dilated ducts are typically benign. A solitary dilated duct may be benign or suspicious.",
+      },
+    ],
+  },
+  {
+    value: "associated_only",
+    label: "Associated features only",
+    report: "Associated features only",
+    fields: [MAMMO_ASSOCIATED],
+  },
+  {
+    value: "special_case",
+    label: "Special case",
+    report: "Special case",
+    bare: true,
+    fields: [
+      {
+        key: "specialCase",
+        label: "Special case",
+        multi: true,
+        options: [
+          opt("gynecomastia", "Gynecomastia"),
+          opt("implant_saline", "Saline implant"),
+          opt("implant_silicone", "Silicone implant"),
+          opt("augmentation_other", "Other augmentation"),
+          opt("mastectomy", "Mastectomy"),
+        ],
+      },
+    ],
+  },
+];
+
+// ── Ultrasound findings ──────────────────────────────────────────────────
+
+const US_CALC_OPTIONS = [
+  opt("macro", "Macrocalcifications"),
+  opt("micro", "Microcalcifications"),
+  opt("in_lesion", "In a mass or non-mass lesion"),
+  opt("outside_lesion", "Outside of a mass or non-mass lesion"),
+  opt("intraductal", "Intraductal"),
+];
+
+/** Shown with a mass or non-mass lesion, where the form's location terms are already answered. */
+const US_CALC_IN_LESION: LexiconField = {
+  key: "lesionCalcifications",
+  label: "Calcifications",
+  line: "Calcifications",
+  multi: true,
+  options: US_CALC_OPTIONS.slice(0, 2),
+};
+
+const US_POSTERIOR: LexiconOption[] = [
+  opt("none", "No posterior features"),
+  opt("enhancement", "Enhancement", "posterior enhancement"),
+  opt("shadowing", "Shadowing", "posterior shadowing"),
+];
+const POSTERIOR_HINT = "Any shadowing is reported as shadowing. The combined pattern was removed.";
+
+const US_ASSOCIATED: LexiconField[] = [
+  {
+    key: "associated",
+    label: ASSOCIATED,
+    line: ASSOCIATED,
+    multi: true,
+    options: [
+      opt("echogenic_pseudocapsule", "Echogenic pseudocapsule"),
+      opt("echogenic_rind", "Echogenic rind"),
+      opt("architectural_distortion", "Architectural distortion"),
+      opt("duct_changes", "Duct changes"),
+      opt("edema", "Edema"),
+    ],
+  },
+  {
+    key: "skinChanges",
+    label: "Skin changes",
+    line: ASSOCIATED,
+    options: [opt("thickening", "Skin thickening"), opt("retraction", "Skin retraction")],
+  },
+  {
+    key: "vascularity",
+    label: "Vascularity",
+    line: ASSOCIATED,
+    options: [
+      opt("avascular", "Avascular"),
+      opt("internal", "Internal vascularity"),
+      opt("peripheral", "Peripheral hypervascularity"),
+    ],
+  },
+  {
+    key: "elasticity",
+    label: "Elasticity assessment",
+    line: ASSOCIATED,
+    options: [
+      opt("soft", "Soft", "soft on elastography"),
+      opt("intermediate", "Intermediate", "intermediate on elastography"),
+      opt("hard", "Hard", "hard on elastography"),
+    ],
+  },
+];
+
+const US_FINDINGS: LexiconFinding[] = [
+  { value: "no_finding", label: "No abnormality (BI-RADS 1)", report: "No abnormality", fields: [] },
+  {
+    value: "mass",
+    label: "Mass",
+    report: "Mass",
+    fields: [
+      { key: "massShape", label: "Shape", options: MASS_SHAPES },
+      {
+        key: "massOrientation",
+        label: "Orientation",
+        options: [opt("parallel", "Parallel"), opt("non_parallel", "Non-parallel")],
+        phrase: (text) => `${text} orientation`,
+      },
+      {
+        key: "massMargin",
+        label: "Margin",
+        options: [
+          opt("circumscribed", "Circumscribed"),
+          opt("indistinct", "Non-circumscribed — Indistinct", "indistinct"),
+          opt("angular", "Non-circumscribed — Angular", "angular"),
+          opt("microlobulated", "Non-circumscribed — Microlobulated", "microlobulated"),
+          opt("spiculated", "Non-circumscribed — Spiculated", "spiculated"),
+        ],
+        hint: "Circumscribed on ultrasound means that the entire margin is sharply defined.",
+        phrase: margin,
+      },
+      {
+        key: "massEcho",
+        label: "Echo Pattern",
+        options: [
+          opt("anechoic", "Anechoic"),
+          opt("hyperechoic", "Hyperechoic"),
+          opt("isoechoic", "Isoechoic"),
+          opt("hypoechoic", "Hypoechoic"),
+          opt("heterogeneous", "Heterogeneous"),
+          opt("mixed", "Mixed solid and cystic"),
+        ],
+        phrase: (text) => `${text} echo pattern`,
+      },
+      { key: "massPosterior", label: "Posterior Features", options: US_POSTERIOR, hint: POSTERIOR_HINT },
+      US_CALC_IN_LESION,
+      ...US_ASSOCIATED,
+    ],
+  },
+  {
+    value: "non_mass",
+    label: "Non-mass lesion",
+    report: "Non-mass lesion",
+    fields: [
+      {
+        key: "nmlDistribution",
+        label: "Distribution",
+        options: [
+          opt("regional", "Regional"),
+          opt("focal", "Focal"),
+          opt("linear", "Linear"),
+          opt("segmental", "Segmental"),
+        ],
+        phrase: distribution,
+      },
+      {
+        key: "nmlEcho",
+        label: "Echo Pattern",
+        options: [
+          opt("hyperechoic", "Hyperechoic"),
+          opt("heterogeneous", "Heterogeneous"),
+          opt("hypoechoic", "Hypoechoic"),
+        ],
+        phrase: (text) => `${text} echo pattern`,
+      },
+      { key: "nmlPosterior", label: "Posterior Features", options: US_POSTERIOR },
+      US_CALC_IN_LESION,
+      ...US_ASSOCIATED,
+    ],
+  },
+  {
+    value: "calcifications",
+    label: "Calcifications",
+    report: "Calcifications",
+    fields: [{ key: "calcifications", label: "Calcifications", multi: true, options: US_CALC_OPTIONS }, ...US_ASSOCIATED],
+  },
+  {
+    value: "lymph_node",
+    label: "Lymph node",
+    report: "Lymph node",
+    fields: [
+      {
+        key: "nodeSite",
+        label: "Lymph node site",
+        multi: true,
+        options: [
+          opt("intramammary", "Intramammary"),
+          opt("axillary_1", "Axillary level I", "axillary level I"),
+          opt("axillary_2", "Axillary level II", "axillary level II"),
+          opt("axillary_3", "Axillary level III", "axillary level III"),
+          opt("internal_mammary", "Internal mammary"),
+          opt("supraclavicular", "Supraclavicular"),
+        ],
+      },
+    ],
+  },
+  {
+    value: "special_case",
+    label: "Special case",
+    report: "Special case",
+    bare: true,
+    fields: [
+      {
+        key: "specialCase",
+        label: "Special case",
+        multi: true,
+        options: [
+          opt("simple_cyst", "Simple cyst"),
+          opt("clustered_microcysts", "Clustered microcysts"),
+          opt("complicated_cyst", "Complicated cyst"),
+          opt("mass_in_or_on_skin", "Mass in or on skin"),
+          opt("foreign_body", "Foreign body"),
+          opt("implant", "Implant"),
+          opt("postsurgical", "Postsurgical changes, including fluid collection"),
+          opt("fat_necrosis", "Fat necrosis"),
+          opt("post_traumatic", "Post-traumatic (non-surgical) changes"),
+          opt("abscess", "Abscess"),
+          opt("avm", "AVM / pseudoaneurysm", "AVM or pseudoaneurysm"),
+          opt("mondor", "Superficial thrombophlebitis (Mondor disease)", "superficial thrombophlebitis (Mondor disease)"),
+        ],
+      },
+    ],
+  },
+];
+
+// ── MRI findings ─────────────────────────────────────────────────────────
+
+const MRI_ASSOCIATED: LexiconField = {
+  key: "associated",
+  label: ASSOCIATED,
+  line: ASSOCIATED,
+  multi: true,
+  options: [
+    opt("nipple_retraction", "Nipple retraction"),
+    opt("nipple_involvement", "Nipple involvement"),
+    opt("skin_retraction", "Skin retraction"),
+    opt("skin_thickening", "Skin thickening"),
+    opt("skin_involvement", "Skin involvement"),
+    opt("pectoralis_involvement", "Pectoralis muscle involvement"),
+    opt("chest_wall_involvement", "Chest wall involvement"),
+    opt("peritumoral_edema", "Peritumoral edema"),
+  ],
+};
+
+const MRI_KINETICS: LexiconField[] = [
+  {
+    key: "kineticEarly",
+    label: "Early Phase Enhancement",
+    options: [
+      opt("slow", "Slow (<50%)", "slow"),
+      opt("medium", "Medium (50–100%)", "medium"),
+      opt("fast", "Fast (>100%)", "fast"),
+    ],
+    hint: "Signal increase within the first 60–120 seconds after injection.",
+    phrase: (text) => `${text} early phase enhancement`,
+  },
+  {
+    key: "kineticDelayed",
+    label: "Delayed Phase Enhancement",
+    options: [
+      opt("persistent", "Persistent (>10% increase)", "persistent"),
+      opt("plateau", "Plateau (≤10% change)", "plateau"),
+      opt("washout", "Washout (>10% decrease)", "washout"),
+    ],
+    hint: "Signal change compared with the early phase.",
+    phrase: (text) => `${text} delayed phase`,
+  },
+];
+
+const MRI_FINDINGS: LexiconFinding[] = [
+  {
+    value: "no_finding",
+    label: "No abnormal enhancement (BI-RADS 1)",
+    report: "No abnormal enhancement",
+    fields: [],
+  },
+  {
+    value: "mass",
+    label: "Mass",
+    desc: "3D space-occupying lesion",
+    report: "Mass",
+    fields: [
+      { key: "massShape", label: "Shape", options: MASS_SHAPES },
+      {
+        key: "massMargin",
+        label: "Margin",
+        options: [
+          opt("circumscribed", "Circumscribed"),
+          opt("indistinct", "Non-circumscribed — Indistinct", "indistinct"),
+          opt("spiculated", "Non-circumscribed — Spiculated", "spiculated"),
+        ],
+        phrase: margin,
+      },
+      {
+        key: "massEnhancement",
+        label: "Internal Enhancement Pattern",
+        options: [
+          opt("homogeneous", "Homogeneous", "homogeneous enhancement"),
+          opt("dark_septations", "Dark internal septations"),
+          opt("heterogeneous", "Heterogeneous", "heterogeneous enhancement"),
+          opt("thick_rim", "Thick rim enhancement"),
+        ],
+      },
+      {
+        key: "massT2",
+        label: "T2 Signal Intensity",
+        options: [opt("hyperintense", "Hyperintense"), opt("not_hyperintense", "Not hyperintense")],
+        hint: "Hyperintense: uniformly bright, as bright as a lymph node.",
+        phrase: (text) => `${text} on T2`,
+      },
+      ...MRI_KINETICS,
+      MRI_ASSOCIATED,
+    ],
+  },
+  {
+    value: "nme",
+    label: "Non-mass Enhancement (NME)",
+    desc: "Enhancement that is not a mass and is distinct from BPE",
+    report: "Non-mass enhancement",
+    fields: [
+      {
+        key: "nmeDistribution",
+        label: "Distribution",
+        options: [
+          opt("diffuse", "Diffuse"),
+          opt("regional", "Regional"),
+          opt("focal", "Focal"),
+          opt("linear", "Linear"),
+          opt("segmental", "Segmental"),
+        ],
+        phrase: distribution,
+      },
+      {
+        key: "nmePattern",
+        label: "Internal Enhancement Pattern",
+        options: [
+          opt("homogeneous", "Homogeneous"),
+          opt("heterogeneous", "Heterogeneous"),
+          opt("clumped", "Clumped"),
+          opt("clustered_ring", "Clustered ring"),
+        ],
+        phrase: (text) => `${text} internal enhancement`,
+      },
+      ...MRI_KINETICS,
+      MRI_ASSOCIATED,
+    ],
+  },
+  {
+    value: "lymph_node",
+    label: "Lymph node",
+    report: "Lymph node",
+    fields: [
+      {
+        key: "nodeSite",
+        label: "Lymph node site",
+        options: [
+          opt("intramammary", "Intramammary"),
+          opt("axillary", "Axillary"),
+          opt("internal_mammary", "Internal mammary"),
+        ],
+      },
+      { key: "nodeStatus", label: "Lymph node appearance", options: NORMAL_ABNORMAL },
+    ],
+  },
+  {
+    value: "typically_benign",
+    label: "Other finding, typically benign",
+    report: "Other finding, typically benign",
+    bare: true,
+    fields: [
+      {
+        key: "benignType",
+        label: "Other finding, typically benign",
+        multi: true,
+        options: [
+          opt("high_t1_duct", "High T1 duct signal", "high T1 duct signal"),
+          opt("cyst", "Cyst"),
+          opt("postoperative_collection", "Postoperative fluid collection (hematoma/seroma)"),
+          opt("post_therapy_thickening", "Post-therapy skin and trabecular thickening"),
+          opt("non_enhancing_mass", "Non-enhancing mass"),
+          opt("signal_void", "Signal void"),
+          opt("fat_necrosis", "Fat necrosis"),
+          opt("hamartoma", "Hamartoma"),
+          opt("enhancing_skin_lesion", "Enhancing skin lesion"),
+        ],
+      },
+    ],
+  },
+  {
+    value: "implant",
+    label: "Implant / augmentation",
+    report: "Implant or augmentation",
+    fields: [
+      {
+        key: "implantLocation",
+        label: "Implant location",
+        options: [opt("prepectoral", "Prepectoral"), opt("retropectoral", "Retropectoral")],
+      },
+      {
+        key: "implantMaterial",
+        label: "Material",
+        options: [
+          opt("saline", "Saline"),
+          opt("silicone", "Silicone"),
+          opt("other", "Other implant / augmentation material", "other implant or augmentation material"),
+        ],
+      },
+      {
+        key: "implantStatus",
+        label: "Implant status",
+        options: [opt("intact", "Intact"), opt("ruptured", "Ruptured")],
+      },
+      {
+        key: "implantLumen",
+        label: "Lumen type",
+        options: [opt("single", "Single", "single lumen"), opt("double", "Double", "double lumen")],
+      },
+      {
+        key: "implantFindings",
+        label: "Implant findings",
+        line: "Implant findings",
+        multi: true,
+        options: [
+          opt("radial_folds", "Radial folds"),
+          opt("subcapsular_line", "Subcapsular line sign"),
+          opt("keyhole", "Keyhole sign"),
+          opt("linguine", "Linguine sign"),
+          opt("water_droplets", "Water droplets"),
+          opt("extracapsular_breast", "Extracapsular silicone in the breast"),
+          opt("extracapsular_nodes", "Silicone in lymph nodes"),
+          opt("contour_bulge", "Focal contour bulge"),
+          opt("peri_implant_fluid", "Peri-implant fluid"),
+        ],
+      },
+    ],
+  },
+];
+
+export const FINDINGS: Record<BiRadsModality, LexiconFinding[]> = {
+  mammo: MAMMO_FINDINGS,
+  us: US_FINDINGS,
+  mri: MRI_FINDINGS,
+};
+
+// ── Location of finding ──────────────────────────────────────────────────
+
+export const LATERALITY_OPTIONS: LexiconOption[] = [
+  opt("right", "Right breast", "Right breast"),
+  opt("left", "Left breast", "Left breast"),
+  opt("bilateral", "Bilateral", "Bilateral"),
+];
+
+export const BREAST_LOCATIONS: LexiconOption[] = [
+  ...["12", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"].map((h) => opt(h, `${h} o'clock`)),
+  opt("upper_outer", "Upper outer quadrant"),
+  opt("upper_inner", "Upper inner quadrant"),
+  opt("lower_outer", "Lower outer quadrant"),
+  opt("lower_inner", "Lower inner quadrant"),
+  opt("retroareolar", "Retroareolar"),
+  opt("central", "Central"),
+  opt("axillary_tail", "Axillary tail"),
+];
+
+export const DEPTHS: LexiconOption[] = [
+  opt("anterior", "Anterior third"),
+  opt("middle", "Middle third"),
+  opt("posterior", "Posterior third"),
+];
+
+export interface FindingLocation {
+  laterality: string;
+  position: string;
+  depth: string;
+  /** From the base of the nipple to the center of the finding, in whole cm. */
+  distanceFromNippleCm: string;
+}
+
+// ── Report wording ───────────────────────────────────────────────────────
+
+/** Values keyed by field key: one option value, or a list for a "select all that apply" field. */
+export type LexiconValues = Record<string, string | string[] | undefined>;
+
+const optionText = (o: LexiconOption) => o.report ?? o.label.toLowerCase();
+
+/** Report wording of a field, or "" when nothing is selected. */
+export function describeField(field: LexiconField, values: LexiconValues): string {
+  const chosen = [values[field.key] ?? []].flat();
+  // Form order, and only options this field has: a value kept from another finding type is dropped.
+  const text = field.options.filter((o) => chosen.includes(o.value)).map(optionText).join(", ");
+  return text && field.phrase ? field.phrase(text) : text;
+}
+
+export function describeLocation(location: FindingLocation): string {
+  const pick = (options: LexiconOption[], value: string) => {
+    const o = options.find((x) => x.value === value);
+    return o ? optionText(o) : "";
+  };
+  const distance = readDistance(location.distanceFromNippleCm);
+  return [
+    pick(LATERALITY_OPTIONS, location.laterality),
+    pick(BREAST_LOCATIONS, location.position),
+    pick(DEPTHS, location.depth),
+    distance && `${distance} cm from nipple`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
+/** One line for a finding, such as "Mass: oval, circumscribed margin". "" when no finding type is selected. */
+export function describeFinding(modality: BiRadsModality, findingType: string, values: LexiconValues): string {
+  const finding = FINDINGS[modality].find((f) => f.value === findingType);
+  if (!finding) return "";
+  const text = finding.fields
+    .filter((f) => !f.line)
+    .map((f) => describeField(f, values))
+    .filter(Boolean)
+    .join(", ");
+  if (!text) return finding.report;
+  return finding.bare ? text[0].toUpperCase() + text.slice(1) : `${finding.report}: ${text}`;
+}
+
+/** The lines below it, such as "Associated features: skin thickening". */
+export function describeExtraLines(modality: BiRadsModality, findingType: string, values: LexiconValues): string[] {
+  const lines = new Map<string, string[]>();
+  for (const field of FINDINGS[modality].find((f) => f.value === findingType)?.fields ?? []) {
+    const text = field.line && describeField(field, values);
+    if (field.line && text) lines.set(field.line, [...(lines.get(field.line) ?? []), text]);
+  }
+  return [...lines].map(([name, texts]) => `${name}: ${texts.join(", ")}`);
 }
