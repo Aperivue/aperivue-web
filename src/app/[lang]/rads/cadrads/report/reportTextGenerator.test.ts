@@ -52,6 +52,24 @@ describe("CAD-RADS report text", () => {
     expect(generateCadradsReportText(state({ sis: "17" }))).not.toContain("17");
   });
 
+  it("keeps the notes when no presentation is chosen", () => {
+    const text = generateCadradsImpression(state({ presentation: "", nonDiagnosticSegment: "yes", exception: true }));
+    expect(text).toMatch(/^CAD-RADS 3\/P2\/N\/E\.\n- A segment could not be read.*\n- Modifier E/);
+  });
+
+  it("does not call a CT-FFR value lesion-specific when no stenosis matches", () => {
+    const ffr = { ischemiaTest: "ctffr", ctffr: "0.7" } as const;
+    expect(generateCadradsReportText(state(ffr))).toContain("CT-FFR: lesion-specific value 0.7.");
+    expect(generateCadradsReportText(state({ ...ffr, ischemiaMismatch: "indeterminate" }))).toContain("CT-FFR: value 0.7. No matching stenosis; indeterminate.");
+  });
+
+  it("agrees with itself when only the calcium score is available", () => {
+    const text = generateCadradsReportText(state({ plaqueVisual: "unreliable", cac: "1200" }));
+    expect(text).toContain("Plaque: total burden cannot be assessed reliably, calcium score 1200.");
+    expect(text).toMatch(/No P category is added: .*the calcium score does not include non-calcified plaque/);
+    expect(generateCadradsReportText(state({ cac: "1e309" }))).not.toMatch(/Infinity/);
+  });
+
   it("uses plain ASCII, which every PACS accepts", () => {
     const text = generateCadradsReportText(state({ stenosis: "70-99", threeVessel: "no", over90: true, ischemiaTest: "ctp", ctp: "borderline", exception: true }));
     expect(text).toMatch(/^[\x20-\x7e\n]*$/);

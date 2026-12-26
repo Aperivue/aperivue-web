@@ -6,8 +6,7 @@
 export const CADRADS_KO_NOTES: Record<string, string> = {
   "A segment could not be read. Further evaluation, possibly with functional imaging, is needed.":
     "판독할 수 없는 segment가 있습니다. Functional imaging을 포함한 추가 평가가 필요합니다.",
-  "The CTP result is I-. The management table gives no separate advice for this result.":
-    "CTP 결과가 I-입니다. 원문의 관리 표에는 이 결과에 대한 별도 권고가 없습니다.",
+  "The management tables give no separate advice for a CTP result of I-.": "원문의 관리 표에는 CTP 결과가 I-일 때의 별도 권고가 없습니다.",
   "I- does not change the ICA recommendation of CAD-RADS 4B in the management tables.":
     "원문의 관리 표에서는 I-여도 CAD-RADS 4B의 ICA 권고가 바뀌지 않습니다.",
   "CT-FFR and CTP are intended mainly for stenosis of 50-90%. A proximal stenosis of about 40% or more can also be considered.":
@@ -17,13 +16,15 @@ export const CADRADS_KO_NOTES: Record<string, string> = {
     "High-risk plaque가 있으면 non-obstructive disease에서도 예방적 치료를 더 적극적으로 합니다.",
   "CAD-RADS 3 with high-risk plaque calls for a more active work-up than CAD-RADS 3 alone.":
     "High-risk plaque가 있는 CAD-RADS 3은 CAD-RADS 3만 있을 때보다 적극적으로 검사합니다.",
-  "In acute chest pain, admission or observation can be considered because of high-risk plaque.":
-    "Acute chest pain에서는 high-risk plaque를 근거로 입원이나 관찰을 고려할 수 있습니다.",
+  "The ischemia test is abnormal or indeterminate, although no stenosis of 50% or more was found. The advice follows the stenosis category and does not take this result into account.":
+    "50% 이상의 stenosis는 없지만 ischemia 검사가 abnormal 또는 indeterminate입니다. 권고는 stenosis category를 따른 것이며 이 결과를 반영하지 않습니다.",
+  "No P category is added: total plaque burden could not be assessed reliably, and the calcium score does not include non-calcified plaque.":
+    "P category를 붙이지 않았습니다. 전체 plaque burden을 신뢰성 있게 평가할 수 없고, calcium score에는 non-calcified plaque가 포함되지 않습니다.",
   "Stenosis is entered without plaque. Check the plaque entry, or add modifier E if the cause is not atherosclerosis.":
     "Plaque 없이 stenosis만 입력했습니다. Plaque 입력을 확인하거나, 원인이 atherosclerosis가 아니면 modifier E를 추가하세요.",
   "Plaque burden could not be assessed reliably, so no P category is added.": "Plaque burden을 신뢰성 있게 평가할 수 없어 P category를 붙이지 않았습니다.",
-  "Modifier E: narrowing that is not atherosclerotic may need disease-specific management or subspecialty referral.":
-    "Modifier E: atherosclerosis가 아닌 협착은 질환별 관리나 세부 전문과 의뢰가 필요할 수 있습니다.",
+  "Modifier E: CAD-RADS advice is meant for atherosclerotic disease. The non-atherosclerotic abnormality may need its own management or subspecialty referral.":
+    "Modifier E: CAD-RADS 권고는 atherosclerotic disease를 대상으로 합니다. Atherosclerosis가 아닌 이상은 질환에 맞는 관리나 세부 전문과 의뢰가 필요할 수 있습니다.",
   "A fixed defect can be a prior myocardial infarct. If it is, state the infarct in the impression.":
     "Fixed defect는 이전 myocardial infarct일 수 있습니다. 그렇다면 impression에 infarct를 적으세요.",
   "The management tables give no separate advice for this ischemia result. The advice shown follows the stenosis category.":

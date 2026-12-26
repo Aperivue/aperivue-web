@@ -117,6 +117,10 @@ export function plaqueFromSis(sis: number): PlaqueCategory | null {
   return "P4";
 }
 
+/** The limit only catches typing errors; scores above 10,000 are rare but real. */
+export const isValidCac = (cac: number) => cac >= 0 && cac <= 20000;
+export const isValidSis = (sis: number) => Number.isInteger(sis) && sis >= 0 && sis <= 16;
+
 type Plaque = "incomplete" | "none" | "unreliable" | PlaqueCategory;
 
 /**
@@ -124,8 +128,8 @@ type Plaque = "incomplete" | "none" | "unreliable" | PlaqueCategory;
  * non-calcified plaque: it needs a visual estimate or a segment involvement score beside it.
  */
 export function resolvePlaque({ plaqueVisual, cac, sis }: Pick<CadradsInput, "plaqueVisual" | "cac" | "sis">): Plaque {
-  if (cac !== null && !(cac >= 0)) return "incomplete";
-  if (sis !== null && !(Number.isInteger(sis) && sis >= 0 && sis <= 16)) return "incomplete";
+  if (cac !== null && !isValidCac(cac)) return "incomplete";
+  if (sis !== null && !isValidSis(sis)) return "incomplete";
   if (plaqueVisual === "unreliable") return "unreliable";
   if (plaqueVisual === "" && sis === null) return "incomplete";
   const found = [
@@ -258,7 +262,7 @@ export function scoreCadrads(input: CadradsInput): CadradsResult | null {
     ischemia,
     hrp,
     management: manage(input, category, plaque, ischemia, hrp),
-    notes: notesFor(input, category, plaqueState, hrp, partlyReadable),
+    notes: notesFor(input, category, plaqueState, ischemia, hrp, partlyReadable),
     checks: checksFor(input, category, plaqueState, ischemia),
   };
 }
@@ -275,6 +279,12 @@ const REVASCULARIZATION =
   "Consider other treatment, including anti-anginal drugs and revascularization, as guidelines direct.";
 const TROPONIN = "If troponin is positive, look for other causes of troponin elevation.";
 const NO_ACS_WORKUP = "No further evaluation for ACS.";
+const NO_TESTING = "No further cardiac testing.";
+// With modifier E the tables speak for atherosclerotic disease only (section 3.3.6).
+const NO_ACS_WORKUP_E = "No further evaluation for ACS caused by atherosclerosis.";
+const NO_TESTING_E = "No further cardiac testing for atherosclerotic disease.";
+const REASSURE = "Reassure the patient.";
+const REASSURE_E = "Reassurance applies to atherosclerotic disease only.";
 const ADMIT = "Admit with cardiology consultation.";
 
 const STABLE_INTERPRETATION: Record<CadradsCategory, string> = {
@@ -308,17 +318,20 @@ function manage(
 ): CadradsManagement | null {
   if (input.presentation === "") return null;
   const heavy = plaque === "P3" || plaque === "P4";
+  const noTesting = input.exception ? NO_TESTING_E : NO_TESTING;
+  const noAcsWorkup = input.exception ? NO_ACS_WORKUP_E : NO_ACS_WORKUP;
+  const reassure = input.exception ? REASSURE_E : REASSURE;
 
   if (input.presentation === "stable") {
     const interpretation = STABLE_INTERPRETATION[category];
     const preventive = plaque ? RISK_INTENSIVE : NO_P;
     switch (category) {
       case "0":
-        return { interpretation, investigation: ["No further cardiac testing."], treatment: ["Reassure the patient.", OTHER_CAUSES] };
+        return { interpretation, investigation: [noTesting], treatment: [reassure, OTHER_CAUSES] };
       case "1":
       case "2": {
         const byPlaque = !plaque ? NO_P : heavy ? RISK_INTENSIVE : category === "1" && plaque === "P1" ? RISK_CONSIDER : RISK;
-        return { interpretation, investigation: ["No further cardiac testing."], treatment: [OTHER_CAUSES, byPlaque] };
+        return { interpretation, investigation: [noTesting], treatment: [OTHER_CAUSES, byPlaque] };
       }
       case "3":
         return { interpretation, investigation: furtherTesting(input, category, ischemia, hrp), treatment: [preventive, ANTIANGINAL] };
@@ -346,16 +359,26 @@ function manage(
       : "Refer for outpatient follow-up: risk factor modification and preventive drug therapy.";
   switch (category) {
     case "0":
-      return { interpretation, investigation: [NO_ACS_WORKUP, TROPONIN], treatment: ["Reassure the patient."] };
+      return { interpretation, investigation: [noAcsWorkup, TROPONIN], treatment: [reassure] };
     case "1":
-      return { interpretation, investigation: [NO_ACS_WORKUP, TROPONIN], treatment: [outpatient] };
+      return {
+        interpretation,
+        // Table 5 needs no further evaluation; section 3.3.4 allows admission for high-risk plaque.
+        investigation: [
+          hrp
+            ? "The stenosis alone needs no further evaluation for ACS, but admission or observation can be considered because of high-risk plaque."
+            : noAcsWorkup,
+          TROPONIN,
+        ],
+        treatment: [outpatient],
+      };
     case "2":
       return {
         interpretation,
         investigation: hrp
           ? ["High-risk plaque is present: consider admission with cardiology consultation.", TROPONIN]
           : [
-              NO_ACS_WORKUP,
+              noAcsWorkup,
               "Consider admission with cardiology consultation if ACS is strongly suspected clinically or troponin is positive.",
               TROPONIN,
             ],
@@ -386,6 +409,10 @@ function manage(
   }
 }
 
+/** The functional tests of Table 4, without the one that was already done. */
+const functionalTests = (done: IschemiaTest) =>
+  `functional testing (${[done !== "ctffr" && "CT-FFR", done !== "ctp" && "CTP", "stress test"].filter(Boolean).join(", ")} or invasive FFR)`;
+
 /** ICA or functional testing in CAD-RADS 3 and 4A, given the ischemia result when there is one. */
 function furtherTesting(
   input: CadradsInput,
@@ -397,16 +424,20 @@ function furtherTesting(
   if (ischemia === "I-" && byCtffr) return ["No lesion-specific ischemia (I-): defer ICA and optimize medical therapy."];
 
   const lines: string[] = [];
+  const ctpNegative = ischemia === "I-" && !byCtffr;
+  if (ctpNegative) lines.push("Stress CTP is read as negative for ischemia (I-).");
   if (category === "3") {
-    if (ischemia === "I+")
+    if (ctpNegative) {
+      if (input.presentation === "stable") lines.push("Consider further evaluation if symptoms persist despite adequate medical therapy.");
+    } else if (ischemia === "I+")
       lines.push(
         input.presentation === "stable"
           ? "Consider ICA, especially if frequent symptoms persist on guideline-directed medical therapy."
           : "Consider ICA.",
       );
-    else if (ischemia !== "I-") lines.push("Consider functional testing (CT-FFR, CTP, stress test or invasive FFR).");
+    else lines.push(`Consider ${functionalTests(input.ischemiaTest)}.`);
   } else {
-    lines.push(ischemia === "I+" ? "Consider ICA." : "Consider ICA or functional testing (CT-FFR, CTP, stress test or invasive FFR).");
+    lines.push(ischemia === "I+" ? "Consider ICA." : `Consider ICA or ${functionalTests(input.ischemiaTest)}.`);
     if (input.over90 || hrp || ischemia === "I+")
       lines.push("ICA is favored by stenosis > 90%, high-risk plaque or I+ in a candidate for revascularization.");
   }
@@ -419,6 +450,7 @@ function notesFor(
   input: CadradsInput,
   category: CadradsCategory,
   plaque: Plaque,
+  ischemia: IschemiaModifier | null,
   hrp: boolean,
   partlyReadable: boolean,
 ): string[] {
@@ -429,12 +461,17 @@ function notesFor(
   if (hrp) {
     notes.push("High-risk plaque supports more intensive preventive therapy, in non-obstructive disease as well.");
     if (category === "3") notes.push("CAD-RADS 3 with high-risk plaque calls for a more active work-up than CAD-RADS 3 alone.");
-    if (category === "1" && input.presentation === "acute")
-      notes.push("In acute chest pain, admission or observation can be considered because of high-risk plaque.");
   }
-  if (plaque === "unreliable") notes.push("Plaque burden could not be assessed reliably, so no P category is added.");
+  if (ischemia && ischemia !== "I-" && ["0", "1", "2"].includes(category))
+    notes.push("The ischemia test is abnormal or indeterminate, although no stenosis of 50% or more was found. The advice follows the stenosis category and does not take this result into account.");
+  if (plaque === "unreliable")
+    notes.push(
+      input.cac === null
+        ? "Plaque burden could not be assessed reliably, so no P category is added."
+        : "No P category is added: total plaque burden could not be assessed reliably, and the calcium score does not include non-calcified plaque.",
+    );
   if (input.exception)
-    notes.push("Modifier E: narrowing that is not atherosclerotic may need disease-specific management or subspecialty referral.");
+    notes.push("Modifier E: CAD-RADS advice is meant for atherosclerotic disease. The non-atherosclerotic abnormality may need its own management or subspecialty referral.");
   return notes;
 }
 
@@ -445,13 +482,13 @@ function checksFor(input: CadradsInput, category: CadradsCategory, plaque: Plaqu
     checks.push("Stenosis is entered without plaque. Check the plaque entry, or add modifier E if the cause is not atherosclerosis.");
   if (input.ischemiaTest === "ctp" && input.ctp === "fixed")
     checks.push("A fixed defect can be a prior myocardial infarct. If it is, state the infarct in the impression.");
-  if (input.presentation === "stable" && category === "3" && ischemia === "I-" && input.ischemiaTest === "ctp")
-    checks.push("The CTP result is I-. The management table gives no separate advice for this result.");
+  if ((category === "3" || category === "4A") && ischemia === "I-" && input.ischemiaTest === "ctp")
+    checks.push("The management tables give no separate advice for a CTP result of I-.");
   if (category === "4B" && ischemia === "I-")
     checks.push("I- does not change the ICA recommendation of CAD-RADS 4B in the management tables.");
   if (ischemia && nonObstructive)
     checks.push("CT-FFR and CTP are intended mainly for stenosis of 50-90%. A proximal stenosis of about 40% or more can also be considered.");
-  if (ischemia && ischemia !== "I-" && (nonObstructive || input.ischemiaMismatch === "indeterminate"))
+  if (ischemia && ischemia !== "I-" && !nonObstructive && input.ischemiaMismatch === "indeterminate")
     checks.push("The management tables give no separate advice for this ischemia result. The advice shown follows the stenosis category.");
   return checks;
 }

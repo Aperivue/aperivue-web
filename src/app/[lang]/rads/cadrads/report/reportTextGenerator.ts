@@ -1,4 +1,4 @@
-import { cadradsConflicts, CTP_RESULTS, HRP_FEATURES, isHighRiskPlaque, scoreCadrads, type CadradsResult, type Stenosis } from "@/lib/rads/cadrads";
+import { cadradsConflicts, CTP_RESULTS, HRP_FEATURES, isHighRiskPlaque, isValidCac, isValidSis, scoreCadrads, type CadradsResult, type Stenosis } from "@/lib/rads/cadrads";
 import { toCadradsInput, type CadradsReportState } from "./types";
 
 const STENOSIS_TEXT: Record<Exclude<Stenosis, "">, string> = {
@@ -35,7 +35,7 @@ function impression(state: CadradsReportState, result: CadradsResult | null): st
     return [`${problem} input: no CAD-RADS category assigned.`];
   }
   const m = result.management;
-  if (!m) return [`${result.code}.`];
+  if (!m) return [`${result.code}.`, ...result.notes.map((n) => `- ${n}`)];
   const setting = [...m.investigation, ...m.treatment].map((line) => `- ${line}`);
   return [`${result.code}. ${m.interpretation}.`, "Management considerations:", ...setting, ...result.notes.map((n) => `- ${n}`)];
 }
@@ -56,12 +56,12 @@ function findings(state: CadradsReportState): string[] {
   }
 
   const measured = [
-    input.cac !== null && input.cac >= 0 && `calcium score ${input.cac}`,
-    input.sis !== null && Number.isInteger(input.sis) && input.sis >= 0 && input.sis <= 16 && `segment involvement score ${input.sis}`,
+    input.cac !== null && isValidCac(input.cac) && `calcium score ${input.cac}`,
+    input.sis !== null && isValidSis(input.sis) && `segment involvement score ${input.sis}`,
   ].filter(Boolean);
   const { plaqueVisual } = state;
   const visual =
-    plaqueVisual === "" ? "" : plaqueVisual === "none" ? "no plaque" : plaqueVisual === "unreliable" ? "cannot be assessed reliably" : `${PLAQUE_TEXT[plaqueVisual]} amount on visual estimate`;
+    plaqueVisual === "" ? "" : plaqueVisual === "none" ? "no plaque" : plaqueVisual === "unreliable" ? "total burden cannot be assessed reliably" : `${PLAQUE_TEXT[plaqueVisual]} amount on visual estimate`;
   if (visual || measured.length) lines.push(`Plaque: ${[visual, ...measured].filter(Boolean).join(", ")}.`);
 
   const features = HRP_FEATURES.filter((f) => state.hrp[f.key]).map((f) => f.label.toLowerCase());
@@ -75,7 +75,7 @@ function findings(state: CadradsReportState): string[] {
         ? " No matching stenosis; indeterminate."
         : "";
   if (state.ischemiaTest === "ctffr" && input.ctffr !== null && input.ctffr > 0 && input.ctffr <= 1)
-    lines.push(`CT-FFR: lesion-specific value ${input.ctffr}.${input.ctffr <= 0.8 ? mismatch : ""}`);
+    lines.push(input.ctffr <= 0.8 && mismatch ? `CT-FFR: value ${input.ctffr}.${mismatch}` : `CT-FFR: lesion-specific value ${input.ctffr}.`);
   if (state.ischemiaTest === "ctp" && state.ctp) {
     const abnormal = state.ctp !== "none" && state.ctp !== "fixed";
     lines.push(`Stress CT perfusion: ${CTP_RESULTS.find((o) => o.value === state.ctp)!.label.toLowerCase()}.${abnormal ? mismatch : ""}`);

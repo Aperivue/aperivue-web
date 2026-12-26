@@ -103,7 +103,7 @@ describe("plaque burden (Table 2)", () => {
     expect(resolvePlaque({ plaqueVisual: "", cac: 0, sis: 0 })).toBe("none");
   });
   it("rejects values outside the scale", () => {
-    for (const bad of [{ cac: -1 }, { cac: NaN }, { sis: 17 }, { sis: 2.5 }, { sis: -1 }]) expect(code(bad)).toBeNull();
+    for (const bad of [{ cac: -1 }, { cac: NaN }, { cac: Infinity }, { cac: 20001 }, { sis: 17 }, { sis: 2.5 }, { sis: -1 }]) expect(code(bad)).toBeNull();
   });
 });
 
@@ -214,6 +214,39 @@ describe("entries that contradict each other", () => {
     const o = { stenosis: "50-69", ...FFR } as const;
     expect(inv({ ...o, ischemiaMismatch: "indeterminate" })).not.toMatch(/Borderline/);
     expect(inv({ ...o, ischemiaMismatch: "false_positive" })).toMatch(/^No lesion-specific ischemia \(I-\): defer ICA/);
+  });
+});
+
+describe("cases the tables do not spell out", () => {
+  const acute = { presentation: "acute" } as const;
+  const ctp = (result: CtpResult) => ({ ischemiaTest: "ctp", ctp: result }) as const;
+  it("does not advise the test that was just done", () => {
+    expect(inv({ stenosis: "70-99", ...ctp("none") })).toBe(
+      "Stress CTP is read as negative for ischemia (I-). Consider ICA or functional testing (CT-FFR, stress test or invasive FFR).",
+    );
+    expect(inv({ stenosis: "50-69", ischemiaTest: "ctffr", ctffr: 0.78 })).toMatch(/^Consider functional testing \(CTP, stress test or invasive FFR\)/);
+    expect(inv({ stenosis: "50-69", ischemiaTest: "nondiagnostic" })).toMatch(/\(CT-FFR, CTP, stress test/);
+  });
+  it("states a negative CTP in category 3, stable and acute", () => {
+    expect(inv({ stenosis: "50-69", ...ctp("none") })).toMatch(/negative for ischemia \(I-\)\. Consider further evaluation if symptoms persist/);
+    expect(inv({ ...acute, stenosis: "50-69", ...ctp("fixed") })).toMatch(/^Consider admission.*negative for ischemia \(I-\)\.$/);
+  });
+  it("limits reassurance to atherosclerosis when modifier E is set", () => {
+    const zero = { stenosis: "0", plaqueVisual: "none", exception: true } as const;
+    expect(inv(zero)).toMatch(/for atherosclerotic disease/);
+    expect(treat(zero)).toMatch(/^Reassurance applies to atherosclerotic disease only/);
+    expect(scoreCadrads(input(zero))!.notes.join()).not.toMatch(/narrowing/);
+    expect(inv({ ...acute, ...zero })).toMatch(/ACS caused by atherosclerosis/);
+  });
+  it("warns in the report when ischemia is found without obstructive stenosis", () => {
+    const notes = (o: Partial<CadradsInput>) => scoreCadrads(input(o))!.notes.join();
+    expect(notes({ ischemiaTest: "ctffr", ctffr: 0.72 })).toMatch(/no stenosis of 50% or more was found/);
+    expect(notes({ ischemiaTest: "ctffr", ctffr: 0.9 })).toBe("");
+  });
+  it("gives one statement on admission in acute CAD-RADS 1 with high-risk plaque", () => {
+    const text = inv({ ...acute, stenosis: "1-24", hrp: HRP2 });
+    expect(text).toMatch(/^The stenosis alone needs no further evaluation for ACS, but admission or observation can be considered/);
+    expect(text).not.toMatch(/^No further/);
   });
 });
 

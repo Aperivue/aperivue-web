@@ -26,7 +26,7 @@ const EN = {
   presentation: "Clinical presentation",
   presentationHint: "Selects the management table. The code does not depend on it.",
   stenosis: "Most severe stenosis",
-  stenosisHint: "Grade vessels wider than 1.5 mm, stents and grafts included. Leave out native segments proximal to a patent graft.",
+  stenosisHint: "Grade vessels wider than 1.5 mm, stents and grafts included. With a bypass graft, leave out the native segments proximal to its anastomosis.",
   readable: "Is every segment > 1.5 mm readable?",
   readableYes: "Yes, all readable",
   readableNo: "No, at least one is not",
@@ -75,7 +75,7 @@ const TEXT: Record<"en" | "ko", typeof EN> = {
     ...EN,
     intro: "소견을 고르면 CAD-RADS 2.0 code와 영문 판독문이 나옵니다. 환자 단위로 평가합니다.",
     presentationHint: "어느 관리 표를 쓸지 정합니다. Code에는 영향을 주지 않습니다.",
-    stenosisHint: "직경 1.5 mm를 넘는 혈관을 평가하며 stent와 graft도 포함합니다. 개통된 graft보다 proximal인 native segment는 제외합니다.",
+    stenosisHint: "직경 1.5 mm를 넘는 혈관을 평가하며 stent와 graft도 포함합니다. Bypass graft가 있으면 anastomosis보다 proximal인 native segment는 제외합니다.",
     plaqueHint: "Native vessel과 graft의 calcified, non-calcified plaque를 모두 평가합니다. 여러 방법을 쓰면 가장 심한 P를 사용합니다.",
     cacHint: "Non-calcified plaque를 반영하지 못하므로 visual estimate나 SIS를 함께 입력해야 합니다.",
     hrpHint: "한 plaque에 두 가지 이상 있으면 HRP를 붙입니다.",
@@ -199,7 +199,7 @@ export default function CadradsReportGenerator({ locale }: { locale: "en" | "ko"
         <Choice legend={t.plaque} hint={t.plaqueHint} options={PLAQUE_VISUALS} value={state.plaqueVisual} onChange={(plaqueVisual) => set({ plaqueVisual })} />
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <LabeledInput label={t.cac} type="number" min={0} inputMode="decimal" value={state.cac} onChange={(e) => set({ cac: e.target.value })} />
+            <LabeledInput label={t.cac} type="number" min={0} max={20000} inputMode="decimal" value={state.cac} onChange={(e) => set({ cac: e.target.value })} />
             <p className="mt-1 break-keep text-xs text-foreground/70">{t.cacHint}</p>
           </div>
           <LabeledInput label={t.sis} type="number" min={0} max={16} step={1} inputMode="numeric" value={state.sis} onChange={(e) => set({ sis: e.target.value })} />
