@@ -9,15 +9,11 @@
     "siteHome": "Aperivue home"
   },
   "home": {
-    "eyebrow": "Tools built by a radiologist",
     "hero": "Opening what",
     "heroHighlight": "cannot be seen",
-    "intro": "RADS calculators for reporting, MedSci Skills for research. Free to use, no sign-up.",
+    "intro": "{count} RADS calculators and MedSci Skills, a set of open-source skills for medical research, made by a radiologist. Everything is free and needs no sign-up.",
     "ctaRads": "Open the RADS calculators",
     "ctaSkills": "See MedSci Skills",
-    "exampleTitle": "Example: TI-RADS",
-    "exampleCase": "Right lobe, mid, 1.6 cm",
-    "examplePoints": "6 points",
     "toolsTitle": "RADS calculators",
     "toolsSub": "Enter the findings and get the category, the recommendation and a structured report. For education and research; not a medical device.",
     "radsAll": "All calculators",
@@ -35,7 +31,9 @@
     "makerTitle": "Who makes this",
     "makerText": "Yoojin Nam, M.D. Neuroradiology fellow at Asan Medical Center, working on diagnostic accuracy studies and medical imaging AI.",
     "makerLink": "About and publications",
-    "postsTitle": "Recent posts"
+    "postsTitle": "Recent posts",
+    "scaleLabel": "Categories",
+    "scaleNote": "A stronger colour means a higher category. Outlined categories are outside that order. TI-RADS shows the ACR categories."
   },
   "about": {
     "title": "The Team Behind Aperivue",
@@ -57,14 +55,13 @@
     "scholar": "All publications on Google Scholar"
   },
   "footer": {
-    "tagline": "Opening what cannot be seen.",
+    "tagline": "RADS calculators and medical research tools",
     "company": "Company",
     "privacy": "Privacy",
     "radsDisclaimerLabel": "Disclaimer:",
     "radsDisclaimer": "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It is not intended for clinical diagnosis or treatment decisions. It does not replace professional medical judgment. Always correlate with clinical findings and institutional protocols."
   },
   "skills": {
-    "badge": "Open Source",
     "title": "Medical Research Skills for Claude Code, Codex, Cursor, and Copilot",
     "description": "{count} skills covering the full research lifecycle — from literature search to manuscript revision — with scripts that recompute the numbers and look up the references. Built by a physician-researcher. MIT licensed.",
     "viewGithub": "View on GitHub",
@@ -77,7 +74,6 @@
     "demoDesc": "5 end-to-end demos — three clinical study types (diagnostic accuracy (Wisconsin BC), meta-analysis (BCG vaccine, 13 RCTs), and epidemiology (NHANES 2017-18)), each producing a complete manuscript, 300 dpi figures, reporting-compliance audit (STARD / PRISMA / STROBE), and a presentation; plus two medical-AI model demos: a PneumoniaMNIST CNN (training, evaluation, calibration, and Grad-CAM), and a 3-D spleen segmentation model tested on an external cohort (MSD, then AMOS CT and MRI), including where it failed. All from public data only.",
     "viewDemo": "View Demos on GitHub",
     "allSkills": "All Skills",
-    "keyFeatures": "Key Features",
     "installation": "Installation",
     "installDesc": "One installer, four hosts — Claude Code, Codex, Cursor, and GitHub Copilot. Copy the skills in and start.",
     "desktopNew": "Claude Code Desktop (No terminal needed)",
@@ -87,9 +83,6 @@
     "cliSingle": "CLI — Install a single skill",
     "cliMore": "Other ways to install: Claude Code plugin, GitHub CLI, or a fixed release",
     "requires": "Works with Claude Code (Desktop or CLI), Codex, Cursor, and GitHub Copilot. Python 3.9+ for statistical analysis and figure generation.",
-    "readyToStreamline": "Ready to streamline your research?",
-    "starGithub": "Star on GitHub",
-    "readDocs": "Read the Docs",
     "searchPlaceholder": "Search skills…",
     "filterAll": "All",
     "resultsNone": "No skills match your search.",
@@ -104,8 +97,8 @@
       "project_workflow": "Project & Workflow",
       "presentation_tooling": "Presentation & Tooling"
     },
-    "impactTitle": "Open source, in the open",
-    "impactSubtitle": "Stars, forks, and citable DOI-pinned releases — adoption is tracked publicly on GitHub and Zenodo.",
+    "impactTitle": "Usage and citation",
+    "impactSubtitle": "GitHub stars and forks, the latest release, and a DOI to cite.",
     "impactCitations": "Used in research? Tell us",
     "detailBack": "All skills",
     "detailWhatItDoes": "What it does",
@@ -116,7 +109,7 @@
     "detailViewSource": "View source on GitHub",
     "detailCategory": "Category",
     "detailRelated": "Related skills",
-    "auditTitle": "MedSci-Audit — the deterministic verification layer",
+    "auditTitle": "MedSci-Audit: checks done by scripts",
     "auditDesc": "{detectors} deterministic detectors, almost all standard-library-only, that recompute or cross-check what a manuscript already asserts, rather than asking a language model to judge it. A model asked to check its own work inherits the blind spots that produced the error; a script that recomputes the number does not. A detector added to the repository is expected to come with a synthetic challenge card, a positive case and a negative control, and the card can be run offline. Challenge-card coverage of the existing detectors is partial, and the repository says so.",
     "auditExamples": [
       "A reported P value is recomputed from the 2×2 counts it was derived from — in pure stdlib.",
@@ -126,10 +119,10 @@
       "The tracked-changes manuscript is proved by a round trip: accept-all must reproduce the revised paper, reject-all the original.",
       "Reporting compliance is audited against {guidelines} vendored checklists (STROBE, PRISMA, STARD, CONSORT, TRIPOD+AI…)."
     ],
-    "auditFooter": "The approach is cited in the literature on self-improving AI as the response to a known failure: self-critique inherits the blind spots that produce confident fabrication.",
+    "auditFooter": "The approach is cited in the literature on self-improving AI, as a response to the problems that arise when a model reviews its own output.",
     "auditLink": "Read the detector registry",
-    "contribTitle": "Your journal is probably missing",
-    "contribDesc": "The gaps in this toolkit are not code gaps — they are domain gaps, and a researcher can close one in an evening without writing a line of Python. If your journal has no profile, the manuscript builder cannot apply its word limits or its AI policy. If your specialty's figure convention is not covered, the figure skill cannot follow it. These are the open asks; each one is a single self-contained file, with a template that walks you through it.",
+    "contribTitle": "Journal profiles and specialty material wanted",
+    "contribDesc": "If a journal has no profile, the manuscript builder cannot apply its word limits or its AI policy. If a specialty's figure convention is not covered, the figure skill cannot follow it. You can add either without writing code. These are the open requests; each one is a single file with a template.",
     "contribItems": [
       {
         "title": "Add your journal's profile",
@@ -229,7 +222,7 @@
     ],
     "catchNote": "The first two come from self-review, the last two from verify-refs. A clean run means these checks found nothing, not that the manuscript is correct.",
     "pipelineMore": "+ {more} more skills across the full lifecycle — browse them all below.",
-    "whyTitle": "Why these skills?",
+    "whyTitle": "Main features",
     "whyItems": [
       {
         "title": "Reference checks",

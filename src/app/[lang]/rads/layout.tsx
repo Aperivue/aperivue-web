@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import RadsHeader from "@/components/RadsHeader";
 import RadsFooter from "@/components/RadsFooter";
 import { RADS_REGISTRY } from "@/lib/rads/registry";
+import { siteNav } from "@/lib/nav";
 import { getDictionary, hasLocale, type Locale } from "../dictionaries";
 
 /** Makes the calculators installable as their own app. See manifest.webmanifest/route.ts. */
@@ -35,6 +36,7 @@ export default async function RadsLayout({
         lang={lang}
         label={dict.nav.rads}
         siteLabel={dict.nav.siteHome}
+        siteLinks={siteNav(lang, dict.nav).filter((l) => l.href !== `/${lang}/rads`)}
         tabs={[
           { slug: "", name: dict.nav.radsAll },
           ...RADS_REGISTRY.map(({ slug, name }) => ({ slug, name })),

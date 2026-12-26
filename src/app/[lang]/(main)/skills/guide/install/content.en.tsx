@@ -8,12 +8,12 @@ const RELEASE_DOWNLOAD = "https://github.com/Aperivue/medsci-skills/releases/lat
 export default function InstallContentEn({ lang }: { lang: string }) {
   return (
     <div>
-      <h1 className="text-2xl font-bold">Step 1. Installation</h1>
+      <h1 className="text-3xl font-semibold">Step 1. Installation</h1>
       <p className="mt-2 text-foreground/60">
         Install the Claude Code Desktop app and copy all {SKILL_COUNT} MedSci Skills.
         <br />
         No terminal or command line required.{" "}
-        <span className="text-foreground/50">
+        <span className="text-foreground/70">
           Also works with Codex, Cursor, and GitHub Copilot — the installer sets up all of them by
           default; add{" "}
           <code className="rounded bg-muted px-1 py-0.5 text-xs">--target claude</code> to install
@@ -22,8 +22,8 @@ export default function InstallContentEn({ lang }: { lang: string }) {
       </p>
 
       {/* Quick Start */}
-      <section className="mt-8 rounded-2xl border-2 border-primary/30 bg-primary/5 p-6">
-        <h2 className="text-lg font-bold text-primary">Quick Start (recommended)</h2>
+      <section className="mt-8 rounded-2xl border border-border bg-muted p-6">
+        <h2 className="text-lg font-semibold text-primary">Quick Start (recommended)</h2>
         <p className="mt-2 text-sm text-foreground/70">
           The recommended setup also turns on <strong>update reminders</strong>, so Claude Code tells
           you when a new version ships — without it you stay on the version you installed and are never
@@ -87,7 +87,7 @@ export default function InstallContentEn({ lang }: { lang: string }) {
           </p>
         </div>
 
-        <p className="mt-4 text-xs text-foreground/50">
+        <p className="mt-4 text-xs text-foreground/70">
           <strong>No terminal at all?</strong> Download the classroom installer for{" "}
           <a href={`${RELEASE_DOWNLOAD}/medsci-skills-classroom-macos.zip`} className="text-primary underline">macOS</a>{" "}
           or{" "}
@@ -102,7 +102,7 @@ export default function InstallContentEn({ lang }: { lang: string }) {
 
       {/* Other install channels — mirrors docs/install.md in the repo */}
       <section id="other-ways" className="mt-8 scroll-mt-24 rounded-2xl border border-border bg-surface p-6">
-        <h2 className="text-lg font-bold">Other ways to install</h2>
+        <h2 className="text-lg font-semibold">Other ways to install</h2>
         <div className="mt-4 space-y-5 text-sm text-foreground/80">
           <div>
             <p className="font-semibold">Claude Code plugin marketplace</p>
@@ -154,7 +154,7 @@ gh skill install Aperivue/medsci-skills --all --pin v6.0.0 --agent claude-code -
 
       <div className="mt-6 flex items-center gap-3">
         <div className="h-px flex-1 bg-border" />
-        <span className="text-xs font-medium text-foreground/30">OR INSTALL MANUALLY</span>
+        <span className="text-xs font-medium text-foreground/70">OR INSTALL MANUALLY</span>
         <div className="h-px flex-1 bg-border" />
       </div>
 
@@ -165,7 +165,7 @@ gh skill install Aperivue/medsci-skills --all --pin v6.0.0 --agent claude-code -
             It works just like any regular application — no terminal needed.
           </p>
           <div className="mt-4 rounded-xl border border-border bg-muted p-4">
-            <p className="text-xs font-medium text-foreground/50">Download link</p>
+            <p className="text-xs font-medium text-foreground/70">Download link</p>
             <p className="mt-1">
               Go to{" "}
               <a
@@ -261,7 +261,7 @@ gh skill install Aperivue/medsci-skills --all --pin v6.0.0 --agent claude-code -
                   into{" "}
                   <code className="rounded bg-muted px-1.5 py-0.5 text-xs">~/.claude/skills/</code>.
                 </p>
-                <div className="mt-2 rounded-xl border border-primary/20 bg-primary/5 p-4 text-xs">
+                <div className="mt-2 rounded-xl border border-border bg-muted p-4 text-xs">
                   <p className="font-semibold text-primary">Expected structure</p>
                   <pre className="mt-2 text-foreground/60">
 {`~/.claude/skills/
@@ -296,7 +296,7 @@ gh skill install Aperivue/medsci-skills --all --pin v6.0.0 --agent claude-code -
                   into{" "}
                   <code className="rounded bg-muted px-1.5 py-0.5 text-xs">.claude\skills\</code>.
                 </p>
-                <div className="mt-2 rounded-xl border border-primary/20 bg-primary/5 p-4 text-xs">
+                <div className="mt-2 rounded-xl border border-border bg-muted p-4 text-xs">
                   <p className="font-semibold text-primary">Note</p>
                   <p className="mt-1 text-foreground/60">
                     Folders starting with a dot (like <code>.claude</code>) may be hidden on Windows.
@@ -335,7 +335,7 @@ gh skill install Aperivue/medsci-skills --all --pin v6.0.0 --agent claude-code -
             (<code className="rounded bg-muted px-1.5 py-0.5 text-xs">make-figures</code>).
           </p>
           <div className="mt-3 rounded-xl border border-border bg-muted/50 p-4">
-            <p className="text-xs font-medium text-foreground/50">Only if needed</p>
+            <p className="text-xs font-medium text-foreground/70">Only if needed</p>
             <p className="mt-1 text-sm text-foreground/60">
               Text-based skills like literature search, reporting guideline checks, and manuscript
               drafting work without Python. You can skip this step for now and install later.
@@ -408,7 +408,7 @@ gh skill install Aperivue/medsci-skills --all --pin v6.0.0 --agent claude-code -
       <div className="mt-10 flex justify-end">
         <Link
           href={`/${lang}/skills/guide/first-pipeline`}
-          className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+          className="inline-flex items-center gap-2 rounded-md bg-primary px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
         >
           Next: Run your first pipeline &rarr;
         </Link>

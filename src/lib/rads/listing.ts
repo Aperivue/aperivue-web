@@ -1,0 +1,40 @@
+export type RadsListing = {
+  organ: { ko: string; en: string };
+  version: string;
+  /** Categories the calculator returns: in rising order, then those outside that order. */
+  scale: { ordered: string[]; other: string[] };
+};
+
+/** What each calculator covers, for the home page and the RADS index. The organ icon is /organs/{slug}.svg. */
+export const RADS_LISTING: Record<string, RadsListing> = {
+  tirads: {
+    organ: { ko: "갑상선 초음파", en: "Thyroid US" },
+    version: "ACR 2017, K-TIRADS 2021, EU 2017",
+    scale: { ordered: ["TR1", "TR2", "TR3", "TR4", "TR5"], other: [] },
+  },
+  lungrads: {
+    organ: { ko: "폐암 검진 CT", en: "Lung screening CT" },
+    version: "v2026",
+    scale: { ordered: ["1", "2", "3", "4A", "4B", "4X"], other: ["0"] },
+  },
+  birads: {
+    organ: { ko: "유방 영상", en: "Breast imaging" },
+    version: "5th ed. (2013)",
+    scale: { ordered: ["1", "2", "3", "4A", "4B", "4C", "5"], other: ["0", "6"] },
+  },
+  lirads: {
+    organ: { ko: "간 CT·MRI", en: "Liver CT/MRI" },
+    version: "v2018",
+    scale: { ordered: ["LR-1", "LR-2", "LR-3", "LR-4", "LR-5"], other: ["M", "TIV", "NC"] },
+  },
+  pirads: {
+    organ: { ko: "전립선 MRI", en: "Prostate MRI" },
+    version: "v2.1",
+    scale: { ordered: ["1", "2", "3", "4", "5"], other: [] },
+  },
+  orads: {
+    organ: { ko: "난소·adnexa", en: "Ovary/adnexa" },
+    version: "US v2022, MRI 2022",
+    scale: { ordered: ["1", "2", "3", "4", "5"], other: ["0"] },
+  },
+};

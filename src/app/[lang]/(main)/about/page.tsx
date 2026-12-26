@@ -70,7 +70,7 @@ export default async function AboutPage({
 
   return (
     <main className="mx-auto flex max-w-4xl flex-1 flex-col px-6 py-16">
-      <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
+      <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
         {t.title}
       </h1>
 
@@ -159,7 +159,7 @@ export default async function AboutPage({
 
       <section className="mt-16">
         <h2 className="text-2xl font-semibold">{t.timeline}</h2>
-        <div className="mt-6 space-y-4 border-l-2 border-primary/30 pl-6">
+        <ol className="mt-6 border-t border-border">
           {[
             { year: "2011", text: "KAIST — B.S. in Biological Sciences" },
             { year: "2016", text: "Yonsei University College of Medicine — M.D." },
@@ -169,13 +169,12 @@ export default async function AboutPage({
             { year: "2026", text: "Asan Medical Center — Neuroradiology Fellow" },
             { year: "2026", text: "KCR 2026 — KSR Most-Cited KJR Article Award" },
           ].map((item) => (
-            <div key={item.year + item.text} className="relative">
-              <div className="absolute -left-[1.65rem] top-1 h-3 w-3 rounded-full bg-primary" />
-              <p className="text-sm font-semibold text-primary">{item.year}</p>
-              <p className="text-sm text-foreground/70">{item.text}</p>
-            </div>
+            <li key={item.year + item.text} className="flex gap-6 border-b border-border py-3">
+              <span className="w-12 shrink-0 font-mono text-sm leading-6 text-foreground/70">{item.year}</span>
+              <span>{item.text}</span>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
       {/* Contact */}

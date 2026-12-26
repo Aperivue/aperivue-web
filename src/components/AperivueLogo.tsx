@@ -50,8 +50,8 @@ function ApertureIcon({ size = 32 }: { size?: number }) {
     >
       <defs>
         <linearGradient id="aperivue-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="var(--primary, #1e40af)" />
-          <stop offset="100%" stopColor="var(--accent, #0891b2)" />
+          <stop offset="0%" stopColor="var(--logo-start)" />
+          <stop offset="100%" stopColor="var(--logo-end)" />
         </linearGradient>
         <clipPath id="eye-clip">
           <path
@@ -82,7 +82,7 @@ function ApertureIcon({ size = 32 }: { size?: number }) {
 
       {/* Center pupil */}
       <circle cx={cx} cy={cy} r={6} fill="url(#aperivue-grad)" />
-      <circle cx={cx} cy={cy} r={3} fill="var(--background, #f8fafc)" />
+      <circle cx={cx} cy={cy} r={3} fill="var(--background)" />
     </svg>
   );
 }
@@ -108,8 +108,8 @@ export default function AperivueLogo({
     >
       <ApertureIcon size={s.icon} />
       <span className={`${s.text} font-semibold tracking-tight`} style={{ letterSpacing: "-0.02em" }}>
-        <span className="text-primary">aperi</span>
-        <span className="text-accent">vue</span>
+        <span style={{ color: "var(--logo-start)" }}>aperi</span>
+        <span style={{ color: "var(--logo-end)" }}>vue</span>
       </span>
     </span>
   );

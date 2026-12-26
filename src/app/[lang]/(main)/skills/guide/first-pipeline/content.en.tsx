@@ -4,7 +4,7 @@ import StepCard from "@/components/guide/StepCard";
 export default function FirstPipelineContentEn({ lang }: { lang: string }) {
   return (
     <div>
-      <h1 className="text-2xl font-bold">Step 2. Run Your First Pipeline</h1>
+      <h1 className="text-3xl font-semibold">Step 2. Run Your First Pipeline</h1>
       <p className="mt-2 text-foreground/60">
         Run a full end-to-end research pipeline using sklearn&apos;s built-in
         breast cancer dataset.
@@ -13,30 +13,30 @@ export default function FirstPipelineContentEn({ lang }: { lang: string }) {
       </p>
 
       {/* What you'll get */}
-      <section className="mt-8 rounded-2xl border border-primary/20 bg-primary/5 p-6">
+      <section className="mt-8 rounded-2xl border border-border bg-muted p-6">
         <h2 className="font-semibold text-primary">What this demo produces</h2>
         <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
           <div className="rounded-lg border border-border bg-surface p-3">
             <p className="font-medium">Manuscript draft</p>
-            <p className="mt-1 text-foreground/50">
+            <p className="mt-1 text-foreground/70">
               IMRAD structure, ~2,200 words, DOCX/PDF
             </p>
           </div>
           <div className="rounded-lg border border-border bg-surface p-3">
             <p className="font-medium">4 Figures</p>
-            <p className="mt-1 text-foreground/50">
+            <p className="mt-1 text-foreground/70">
               ROC curve, Confusion Matrix, 300 DPI
             </p>
           </div>
           <div className="rounded-lg border border-border bg-surface p-3">
             <p className="font-medium">STARD audit report</p>
-            <p className="mt-1 text-foreground/50">
+            <p className="mt-1 text-foreground/70">
               30-item checklist with revision suggestions
             </p>
           </div>
           <div className="rounded-lg border border-border bg-surface p-3">
             <p className="font-medium">Presentation slides</p>
-            <p className="mt-1 text-foreground/50">
+            <p className="mt-1 text-foreground/70">
               12-slide PPTX with speaker notes
             </p>
           </div>
@@ -169,13 +169,13 @@ export default function FirstPipelineContentEn({ lang }: { lang: string }) {
       <div className="mt-10 flex items-center justify-between">
         <Link
           href={`/${lang}/skills/guide/install`}
-          className="text-sm text-foreground/50 hover:text-primary"
+          className="text-sm text-foreground/70 hover:text-primary"
         >
           &larr; Previous: Installation
         </Link>
         <Link
           href={`/${lang}/skills/guide/skills`}
-          className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+          className="inline-flex items-center gap-2 rounded-md bg-primary px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
         >
           Next: Skills by Scenario &rarr;
         </Link>

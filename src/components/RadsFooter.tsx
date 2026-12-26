@@ -9,9 +9,9 @@ interface RadsFooterDict {
 
 export default function RadsFooter({ lang, dict }: { lang: string; dict: RadsFooterDict }) {
   return (
-    <footer className="mt-auto border-t border-border bg-muted px-6 py-8">
-      <div className="mx-auto max-w-4xl space-y-6 break-keep text-xs leading-relaxed text-foreground/80">
-        <p>
+    <footer className="mt-auto border-t border-border bg-muted py-8">
+      <div className="mx-auto max-w-6xl space-y-6 px-6 break-keep text-xs leading-relaxed text-foreground/80">
+        <p className="max-w-4xl">
           <strong>{dict.footer.radsDisclaimerLabel}</strong> {dict.footer.radsDisclaimer}
         </p>
 

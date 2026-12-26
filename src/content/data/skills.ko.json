@@ -58,9 +58,9 @@
     },
     {
       "name": "check-reporting",
-      "title": "보고 가이드라인",
+      "title": "Reporting guideline",
       "category": "review_compliance",
-      "description": "보고 가이드라인이나 비뚤림 위험 평가 도구에 맞춰 원고를 항목별로 점검하고, 충족·일부 충족·누락·해당 없음으로 표시하며 고칠 점을 제안합니다.",
+      "description": "Reporting guideline이나 risk of bias 평가 도구에 맞춰 원고를 항목별로 점검하고, 충족·일부 충족·누락·해당 없음으로 표시하며 고칠 점을 제안합니다.",
       "features": [
         "STROBE, STARD, STARD-AI, PRISMA, CONSORT, TRIPOD+AI, CARE, MI-CLEAR-LLM",
         "QUADAS-3, QUADAS-2, RoB 2, ROBINS-I, PROBAST, NOS",
@@ -75,14 +75,14 @@
       "features": [
         "데이터 누출 위험 감지",
         "비교군 설계 검토",
-        "보고 가이드라인 매칭"
+        "Reporting guideline 매칭"
       ]
     },
     {
       "name": "analyze-stats",
       "title": "통계 분석",
       "category": "analysis_figures",
-      "description": "통계 분석을 계획하고 재현 가능한 Python·R 코드로 실행합니다. Table 1, 진단정확도, 회귀, 생존분석, 성향점수, 설문조사 자료 등을 다룹니다.",
+      "description": "통계 분석을 계획하고 재현 가능한 Python·R 코드로 실행합니다. Table 1, diagnostic accuracy, 회귀, 생존분석, 성향점수, 설문조사 자료 등을 다룹니다.",
       "features": [
         "회귀(로지스틱/선형), propensity score (PSM/IPTW), 반복측정 (GEE/혼합모형)",
         "DTA, 생존분석, 인구통계, 일치도",
@@ -148,10 +148,10 @@
       "name": "meta-analysis",
       "title": "메타분석",
       "category": "analysis_figures",
-      "description": "체계적 문헌고찰과 메타분석을 프로토콜부터 원고까지 진행합니다. 검색, 선별, 자료 추출, 비뚤림 위험 평가, 통합 분석, forest plot, PRISMA 보고를 다루며 중재와 진단정확도 연구를 모두 지원합니다.",
+      "description": "체계적 문헌고찰과 메타분석을 프로토콜부터 원고까지 진행합니다. 검색, 선별, 자료 추출, risk of bias 평가, 통합 분석, forest plot, PRISMA 보고를 다루며 중재와 diagnostic accuracy 연구를 모두 지원합니다.",
       "features": [
         "프로토콜부터 원고까지",
-        "진단정확도용 bivariate·HSROC 모델",
+        "Diagnostic accuracy용 bivariate·HSROC 모델",
         "PRISMA·PRISMA-DTA 보고",
         "겹치는 코호트 탐지"
       ]
@@ -513,7 +513,7 @@
       "category": "writing_manuscript",
       "description": "학술 영어를 일관되고 분명하게 다듬습니다. 약어, 철자, 하이픈, 숫자 표기, 단위를 점검하며 숫자와 인용은 건드리지 않습니다.",
       "features": [
-        "8종 결정론적 일관성 리포트",
+        "8종 deterministic 일관성 리포트",
         "문체만 교정 — 수치·인용 불변",
         "humanize(AI 문체 제거)와 구분"
       ],

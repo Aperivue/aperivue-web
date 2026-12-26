@@ -3,14 +3,14 @@ import Link from "next/link";
 export default function ContentKo({ lang }: { lang: string }) {
   return (
     <div>
-      <h1 className="text-2xl font-bold">Step 4. 커스터마이즈</h1>
+      <h1 className="text-3xl font-semibold">Step 4. 커스터마이즈</h1>
       <p className="mt-2 text-foreground/60">
         스킬은 그냥 텍스트 파일입니다. 누구나 수정하고 새로 만들 수 있습니다.
       </p>
 
       {/* Quick way */}
-      <section className="mt-8 rounded-2xl border-2 border-primary/30 bg-primary/5 p-6">
-        <h2 className="text-lg font-bold text-primary">쉬운 방법 — Claude에게 시키세요</h2>
+      <section className="mt-8 rounded-2xl border border-border bg-muted p-6">
+        <h2 className="text-lg font-semibold text-primary">쉬운 방법 — Claude에게 시키세요</h2>
         <p className="mt-2 text-sm text-foreground/70">
           파일을 직접 열 필요 없습니다. 바꾸고 싶은 걸 Claude에게 말하세요:
         </p>
@@ -42,7 +42,7 @@ export default function ContentKo({ lang }: { lang: string }) {
 
       <div className="mt-6 flex items-center gap-3">
         <div className="h-px flex-1 bg-border" />
-        <span className="text-xs font-medium text-foreground/30">참고: 직접 편집하기</span>
+        <span className="text-xs font-medium text-foreground/70">참고: 직접 편집하기</span>
         <div className="h-px flex-1 bg-border" />
       </div>
 
@@ -54,7 +54,7 @@ export default function ContentKo({ lang }: { lang: string }) {
           구성됩니다. 이 파일이 Claude에게 &quot;이 상황에서 이렇게 행동해라&quot;는 지침서입니다.
         </p>
         <div className="mt-4 rounded-xl border border-border bg-surface p-6">
-          <p className="text-xs font-medium text-foreground/50">SKILL.md 기본 구조</p>
+          <p className="text-xs font-medium text-foreground/70">SKILL.md 기본 구조</p>
           <pre className="mt-3 overflow-x-auto text-sm leading-relaxed text-foreground/70">
 {`---
 name: my-custom-skill
@@ -140,7 +140,7 @@ metadata:
             3. Claude Code Desktop을 재시작하면 새 스킬이 자동으로 로드됩니다.
           </p>
         </div>
-        <div className="mt-4 rounded-xl border border-primary/20 bg-primary/5 p-4">
+        <div className="mt-4 rounded-xl border border-border bg-muted p-4">
           <p className="text-sm font-semibold text-primary">팁</p>
           <p className="mt-1 text-sm text-foreground/60">
             기존 스킬을 복사한 뒤 수정하면 더 빠릅니다. 예를 들어{" "}
@@ -204,13 +204,13 @@ metadata:
       <div className="mt-10 flex items-center justify-between">
         <Link
           href={`/${lang}/skills/guide/skills`}
-          className="text-sm text-foreground/50 hover:text-primary"
+          className="text-sm text-foreground/70 hover:text-primary"
         >
           &larr; 이전: 상황별 스킬 안내
         </Link>
         <Link
           href={`/${lang}/skills/guide/faq`}
-          className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+          className="inline-flex items-center gap-2 rounded-md bg-primary px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
         >
           FAQ &rarr;
         </Link>
