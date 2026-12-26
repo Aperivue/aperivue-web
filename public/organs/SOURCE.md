@@ -15,6 +15,9 @@ No credit is required.
 | lirads.svg | liver.svg |
 | pirads.svg | prostate.svg |
 | orads.svg | female-reproductive_system.svg |
+| cadrads.svg | heart-organ.svg |
 | fleischner.svg | lungs.svg |
+
+cadrads.svg comes from the same set in the npm package `healthicons` 3.1.0 (`public/icons/svg/outline/body`), also CC0 1.0.
 
 The files are unchanged apart from their names. The page sets the colour.

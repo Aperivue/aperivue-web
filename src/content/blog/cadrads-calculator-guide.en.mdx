@@ -1,0 +1,103 @@
+---
+title: "CAD-RADS Calculator: A Guide to CAD-RADS 2.0 for Coronary CT Angiography"
+description: "How a CAD-RADS 2.0 code is built: stenosis category, plaque burden P1–P4, and the N, HRP, I, S, G and E modifiers, with management for stable and acute chest pain."
+date: "2026-12-26"
+tags: ["CAD-RADS", "coronary-CT", "CCTA", "cardiac-imaging", "radiology", "calculator", "structured-reporting"]
+---
+
+CAD-RADS is a reporting system for coronary CT angiography (CCTA). The first version appeared in 2016. Version 2.0, published in 2022 by Cury and colleagues, added plaque burden and a modifier for CT-based ischemia testing. It turns a study into one code, such as CAD-RADS 3/P2/HRP, and links that code to suggested next steps.
+
+This guide explains how the code is put together and where readers tend to slip. The [CAD-RADS calculator](/rads/cadrads) applies the same rules.
+
+## One Code per Patient
+
+TI-RADS and PI-RADS score each lesion. CAD-RADS scores the patient. The number comes from the most severe stenosis anywhere in the coronary tree, so a patient with several plaques still gets a single code. The location and extent of disease belong in the report text, because the code does not carry them.
+
+## Step 1: The Stenosis Category
+
+| Category | Most severe stenosis |
+| --- | --- |
+| 0 | 0%, no plaque |
+| 1 | 1–24%, or plaque without stenosis |
+| 2 | 25–49% |
+| 3 | 50–69% |
+| 4A | 70–99% in one or two vessels |
+| 4B | Left main ≥ 50%, or three vessels ≥ 70% |
+| 5 | 100% (occlusion) |
+| N | Non-diagnostic segment, no stenosis ≥ 50% |
+
+Two points matter here. Category 0 means no plaque as well as no stenosis; plaque without narrowing is category 1. And the left main has its own threshold: a 55% stenosis is category 3 in the right coronary artery but 4B in the left main.
+
+## Step 2: Plaque Burden
+
+P describes the total amount of plaque in the coronary arteries, from P1 (mild) to P4 (extensive). It can be estimated in three ways.
+
+| Category | Calcium score | Segment involvement score | Visual estimate |
+| --- | --- | --- | --- |
+| P1 | 1–100 | ≤ 2 | Mild amount in 1–2 vessels |
+| P2 | 101–300 | 3–4 | Moderate amount in 1–2 vessels, or mild in 3 |
+| P3 | 301–999 | 5–7 | Moderate amount in 3 vessels, or severe in 1 |
+| P4 | > 1000 | ≥ 8 | Severe amount in 2–3 vessels |
+
+If more than one method is used, the highest result counts. The calcium score should not be used alone, since it misses non-calcified plaque. For that reason the calculator asks for a visual estimate or a segment involvement score beside it. The one exception is our own reading: if total plaque cannot be assessed and the score is above 1000, the calculator gives P4, because non-calcified plaque can only keep or raise P. There is no P0, because category 0 already means that no plaque was found.
+
+The table leaves a calcium score of exactly 1000 unassigned. The calculator reads it as P4.
+
+## Step 3: Modifiers, in Order
+
+Modifiers follow P, separated by slashes, in this order:
+
+1. **N**: part of the study is non-diagnostic, but a stenosis of 50% or more was found elsewhere.
+2. **HRP**: high-risk plaque, when a plaque shows at least two of positive remodeling, low attenuation (< 30 HU), spotty calcification and the napkin-ring sign.
+3. **I+, I-, I+/-**: the result of CT-FFR or stress CT perfusion, if one was done.
+4. **S**: a coronary stent.
+5. **G**: a bypass graft.
+6. **E**: a coronary abnormality that is not atherosclerotic, such as dissection or an anomalous origin.
+
+N can be a category or a modifier. If a segment cannot be read and the rest shows less than 50% stenosis, N takes the place of the number, because a significant stenosis has not been excluded. If a stenosis of 50% or more is already present, the number stays and N follows P.
+
+For CT-FFR, a lesion-specific value of 0.75 or less is I+, 0.76–0.80 is I+/-, and above 0.80 is I-. I+ applies to a vessel large enough for percutaneous coronary intervention (PCI). The value is taken 1–2 cm beyond the stenosis; the lowest value at the end of the vessel should not decide on catheterization. On CT perfusion, a reversible defect or peri-infarct ischemia is I+, while a fixed defect alone is I-.
+
+## A Worked Example
+
+A patient with stable chest pain has a 60% stenosis in the mid left circumflex artery and a calcium score of 210. The visual estimate is a moderate amount of plaque in two vessels. The circumflex plaque shows positive remodeling and spotty calcification. CT-FFR beyond the stenosis is 0.73.
+
+- The stenosis is 50–69% and not in the left main: **3**
+- Both plaque methods agree: **P2**
+- Two high-risk features: **HRP**
+- CT-FFR of 0.75 or less: **I+**
+
+The code is **CAD-RADS 3/P2/HRP/I+**.
+
+## Stable and Acute Chest Pain
+
+The code is the same in both settings, but the suggested next steps are not.
+
+In stable chest pain, categories 0 to 2 need no further cardiac testing. In category 3, functional testing can be considered. In 4A the choice is between invasive coronary angiography (ICA) and functional testing, and in 4B ICA is recommended. For category 5, ICA, functional testing or viability assessment can be considered.
+
+In acute chest pain, the question is whether the symptoms come from an acute coronary syndrome. It is highly unlikely in category 0 and very likely in category 5. Admission with cardiology consultation is advised in categories 4A, 4B and 5. It can be considered in category 3, and in category 2 when suspicion is strong, troponin is positive or high-risk plaque is present.
+
+Plaque burden mainly affects prevention. A patient with category 1 or 2 stenosis but P3 or P4 plaque is advised to have intensive risk factor modification and preventive drug therapy, although no further test is needed.
+
+These suggestions are expert consensus. They support the referring physician's decision and do not replace the impression of the report.
+
+## Using the Calculator
+
+Enter the clinical setting, the most severe stenosis and the plaque burden, then any modifiers. The [calculator](/rads/cadrads) writes the code in the correct order, shows the suggestions for the chosen setting, and builds an English report to copy into PACS. It gives no code until the required entries are complete and consistent with each other. Everything runs in the browser, and no patient data leaves it.
+
+For the other systems, see the [guide to the RADS systems](/blog/rads-reporting-systems-complete-guide).
+
+## Limitations
+
+- The code does not say where the disease is or how many vessels have it, apart from the 4B rule.
+- The three plaque methods can give different results in the same patient, and there is no settled consensus on the P thresholds.
+- The E modifier marks a non-atherosclerotic abnormality without describing it. The report has to name it.
+- Software-based plaque volume is not part of version 2.0.
+
+## Reference
+
+Cury RC, Leipsic J, Abbara S, et al. CAD-RADS 2.0 – 2022 Coronary Artery Disease – Reporting and Data System. *Radiol Cardiothorac Imaging*. 2022;4(5):e220183. [doi:10.1148/ryct.220183](https://doi.org/10.1148/ryct.220183)
+
+## Disclaimer
+
+This article and the Aperivue CAD-RADS calculator are for education and reference by healthcare professionals. They are not medical advice, diagnosis or treatment recommendations, and the calculator is not a regulatory-cleared medical device. Decisions about testing and treatment should be made by qualified physicians from the full clinical picture. The criteria are restated by Aperivue. This content is not made, reviewed or endorsed by the societies that publish CAD-RADS.

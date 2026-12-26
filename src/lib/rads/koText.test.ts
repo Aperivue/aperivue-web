@@ -30,6 +30,8 @@ import { DCE_OPTIONS, DWI_SCORES, PROSTATE_LEVELS, PROSTATE_SIDES, PROSTATE_ZONE
 import * as li from "./lirads";
 import * as or from "./orads";
 import * as bi from "./birads";
+import * as cad from "./cadrads";
+import { numberError } from "@/app/[lang]/rads/cadrads/report/types";
 import * as fl from "./fleischner";
 import { FLEISCHNER_LOCATIONS, FLEISCHNER_SIZE_PROBLEMS } from "@/app/[lang]/rads/fleischner/report/types";
 import { PIRADS_INDICATIONS } from "@/app/[lang]/rads/pirads/report/types";
@@ -169,6 +171,27 @@ for (const r of rationales) {
   for (const part of r.split(/(?<=\.) (?=Ancillary|Suspicious|Peritoneal)/)) if (part in RADS_KO_TEXT) add(part);
 }
 
+// CAD-RADS: option lists, field errors and every result of the engine
+for (const o of [
+  ...cad.PRESENTATIONS, ...cad.STENOSES, ...cad.PLAQUE_VISUALS, ...cad.HRP_FEATURES, ...cad.ISCHEMIA_TESTS, ...cad.CTP_RESULTS, ...cad.ISCHEMIA_MISMATCHES,
+]) addWords(o.label, o.desc);
+for (const field of ["cac", "sis", "ctffr"] as const) add(numberError(field, "-1"));
+add("Choose stable or acute chest pain to see the management considerations.");
+add("With a stenosis of 0%, the category depends on whether there is any plaque. Choose no plaque or a P category.");
+const CAD_TESTS = [["", null, ""], ["nondiagnostic", null, ""], ["ctffr", 0.7, ""], ["ctffr", 0.78, ""], ["ctffr", 0.9, ""], ["ctp", null, "none"], ["ctp", null, "fixed"], ["ctp", null, "reversible"], ["ctp", null, "borderline"]] as const;
+for (const presentation of ["stable", "acute"] as const) for (const { value: stenosis } of cad.STENOSES)
+  for (const nonDiagnosticSegment of ["no", "yes"] as const) for (const leftMain of ["no", "yes"] as const) for (const threeVessel of ["no", "yes"] as const)
+    for (const high of bools) for (const exception of bools) for (const { value: plaqueVisual } of cad.PLAQUE_VISUALS) for (const [ischemiaTest, ctffr, ctp] of CAD_TESTS)
+      for (const extra of [{}, { cac: 50 }, { cac: 1200 }, { sis: 0 }, { sis: 2 }, { ischemiaMismatch: "indeterminate" }] as const) {
+        const input: cad.CadradsInput = {
+          ...cad.EMPTY_CADRADS_INPUT, presentation, stenosis, nonDiagnosticSegment, leftMain, threeVessel, exception, plaqueVisual, ischemiaTest, ctffr, ctp,
+          hrp: { positiveRemodeling: high, lowAttenuation: high, spottyCalcification: false, napkinRing: false }, ...extra,
+        };
+        const r = cad.scoreCadrads(input);
+        add(...cad.cadradsConflicts(input));
+        if (r?.management) add(r.management.interpretation, ...r.management.investigation, ...r.management.treatment, ...r.notes, ...r.checks);
+      }
+
 // Fleischner 2017: option lists and every result
 for (const o of [...fl.APPLICABILITY_OPTIONS, ...fl.NODULE_COUNTS, ...fl.FLEISCHNER_NODULE_TYPES, ...FLEISCHNER_LOCATIONS]) add(o.label);
 for (const o of fl.FLEISCHNER_RISKS) add(o.label, o.desc);
@@ -195,7 +218,7 @@ for (const o of SOLID_GREW_OPTIONS) add(o.label);
 add("Grew less than 2 mm, past a size threshold (Note 3)");
 add("LI-RADS does not apply to this patient, so no category is given.");
 add("Sizes are in cm. Please check the value.");
-const slugs = ["tirads", "lungrads", "pirads", "lirads", "orads", "birads", "fleischner"];
+const slugs = ["tirads", "lungrads", "pirads", "lirads", "orads", "birads", "cadrads", "fleischner"];
 const WORKSPACE = "src/components/rads/workspace";
 const files = readdirSync(WORKSPACE).map((f) => `${WORKSPACE}/${f}`).concat(slugs.flatMap((slug) => [
   ...readdirSync(`${RADS}/${slug}/sections`).map((f) => `${RADS}/${slug}/sections/${f}`),

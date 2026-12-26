@@ -10,7 +10,7 @@ export const RADS_KO_META: Record<string, Meta> = {
   index: {
     title: "RADS 계산기 모음: 영상의학 점수 계산과 구조화 판독문",
     description:
-      "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS와 Fleischner 2017 무료 계산기. 소견을 입력하면 카테고리와 PACS에 붙여 넣을 구조화 판독문을 만듭니다. 영상의학과 의사가 만들었습니다.",
+      "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS, CAD-RADS와 Fleischner 2017 무료 계산기. 소견을 입력하면 카테고리와 PACS에 붙여 넣을 구조화 판독문을 만듭니다. 영상의학과 의사가 만들었습니다.",
   },
   tirads: {
     title: "TI-RADS 계산기: K-TIRADS·ACR·EU 갑상선 결절 판독문",
@@ -47,6 +47,12 @@ export const RADS_KO_META: Record<string, Meta> = {
     description:
       "난소와 부속기 병변을 위한 O-RADS 무료 계산기. 초음파와 MRI 기준을 모두 지원하며 다중 병변 구조화 판독문을 제공합니다.",
     keywords: ["O-RADS 계산기", "O-RADS", "난소 낭종", "부속기 종괴", "골반 초음파", "골반 MRI"],
+  },
+  cadrads: {
+    title: "CAD-RADS 계산기: 관상동맥 CT 판독문",
+    description:
+      "관상동맥 CT(coronary CTA)를 위한 CAD-RADS 2.0 무료 계산기. Stenosis, plaque burden, modifier를 고르면 code와 관리 권고, PACS에 붙여 넣을 영문 판독문이 나옵니다.",
+    keywords: ["CAD-RADS 계산기", "CAD-RADS", "CAD-RADS 2.0", "관상동맥 CT", "관상동맥 협착", "coronary CTA", "CT-FFR"],
   },
   fleischner: {
     title: "Fleischner 계산기: 우연히 발견된 폐결절 CT 추적 권고",
