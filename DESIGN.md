@@ -246,10 +246,11 @@ inline SVGs, 24×24 viewbox, `stroke="currentColor"`, stroke width 2, used in bu
 
 ## Figures
 
-**Home page.** No anatomical figures. The character comes from data drawn on a scale: a scored case on
-the TI-RADS point axis, its size against the thresholds, and the category scale of each calculator.
-`src/components/rads/TiradsExample.tsx` and `CategoryScale.tsx` draw them; the values are those of the
-scoring engine.
+**Home page.** No anatomical figures and no photographs. The first screen carries one figure, a CT
+sinogram drawn by `src/components/Sinogram.tsx`: flat bands in the brand colour, each the exact
+projection of one ellipse of the Shepp-Logan phantom, on angle and detector axes. Keep the axes and the
+caption, so that it reads as data and not as a decorative wave. No glow, no colour gradient. Below it,
+`CategoryScale.tsx` draws the category scale of each calculator from the values of the scoring engine.
 
 **RADS pages.** The index and each calculator page (`RadsPageHeader.tsx`) carry one plain icon of the
 organ, in the brand colour. The icons are the outline set of Health Icons (CC0), so all six share one

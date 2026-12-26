@@ -6,7 +6,7 @@ import { buildAlternates, SKILL_COUNT } from "@/lib/seo";
 import { RADS_REGISTRY } from "@/lib/rads/registry";
 import { RADS_LISTING } from "@/lib/rads/listing";
 import CategoryScale from "@/components/rads/CategoryScale";
-import TiradsExample from "@/components/rads/TiradsExample";
+import Sinogram from "@/components/Sinogram";
 import { getAllPosts } from "@/lib/blog";
 
 export async function generateMetadata({
@@ -59,7 +59,7 @@ export default async function Home({
               </Link>
             </div>
           </div>
-          <TiradsExample lang={loc} />
+          <Sinogram lang={loc} />
         </div>
       </section>
 
