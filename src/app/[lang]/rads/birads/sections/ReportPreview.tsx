@@ -7,6 +7,7 @@ import {
   generateAutoImpression,
   isImpressionOutdated,
 } from "../report/reportTextGenerator";
+import { CATEGORY_CONFLICT, hasCategoryConflict } from "@/lib/rads/birads";
 import { trackRadsReportCopied } from "@/lib/analytics";
 import { useRadsText } from "@/components/rads/useRadsText";
 
@@ -19,6 +20,10 @@ export default function BiRadsReportPreview() {
 
   const reportText = generateBiRadsReportText(state);
   const impression = state.impressionOverride ?? generateAutoImpression(state);
+
+  const conflicts = state.lesions.filter((l) =>
+    hasCategoryConflict(l.findingType[state.modality], l.selectedCategory[state.modality]),
+  );
 
   function copyReport() {
     navigator.clipboard.writeText(reportText).then(() => {
@@ -57,6 +62,12 @@ export default function BiRadsReportPreview() {
           </button>
         </div>
       </div>
+
+      {conflicts.length > 0 && (
+        <p role="alert" className="mb-3 text-xs text-red-700 dark:text-red-400">
+          {conflicts.map((l) => l.label).join(", ")}: {t(CATEGORY_CONFLICT)}
+        </p>
+      )}
 
       {/* Impression edit */}
       <div className="mb-3">

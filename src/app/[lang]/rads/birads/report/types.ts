@@ -19,7 +19,7 @@ export interface BiRadsReportState {
 
   otherFindings: string;
   impressionOverride: string | null;
-  /** Automatic impression at the time of the edit, to tell when the edit is out of date. */
+  /** Findings at the time of the edit, to tell when the edit is out of date. */
   impressionBasis: string;
 }
 
@@ -44,6 +44,14 @@ export interface BiRadsLesion extends FindingLocation {
 
   // Free-text notes per lesion
   notes: string;
+}
+
+/** Another finding type starts without descriptors: shared ones, such as elasticity, belonged to the first. */
+export function withFindingType(lesion: BiRadsLesion, modality: BiRadsModality, type: string): Partial<BiRadsLesion> {
+  return {
+    findingType: { ...lesion.findingType, [modality]: type },
+    descriptors: { ...lesion.descriptors, [modality]: {} },
+  };
 }
 
 // ── Reducer Actions ───────────────────────────────────────────────────────

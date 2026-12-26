@@ -135,12 +135,27 @@ export function getCategoryInfo(category: BiRadsCategory, modality: BiRadsModali
 }
 
 export const CATEGORY_CONFLICT =
-  "No finding is selected together with a category that needs a finding (3, 4 or 5). Correct the finding type or the category.";
+  "The category does not fit the finding type. An examination without a finding cannot be category 3, 4 or 5, and an abnormal finding such as a mass cannot be category 1. Correct one of them.";
 
-/** Categories 3 to 5 assess a finding, so they contradict "no finding". 0 and 6 can stand without a visible one. */
+/** Lymph nodes, ducts, skin lesions, implants and benign special cases are not here: they may be left as normal. */
+const ABNORMAL_FINDINGS = [
+  "mass", "calcifications", "architectural_distortion", "asymmetry", "associated_only", "non_mass", "nme",
+];
+
+/**
+ * Categories 3 to 5 assess a finding, so they contradict "no finding". 0 and 6 can stand without a visible one.
+ * Category 1 is negative, so it contradicts an abnormal finding.
+ */
 export function hasCategoryConflict(findingType: string, category: BiRadsCategory | ""): boolean {
+  if (category === "1") return ABNORMAL_FINDINGS.includes(findingType);
   return findingType === "no_finding" && ["3", "4A", "4B", "4C", "5"].includes(category);
 }
+
+/** A diameter must be above 0. */
+export const isValidSize = (value: string) => Number.isFinite(Number(value)) && Number(value) > 0;
+
+/** A distance from the nipple may be 0, but not negative. */
+export const isValidDistance = (value: string) => /^\d*\.?\d+$/.test(value);
 
 // ── Risk color helpers ────────────────────────────────────────────────────
 
@@ -983,7 +998,7 @@ export function describeLocation(location: FindingLocation): string {
     pick(LATERALITY_OPTIONS, location.laterality),
     pick(BREAST_LOCATIONS, location.position),
     pick(DEPTHS, location.depth),
-    location.distanceFromNippleCm && `${location.distanceFromNippleCm} cm from nipple`,
+    isValidDistance(location.distanceFromNippleCm) && `${location.distanceFromNippleCm} cm from nipple`,
   ]
     .filter(Boolean)
     .join(", ");

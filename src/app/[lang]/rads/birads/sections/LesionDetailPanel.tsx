@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import { useBiRadsReport } from "../report/ReportContext";
-import type { BiRadsLesion } from "../report/types";
+import { withFindingType, type BiRadsLesion } from "../report/types";
 import {
   BREAST_LOCATIONS,
   CATEGORY_CONFLICT,
@@ -12,6 +12,8 @@ import {
   biRadsRiskBg,
   getCategories,
   hasCategoryConflict,
+  isValidDistance,
+  isValidSize,
   type BiRadsCategory,
   type BiRadsModality,
   type LexiconField,
@@ -292,6 +294,9 @@ export default function LesionDetailPanel() {
 
   const sizeUnit = mod === "us" ? "mm" : "cm";
   const notesId = useId();
+  const noFinding = finding?.value === "no_finding";
+  const badDistance = activeLesion.distanceFromNippleCm !== "" && !isValidDistance(activeLesion.distanceFromNippleCm);
+  const badSize = activeLesion.size[mod].some((s) => s !== "" && !isValidSize(s));
 
   return (
     <div className="flex-1 space-y-4 min-w-0">
@@ -313,6 +318,7 @@ export default function LesionDetailPanel() {
           options={LATERALITY_OPTIONS}
           empty="Not specified"
         />
+        {!noFinding && (<>
         <SelectField
           label="Location in breast"
           value={activeLesion.position}
@@ -334,9 +340,14 @@ export default function LesionDetailPanel() {
           placeholder="e.g. 3"
           step={1}
         />
+        </>)}
       </div>
+      {!noFinding && badDistance && (
+        <p role="alert" className="text-xs text-red-700 dark:text-red-400">{t("Enter a distance of 0 or more. It is left out of the report.")}</p>
+      )}
 
       {/* Size */}
+      {!noFinding && (<>
       <SectionDivider title={`Size (${sizeUnit})`} />
       <div className="grid grid-cols-3 gap-2">
         {["L", "W", "H"].map((axis, i) => (
@@ -349,6 +360,10 @@ export default function LesionDetailPanel() {
           />
         ))}
       </div>
+      {badSize && (
+        <p role="alert" className="text-xs text-red-700 dark:text-red-400">{t("Enter a size above 0. It is left out of the report.")}</p>
+      )}
+      </>)}
 
       {/* Descriptors */}
       <SectionDivider title="Descriptors" />
@@ -358,7 +373,7 @@ export default function LesionDetailPanel() {
           <SelectField
             label="Finding type"
             value={activeLesion.findingType[mod]}
-            onChange={(v) => update({ findingType: { ...activeLesion.findingType, [mod]: v } })}
+            onChange={(v) => update(withFindingType(activeLesion, mod, v))}
             options={FINDINGS[mod]}
             empty="Select finding type"
           />

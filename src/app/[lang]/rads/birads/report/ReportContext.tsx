@@ -13,7 +13,7 @@ import type {
   BiRadsLesion,
 } from "./types";
 
-import { generateAutoImpression } from "./reportTextGenerator";
+import { impressionSource } from "./reportTextGenerator";
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 
@@ -101,7 +101,7 @@ function reducer(state: BiRadsReportState, action: BiRadsAction): BiRadsReportSt
       return { ...state, otherFindings: action.value };
 
     case "SET_IMPRESSION_OVERRIDE":
-      return { ...state, impressionOverride: action.value, impressionBasis: generateAutoImpression(state) };
+      return { ...state, impressionOverride: action.value, impressionBasis: impressionSource(state) };
 
     default:
       return state;

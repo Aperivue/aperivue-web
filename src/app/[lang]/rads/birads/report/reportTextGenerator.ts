@@ -1,7 +1,6 @@
 import type { BiRadsReportState, BiRadsLesion } from "./types";
 import { BIRADS_INDICATIONS } from "./types";
 import {
-  CATEGORY_CONFLICT,
   TISSUE_FIELDS,
   describeExtraLines,
   describeField,
@@ -9,6 +8,7 @@ import {
   describeLocation,
   getCategoryInfo,
   hasCategoryConflict,
+  isValidSize,
 } from "@/lib/rads/birads";
 
 // ── Main generator ────────────────────────────────────────────────────────
@@ -72,11 +72,8 @@ export function generateAutoImpression(state: BiRadsReportState): string {
   }
 
   const items = state.lesions.map((lesion, idx) => {
-    const loc = describeLocation(lesion);
-    const sizeStr = formatSize(lesion, state.modality);
-
-    const descriptor = describeFinding(state.modality, lesion.findingType[state.modality], lesion.descriptors[state.modality]);
-    const locParts = [loc, sizeStr].filter(Boolean).join(", ");
+    const locParts = formatLocationAndSize(lesion, state.modality);
+    const descriptor = impressionFinding(lesion, state.modality);
 
     return `${idx + 1}. ${lesion.label}${locParts ? ` (${locParts})` : ""}${descriptor ? ` — ${descriptor}` : ""}. ${assessment(lesion, state.modality)}`;
   });
@@ -84,17 +81,31 @@ export function generateAutoImpression(state: BiRadsReportState): string {
   return items.join("\n");
 }
 
+/** The finding, with the features named when they are the finding itself or the state of an implant. */
+function impressionFinding(lesion: BiRadsLesion, modality: BiRadsReportState["modality"]): string {
+  const type = lesion.findingType[modality];
+  const finding = describeFinding(modality, type, lesion.descriptors[modality]);
+  const extra = describeExtraLines(modality, type, lesion.descriptors[modality]);
+  if (type === "associated_only" && extra.length > 0) return extra.join(". ");
+  return type === "implant" ? [finding, ...extra].join(". ") : finding;
+}
+
 function assessment(lesion: BiRadsLesion, modality: BiRadsReportState["modality"]): string {
   const category = lesion.selectedCategory[modality];
-  if (!category) return "BI-RADS category pending.";
-  if (hasCategoryConflict(lesion.findingType[modality], category)) return CATEGORY_CONFLICT;
+  // The screen explains a conflict; the report only leaves the assessment open.
+  if (!category || hasCategoryConflict(lesion.findingType[modality], category)) return "BI-RADS category pending.";
   const info = getCategoryInfo(category, modality);
   return `${info.label} (${info.level}). ${info.management}`;
 }
 
+/** What an impression is based on. It names the modality, because two empty examinations read the same. */
+export function impressionSource(state: BiRadsReportState): string {
+  return [state.modality, ...state.lesions.map((l, i) => formatLesionBlock(l, i + 1, state.modality))].join("\n");
+}
+
 /** An edited impression that was written before the findings or the modality changed. */
 export function isImpressionOutdated(state: BiRadsReportState): boolean {
-  return state.impressionOverride !== null && state.impressionBasis !== generateAutoImpression(state);
+  return state.impressionOverride !== null && state.impressionBasis !== impressionSource(state);
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────
@@ -106,10 +117,18 @@ function formatIndication(state: BiRadsReportState): string {
   return BIRADS_INDICATIONS.find((i) => i.value === indication)?.label ?? indication;
 }
 
+function formatLocationAndSize(lesion: BiRadsLesion, modality: BiRadsReportState["modality"]): string {
+  // Without a finding there is nothing to locate or measure; only the side still means something.
+  if (lesion.findingType[modality] === "no_finding") {
+    return describeLocation({ laterality: lesion.laterality, position: "", depth: "", distanceFromNippleCm: "" });
+  }
+  return [describeLocation(lesion), formatSize(lesion, modality)].filter(Boolean).join(", ");
+}
+
 function formatSize(lesion: BiRadsLesion, modality: BiRadsReportState["modality"]): string {
   // US: mm. Mammo and MRI: cm.
   const unit = modality === "us" ? "mm" : "cm";
-  const dims = lesion.size[modality].filter(Boolean);
+  const dims = lesion.size[modality].filter(isValidSize);
   if (dims.length === 0) return "";
   return dims.join(" x ") + " " + unit;
 }
@@ -120,9 +139,7 @@ function formatLesionBlock(
   modality: BiRadsReportState["modality"],
 ): string {
   const lines: string[] = [];
-  const loc = describeLocation(lesion);
-  const sizeStr = formatSize(lesion, modality);
-  const locParts = [loc, sizeStr].filter(Boolean).join(", ");
+  const locParts = formatLocationAndSize(lesion, modality);
 
   lines.push(`${num}. ${lesion.label}${locParts ? ` (${locParts})` : ""}:`);
 
@@ -136,7 +153,7 @@ function formatLesionBlock(
   // BI-RADS category
   const category = lesion.selectedCategory[modality];
   if (category && hasCategoryConflict(lesion.findingType[modality], category)) {
-    lines.push(`   ${CATEGORY_CONFLICT}`);
+    lines.push("   BI-RADS category pending.");
   } else if (category) {
     const info = getCategoryInfo(category, modality);
     lines.push(`   ${info.label} — ${info.level}. Malignancy risk: ${info.malignancyRisk}.`);

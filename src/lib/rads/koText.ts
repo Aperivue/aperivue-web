@@ -598,8 +598,12 @@ export const RADS_KO_TEXT: Record<string, string> = {
   ">10% to ≤50%": ">10%, ≤50%",
   ">50% to <95%": ">50%, <95%",
   "Routine screening.": "정기 검진.",
-  "No finding is selected together with a category that needs a finding (3, 4 or 5). Correct the finding type or the category.":
-    "이상 소견 없음과 소견이 있어야 하는 카테고리(3, 4, 5)를 함께 골랐습니다. Finding type이나 카테고리를 고치세요.",
+  "The category does not fit the finding type. An examination without a finding cannot be category 3, 4 or 5, and an abnormal finding such as a mass cannot be category 1. Correct one of them.":
+    "카테고리와 finding type이 맞지 않습니다. 소견이 없으면 카테고리 3, 4, 5를 고를 수 없고, mass 같은 이상 소견이 있으면 카테고리 1을 고를 수 없습니다. 둘 중 하나를 고치세요.",
+  "Enter a distance of 0 or more. It is left out of the report.":
+    "거리는 0 이상으로 입력하세요. 지금 값은 판독문에 들어가지 않습니다.",
+  "Enter a size above 0. It is left out of the report.":
+    "크기는 0보다 크게 입력하세요. 지금 값은 판독문에 들어가지 않습니다.",
   "The findings changed after this impression was edited. Check it, or clear it to write it again.":
     "Impression을 수정한 뒤 소견이 바뀌었습니다. 내용을 확인하거나, 지워서 자동으로 다시 작성하세요.",
   "Notes (optional)": "메모 (선택 사항)",
