@@ -68,11 +68,11 @@ export function radsNotice(lang: string, slug?: string) {
   let unofficial = "";
   if (bodies.length === 1) {
     unofficial = ko
-      ? `${body}의 공식 도구가 아니며, 보증을 받지 않았습니다.`
+      ? `${body}의 공식 도구가 아니며, 승인이나 공식적인 지지를 받지 않았습니다.`
       : `It is not an official tool of the ${body} and is not endorsed by it.`;
   } else if (bodies.length > 1) {
     unofficial = ko
-      ? `다음 기관의 공식 도구가 아니며, 보증을 받지 않았습니다: ${bodies.join(", ")}.`
+      ? `다음 기관의 공식 도구가 아니며, 승인이나 공식적인 지지를 받지 않았습니다: ${bodies.join(", ")}.`
       : `It is not an official tool of, and is not endorsed by, any of the following: ${bodies.join(", ")}.`;
   }
   const trademarks = owners.map((owner) => {
