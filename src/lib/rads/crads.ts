@@ -199,7 +199,15 @@ function scoreColonic(input: CradsInput): CradsColonicResult | null {
   // A lesion this large is C4 or C3, depending on its shape.
   if (mm >= 30 && morphology === "") return null;
 
+  // Any other unanswered question that could raise the category gives no category, also on a limited study.
+  if (malignantMass === "" || diverticular === "" || polyps === "") return null;
+  if (polyps === "present" && polypMm === null) return null;
   const c3 = cradsC3Findings(input);
+  if (c3.length === 0) {
+    const ask = cradsQuestions(input);
+    if (subepithelial === "" || (ask.polypCount && polypCount === "") || (ask.grownC2a && grownC2a === "")) return null;
+  }
+
   if (c3.length === 0 && limited)
     return {
       category: "C0", meaning: quality === "awaiting_prior" ? "Awaiting prior comparisons" : "Inadequate study",
@@ -209,8 +217,6 @@ function scoreColonic(input: CradsInput): CradsColonicResult | null {
       rationale: [limited], notes: [],
     };
 
-  // From here on an unanswered question could still raise the category.
-  if (malignantMass === "" || diverticular === "") return null;
   const c2b = diverticular === "likely_benign" || diverticular === "uncertain" ? diverticular : null;
   const alsoC2b = c2b ? `A mass-like diverticular area also meets C2b: ${C2B_ADVICE[c2b]}` : "";
 
@@ -221,16 +227,13 @@ function scoreColonic(input: CradsInput): CradsColonicResult | null {
       rationale: c3, notes: notes(limited, alsoC2b),
     };
 
-  if (polyps === "" || subepithelial === "") return null;
-  if (polyps === "present") {
-    if (polypMm === null || polypCount === "" || grownC2a === "") return null;
+  if (polyps === "present")
     return {
       category: "C2a", meaning: "Intermediate polyp",
       management: "Repeat CTC in 3 years or colonoscopy referral.",
       rationale: [polypCount === "1" ? "One polyp of 6–9 mm." : "Two polyps of 6–9 mm."],
       notes: notes("", alsoC2b, "Polypectomy in suitable patients or follow-up in 3 years, depending on patient circumstances."),
     };
-  }
   if (c2b)
     return {
       category: "C2b", meaning: "Likely benign diverticular finding",

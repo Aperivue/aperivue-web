@@ -88,6 +88,15 @@ describe("incomplete input returns null", () => {
     ["growth", polyp(7, { grownC2a: "" })],
     ["shape from 30 mm", polyp(30)],
     ["shape from 30 mm on a limited study", polyp(30, { quality: "preparation" })],
+    ["polyps, with a subepithelial lesion", { polyps: "", subepithelial: "yes" }],
+    ["polyp size, with a subepithelial lesion", { ...polyp(7), polypMm: null, subepithelial: "yes" }],
+    ["mass on a limited study", { quality: "preparation", malignantMass: "" }],
+    ["diverticular area on a limited study", { quality: "insufflation", diverticular: "" }],
+    ["polyps on a limited study", { quality: "preparation", polyps: "" }],
+    ["polyp size on a limited study", { ...polyp(7), polypMm: null, quality: "preparation" }],
+    ["polyp count on a limited study", polyp(7, { polypCount: "", quality: "awaiting_prior" })],
+    ["growth on a limited study", polyp(7, { grownC2a: "", quality: "preparation" })],
+    ["subepithelial lesion on a limited study", { quality: "preparation", subepithelial: "" }],
     ["size that may be in cm", polyp(1.2)],
     ["size under 6 mm", polyp(5.9)],
     ["not a number", polyp(Number.NaN)],
@@ -126,6 +135,12 @@ describe("fuzz", () => {
       if (large) expect(["C3", "C4"]).toContain(r.category);
       if (r.category === "C1") expect(input).toMatchObject({ quality: "adequate", malignantMass: "no", diverticular: "none", polyps: "none", subepithelial: "no" });
       if (r.category === "C0") expect(input.quality).not.toBe("adequate");
+      // A given category does not rise when a blank answer is filled in.
+      if (r.category !== "C4") {
+        expect(input.malignantMass && input.diverticular && input.polyps).toBeTruthy();
+        if (input.polyps === "present") expect(input.polypMm).not.toBeNull();
+        if (r.category !== "C3") expect(input.subepithelial).not.toBe("");
+      }
     }
     expect([...seen].sort()).toEqual(["C0", "C1", "C2a", "C2b", "C3", "C4"]);
   });

@@ -35,7 +35,7 @@ export function examRows(form: CradsForm, update: (patch: Partial<CradsForm>) =>
   ];
   if (form.malignantMass === "yes") rows.push(segment("massSegment", "Mass location"));
   rows.push({
-    kind: "choice", id: "polyps", label: "Polyps", options: CRADS_POLYPS, required: open, value: form.polyps, onChange: pick("polyps"),
+    kind: "choice", id: "polyps", label: "Polyps", options: CRADS_POLYPS, required: true, value: form.polyps, onChange: pick("polyps"),
   });
   if (ask.polypMm)
     rows.push({
