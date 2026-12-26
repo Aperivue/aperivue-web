@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import { generateFleischnerReportText as report } from "./reportTextGenerator";
+import { createBlankForm, type FleischnerForm } from "./types";
+
+const form = (o: Partial<FleischnerForm>): FleischnerForm => ({
+  ...createBlankForm(), applicability: "applies", count: "single", type: "solid", size: "8 6", risk: "high", ...o,
+});
+
+describe("Fleischner report text", () => {
+  it("states the nodule, both axes, the mean, the risk and the recommendation", () => {
+    const text = report(form({ location: "rul" }));
+    expect(text).toContain("Pulmonary nodule: solid, in the right upper lobe, 8 x 6 mm (mean 7 mm).");
+    expect(text).toContain("Clinical risk of lung cancer: high.");
+    expect(text).toContain("Fleischner Society 2017 recommendation: CT at 6–12 months, then CT at 18–24 months.");
+  });
+
+  it("reports the solid component and morphology of a part-solid nodule only", () => {
+    const part = { type: "part_solid", size: "14 x 10", solidSize: "8 x 6", suspicious: "no" } as const;
+    expect(report(form(part))).toContain("Solid component: 8 x 6 mm (mean 7 mm).\nNo lobulated margin or cystic component.");
+    expect(report(form({ ...part, type: "solid" }))).not.toMatch(/Solid component|cystic/);
+  });
+
+  it("states whether another nodule reaches 6 mm when the dominant one does not", () => {
+    const text = report(form({ count: "multiple", size: "5", otherSixMm: "yes" }));
+    expect(text).toContain("At least one other nodule is 6 mm or larger.");
+    expect(text).toContain("CT at 3–6 months, then CT at 18–24 months.");
+  });
+
+  it("says that the guideline does not apply when there is an exclusion", () => {
+    const text = report(form({ applicability: "screening" }));
+    expect(text).toContain("does not apply. Use Lung-RADS");
+    expect(text).not.toContain("recommendation: CT");
+  });
+
+  it("gives no recommendation and no placeholder values for incomplete input", () => {
+    const text = report(createBlankForm());
+    expect(text).toContain("Incomplete input.");
+    expect(text).not.toMatch(/undefined|null|NaN|not specified|COMPARISON/i);
+    expect(report(form({ risk: "" }))).toContain("Incomplete input.");
+  });
+
+  it("leaves out findings that no longer apply after another answer changed", () => {
+    expect(report(form({ size: "12", risk: "high" }))).not.toContain("Clinical risk");
+    expect(report(form({ size: "8 6", otherSixMm: "yes", suspicious: "yes" }))).not.toMatch(/other nodule|cystic/);
+  });
+
+  it("describes the nodule even when the guideline does not apply", () => {
+    expect(report(form({ applicability: "known_cancer", size: "7" }))).toContain("solid, mean diameter 7 mm.");
+    expect(report({ ...createBlankForm(), applicability: "known_cancer" })).not.toContain("FINDINGS");
+  });
+
+  it("keeps an edited impression", () => {
+    expect(report(form({ impressionOverride: "Edited." }))).toMatch(/IMPRESSION:\nEdited\.$/);
+  });
+});

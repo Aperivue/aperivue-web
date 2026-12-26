@@ -213,6 +213,38 @@ export const RADS_KO_TEXT: Record<string, string> = {
   // ── BI-RADS: result ──
   "Choose the BI-RADS category. The calculator does not assign it.":
     "BI-RADS category를 선택하세요. 계산기가 category를 정하지는 않습니다.",
+
+  // ── Fleischner 2017 ──
+  "Enter the most suspicious nodule below. It may not be the largest.": "아래에는 가장 의심스러운 결절을 입력합니다. 가장 큰 결절이 아닐 수도 있습니다.",
+  "Older age, heavy smoking, larger size, irregular or spiculated margin and upper lobe location raise the risk.": "고령, 많은 흡연력, 큰 크기, irregular 또는 spiculated margin, upper lobe 위치는 위험도를 높입니다.",
+  "The solid component is larger than the nodule. Please check the sizes.": "Solid component가 결절보다 큽니다. 크기를 확인하세요.",
+  "Age under 35.": "35세 미만.",
+  "Lung cancer screening CT.": "폐암 검진 CT.",
+  "Known primary cancer.": "Primary cancer가 있는 환자.",
+  "Immunosuppressed patient.": "면역저하 환자.",
+  "Suspicious morphology, an upper lobe location, or both may warrant the 12-month CT.": "Suspicious morphology나 upper lobe 위치가 있으면 12개월 후 CT가 필요할 수 있습니다.",
+  "The most suspicious nodule guides management. It may not be the largest.": "가장 의심스러운 결절을 기준으로 판단합니다. 가장 큰 결절이 아닐 수도 있습니다.",
+  "For selected suspicious nodules, consider CT at 2 and 4 years.": "의심스러운 일부 결절은 2년과 4년에 CT를 고려합니다.",
+  "If a solid component or growth develops, consider resection.": "Solid component가 생기거나 커지면 resection을 고려합니다.",
+  "A persistent solid component ≥6 mm is highly suspicious. If it grows, PET/CT, biopsy, or resection is recommended.": "지속되는 ≥6 mm solid component는 highly suspicious입니다. 커지면 PET/CT, biopsy 또는 resection을 권고합니다.",
+  "Single solid nodule, >8 mm, either risk group.": "단일 solid nodule, >8 mm, 위험도 무관.",
+  "Single solid nodule, <6 mm, low risk.": "단일 solid nodule, <6 mm, low risk.",
+  "Single solid nodule, <6 mm, high risk.": "단일 solid nodule, <6 mm, high risk.",
+  "Single solid nodule, 6–8 mm, low risk.": "단일 solid nodule, 6–8 mm, low risk.",
+  "Single solid nodule, 6–8 mm, high risk.": "단일 solid nodule, 6–8 mm, high risk.",
+  "Multiple solid nodules, all <6 mm, low risk.": "여러 개의 solid nodule, 모두 <6 mm, low risk.",
+  "Multiple solid nodules, all <6 mm, high risk.": "여러 개의 solid nodule, 모두 <6 mm, high risk.",
+  "Multiple solid nodules, at least one ≥6 mm, low risk.": "여러 개의 solid nodule, 하나 이상 ≥6 mm, low risk.",
+  "Multiple solid nodules, at least one ≥6 mm, high risk.": "여러 개의 solid nodule, 하나 이상 ≥6 mm, high risk.",
+  "Single pure ground-glass nodule, <6 mm.": "단일 pure ground-glass nodule, <6 mm.",
+  "Single pure ground-glass nodule, ≥6 mm.": "단일 pure ground-glass nodule, ≥6 mm.",
+  "Single part-solid nodule, <6 mm.": "단일 part-solid nodule, <6 mm.",
+  "Single part-solid nodule, ≥6 mm, solid component <6 mm.": "단일 part-solid nodule, ≥6 mm, solid component <6 mm.",
+  "Single part-solid nodule, solid component >8 mm.": "단일 part-solid nodule, solid component >8 mm.",
+  "Single part-solid nodule, solid component 6–8 mm, suspicious morphology.": "단일 part-solid nodule, solid component 6–8 mm, suspicious morphology.",
+  "Single part-solid nodule, solid component 6–8 mm.": "단일 part-solid nodule, solid component 6–8 mm.",
+  "Multiple subsolid nodules, at least one ≥6 mm.": "여러 개의 subsolid nodule, 하나 이상 ≥6 mm.",
+  "Multiple subsolid nodules, all <6 mm.": "여러 개의 subsolid nodule, 모두 <6 mm.",
 };
 
 /** Rationale sentences that the engines build from the input, such as a size or a list of features. */

@@ -10,7 +10,7 @@ export const RADS_KO_META: Record<string, Meta> = {
   index: {
     title: "RADS 계산기 모음: 영상의학 점수 계산과 구조화 판독문",
     description:
-      "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS 무료 계산기. 소견을 입력하면 카테고리와 PACS에 붙여 넣을 구조화 판독문을 만듭니다. 영상의학과 의사가 만들었습니다.",
+      "TI-RADS, Lung-RADS, BI-RADS, LI-RADS, PI-RADS, O-RADS와 Fleischner 2017 무료 계산기. 소견을 입력하면 카테고리와 PACS에 붙여 넣을 구조화 판독문을 만듭니다. 영상의학과 의사가 만들었습니다.",
   },
   tirads: {
     title: "TI-RADS 계산기: K-TIRADS·ACR·EU 갑상선 결절 판독문",
@@ -47,6 +47,12 @@ export const RADS_KO_META: Record<string, Meta> = {
     description:
       "난소와 부속기 병변을 위한 O-RADS 무료 계산기. 초음파와 MRI 기준을 모두 지원하며 다중 병변 구조화 판독문을 제공합니다.",
     keywords: ["O-RADS 계산기", "O-RADS", "난소 낭종", "부속기 종괴", "골반 초음파", "골반 MRI"],
+  },
+  fleischner: {
+    title: "Fleischner 계산기: 우연히 발견된 폐결절 CT 추적 권고",
+    description:
+      "CT에서 우연히 발견된 폐결절을 위한 Fleischner 2017 무료 계산기. 고형, 간유리, 부분 고형 결절의 크기와 위험도에 따른 추적 간격과 구조화 판독문을 제공합니다.",
+    keywords: ["Fleischner 계산기", "Fleischner 2017", "플라이슈너 가이드라인", "폐결절 추적", "우연히 발견된 폐결절", "간유리 결절"],
   },
 };
 
