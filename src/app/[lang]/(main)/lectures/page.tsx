@@ -60,7 +60,7 @@ export default async function LecturesPage({ params }: Props) {
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-6 py-16">
-      <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{t.title}</h1>
+      <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{t.title}</h1>
       <p className="mt-4 break-keep text-lg leading-relaxed text-foreground/80">
         {t.description}
       </p>

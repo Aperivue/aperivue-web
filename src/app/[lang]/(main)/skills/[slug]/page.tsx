@@ -93,7 +93,7 @@ cp -r medsci-skills/skills/${skill.name} ~/.claude/skills/`;
 
       <Link
         href={`/${lang}/skills`}
-        className="text-sm font-medium text-foreground/50 transition-colors hover:text-primary"
+        className="text-sm font-medium text-foreground/70 transition-colors hover:text-primary"
       >
         &larr; {t.detailBack}
       </Link>
@@ -101,19 +101,15 @@ cp -r medsci-skills/skills/${skill.name} ~/.claude/skills/`;
       {/* Header */}
       <header className="mt-6">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-bold tracking-tight">{skill.title}</h1>
-          <span className="rounded-full bg-accent/10 px-3 py-0.5 text-xs font-mono text-accent-text">
+          <h1 className="text-3xl font-semibold tracking-tight">{skill.title}</h1>
+          <span className="font-mono text-sm text-accent-text">
             /{skill.name}
           </span>
-          {skill.isNew && (
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-              NEW
-            </span>
-          )}
+          {skill.isNew && <span className="text-sm text-foreground/70">New</span>}
         </div>
         <Link
           href={`/${lang}/skills`}
-          className="mt-3 inline-block text-xs font-medium uppercase tracking-widest text-accent-text hover:underline"
+          className="mt-3 inline-block text-sm text-foreground/70 hover:text-primary hover:underline"
         >
           {catLabel}
         </Link>
@@ -121,7 +117,7 @@ cp -r medsci-skills/skills/${skill.name} ~/.claude/skills/`;
 
       {/* What it does */}
       <section className="mt-8">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/50">
+        <h2 className="text-lg font-semibold">
           {t.detailWhatItDoes}
         </h2>
         <p className="mt-3 text-base leading-relaxed text-foreground/80">
@@ -131,13 +127,12 @@ cp -r medsci-skills/skills/${skill.name} ~/.claude/skills/`;
 
       {/* Highlights */}
       <section className="mt-8">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/50">
+        <h2 className="text-lg font-semibold">
           {t.detailHighlights}
         </h2>
         <ul className="mt-3 space-y-2">
           {skill.features.map((f) => (
-            <li key={f} className="flex items-start gap-2 text-sm text-foreground/70">
-              <span className="mt-0.5 text-primary">&#x2713;</span>
+            <li key={f} className="border-t border-border pt-2 text-sm text-foreground/80">
               {f}
             </li>
           ))}
@@ -146,10 +141,10 @@ cp -r medsci-skills/skills/${skill.name} ~/.claude/skills/`;
 
       {/* Install */}
       <section className="mt-8">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/50">
+        <h2 className="text-lg font-semibold">
           {t.detailInstall}
         </h2>
-        <div className="mt-3 overflow-hidden rounded-xl border border-border bg-surface p-5">
+        <div className="mt-3 border border-border bg-muted p-4">
           <pre className="overflow-x-auto text-sm">
             <code className="text-foreground/80">{installCmd}</code>
           </pre>
@@ -168,7 +163,7 @@ cp -r medsci-skills/skills/${skill.name} ~/.claude/skills/`;
           href={`${GITHUB_URL}/blob/main/docs/skills/${skill.name}.md`}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-full bg-gradient-to-r from-primary to-primary-dark px-6 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+          className="rounded-md bg-primary px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
         >
           {t.detailDocs} &rarr;
         </a>
@@ -176,7 +171,7 @@ cp -r medsci-skills/skills/${skill.name} ~/.claude/skills/`;
           href={`${GITHUB_URL}/tree/main/skills/${skill.name}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-full border border-border px-6 py-2.5 text-sm font-semibold transition-colors hover:bg-muted"
+          className="rounded-md border border-foreground/40 px-6 py-3 text-sm font-semibold transition-colors hover:bg-muted"
         >
           {t.detailViewSource}
         </a>
@@ -185,15 +180,15 @@ cp -r medsci-skills/skills/${skill.name} ~/.claude/skills/`;
       {/* Related */}
       {related.length > 0 && (
         <section className="mt-12 border-t border-border pt-8">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-foreground/50">
+          <h2 className="text-lg font-semibold">
             {t.detailRelated}
           </h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="mt-4 grid gap-x-10 sm:grid-cols-2">
             {related.map((r) => (
               <Link
                 key={r.name}
                 href={`/${lang}/skills/${r.name}`}
-                className="rounded-xl border border-border bg-surface p-4 transition-shadow hover:shadow-md"
+                className="border-t border-border py-4 hover:text-primary"
               >
                 <span className="font-semibold">{r.title}</span>
                 <span className="ml-2 font-mono text-xs text-accent-text">

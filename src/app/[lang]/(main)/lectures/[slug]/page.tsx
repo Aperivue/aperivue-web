@@ -110,39 +110,30 @@ export default async function LectureDetailPage({ params }: Props) {
 
       <article>
         <header>
-          <div className="flex flex-wrap items-center gap-3 text-sm text-foreground/50">
+          <div className="flex flex-wrap items-center gap-3 text-sm text-foreground/70">
             <time>{formatDate(lecture.date, lang)}</time>
-            <span>•</span>
+            <span aria-hidden>·</span>
             <span>{lecture.institution}</span>
             {lecture.department && (
               <>
-                <span>•</span>
+                <span aria-hidden>·</span>
                 <span>{lecture.department}</span>
               </>
             )}
             {lecture.status === "upcoming" && (
-              <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">
+              <span className="font-medium text-foreground">
                 {dict.lectures.upcomingLectures}
               </span>
             )}
           </div>
-          <h1 className="mt-4 text-3xl font-bold tracking-tight md:text-4xl">
+          <h1 className="mt-4 text-3xl font-semibold tracking-tight md:text-4xl">
             {lecture.title}
           </h1>
           <p className="mt-4 text-lg text-foreground/70">
             {lecture.description}
           </p>
           {lecture.tags.length > 0 && (
-            <div className="mt-5 flex flex-wrap gap-2">
-              {lecture.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full bg-primary/10 px-3 py-1 text-xs text-primary"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
+            <p className="mt-4 text-sm text-foreground/70">{lecture.tags.join(", ")}</p>
           )}
         </header>
 
@@ -187,18 +178,18 @@ export default async function LectureDetailPage({ params }: Props) {
 
         {lecture.testimonials && lecture.testimonials.length > 0 && (
           <section className="mt-14">
-            <h2 className="text-xl font-bold tracking-tight">
+            <h2 className="text-xl font-semibold tracking-tight">
               {dict.lectures.testimonials}
             </h2>
             <div className="mt-6 space-y-4">
               {lecture.testimonials.map((t, i) => (
                 <blockquote
                   key={i}
-                  className="rounded-2xl border border-border bg-muted/30 p-6"
+                  className="border-t border-border pt-4"
                 >
-                  <p className="italic text-foreground/80">“{t.quote}”</p>
+                  <p className="text-foreground/80">“{t.quote}”</p>
                   {t.attribution && (
-                    <footer className="mt-2 text-sm text-foreground/50">
+                    <footer className="mt-2 text-sm text-foreground/70">
                       — {t.attribution}
                     </footer>
                   )}
@@ -209,17 +200,17 @@ export default async function LectureDetailPage({ params }: Props) {
         )}
       </article>
 
-      <section className="mt-16 rounded-2xl border border-primary/20 bg-primary/5 p-8 text-center">
-        <h2 className="text-xl font-bold tracking-tight">
+      <section className="mt-16 border-t border-border pt-10">
+        <h2 className="text-xl font-semibold tracking-tight">
           {dict.lectures.proposeTitle}
         </h2>
-        <p className="mx-auto mt-3 max-w-xl text-sm text-foreground/70">
+        <p className="mt-3 max-w-xl break-keep text-foreground/80">
           {dict.lectures.proposeDesc}
         </p>
         <div className="mt-5">
           <Link
             href={contactHref}
-            className="inline-flex items-center rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+            className="font-medium text-primary hover:underline"
           >
             {dict.lectures.proposeContact} →
           </Link>

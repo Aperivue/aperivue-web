@@ -3,14 +3,14 @@ import Link from "next/link";
 export default function ContentEn({ lang }: { lang: string }) {
   return (
     <div>
-      <h1 className="text-2xl font-bold">Step 4. Customize</h1>
+      <h1 className="text-3xl font-semibold">Step 4. Customize</h1>
       <p className="mt-2 text-foreground/60">
         Skills are just text files. Anyone can modify them or create new ones.
       </p>
 
       {/* Quick way */}
-      <section className="mt-8 rounded-2xl border-2 border-primary/30 bg-primary/5 p-6">
-        <h2 className="text-lg font-bold text-primary">The easy way — Just ask Claude</h2>
+      <section className="mt-8 rounded-2xl border border-border bg-muted p-6">
+        <h2 className="text-lg font-semibold text-primary">The easy way — Just ask Claude</h2>
         <p className="mt-2 text-sm text-foreground/70">
           You don&apos;t need to open any files yourself. Tell Claude what you want changed:
         </p>
@@ -42,7 +42,7 @@ export default function ContentEn({ lang }: { lang: string }) {
 
       <div className="mt-6 flex items-center gap-3">
         <div className="h-px flex-1 bg-border" />
-        <span className="text-xs font-medium text-foreground/30">REFERENCE: MANUAL EDITING</span>
+        <span className="text-xs font-medium text-foreground/70">REFERENCE: MANUAL EDITING</span>
         <div className="h-px flex-1 bg-border" />
       </div>
 
@@ -54,7 +54,7 @@ export default function ContentEn({ lang }: { lang: string }) {
           This file tells Claude &quot;here is how you should behave in this situation.&quot;
         </p>
         <div className="mt-4 rounded-xl border border-border bg-surface p-6">
-          <p className="text-xs font-medium text-foreground/50">SKILL.md basic structure</p>
+          <p className="text-xs font-medium text-foreground/70">SKILL.md basic structure</p>
           <pre className="mt-3 overflow-x-auto text-sm leading-relaxed text-foreground/70">
 {`---
 name: my-custom-skill
@@ -140,7 +140,7 @@ metadata:
             3. Restart Claude Code Desktop and your new skill will be loaded automatically.
           </p>
         </div>
-        <div className="mt-4 rounded-xl border border-primary/20 bg-primary/5 p-4">
+        <div className="mt-4 rounded-xl border border-border bg-muted p-4">
           <p className="text-sm font-semibold text-primary">Tip</p>
           <p className="mt-1 text-sm text-foreground/60">
             The fastest way is to duplicate an existing skill and modify it. For instance, copy the{" "}
@@ -204,13 +204,13 @@ metadata:
       <div className="mt-10 flex items-center justify-between">
         <Link
           href={`/${lang}/skills/guide/skills`}
-          className="text-sm text-foreground/50 hover:text-primary"
+          className="text-sm text-foreground/70 hover:text-primary"
         >
           &larr; Previous: Skills by Situation
         </Link>
         <Link
           href={`/${lang}/skills/guide/faq`}
-          className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+          className="inline-flex items-center gap-2 rounded-md bg-primary px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
         >
           FAQ &rarr;
         </Link>

@@ -23,16 +23,16 @@ export type CriteriaContent = {
 
 export default function CriteriaSection({ content }: { content: CriteriaContent }) {
   return (
-    <section className="mt-10 rounded-xl border border-border p-5">
+    <section className="mt-12 border-t-2 border-foreground/80 pt-5">
       <h2 className="text-lg font-semibold tracking-tight">{content.heading}</h2>
       {content.caption && (
-        <p className="mt-1 text-xs text-foreground/50">{content.caption}</p>
+        <p className="mt-1 text-xs text-foreground/70">{content.caption}</p>
       )}
 
       <div className="mt-4 overflow-x-auto">
         <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-border text-xs uppercase tracking-wider text-foreground/50">
+            <tr className="border-b border-border text-xs text-foreground/70">
               <th scope="col" className="py-2 pr-4 font-medium">{content.columnLabels.category}</th>
               <th scope="col" className="py-2 pr-4 font-medium">{content.columnLabels.risk}</th>
               <th scope="col" className="py-2 font-medium">{content.columnLabels.management}</th>

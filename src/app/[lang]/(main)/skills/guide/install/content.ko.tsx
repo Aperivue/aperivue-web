@@ -8,12 +8,12 @@ const RELEASE_DOWNLOAD = "https://github.com/Aperivue/medsci-skills/releases/lat
 export default function InstallContentKo({ lang }: { lang: string }) {
   return (
     <div>
-      <h1 className="text-2xl font-bold">Step 1. 설치</h1>
+      <h1 className="text-3xl font-semibold">Step 1. 설치</h1>
       <p className="mt-2 text-foreground/60">
         Claude Code Desktop 앱을 설치하고, MedSci Skills {SKILL_COUNT}개를 복사합니다.
         <br />
         터미널(명령어 입력 창)은 사용하지 않습니다.{" "}
-        <span className="text-foreground/50">
+        <span className="text-foreground/70">
           Codex, Cursor, GitHub Copilot에서도 동작합니다 — 설치 프로그램이 기본으로 모두 설정하며,
           Claude Code에만 설치하려면{" "}
           <code className="rounded bg-muted px-1 py-0.5 text-xs">--target claude</code>를 붙입니다.
@@ -21,8 +21,8 @@ export default function InstallContentKo({ lang }: { lang: string }) {
       </p>
 
       {/* Quick Start */}
-      <section className="mt-8 rounded-2xl border-2 border-primary/30 bg-primary/5 p-6">
-        <h2 className="text-lg font-bold text-primary">빠른 설치 (권장)</h2>
+      <section className="mt-8 rounded-2xl border border-border bg-muted p-6">
+        <h2 className="text-lg font-semibold text-primary">빠른 설치 (권장)</h2>
         <p className="mt-2 text-sm text-foreground/70">
           권장 설치는 <strong>업데이트 알림</strong>도 함께 켭니다 — 새 버전이 나오면 Claude Code가 알려줍니다.
           이 옵션 없이 설치하면 처음 깐 버전에 그대로 머물고 안내를 못 받습니다. 둘 중 편한 방법을 고르세요. 결과는 같습니다.
@@ -82,7 +82,7 @@ export default function InstallContentKo({ lang }: { lang: string }) {
           </p>
         </div>
 
-        <p className="mt-4 text-xs text-foreground/50">
+        <p className="mt-4 text-xs text-foreground/70">
           <strong>터미널이 전혀 부담스럽다면?</strong>{" "}
           <a href={`${RELEASE_DOWNLOAD}/medsci-skills-classroom-macos.zip`} className="text-primary underline">macOS</a>용
           또는{" "}
@@ -97,7 +97,7 @@ export default function InstallContentKo({ lang }: { lang: string }) {
 
       {/* Other install channels — mirrors docs/install.md in the repo */}
       <section id="other-ways" className="mt-8 scroll-mt-24 rounded-2xl border border-border bg-surface p-6">
-        <h2 className="text-lg font-bold">다른 설치 방법</h2>
+        <h2 className="text-lg font-semibold">다른 설치 방법</h2>
         <div className="mt-4 space-y-5 text-sm text-foreground/80">
           <div>
             <p className="font-semibold">Claude Code 플러그인 마켓플레이스</p>
@@ -147,7 +147,7 @@ gh skill install Aperivue/medsci-skills --all --pin v6.0.0 --agent claude-code -
 
       <div className="mt-6 flex items-center gap-3">
         <div className="h-px flex-1 bg-border" />
-        <span className="text-xs font-medium text-foreground/30">또는 직접 설치하기</span>
+        <span className="text-xs font-medium text-foreground/70">또는 직접 설치하기</span>
         <div className="h-px flex-1 bg-border" />
       </div>
 
@@ -158,7 +158,7 @@ gh skill install Aperivue/medsci-skills --all --pin v6.0.0 --agent claude-code -
             터미널 대신 일반 앱처럼 사용할 수 있습니다.
           </p>
           <div className="mt-4 rounded-xl border border-border bg-muted p-4">
-            <p className="text-xs font-medium text-foreground/50">다운로드 링크</p>
+            <p className="text-xs font-medium text-foreground/70">다운로드 링크</p>
             <p className="mt-1">
               <a
                 href="https://claude.ai/download"
@@ -253,7 +253,7 @@ gh skill install Aperivue/medsci-skills --all --pin v6.0.0 --agent claude-code -
                   안의 <strong>모든 폴더</strong>를{" "}
                   <code className="rounded bg-muted px-1.5 py-0.5 text-xs">~/.claude/skills/</code>로 복사합니다.
                 </p>
-                <div className="mt-2 rounded-xl border border-primary/20 bg-primary/5 p-4 text-xs">
+                <div className="mt-2 rounded-xl border border-border bg-muted p-4 text-xs">
                   <p className="font-semibold text-primary">최종 구조 확인</p>
                   <pre className="mt-2 text-foreground/60">
 {`~/.claude/skills/
@@ -287,7 +287,7 @@ gh skill install Aperivue/medsci-skills --all --pin v6.0.0 --agent claude-code -
                   안의 <strong>모든 폴더</strong>를{" "}
                   <code className="rounded bg-muted px-1.5 py-0.5 text-xs">.claude\skills\</code>로 복사합니다.
                 </p>
-                <div className="mt-2 rounded-xl border border-primary/20 bg-primary/5 p-4 text-xs">
+                <div className="mt-2 rounded-xl border border-border bg-muted p-4 text-xs">
                   <p className="font-semibold text-primary">Note</p>
                   <p className="mt-1 text-foreground/60">
                     Windows에서 <code>.claude</code> 같은 점(.)으로 시작하는 폴더가
@@ -326,7 +326,7 @@ gh skill install Aperivue/medsci-skills --all --pin v6.0.0 --agent claude-code -
             사용하려면 Python이 필요합니다.
           </p>
           <div className="mt-3 rounded-xl border border-border bg-muted/50 p-4">
-            <p className="text-xs font-medium text-foreground/50">필요한 경우만</p>
+            <p className="text-xs font-medium text-foreground/70">필요한 경우만</p>
             <p className="mt-1 text-sm text-foreground/60">
               문헌 검색, 보고 가이드라인 감사, 논문 작성 등 텍스트 기반 스킬은
               Python 없이도 사용할 수 있습니다. 처음에는 건너뛰어도 됩니다.
@@ -398,7 +398,7 @@ gh skill install Aperivue/medsci-skills --all --pin v6.0.0 --agent claude-code -
       <div className="mt-10 flex justify-end">
         <Link
           href={`/${lang}/skills/guide/first-pipeline`}
-          className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+          className="inline-flex items-center gap-2 rounded-md bg-primary px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
         >
           다음: 첫 파이프라인 실행 &rarr;
         </Link>

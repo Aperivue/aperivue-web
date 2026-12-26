@@ -5,6 +5,7 @@ import AdnexalReportGenerator from "./AdnexalReportGenerator";
 import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo";
 import { RADS_BY_SLUG, radsBreadcrumbItems, LAST_REVIEWED, DATE_MODIFIED } from "@/lib/rads/registry";
 import { JsonLd } from "@/components/JsonLd";
+import RadsPageHeader from "@/components/rads/RadsPageHeader";
 import CriteriaSection from "@/components/rads/CriteriaSection";
 import RadsPageInfo from "@/components/rads/RadsPageInfo";
 import { RADS_KO_META } from "@/lib/rads/pageCopy";
@@ -229,11 +230,12 @@ export default async function OradsPage({
       <JsonLd data={medicalWebPageJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
       <div className="mx-auto max-w-4xl">
-        <div className="mb-8 text-center">
-          <p className="text-xs font-medium uppercase tracking-widest text-accent-text">{t.badge}</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">{t.title}</h1>
-          <p className="mt-3 text-sm text-foreground/60">{t.subtitle}</p>
-        </div>
+        <RadsPageHeader
+          slug="orads"
+          lang={locale}
+          title={t.title}
+          subtitle={t.subtitle}
+        />
 
         <AdnexalReportGenerator locale={locale} />
 
@@ -242,7 +244,7 @@ export default async function OradsPage({
 
         <RadsPageInfo lang={lang} slug="orads" faq={faqJsonLd} />
 
-        <footer className="mt-10 space-y-2 rounded-xl border border-border bg-muted p-4 text-xs text-foreground/50 leading-relaxed">
+        <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
           <p>
             <strong>Disclaimer:</strong> {t.disclaimer}
           </p>

@@ -8,9 +8,9 @@ interface StepCardProps {
 
 export default function StepCard({ number, title, children }: StepCardProps) {
   return (
-    <div className="relative rounded-2xl border border-border bg-surface p-6 md:p-8">
+    <div className="border-t border-border pt-6">
       <div className="flex items-start gap-4">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
+        <span className="w-6 shrink-0 font-mono text-lg leading-7 text-primary">
           {number}
         </span>
         <div className="flex-1">

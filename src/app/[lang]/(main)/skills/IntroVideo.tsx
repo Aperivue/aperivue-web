@@ -107,7 +107,7 @@ export function IntroVideo({ location = "skills" }: { location?: string }) {
   }, [location]);
 
   return (
-    <div className="mx-auto mt-6 max-w-3xl overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
+    <div className="mt-6 max-w-3xl overflow-hidden rounded-2xl border border-border bg-surface shadow-sm">
       <div className="relative h-0 w-full pb-[56.25%]">
         <iframe
           ref={iframeRef}

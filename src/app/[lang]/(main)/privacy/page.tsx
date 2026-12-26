@@ -29,7 +29,7 @@ export default async function PrivacyPage({
 
   return (
     <main className="mx-auto flex max-w-3xl flex-1 flex-col px-6 py-16">
-      <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
+      <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
         {t.title}
       </h1>
       <p className="mt-2 text-sm text-foreground/60">{t.effective}</p>

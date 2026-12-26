@@ -3,6 +3,7 @@ import LungRadsReportGenerator from "./LungRadsReportGenerator";
 import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo";
 import { RADS_BY_SLUG, radsBreadcrumbItems, LAST_REVIEWED, DATE_MODIFIED } from "@/lib/rads/registry";
 import { JsonLd } from "@/components/JsonLd";
+import RadsPageHeader from "@/components/rads/RadsPageHeader";
 import CriteriaSection from "@/components/rads/CriteriaSection";
 import RadsPageInfo from "@/components/rads/RadsPageInfo";
 import { RADS_KO_META, RADS_KO_FAQ, buildFaqJsonLd } from "@/lib/rads/pageCopy";
@@ -179,24 +180,21 @@ export default async function LungRadsPage({
       <JsonLd data={medicalWebPageJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
       <div className="mx-auto max-w-4xl">
-        <div className="mb-8 text-center">
-          <p className="text-xs font-medium uppercase tracking-widest text-accent-text">
-            Aperivue RADS
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
-            {locale === "ko"
+        <RadsPageHeader
+          slug="lungrads"
+          lang={locale}
+          title={
+            locale === "ko"
               ? "Lung-RADS 계산기 · 폐암 검진 CT 판독문 생성기"
-              : "Lung-RADS Calculator & Lung Screening CT Report Generator"}
-          </h1>
-          <p className="mt-3 text-sm text-foreground/60">
-            {t.subtitle}
-          </p>
-        </div>
+              : "Lung-RADS Calculator & Lung Screening CT Report Generator"
+          }
+          subtitle={t.subtitle}
+        />
         <LungRadsReportGenerator />
         <CriteriaSection content={t.criteria} />
         <RadsPageInfo lang={lang} slug="lungrads" faq={locale === "ko" ? buildFaqJsonLd(RADS_KO_FAQ.lungrads, "ko") : faqJsonLd} />
 
-        <footer className="mt-10 space-y-2 rounded-xl border border-border bg-muted p-4 text-xs text-foreground/50 leading-relaxed">
+        <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
           <p>
             <strong>{t.disclaimerLabel}:</strong> {t.disclaimer}
           </p>

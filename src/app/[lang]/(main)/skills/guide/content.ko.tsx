@@ -42,10 +42,7 @@ export default function GuideContentKo({ lang }: { lang: string }) {
     <div>
       {/* Hero */}
       <section>
-        <p className="text-xs font-medium uppercase tracking-widest text-accent-text">
-          가이드
-        </p>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight md:text-3xl">
+        <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
           코딩 경험 없는 의사를 위한
           <br />
           MedSci Skills 시작 가이드
@@ -82,7 +79,7 @@ export default function GuideContentKo({ lang }: { lang: string }) {
             </span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="mt-0.5 text-foreground/30">&#x25CB;</span>
+            <span className="mt-0.5 text-foreground/70">&#x25CB;</span>
             <span>
               (선택) 연구 데이터 (CSV/Excel) 또는 논문 초고 — 없으면 공개
               데이터로 연습합니다
@@ -99,9 +96,9 @@ export default function GuideContentKo({ lang }: { lang: string }) {
             <Link
               key={step.number}
               href={step.href}
-              className="group flex items-start gap-4 rounded-2xl border border-border bg-surface p-6 transition-shadow hover:shadow-lg"
+              className="group flex items-start gap-4 border-t border-border py-5"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
+              <span className="w-6 shrink-0 font-mono text-lg leading-7 text-primary">
                 {step.number}
               </span>
               <div className="flex-1">
@@ -109,7 +106,7 @@ export default function GuideContentKo({ lang }: { lang: string }) {
                   <h3 className="font-semibold group-hover:text-primary">
                     {step.title}
                   </h3>
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-foreground/60">
+                  <span className="text-xs text-foreground/60">
                     {step.time}
                   </span>
                 </div>
@@ -117,7 +114,7 @@ export default function GuideContentKo({ lang }: { lang: string }) {
                   {step.description}
                 </p>
               </div>
-              <span className="mt-1 text-foreground/30 transition-transform group-hover:translate-x-1">
+              <span className="mt-1 text-foreground/70">
                 &rarr;
               </span>
             </Link>
@@ -126,8 +123,8 @@ export default function GuideContentKo({ lang }: { lang: string }) {
       </section>
 
       {/* FAQ link */}
-      <section className="mt-10 text-center">
-        <p className="text-sm text-foreground/50">
+      <section className="mt-10">
+        <p className="text-sm text-foreground/70">
           문제가 생겼나요?{" "}
           <Link href={`/${lang}/skills/guide/faq`} className="text-primary underline">
             자주 묻는 질문

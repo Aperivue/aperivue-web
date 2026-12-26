@@ -67,12 +67,6 @@ typography:
     fontSize: 12px
     fontWeight: 400
     lineHeight: 1.5
-  eyebrow:
-    fontFamily: "IBM Plex Sans KR, Apple SD Gothic Neo, Malgun Gothic, sans-serif"
-    fontSize: 12px
-    fontWeight: 500
-    lineHeight: 1.5
-    letterSpacing: "0.12em"
   code:
     fontFamily: "IBM Plex Mono, ui-monospace, monospace"
     fontSize: 14px
@@ -108,10 +102,6 @@ components:
     background: "{colors.background}"
     foreground: "{colors.fg-3}"
     typography: "{typography.meta}"
-  eyebrow:
-    background: "{colors.background}"
-    foreground: "{colors.accent-text}"
-    typography: "{typography.eyebrow}"
   link:
     background: "{colors.background}"
     foreground: "{colors.primary}"
@@ -220,8 +210,7 @@ IBM Plex Sans KR for all UI, so Korean and Latin come from one family. Tight hea
 the numbers in figures and scales.
 
 Headlines are one colour and semibold. No small label stands above a headline; if the label says
-something the reader needs, it goes into the sentence below. The calculator, guide and blog pages
-still carry the old label and lose it when they are next edited.
+something the reader needs, it goes into the sentence below.
 
 ## Layout
 
@@ -248,7 +237,8 @@ and radio marks. Borders are always 1 px solid; dashed marks an empty or "add an
 ## Components
 
 Items of one kind share one ruled frame or list, not a card each: the home page shows the
-calculators as a table of six cells, the RADS index as rows of name, description and link. A
+calculators as a table of six cells, and the RADS index, the skill catalog, the blog and the lecture
+list are ruled rows. Tags are plain text, not pills. A
 2 px rule in the text colour opens a list that is the main content of a page.
 
 There is no icon above a heading and no status pill for something that simply works. Icons are
@@ -256,8 +246,13 @@ inline SVGs, 24×24 viewbox, `stroke="currentColor"`, stroke width 2, used in bu
 
 ## Figures
 
-The figures are what gives the pages their character: anatomical line drawings in the manner of a
-journal plate, with tissue shown by its own texture (fibres for muscle, dots for parenchyma, denser
+**Home page.** No anatomical figures. The character comes from data drawn on a scale: a scored case on
+the TI-RADS point axis, its size against the thresholds, and the category scale of each calculator.
+`src/components/rads/TiradsExample.tsx` and `CategoryScale.tsx` draw them; the values are those of the
+scoring engine.
+
+**RADS pages.** The index and each calculator page (`RadsPageHeader.tsx`) carry anatomical line
+drawings in the manner of a journal plate, with tissue shown by its own texture (fibres for muscle, dots for parenchyma, denser
 dots for a hypoechoic nodule). `scripts/draw-figures.py` draws all of them into `public/figures`;
 change the script, not the files. Rules:
 

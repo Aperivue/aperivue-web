@@ -189,7 +189,7 @@ const categories = [
 export default function ContentKo({ lang }: { lang: string }) {
   return (
     <div>
-      <h1 className="text-2xl font-bold">Step 3. 상황별 스킬 안내</h1>
+      <h1 className="text-3xl font-semibold">Step 3. 상황별 스킬 안내</h1>
       <p className="mt-2 text-foreground/60">
         &quot;내 상황에서 어떤 스킬을 써야 하지?&quot; 아래에서 현재 단계에 맞는
         스킬을 찾으세요.
@@ -204,12 +204,12 @@ export default function ContentKo({ lang }: { lang: string }) {
             className="rounded-2xl border border-border bg-surface p-6"
           >
             <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+              <span className="w-6 shrink-0 font-mono text-lg leading-7 text-primary">
                 {cat.emoji}
               </span>
               <div>
                 <h2 className="text-lg font-semibold">{cat.title}</h2>
-                <p className="text-sm text-foreground/50">{cat.description}</p>
+                <p className="text-sm text-foreground/70">{cat.description}</p>
               </div>
             </div>
 
@@ -221,11 +221,11 @@ export default function ContentKo({ lang }: { lang: string }) {
                 >
                   <div className="flex items-center gap-2">
                     <h3 className="font-medium">{skill.label}</h3>
-                    <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-mono text-accent-text">
+                    <span className="text-xs font-mono text-accent-text">
                       {skill.name}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm text-foreground/50">
+                  <p className="mt-1 text-sm text-foreground/70">
                     {skill.note}
                   </p>
                   <div className="mt-3 rounded-lg border border-border bg-muted p-3">
@@ -242,7 +242,7 @@ export default function ContentKo({ lang }: { lang: string }) {
       </div>
 
       {/* Orchestrate tip */}
-      <section className="mt-8 rounded-2xl border border-primary/20 bg-primary/5 p-6">
+      <section className="mt-8 rounded-2xl border border-border bg-muted p-6">
         <h2 className="font-semibold text-primary">
           어떤 스킬을 써야 할지 모르겠다면?
         </h2>
@@ -262,13 +262,13 @@ export default function ContentKo({ lang }: { lang: string }) {
       <div className="mt-10 flex items-center justify-between">
         <Link
           href={`/${lang}/skills/guide/first-pipeline`}
-          className="text-sm text-foreground/50 hover:text-primary"
+          className="text-sm text-foreground/70 hover:text-primary"
         >
           &larr; 이전: 첫 파이프라인
         </Link>
         <Link
           href={`/${lang}/skills/guide/customize`}
-          className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+          className="inline-flex items-center gap-2 rounded-md bg-primary px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
         >
           다음: 커스터마이즈 &rarr;
         </Link>

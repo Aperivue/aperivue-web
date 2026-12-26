@@ -54,7 +54,7 @@ const faqs = [
 export default function FaqContentEn({ lang }: { lang: string }) {
   return (
     <div>
-      <h1 className="text-2xl font-bold">Frequently Asked Questions</h1>
+      <h1 className="text-3xl font-semibold">Frequently Asked Questions</h1>
       <p className="mt-2 text-foreground/60">
         Common questions about using MedSci Skills.
       </p>
@@ -74,7 +74,7 @@ export default function FaqContentEn({ lang }: { lang: string }) {
       </div>
 
       {/* Support */}
-      <section className="mt-10 rounded-2xl border border-border bg-muted p-6 text-center">
+      <section className="mt-10 rounded-2xl border border-border bg-muted p-6">
         <h2 className="font-semibold">Have a question not listed here?</h2>
         <p className="mt-2 text-sm text-foreground/60">
           Open a GitHub Issue or ask us directly at a workshop.
@@ -84,13 +84,13 @@ export default function FaqContentEn({ lang }: { lang: string }) {
             href="https://github.com/Aperivue/medsci-skills/issues"
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full border border-border px-5 py-2 text-sm font-medium transition-colors hover:bg-surface"
+            className="rounded-md border border-foreground/40 px-5 py-2 text-sm font-medium transition-colors hover:bg-surface"
           >
             GitHub Issues
           </a>
           <Link
             href={`/${lang}/about#contact`}
-            className="rounded-full border border-border px-5 py-2 text-sm font-medium transition-colors hover:bg-surface"
+            className="rounded-md border border-foreground/40 px-5 py-2 text-sm font-medium transition-colors hover:bg-surface"
           >
             Contact Us
           </Link>
@@ -101,13 +101,13 @@ export default function FaqContentEn({ lang }: { lang: string }) {
       <div className="mt-10 flex items-center justify-between">
         <Link
           href={`/${lang}/skills/guide/customize`}
-          className="text-sm text-foreground/50 hover:text-primary"
+          className="text-sm text-foreground/70 hover:text-primary"
         >
           &larr; Previous: Customize
         </Link>
         <Link
           href={`/${lang}/skills/guide`}
-          className="text-sm text-foreground/50 hover:text-primary"
+          className="text-sm text-foreground/70 hover:text-primary"
         >
           Back to Guide
         </Link>

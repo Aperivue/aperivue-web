@@ -5,6 +5,8 @@ import ThyroidReportGenerator from "./ThyroidReportGenerator";
 import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo";
 import { RADS_BY_SLUG, radsBreadcrumbItems, LAST_REVIEWED, DATE_MODIFIED } from "@/lib/rads/registry";
 import { JsonLd } from "@/components/JsonLd";
+import ThyroidFigure from "@/components/rads/ThyroidFigure";
+import RadsPageHeader from "@/components/rads/RadsPageHeader";
 import CriteriaSection from "@/components/rads/CriteriaSection";
 import RadsPageInfo from "@/components/rads/RadsPageInfo";
 import { RADS_KO_META, RADS_KO_FAQ, buildFaqJsonLd } from "@/lib/rads/pageCopy";
@@ -256,33 +258,34 @@ export default async function TiradsPage({
       <JsonLd data={medicalWebPageJsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
       <div className="mx-auto max-w-4xl">
-        <div className="mb-8 text-center">
-          <p className="text-xs font-medium uppercase tracking-widest text-accent-text">
-            Aperivue RADS
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
-            {locale === "ko"
+        <RadsPageHeader
+          slug="tirads"
+          lang={locale}
+          title={
+            locale === "ko"
               ? "TI-RADS 계산기 · 갑상선 초음파 판독문 생성기"
-              : "TI-RADS Calculator & Thyroid US Report Generator"}
-          </h1>
-          <p className="mt-3 text-sm text-foreground/60">
-            {t.subtitle}
-          </p>
+              : "TI-RADS Calculator & Thyroid US Report Generator"
+          }
+          subtitle={t.subtitle}
+        >
           <p className="mt-3 text-sm">
             <Link href={`/${lang}/rads/tirads/k-tirads`} className="font-medium text-primary hover:underline">
               {t.compareLink} &rarr;
             </Link>
           </p>
-        </div>
+        </RadsPageHeader>
         <ThyroidReportGenerator />
 
+        <div className="mt-12">
+          <ThyroidFigure lang={locale} />
+        </div>
         <CriteriaSection content={t.criteriaAcr} />
         <CriteriaSection content={t.criteriaK} />
         <CriteriaSection content={t.criteriaEu} />
 
         <RadsPageInfo lang={lang} slug="tirads" faq={locale === "ko" ? buildFaqJsonLd(RADS_KO_FAQ.tirads, "ko") : faqJsonLd} />
 
-        <footer className="mt-10 space-y-2 rounded-xl border border-border bg-muted p-4 text-xs text-foreground/50 leading-relaxed">
+        <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
           <p>
             <strong>{t.disclaimerLabel}:</strong> {t.disclaimer}
           </p>
