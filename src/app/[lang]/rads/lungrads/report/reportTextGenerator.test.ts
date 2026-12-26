@@ -70,4 +70,10 @@ describe("Lung-RADS report text", () => {
     expect(generateLungReportText(state({ impressionOverride: "Typed" }), [nodule(null)])).toContain("Typed");
     expect(generateLungReportText(state({ impressionOverride: " " }), [nodule(null)])).toBe("");
   });
+
+  it("leaves out a location that was not selected", () => {
+    const text = generateLungReportText(state(), [nodule(7)]);
+    expect(text).toContain("Nodule 1 (7 mm)");
+    expect(text).not.toMatch(/not specified/i);
+  });
 });

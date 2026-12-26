@@ -132,8 +132,8 @@ function formatLesionLine(sn: ScoredPiradsLesion, num: number): string {
 }
 
 function locationText(sn: ScoredPiradsLesion): string {
-  const side = PROSTATE_SIDES.find((s) => s.value === sn.lesion.side)?.label;
-  const level = PROSTATE_LEVELS.find((l) => l.value === sn.lesion.level)?.label;
+  const side = sn.lesion.side && PROSTATE_SIDES.find((s) => s.value === sn.lesion.side)?.label;
+  const level = sn.lesion.level && PROSTATE_LEVELS.find((l) => l.value === sn.lesion.level)?.label;
   const zone = sn.lesion.zone === "pz" ? "peripheral zone" : sn.lesion.zone === "tz" ? "transition zone" : "";
   const size = sn.sizeMmNum ? `${sn.sizeMmNum} mm` : "";
   return [side && level ? `${side} ${level.toLowerCase()}` : side || level || "", zone, size]

@@ -54,4 +54,10 @@ describe("TI-RADS report text", () => {
     expect(text).toMatch(/peripheral/i);
     expect(generateAutoImpression(...args)).toContain("TR5 (Highly Suspicious). FNA recommended");
   });
+
+  it("leaves out a location that was not selected", () => {
+    const text = generateReportText(...report([[3], [2], [0], [0], [0]]));
+    expect(text).toContain("Nodule 1 (1.2 cm)");
+    expect(text).not.toMatch(/not specified/i);
+  });
 });
