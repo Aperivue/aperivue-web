@@ -112,17 +112,6 @@
       ]
     },
     {
-      "name": "intake-project",
-      "title": "프로젝트 접수",
-      "category": "project_workflow",
-      "description": "새로 시작하거나 넘겨받은 연구 폴더를 읽고 어떤 연구인지, 어디까지 왔는지, 무엇이 빠졌는지, 다음에 할 일이 무엇인지 알려 줍니다.",
-      "features": [
-        "프로젝트 유형 분류",
-        "누락 입력 감지",
-        "경량 스캐폴딩"
-      ]
-    },
-    {
       "name": "present-paper",
       "title": "논문 발표 준비",
       "category": "presentation_tooling",
@@ -193,8 +182,9 @@
       "name": "manage-project",
       "title": "프로젝트 관리",
       "category": "project_workflow",
-      "description": "논문 프로젝트 폴더를 만들고 진행 상황을 추적하며, 투고 체크리스트와 마감일에서 거꾸로 계산한 일정을 만듭니다.",
+      "description": "논문 프로젝트 폴더를 만들거나, 넘겨받은 폴더를 읽고 어떤 연구인지와 무엇이 빠졌는지 알려 줍니다. 진행 상황을 추적하고, 투고 체크리스트와 마감일에서 거꾸로 계산한 일정을 만듭니다.",
       "features": [
+        "새로 받은 연구 폴더 파악(intake)",
         "표준 프로젝트 폴더",
         "작성 단계별 진행 상황",
         "투고 전 체크리스트"
@@ -289,36 +279,15 @@
       ]
     },
     {
-      "name": "replicate-study",
-      "title": "연구 복제",
+      "name": "extend-cohort-study",
+      "title": "코호트 연구 확장",
       "category": "analysis_figures",
-      "description": "발표된 코호트 연구를 다른 데이터베이스에서 재현합니다. 방법을 추출하고 변수를 연결해 분석 코드를 만들며, 원래와 달라진 점을 모두 보고합니다.",
+      "description": "코호트나 건강조사 분석을 다른 데이터나 변수로 넓힙니다. 발표된 연구를 다른 데이터베이스에서 재현하거나, 한국·미국·중국에서 같은 연관성을 비교하거나, 검증된 분석 하나를 여러 노출·결과 조합에 반복합니다.",
       "features": [
-        "변수 연결표",
-        "KNHANES·NHANES 정의 포함",
-        "원래 연구와 다른 점 보고"
-      ]
-    },
-    {
-      "name": "cross-national",
-      "title": "다국가 비교 연구",
-      "category": "analysis_figures",
-      "description": "한국, 미국, 중국의 국가 건강조사에서 같은 연관성을 비교합니다. 나라마다 조사 설계에 맞춰 따로 분석하고 데이터를 합치지 않습니다.",
-      "features": [
-        "KNHANES·NHANES·CHNS 코딩 자료",
-        "나라별 조사 설계 유지",
-        "2개국·3개국 비교 지원"
-      ]
-    },
-    {
-      "name": "batch-cohort",
-      "title": "배치 코호트 분석",
-      "category": "analysis_figures",
-      "description": "검증된 분석 하나를 여러 노출·결과 조합에 반복합니다. 방법은 그대로 두고 변수만 바꿉니다. 모아 준 결과는 가설을 찾는 용도이지 확정하는 용도가 아닙니다.",
-      "features": [
-        "변수를 자기 자신으로 보정하는 실수 방지",
-        "사건 수가 충분한지 점검",
-        "다중 비교 보정"
+        "세 가지 모드: 연구 복제, 다국가 비교, 배치 분석",
+        "KNHANES·NHANES·CHNS 변수 연결표",
+        "나라별 조사 설계를 유지하고 데이터를 합치지 않음",
+        "배치 결과는 가설 탐색용이며 다중 비교를 보정"
       ]
     },
     {

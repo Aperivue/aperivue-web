@@ -39,7 +39,7 @@ const faqs = [
   },
   {
     q: "How do I update the skills?",
-    a: "Run 'npx medsci-skills@latest install' in a terminal, or ask Claude to run it for you. If you used the classroom installer, double-click the 'Update MedSci Skills' icon on your Desktop. The installer backs up any skill you changed before replacing it. Updating by hand from a new ZIP adds files but never removes them, so back up your edits first and follow MIGRATION-v6.md in the repository for the skills renamed in v6.",
+    a: "Run 'npx medsci-skills@latest install' in a terminal, or ask Claude to run it for you. If you used the classroom installer, double-click the 'Update MedSci Skills' icon on your Desktop. The installer backs up any skill you changed before replacing it. Updating by hand from a new ZIP adds files but never removes them, so back up your edits first and follow MIGRATION-v7.md in the repository for the skills renamed or removed in v7.",
   },
   {
     q: "Do I need to memorize slash commands?",

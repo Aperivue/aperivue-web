@@ -39,7 +39,7 @@ const faqs = [
   },
   {
     q: "스킬 업데이트는 어떻게 하나요?",
-    a: "터미널에서 'npx medsci-skills@latest install'을 실행하거나, Claude에게 대신 실행해 달라고 하세요. classroom 설치 파일로 설치했다면 바탕화면의 'Update MedSci Skills' 아이콘을 더블클릭하면 됩니다. 설치 프로그램은 직접 수정한 스킬을 교체하기 전에 백업해 둡니다. 새 ZIP으로 직접 덮어쓰면 파일이 추가만 되고 지워지지는 않으므로, 수정한 스킬을 먼저 백업하고 v6에서 이름이 바뀐 스킬은 저장소의 MIGRATION-v6.md를 따르세요.",
+    a: "터미널에서 'npx medsci-skills@latest install'을 실행하거나, Claude에게 대신 실행해 달라고 하세요. classroom 설치 파일로 설치했다면 바탕화면의 'Update MedSci Skills' 아이콘을 더블클릭하면 됩니다. 설치 프로그램은 직접 수정한 스킬을 교체하기 전에 백업해 둡니다. 새 ZIP으로 직접 덮어쓰면 파일이 추가만 되고 지워지지는 않으므로, 수정한 스킬을 먼저 백업하고 v7에서 이름이 바뀌거나 없어진 스킬은 저장소의 MIGRATION-v7.md를 따르세요.",
   },
   {
     q: "슬래시 명령어를 외워야 하나요?",
