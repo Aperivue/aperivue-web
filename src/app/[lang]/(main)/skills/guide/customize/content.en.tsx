@@ -172,14 +172,14 @@ metadata:
             replacing it. Updating by hand from a new ZIP instead? Copying adds files but never removes them, so
             back up your edits first and follow{" "}
             <a
-              href="https://github.com/Aperivue/medsci-skills/blob/main/MIGRATION-v6.md"
+              href="https://github.com/Aperivue/medsci-skills/blob/main/MIGRATION-v7.md"
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary underline"
             >
-              MIGRATION-v6.md
+              MIGRATION-v7.md
             </a>{" "}
-            for the skills renamed in v6.
+            for the skills renamed or removed in v7.
           </p>
         </div>
       </section>

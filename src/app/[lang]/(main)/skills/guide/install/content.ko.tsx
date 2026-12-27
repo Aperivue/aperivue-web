@@ -124,11 +124,11 @@ export default function InstallContentKo({ lang }: { lang: string }) {
           <div>
             <p className="font-semibold">특정 릴리스에 고정하기</p>
             <p className="mt-1 text-xs text-foreground/60">
-              논문이나 프로토콜에 사용한 버전을 적었다면, 최신판 대신 그 버전을 설치하세요. v6.0.0 예시:
+              논문이나 프로토콜에 사용한 버전을 적었다면, 최신판 대신 그 버전을 설치하세요. v7.0.0 예시:
             </p>
-            <pre className="mt-2 overflow-x-auto rounded bg-muted px-3 py-2 text-sm"><code>{`npx medsci-skills@6.0.0 install
-/plugin marketplace add Aperivue/medsci-skills@v6.0.0
-gh skill install Aperivue/medsci-skills --all --pin v6.0.0 --agent claude-code --scope user`}</code></pre>
+            <pre className="mt-2 overflow-x-auto rounded bg-muted px-3 py-2 text-sm"><code>{`npx medsci-skills@7.0.0 install
+/plugin marketplace add Aperivue/medsci-skills@v7.0.0
+gh skill install Aperivue/medsci-skills --all --pin v7.0.0 --agent claude-code --scope user`}</code></pre>
           </div>
         </div>
         <p className="mt-4 text-xs text-foreground/60">

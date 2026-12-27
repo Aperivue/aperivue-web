@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
 /**
- * Skill pages renamed in medsci-skills v6.0.0 (its MIGRATION-v6.md). The repo keeps the old
- * names as aliases only until v7, so this list lives here instead of being derived from the
- * catalog snapshot: old links and search results must keep resolving after the aliases are gone.
+ * Skill pages renamed in medsci-skills v6.0.0 and v7.0.0 (its MIGRATION-v6.md and
+ * MIGRATION-v7.md). The repo keeps an old name as an alias only until the next major version, so
+ * this list lives here instead of being derived from the catalog snapshot: old links and search
+ * results must keep resolving after the aliases are gone.
  */
 const RENAMED_SKILLS: Record<string, string> = {
   "architecture-zoo": "model-selection",
@@ -14,6 +15,10 @@ const RENAMED_SKILLS: Record<string, string> = {
   "model-validation": "model-assessment",
   "uncertainty-imaging": "model-assessment",
   explainability: "model-assessment",
+  "intake-project": "manage-project",
+  "replicate-study": "extend-cohort-study",
+  "cross-national": "extend-cohort-study",
+  "batch-cohort": "extend-cohort-study",
 };
 
 const nextConfig: NextConfig = {

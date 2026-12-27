@@ -170,14 +170,14 @@ metadata:
             설치 프로그램은 직접 수정한 스킬을 교체하기 전에{" "}
             <code className="rounded bg-muted px-1.5 py-0.5 text-xs">~/.medsci-skills/backups/</code>에 복사해
             둡니다. 새 ZIP으로 직접 덮어쓰는 경우, 복사는 파일을 추가만 하고 지우지는 않습니다. 수정한 스킬을 먼저
-            백업하고, v6에서 이름이 바뀐 스킬은{" "}
+            백업하고, v7에서 이름이 바뀌거나 없어진 스킬은{" "}
             <a
-              href="https://github.com/Aperivue/medsci-skills/blob/main/MIGRATION-v6.md"
+              href="https://github.com/Aperivue/medsci-skills/blob/main/MIGRATION-v7.md"
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary underline"
             >
-              MIGRATION-v6.md
+              MIGRATION-v7.md
             </a>
             를 따르세요.
           </p>

@@ -42,10 +42,10 @@ MedSci Skills is a set of Agent Skills for clinical research: literature and ref
 - Page: ${BASE}/en/skills
 - First check in the browser, for researchers new to Claude: ${BASE}/en/skills/paper-check
 Stages and skills:
-- Project & Workflow: author-strategy, find-cohort-gap, intake-project, ma-scout, manage-project, orchestrate
+- Project & Workflow: author-strategy, find-cohort-gap, ma-scout, manage-project, orchestrate
 - Literature & References: fulltext-retrieval, lit-sync, manage-refs, obsidian-paper-vault, search-lit, verify-refs
 - Data & Study Design: calc-sample-size, clean-data, define-variables, deidentify, design-ai-benchmarking, design-study, generate-codebook, version-dataset
-- Analysis & Figures: analyze-stats, batch-cohort, cross-national, make-figures, meta-analysis, replicate-study
+- Analysis & Figures: analyze-stats, extend-cohort-study, make-figures, meta-analysis
 - Model Engineering & Validation: imaging-data, mllm-eval, model-assessment, model-card, model-scaffold, model-selection, radiomics-ml
 - Writing & Manuscript: academic-aio, humanize, polish-language, review-paper, revise, write-paper, write-protocol
 - Review & Compliance: check-reporting, peer-review, self-review

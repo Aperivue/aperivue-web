@@ -131,11 +131,11 @@ export default function InstallContentEn({ lang }: { lang: string }) {
             <p className="font-semibold">Staying on one release</p>
             <p className="mt-1 text-xs text-foreground/60">
               If a paper or protocol cites the version it used, install that version rather than the latest.
-              For v6.0.0:
+              For v7.0.0:
             </p>
-            <pre className="mt-2 overflow-x-auto rounded bg-muted px-3 py-2 text-sm"><code>{`npx medsci-skills@6.0.0 install
-/plugin marketplace add Aperivue/medsci-skills@v6.0.0
-gh skill install Aperivue/medsci-skills --all --pin v6.0.0 --agent claude-code --scope user`}</code></pre>
+            <pre className="mt-2 overflow-x-auto rounded bg-muted px-3 py-2 text-sm"><code>{`npx medsci-skills@7.0.0 install
+/plugin marketplace add Aperivue/medsci-skills@v7.0.0
+gh skill install Aperivue/medsci-skills --all --pin v7.0.0 --agent claude-code --scope user`}</code></pre>
           </div>
         </div>
         <p className="mt-4 text-xs text-foreground/60">

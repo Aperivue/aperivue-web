@@ -165,21 +165,21 @@ const categories = [
     description: "Replicate studies across databases or run exposure × outcome matrices",
     skills: [
       {
-        name: "replicate-study",
+        name: "extend-cohort-study",
         label: "Study Replication",
-        prompt: "/replicate-study Replicate Joo 2026 (depression→diabetes) on KNHANES 2018",
+        prompt: "/extend-cohort-study Replicate Joo 2026 (depression→diabetes) on KNHANES 2018",
         note: "Extracts methodology from source paper, maps variables, generates analysis code + difference report",
       },
       {
-        name: "cross-national",
+        name: "extend-cohort-study",
         label: "Cross-National Comparison",
-        prompt: "/cross-national Compare depression→diabetes between Korea (KNHANES) and US (NHANES)",
+        prompt: "/extend-cohort-study Compare depression→diabetes between Korea (KNHANES) and US (NHANES)",
         note: "Parallel survey analysis with no data pooling. Built-in variable coding references",
       },
       {
-        name: "batch-cohort",
+        name: "extend-cohort-study",
         label: "Batch Cohort Analysis",
-        prompt: "/batch-cohort Run 6 exposures × 3 outcomes on KNHANES 2018",
+        prompt: "/extend-cohort-study Run 6 exposures × 3 outcomes on KNHANES 2018",
         note: "One validated template, N combinations. Self-adjustment prevention, EPV checks, Bonferroni correction",
       },
     ],
@@ -216,7 +216,7 @@ export default function ContentEn({ lang }: { lang: string }) {
             <div className="mt-4 space-y-4">
               {cat.skills.map((skill) => (
                 <div
-                  key={skill.name}
+                  key={skill.prompt}
                   className="rounded-xl border border-border bg-background p-4"
                 >
                   <div className="flex items-center gap-2">
