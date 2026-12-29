@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { ReportProvider, useReport } from "./report/ReportContext";
 import { ACR_FEATURES, isAcrSpongiform, type TiradsSystem } from "@/lib/rads/tirads";
 import { toTiradsInputs } from "@/lib/rads/tiradsCompare";
@@ -8,6 +9,7 @@ import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
 import { useSizeCheck } from "@/components/rads/workspace/useSizeCheck";
 import type { RadsResultView } from "@/components/rads/workspace/types";
 import { useRadsText } from "@/components/rads/useRadsText";
+import GuidelineCriteria, { type GuidelineCriteriaProps } from "./sections/GuidelineCriteria";
 import ClinicalInfoSection from "./sections/ClinicalInfoSection";
 import GlandAssessmentSection from "./sections/GlandAssessmentSection";
 import LymphNodeSection from "./sections/LymphNodeSection";
@@ -112,10 +114,20 @@ function OtherSystems({ scored, system }: { scored: ScoredNodule; system: Tirads
   );
 }
 
-export default function ThyroidReportGenerator({ lang }: { lang: "en" | "ko" }) {
+export default function ThyroidReportGenerator({
+  lang,
+  children,
+  ...criteria
+}: {
+  lang: "en" | "ko";
+  /** Stands between the calculator and the criteria. */
+  children?: ReactNode;
+} & GuidelineCriteriaProps) {
   return (
     <ReportProvider lang={lang}>
       <ReportContent />
+      {children}
+      <GuidelineCriteria {...criteria} />
     </ReportProvider>
   );
 }

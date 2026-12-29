@@ -229,7 +229,11 @@ that row scrolls sideways, starts with the recent calculators, and has a button 
 list by region.
 
 The order of regions and calculators is fixed, from the top of the body to the bottom. Recent
-calculators are shown apart from the list and never reorder it.
+calculators are shown apart from the list and never reorder it. Thyroid and breast are separate
+groups, named by organ, because which section reads the thyroid differs between hospitals.
+
+Where the reader picks a guideline in the calculator, the criteria below it show that guideline. The
+others stay closed under it, in the HTML, one tap away.
 
 ## Elevation & Depth
 
