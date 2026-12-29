@@ -10,6 +10,7 @@ import { ORADS_LATERALITY, type MriLesionFields, type OradsLesion, type OradsSys
 import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
 import { useSizeCheck } from "@/components/rads/workspace/useSizeCheck";
 import { useRadsText } from "@/components/rads/useRadsText";
+import PickedCriteria, { type CriteriaBySystem } from "@/components/rads/PickedCriteria";
 import { ORADS_PENDING_DEFAULT } from "@/lib/rads/orads";
 import { firstItem } from "@/lib/rads/reportLine";
 
@@ -83,10 +84,15 @@ function ReportContent() {
   );
 }
 
-export default function AdnexalReportGenerator() {
+function Criteria(props: CriteriaBySystem<OradsSystem>) {
+  return <PickedCriteria picked={useOradsReport().state.system} {...props} />;
+}
+
+export default function AdnexalReportGenerator(criteria: CriteriaBySystem<OradsSystem>) {
   return (
     <OradsReportProvider>
       <ReportContent />
+      <Criteria {...criteria} />
     </OradsReportProvider>
   );
 }

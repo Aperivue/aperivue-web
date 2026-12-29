@@ -84,7 +84,7 @@ export default async function Home({
                 <h3 className="py-3 text-sm font-semibold lg:py-3.5 lg:text-base">{region.name[loc]}</h3>
                 <ul className="grid gap-px bg-border sm:grid-cols-2">
                   {region.entries.map((r) => (
-                    <li key={r.slug} className="bg-surface">
+                    <li key={r.slug} className="bg-surface sm:only:col-span-2">
                       <Link
                         href={`/${lang}/rads/${r.slug}`}
                         className="group flex h-full min-h-12 flex-wrap content-center items-center justify-between gap-x-4 px-4 py-2 sm:content-start sm:items-end sm:gap-y-2 sm:py-3"

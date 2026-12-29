@@ -6,7 +6,6 @@ import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo"
 import { RADS_BY_SLUG, radsBreadcrumbItems, LAST_REVIEWED, DATE_MODIFIED } from "@/lib/rads/registry";
 import { JsonLd } from "@/components/JsonLd";
 import RadsPageHeader from "@/components/rads/RadsPageHeader";
-import CriteriaSection from "@/components/rads/CriteriaSection";
 import RadsPageInfo from "@/components/rads/RadsPageInfo";
 import { TIRADS_REFERENCE } from "@/lib/rads/notice";
 import { RADS_KO_META, RADS_KO_FAQ, buildFaqJsonLd } from "@/lib/rads/pageCopy";
@@ -35,6 +34,7 @@ export async function generateMetadata({
 const PAGE_TEXT = {
   en: {
     compareLink: "Compare K-TIRADS, ACR and EU-TIRADS for one nodule",
+    otherGuidelines: "Other guidelines",
     subtitle:
       "Structured reporting with TIRADS scoring · Multi-nodule · PACS-ready output",
     jsonLdName:
@@ -115,6 +115,7 @@ const PAGE_TEXT = {
   },
   ko: {
     compareLink: "결절 하나를 K-TIRADS·ACR·EU로 한 번에 비교하기",
+    otherGuidelines: "다른 가이드라인",
     subtitle:
       "소견을 고르면 카테고리와 권고가 나옵니다 · 여러 결절 · PACS에 붙여 넣을 영문 판독문",
     jsonLdName:
@@ -273,23 +274,20 @@ export default async function TiradsPage({
           subtitle={t.subtitle}
         />
 
-        <ThyroidReportGenerator lang={locale} />
-
-        <p className="mt-5 text-sm">
-          <Link href={`/${lang}/rads/tirads/k-tirads`} className="font-medium text-primary hover:underline">
-            {t.compareLink} &rarr;
-          </Link>
-        </p>
+        {/* The criteria follow the guideline picked in the calculator. */}
+        <ThyroidReportGenerator
+          lang={locale}
+          criteria={{ ktirads: t.criteriaK, acr: t.criteriaAcr, eutirads: t.criteriaEu }}
+          othersLabel={t.otherGuidelines}
+        >
+          <p className="mt-5 text-sm">
+            <Link href={`/${lang}/rads/tirads/k-tirads`} className="font-medium text-primary hover:underline">
+              {t.compareLink} &rarr;
+            </Link>
+          </p>
+        </ThyroidReportGenerator>
 
         <div className="max-w-4xl">
-          {/* Same order as the guideline each language opens on: K-TIRADS in Korean, ACR in English. */}
-          {(locale === "ko"
-            ? [t.criteriaK, t.criteriaAcr, t.criteriaEu]
-            : [t.criteriaAcr, t.criteriaK, t.criteriaEu]
-          ).map((content) => (
-            <CriteriaSection key={content.heading} content={content} />
-          ))}
-
           <RadsPageInfo
             lang={lang}
             slug="tirads"

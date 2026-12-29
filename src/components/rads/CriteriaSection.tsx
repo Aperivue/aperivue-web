@@ -31,6 +31,15 @@ export default function CriteriaSection({ content }: { content: CriteriaContent 
   return (
     <section className="mt-12 border-t-2 border-foreground/80 pt-5">
       <h2 className="text-lg font-semibold tracking-tight">{content.heading}</h2>
+      <CriteriaBody content={content} />
+    </section>
+  );
+}
+
+/** The section without its heading, for a page that puts the heading elsewhere. */
+export function CriteriaBody({ content, rulesLevel: Rules = "h3" }: { content: CriteriaContent; rulesLevel?: "h3" | "h4" }) {
+  return (
+    <>
       {content.caption && (
         <p className="mt-1 text-xs text-foreground/70">{content.caption}</p>
       )}
@@ -56,12 +65,12 @@ export default function CriteriaSection({ content }: { content: CriteriaContent 
         </table>
       </div>
 
-      <h3 className="mt-5 text-sm font-semibold">{content.rulesHeading}</h3>
+      <Rules className="mt-5 text-sm font-semibold">{content.rulesHeading}</Rules>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-foreground/70">
         {content.rules.map((rule, i) => (
           <li key={i}>{rule}</li>
         ))}
       </ul>
-    </section>
+    </>
   );
 }

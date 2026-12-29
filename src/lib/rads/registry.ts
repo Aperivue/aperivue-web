@@ -15,11 +15,13 @@ type Citation = {
 };
 
 /**
- * Subspecialty groups in which the calculators are listed. The order is fixed: groups and the
- * calculators inside them run from the top of the body to the bottom.
+ * Groups in which the calculators are listed. The order is fixed: groups and the calculators inside
+ * them run from the top of the body to the bottom. Thyroid and breast are groups of their own, because
+ * which section reads the thyroid differs between hospitals.
  */
 export const RADS_REGIONS = [
-  { id: "breast-thyroid", name: { ko: "유방·갑상선", en: "Breast & thyroid" } },
+  { id: "thyroid", name: { ko: "갑상선", en: "Thyroid" } },
+  { id: "breast", name: { ko: "유방", en: "Breast" } },
   { id: "chest", name: { ko: "흉부·심장", en: "Chest & heart" } },
   { id: "abdomen", name: { ko: "복부", en: "Abdomen" } },
   { id: "gu", name: { ko: "비뇨생식기", en: "Genitourinary" } },
@@ -46,7 +48,7 @@ export const RADS_REGISTRY: RadsEntry[] = [
   {
     slug: "tirads",
     name: "TI-RADS",
-    region: "breast-thyroid",
+    region: "thyroid",
     blurb:
       "Thyroid ultrasound structured reporting with ACR TI-RADS, K-TIRADS, and EU-TIRADS scoring (multi-nodule, FNA criteria).",
     datePublished: "2026-04-05",
@@ -74,7 +76,7 @@ export const RADS_REGISTRY: RadsEntry[] = [
   {
     slug: "birads",
     name: "BI-RADS",
-    region: "breast-thyroid",
+    region: "breast",
     blurb:
       "Breast imaging structured reporting with BI-RADS v2025 assessment categories for mammography, ultrasound, and MRI.",
     datePublished: "2026-04-10",
