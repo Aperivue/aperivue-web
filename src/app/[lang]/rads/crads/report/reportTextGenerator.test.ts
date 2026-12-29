@@ -68,6 +68,15 @@ describe("C-RADS form", () => {
     expect(text(toReport(f))).toContain("No C-RADS category is given.");
   });
 
+  it("points to C2b when the collapsed segment may be the diverticular area itself", () => {
+    const hint = (patch: Partial<CradsForm>) => examRows(form(patch), () => {}).find((r) => r.id === "diverticular")?.hint;
+    for (const diverticular of ["likely_benign", "uncertain"] as const) {
+      expect(hint({ quality: "insufflation", diverticular })).toMatch(/only collapsed segment, select Adequate/);
+      expect(hint({ quality: "preparation", diverticular })).not.toMatch(/collapsed/);
+    }
+    expect(hint({ quality: "insufflation", diverticular: "none" })).not.toMatch(/collapsed/);
+  });
+
   it("asks only for what can still change the category", () => {
     const needed = (f: CradsForm) => examRows(f, () => {}).filter((r) => r.required && r.kind === "choice" && r.value === "").map((r) => r.id);
     expect(needed(form({ quality: "adequate", polyps: "present" }, { polypSize: "12" }))).toEqual(["malignantMass", "diverticular"]);

@@ -595,7 +595,7 @@ export const RADS_KO_ENGLISH: readonly string[] = [
   "FNA recommended with high-risk features (attached to the trachea, or posteromedial along the recurrent laryngeal nerve); otherwise may be considered in adults",
   "If FNA is not done, US every 6 months for 1–2 years, then yearly.",
   "FNA not routinely indicated",
-  "US follow-up every 6 months for 1–2 years.",
+  "US follow-up every 6 months for 1–2 years, then yearly.",
   "FNA not indicated, except for treatment or relief of compression",
   "If ≤ 1.0 cm: Active surveillance if there is no abnormal lymph node and the patient accepts regular US; FNA is the alternative.",
   "Active surveillance or FNA",

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { scorePirads, type PiradsInput, type ProstateZone, type DceResult } from "./pirads";
+import { piradsSizeWarning, scorePirads, type PiradsInput, type ProstateZone, type DceResult } from "./pirads";
 
 // ---------------------------------------------------------------------------
 // Regression / invariant harness for the PI-RADS v2.1 assessment categories.
@@ -155,5 +155,27 @@ describe("fuzz invariants (10,000 random lesions)", () => {
         else expect(input.t2w).toBe(5);
       }
     }
+  });
+});
+
+describe("size and extension against the score of the dominant sequence", () => {
+  // v2.1: 4 is <1.5 cm; 5 is "same as 4 but ≥1.5 cm in greatest dimension or definite EPE/invasive behavior".
+  const pz = (dwi: number | null, sizeMm: number | null, epe = false) => piradsSizeWarning({ zone: "pz", t2w: 1, dwi }, sizeMm, epe);
+  const tz = (t2w: number | null, sizeMm: number | null, epe = false) => piradsSizeWarning({ zone: "tz", t2w, dwi: 1 }, sizeMm, epe);
+
+  it.each([pz, tz])("warns on both sides of 15 mm and on extension", (warn) => {
+    expect(warn(4, 14.9)).toBeUndefined();
+    expect(warn(4, 15)).toMatch(/^A score of 4/);
+    expect(warn(4, null, true)).toMatch(/^A score of 4/);
+    expect(warn(5, 15)).toBeUndefined();
+    expect(warn(5, 14.9)).toMatch(/^A score of 5/);
+    expect(warn(5, 8, true)).toBeUndefined();
+  });
+
+  it("stays silent without a size and for scores that have no size limit", () => {
+    expect(pz(4, null)).toBeUndefined();
+    expect(pz(5, null)).toBeUndefined();
+    for (const score of [null, 1, 2, 3]) expect(pz(score, 40, true)).toBeUndefined();
+    expect(piradsSizeWarning({ zone: "", t2w: 4, dwi: 4 }, 40, true)).toBeUndefined();
   });
 });

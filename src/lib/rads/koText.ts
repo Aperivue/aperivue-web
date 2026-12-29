@@ -79,6 +79,10 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Appears when every nodule has a category.": "모든 결절의 카테고리가 정해지면 나옵니다.",
 
   // ── PI-RADS ──
+  "A score of 4 is for a lesion <1.5 cm without definite extraprostatic extension. Otherwise the score is 5. Check the size and the score.":
+    "4점은 <1.5 cm이고 definite extraprostatic extension이 없는 병변의 점수입니다. 그렇지 않으면 5점입니다. 크기와 점수를 확인해 주세요.",
+  "A score of 5 needs a lesion ≥1.5 cm, or definite extraprostatic extension or invasive behavior. Check the size and the score.":
+    "5점은 ≥1.5 cm이거나 definite extraprostatic extension 또는 invasive behavior가 있어야 합니다. 크기와 점수를 확인해 주세요.",
   "T2W is 2 in the transition zone — DWI ≥4 upgrades to PI-RADS 3.": "TZ T2W 2점입니다. DWI ≥4이면 PI-RADS 3으로 올라갑니다.",
   "T2W is 3 in the transition zone — DWI 5 upgrades to PI-RADS 4, otherwise PI-RADS 3.": "TZ T2W 3점입니다. DWI 5이면 PI-RADS 4로 올라가고, 아니면 PI-RADS 3입니다.",
   "PZ, DWI 3 with positive DCE → upgraded to PI-RADS 4.": "PZ, DWI 3, DCE positive → PI-RADS 4로 상향.",
@@ -392,6 +396,7 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Multiple nodules, all <6 mm, most suspicious nodule subsolid.": "여러 결절, 모두 <6 mm, 가장 의심스러운 결절은 subsolid.",
 
   // ── C-RADS v2023 ──
+  "If this area is the only collapsed segment, select Adequate for the study quality. C0 does not apply to it.": "Collapse된 segment가 이 부위뿐이라면 study quality에서 Adequate를 고릅니다. 이 경우는 C0에 해당하지 않습니다.",
   "If a segment is collapsed because of suspected myochosis coli, select Adequate and enter it as a mass-like diverticular area.": "Myochosis coli가 의심되어 collapse된 segment라면 Adequate를 고르고 mass-like diverticular area에 입력하세요.",
   "For example, a mass that narrows the lumen or extends outside the colon.": "예: lumen을 좁히거나 대장 밖으로 퍼진 mass.",
   "Largest single dimension of the polyp head, without the stalk.": "Stalk을 뺀 polyp head의 가장 긴 지름입니다.",
