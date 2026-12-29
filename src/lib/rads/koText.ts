@@ -396,7 +396,7 @@ export const RADS_KO_TEXT: Record<string, string> = {
   "Multiple nodules, all <6 mm, most suspicious nodule subsolid.": "여러 결절, 모두 <6 mm, 가장 의심스러운 결절은 subsolid.",
 
   // ── C-RADS v2023 ──
-  "If this area is the only collapsed segment, select Adequate for the study quality. The category is then C2b, not C0.": "Collapse된 segment가 이 부위뿐이라면 study quality에서 Adequate를 고릅니다. 그러면 C0가 아니라 C2b입니다.",
+  "If this area is the only collapsed segment, select Adequate for the study quality. C0 does not apply to it.": "Collapse된 segment가 이 부위뿐이라면 study quality에서 Adequate를 고릅니다. 이 경우는 C0에 해당하지 않습니다.",
   "If a segment is collapsed because of suspected myochosis coli, select Adequate and enter it as a mass-like diverticular area.": "Myochosis coli가 의심되어 collapse된 segment라면 Adequate를 고르고 mass-like diverticular area에 입력하세요.",
   "For example, a mass that narrows the lumen or extends outside the colon.": "예: lumen을 좁히거나 대장 밖으로 퍼진 mass.",
   "Largest single dimension of the polyp head, without the stalk.": "Stalk을 뺀 polyp head의 가장 긴 지름입니다.",

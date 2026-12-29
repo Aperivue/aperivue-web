@@ -68,7 +68,7 @@ export function examRows(form: CradsForm, update: (patch: Partial<CradsForm>) =>
     kind: "choice", id: "diverticular", label: "Mass-like diverticular area", options: CRADS_DIVERTICULAR, required: true, value: form.diverticular, onChange: pick("diverticular"),
     // The C0 row of the ACR table makes an exception for a segment collapsed by suspected myochosis coli.
     hint: form.quality === "insufflation" && (form.diverticular === "likely_benign" || form.diverticular === "uncertain")
-      ? "If this area is the only collapsed segment, select Adequate for the study quality. The category is then C2b, not C0."
+      ? "If this area is the only collapsed segment, select Adequate for the study quality. C0 does not apply to it."
       : "Severe myochosis coli, muscular hypertrophy or stricture. Preserved haustra and smooth mucosa suggest a benign cause.",
   });
   if (form.diverticular !== "" && form.diverticular !== "none") rows.push(segment("diverticularSegment", "Diverticular area location"));
