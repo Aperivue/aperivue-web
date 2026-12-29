@@ -20,7 +20,7 @@ export default function RadsPageHeader({
 }) {
   const { organ, version } = covers;
   return (
-    <header className="mb-4 border-b border-border pb-3 sm:mb-5 sm:pb-4">
+    <header className="mb-4 border-b border-border pb-3 sm:mb-3">
       <div className="flex items-start gap-4 sm:gap-6">
         <OrganIcon slug={slug} className="h-14 w-14 shrink-0 sm:h-20 sm:w-20" />
         <div className="min-w-0">

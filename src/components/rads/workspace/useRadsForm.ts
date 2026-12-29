@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useReducer, useRef } from "react";
+import { addRecent, RECENT_KEY } from "@/lib/rads/recent";
 import { readStored, writeStored } from "./useStored";
 
 interface Form<S> {
@@ -86,6 +87,13 @@ export function useRadsForm<S extends WithImpression, A>(
     if (Object.keys(patch).length > 0) send({ type: "settings", patch });
   }, [key]);
 
+  // A calculator counts as used once something is entered, not when its page is only opened.
+  // The LI-RADS pages ("lirads-us") count as LI-RADS.
+  const touched = state !== blank;
+  useEffect(() => {
+    if (touched) writeStored(RECENT_KEY, addRecent(readStored(RECENT_KEY), slug.split("-")[0]));
+  }, [touched, slug]);
+
   const dispatch = useCallback((action: A) => send({ type: "edit", action }), []);
   const undo = useCallback(() => send({ type: "undo" }), []);
 
@@ -105,7 +113,7 @@ export function useRadsForm<S extends WithImpression, A>(
   }
 
   return {
-    state, dispatch, setSettings, reset, undo, canUndo: form.removed !== null, touched: state !== blank,
+    state, dispatch, setSettings, reset, undo, canUndo: form.removed !== null, touched,
     impressionStale: form.stale, settleImpression,
   };
 }
