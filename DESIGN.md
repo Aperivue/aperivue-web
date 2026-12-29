@@ -221,8 +221,9 @@ sections.
 
 The sticky header is opaque, with a 1 px bottom border. Blur is not used.
 
-Aperivue RADS has its own header: a dark strip that links to the sections of the main site, and
-below it the RADS name with the calculator tabs. On a phone the strip is reduced to one link home.
+Aperivue RADS has its own header: a dark strip that links to the sections of the main site and to the
+other language, and below it the RADS name with the calculator tabs. The tabs wrap to a second line
+where one is too narrow, so that every calculator stays in view. On a phone the strip is reduced to one link home.
 
 ## Elevation & Depth
 

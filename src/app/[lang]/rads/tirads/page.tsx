@@ -4,7 +4,6 @@ import { hasLocale } from "../../dictionaries";
 import ThyroidReportGenerator from "./ThyroidReportGenerator";
 import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo";
 import { RADS_BY_SLUG, radsBreadcrumbItems, LAST_REVIEWED, DATE_MODIFIED } from "@/lib/rads/registry";
-import { RADS_LISTING } from "@/lib/rads/listing";
 import { JsonLd } from "@/components/JsonLd";
 import RadsPageHeader from "@/components/rads/RadsPageHeader";
 import CriteriaSection from "@/components/rads/CriteriaSection";
@@ -267,7 +266,6 @@ export default async function TiradsPage({
               : "TI-RADS Calculator & Thyroid US Report Generator"
           }
           subtitle={t.subtitle}
-          covers={locale === "ko" ? { ...RADS_LISTING.tirads, version: "K-TIRADS 2021, ACR 2017, EU 2017" } : undefined}
         />
 
         <ThyroidReportGenerator lang={locale} />

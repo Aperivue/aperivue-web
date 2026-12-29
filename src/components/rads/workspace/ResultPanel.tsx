@@ -8,6 +8,13 @@ export const REPORT_FORMATS = ["line", "impression", "full"] as const;
 export type ReportFormat = (typeof REPORT_FORMATS)[number];
 const FORMAT_LABEL: Record<ReportFormat, string> = { line: "One line", impression: "Impression", full: "Full report" };
 
+/** The phone bar is far from the format choice, so its button names the format. */
+export const COPY_LABEL: Record<ReportFormat, string> = {
+  line: "Copy one line",
+  impression: "Copy impression",
+  full: "Copy full report",
+};
+
 const CHOICE = "min-h-11 flex-1 rounded-lg border border-border px-2 text-sm font-medium hover:bg-muted lg:min-h-9";
 
 export default function ResultPanel({
@@ -38,7 +45,7 @@ export default function ResultPanel({
   return (
     <section
       aria-label={t("Result")}
-      className="flex flex-col gap-3 border-t border-border p-4 lg:sticky lg:top-14 lg:self-start lg:border-t-0"
+      className="flex flex-col gap-3 border-t border-border p-4 lg:sticky lg:top-20 lg:self-start xl:top-14 lg:border-t-0"
     >
       <div aria-live="polite">
         {result ? (

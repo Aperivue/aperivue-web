@@ -33,7 +33,7 @@
     "makerLink": "소개와 논문 보기",
     "postsTitle": "최근 글",
     "scaleLabel": "카테고리",
-    "scaleNote": "색이 뚜렷할수록 높은 카테고리입니다. 테두리만 있는 칸은 이 순서에 들지 않습니다. TI-RADS는 ACR 기준입니다."
+    "scaleNote": "색이 뚜렷할수록 높은 카테고리입니다. 테두리만 있는 칸은 이 순서에 들지 않습니다. TI-RADS는 K-TIRADS 기준입니다."
   },
   "about": {
     "title": "Aperivue를 만드는 사람",

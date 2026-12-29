@@ -276,7 +276,7 @@ for (const { value: location } of pe.PERADS_LOCATIONS) for (const { value: quali
 add(...Object.values(RV_LV_ERRORS));
 
 // Text written in the components
-add("One line", "Impression", "Full report", "Copied", "Copy failed", "Still needed:", "pt", "+ Add", "Why this category");
+add("One line", "Impression", "Full report", "Copied", "Copy failed", "Copy", "Copy one line", "Copy impression", "Copy full report", "Still needed:", "pt", "+ Add", "Why this category");
 add("The report text appears here.", "The findings changed after you edited the impression.", "Sizes are in mm. Please check the value.");
 for (const unit of ["mm", "cm"] as const) for (const max of [1, 2, 3])
   for (const text of ["0.9", "1,2", "5 mm", "5 cm", "<5", "0", "1 2 3 4"]) add(readSizes(text, unit, max).error);
