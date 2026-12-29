@@ -46,8 +46,10 @@ export default function RadsHeader({
     // A recent calculator is in the row twice; the first link that is shown counts.
     const tab = [...(row?.querySelectorAll<HTMLElement>('[aria-current="page"]') ?? [])].find((el) => el.offsetWidth > 0);
     if (!row || !tab) return;
-    // The recent ones stand at the start of the row: move only as far as needed, so that their label stays.
+    // The recent ones stand at the start of the row: go back there, then move only as far as needed, so that
+    // their label stays. The header is kept between pages, so the row may still be scrolled to its far end.
     if (tab.closest("[data-recent]")) {
+      row.scrollLeft = 0;
       row.scrollLeft += Math.max(0, tab.getBoundingClientRect().right - row.getBoundingClientRect().right);
       return;
     }
