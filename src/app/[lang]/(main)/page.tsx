@@ -87,7 +87,7 @@ export default async function Home({
                     <li key={r.slug} className="bg-surface">
                       <Link
                         href={`/${lang}/rads/${r.slug}`}
-                        className="group flex h-full min-h-12 flex-wrap items-center justify-between gap-x-4 px-4 py-2 sm:items-end sm:gap-y-2 sm:py-3"
+                        className="group flex h-full min-h-12 flex-wrap content-center items-center justify-between gap-x-4 px-4 py-2 sm:content-start sm:items-end sm:gap-y-2 sm:py-3"
                       >
                         <span className="flex basis-full items-baseline justify-between gap-4">
                           <span className="whitespace-nowrap text-lg font-semibold group-hover:text-primary sm:text-xl">{r.name}</span>
@@ -97,7 +97,7 @@ export default async function Home({
                           <span className="text-right text-sm text-foreground/80 sm:hidden">{radsListing(r.slug, loc).organ[loc]}</span>
                         </span>
                         {/* On a phone the list is names only, so that the last one is close too. */}
-                        <span className="hidden flex-1 self-center text-[15px] leading-snug text-foreground/80 sm:block">
+                        <span className="hidden flex-1 self-center text-sm text-foreground/80 sm:block">
                           {radsListing(r.slug, loc).organ[loc]}
                         </span>
                         <span className="hidden w-64 sm:block">
