@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getDictionary, hasLocale } from "../dictionaries";
+import { hasLocale } from "../dictionaries";
 import { notFound } from "next/navigation";
 import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo";
 import { DATE_MODIFIED, LAST_REVIEWED, RADS_BY_REGION, RADS_BY_SLUG } from "@/lib/rads/registry";
@@ -9,7 +9,6 @@ import { radsListing } from "@/lib/rads/listing";
 import { LIRADS_EXTENSIONS } from "@/lib/rads/liradsPages";
 import OrganIcon from "@/components/rads/OrganIcon";
 import CategoryScale from "@/components/rads/CategoryScale";
-import RecentRads from "@/components/rads/RecentRads";
 import RadsPageInfo from "@/components/rads/RadsPageInfo";
 import { RADS_KO_META } from "@/lib/rads/pageCopy";
 
@@ -203,7 +202,6 @@ export default async function RadsLandingPage({
 
   const locale = lang as "en" | "ko";
   const t = uiText[locale];
-  const dict = await getDictionary(locale);
   const modules = locale === "ko" ? modulesKo : modulesEn;
 
   const medicalWebPageJsonLd = {
@@ -272,8 +270,6 @@ export default async function RadsLandingPage({
       <JsonLd data={breadcrumbJsonLd} />
       <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Aperivue RADS</h1>
       <p className="mt-4 max-w-3xl break-keep leading-relaxed text-foreground/80">{t.subtitle}</p>
-
-      <RecentRads lang={lang} label={dict.nav.radsRecent} className="mt-6 max-w-3xl" />
 
       {RADS_BY_REGION.map((region) => (
         <section key={region.id} className="mt-8 sm:mt-12">

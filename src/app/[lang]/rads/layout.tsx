@@ -39,6 +39,7 @@ export default async function RadsLayout({
         siteLinks={siteNav(lang, dict.nav).filter((l) => l.href !== `/${lang}/rads`)}
         allLabel={dict.nav.radsAll}
         recentLabel={dict.nav.radsRecent}
+        listLabel={dict.nav.radsList}
         recentShort={dict.nav.radsRecentShort}
         regions={RADS_BY_REGION.map(({ id, name, entries }) => ({
           id,

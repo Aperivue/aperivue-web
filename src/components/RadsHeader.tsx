@@ -7,6 +7,9 @@ import AperivueLogo from "./AperivueLogo";
 import { LocaleSwitcher } from "./Header";
 import { isCurrentSection } from "@/lib/nav";
 
+/** Name of a group above its calculators. */
+const GROUP = "hidden px-1.5 pt-2.5 text-[13px] leading-none text-white/75 lg:block xl:px-2";
+
 /** Header of the RADS calculators: they read as one app inside the Aperivue site. */
 export default function RadsHeader({
   lang,
@@ -16,6 +19,7 @@ export default function RadsHeader({
   allLabel,
   recentLabel,
   recentShort,
+  listLabel,
   regions,
 }: {
   lang: string;
@@ -27,6 +31,8 @@ export default function RadsHeader({
   recentLabel: string;
   /** The same for the narrow row on a phone. */
   recentShort: string;
+  /** Stands above the link to the index, as the region names stand above theirs. */
+  listLabel: string;
   /** The calculators by region, always in the same order. */
   regions: { id: string; name: string; tabs: { slug: string; name: string }[] }[];
 }) {
@@ -40,12 +46,15 @@ export default function RadsHeader({
     // A recent calculator is in the row twice; the first link that is shown counts.
     const tab = [...(row?.querySelectorAll<HTMLElement>('[aria-current="page"]') ?? [])].find((el) => el.offsetWidth > 0);
     if (!row || !tab) return;
-    const rowBox = row.getBoundingClientRect();
-    const tabBox = tab.getBoundingClientRect();
     // The recent ones stand at the start of the row: move only as far as needed, so that their label stays.
-    row.scrollLeft += tab.closest("[data-recent]")
-      ? Math.max(0, tabBox.right - rowBox.right)
-      : tabBox.left - rowBox.left - (rowBox.width - tabBox.width) / 2;
+    if (tab.closest("[data-recent]")) {
+      row.scrollLeft += Math.max(0, tab.getBoundingClientRect().right - row.getBoundingClientRect().right);
+      return;
+    }
+    // Otherwise start the row at the calculator before it, so that no name is cut at the left edge.
+    const links = [...row.querySelectorAll<HTMLElement>("a")].filter((el) => el.offsetWidth > 0);
+    const first = links[Math.max(0, links.indexOf(tab) - 1)];
+    row.scrollLeft += first.getBoundingClientRect().left - row.getBoundingClientRect().left;
   }, [pathname]);
 
   // The phone list belongs to the page it was opened on, so it closes when a link in it is followed.
@@ -80,9 +89,26 @@ export default function RadsHeader({
       <Link
         href={href}
         aria-current={active ? "page" : undefined}
-        className={`flex min-h-12 items-center whitespace-nowrap border-b-2 px-2.5 text-sm font-medium transition-colors md:min-h-9 md:px-2 xl:px-1.5 ${
-          active ? "border-primary text-primary" : "border-transparent text-foreground/70 hover:text-foreground"
+        className={`flex min-h-12 items-center whitespace-nowrap border-b-2 px-2.5 text-sm font-medium transition-colors md:min-h-9 md:px-2 lg:px-1.5 xl:px-2 xl:text-[15px] ${
+          active
+            ? "border-primary text-primary md:border-white md:text-white"
+            : "border-transparent text-foreground/70 hover:text-foreground md:text-white/85 md:hover:text-white"
         }`}
+      >
+        {name}
+      </Link>
+    );
+  };
+
+  const panelLink = (slug: string, name: string) => {
+    const href = `${root}/${slug}`;
+    const active = isCurrentSection(pathname, href);
+    return (
+      <Link
+        href={href}
+        aria-current={active ? "page" : undefined}
+        onClick={() => setOpenOn(null)}
+        className={`flex min-h-11 items-center font-semibold ${active ? "text-primary" : ""}`}
       >
         {name}
       </Link>
@@ -91,51 +117,69 @@ export default function RadsHeader({
 
   return (
     <>
-    {/* On a phone the main site is one link in the row below. */}
-    <nav aria-label="Aperivue" className="hidden bg-primary-dark text-white dark:bg-muted md:block">
-      <ul className="mx-auto flex max-w-6xl gap-x-6 px-6 text-xs">
-        {[{ href: `/${lang}`, label: siteLabel }, ...siteLinks].map((link) => (
-          <li key={link.href}>
-            <Link href={link.href} className="flex min-h-9 items-center hover:underline">
-              {link.label}
-            </Link>
-          </li>
-        ))}
-        <li className="ml-auto">
-          <div data-recent-box className="items-center gap-x-4">
-            <span className="text-white/80 dark:text-foreground/70">{recentLabel}</span>
-            <ul className="flex gap-x-4">
-              {tabs.map((tab) => (
-                <li key={tab.slug} data-recent={tab.slug}>
-                  <Link href={`${root}/${tab.slug}`} className="flex min-h-9 items-center font-semibold hover:underline">
-                    {tab.name}
+      <header className="bg-surface">
+        <div className="mx-auto flex min-h-12 max-w-6xl items-center gap-x-6 px-6">
+          <Link
+            href={root}
+            aria-label="Aperivue RADS"
+            className="flex min-h-12 shrink-0 items-center gap-1.5 transition-opacity hover:opacity-80"
+          >
+            <AperivueLogo variant="full" size="sm" />
+            <span className="text-base font-semibold tracking-tight">RADS</span>
+          </Link>
+
+          {/* On a phone the recent calculators are the first names in the row below. */}
+          <div className="hidden md:block">
+            <div data-recent-box className="items-center gap-x-1 border-l border-border pl-5">
+              <span className="mr-2 whitespace-nowrap text-sm text-foreground/70">{recentLabel}</span>
+              <ul className="flex">
+                {tabs.map((tab) => {
+                  const href = `${root}/${tab.slug}`;
+                  const active = isCurrentSection(pathname, href);
+                  return (
+                    <li key={tab.slug} data-recent={tab.slug}>
+                      <Link
+                        href={href}
+                        aria-current={active ? "page" : undefined}
+                        className="flex min-h-12 items-center whitespace-nowrap px-2 font-semibold text-primary hover:underline"
+                      >
+                        {tab.name}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+
+          <nav aria-label="Aperivue" className="ml-auto">
+            <ul className="flex items-center gap-x-4 text-sm text-foreground/70 xl:text-xs">
+              <li>
+                <Link href={`/${lang}`} className="flex min-h-11 items-center whitespace-nowrap hover:text-primary">
+                  {siteLabel}
+                </Link>
+              </li>
+              {siteLinks.map((link) => (
+                <li key={link.href} className="hidden xl:block">
+                  <Link href={link.href} className="flex min-h-11 items-center whitespace-nowrap hover:text-primary">
+                    {link.label}
                   </Link>
                 </li>
               ))}
+              <li>
+                <LocaleSwitcher lang={lang} />
+              </li>
             </ul>
-          </div>
-        </li>
-        <li>
-          <LocaleSwitcher lang={lang} className="flex min-h-9 items-center hover:underline" />
-        </li>
-      </ul>
-    </nav>
-    <header className="relative z-50 border-b border-border bg-surface md:sticky md:top-0">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 px-6">
-        <Link
-          href={`/${lang}/rads`}
-          aria-label="Aperivue RADS"
-          className="flex min-h-12 items-center gap-1.5 transition-opacity hover:opacity-80"
-        >
-          <AperivueLogo variant="full" size="sm" />
-          <span className="text-base font-semibold tracking-tight">RADS</span>
-        </Link>
+          </nav>
+        </div>
+      </header>
 
-        <nav
-          ref={navRef}
-          aria-label={label}
-          className="order-last -mx-6 flex min-w-0 basis-[calc(100%+3rem)] md:order-none md:mx-0 md:flex-1 md:basis-0"
-        >
+      <nav
+        ref={navRef}
+        aria-label={label}
+        className="relative z-50 border-b border-border bg-surface md:sticky md:top-0 md:border-0 md:bg-primary-dark md:text-white md:dark:bg-muted"
+      >
+        <div className="mx-auto flex max-w-6xl md:px-4 xl:px-6">
           {/* Phone: every calculator is two taps away, wherever it stands in the row. */}
           <button
             ref={toggleRef}
@@ -155,22 +199,9 @@ export default function RadsHeader({
                 <div key={region.id} className="grid grid-cols-[6rem_1fr] border-b border-border py-1">
                   <p className="pt-3 text-sm text-foreground/70">{region.name}</p>
                   <ul className="grid grid-cols-2">
-                    {region.tabs.map((tab) => {
-                      const href = `${root}/${tab.slug}`;
-                      const active = isCurrentSection(pathname, href);
-                      return (
-                        <li key={tab.slug}>
-                          <Link
-                            href={href}
-                            aria-current={active ? "page" : undefined}
-                            onClick={() => setOpenOn(null)}
-                            className={`flex min-h-11 items-center font-semibold ${active ? "text-primary" : ""}`}
-                          >
-                            {tab.name}
-                          </Link>
-                        </li>
-                      );
-                    })}
+                    {region.tabs.map((tab) => (
+                      <li key={tab.slug}>{panelLink(tab.slug, tab.name)}</li>
+                    ))}
                   </ul>
                 </div>
               ))}
@@ -181,7 +212,7 @@ export default function RadsHeader({
           )}
           <ul
             ref={rowRef}
-            className="scrollbar-hide flex min-w-0 flex-1 overflow-x-auto px-1.5 md:flex-wrap md:items-end md:px-0 xl:flex-nowrap xl:justify-between"
+            className="scrollbar-hide relative flex min-w-0 flex-1 overflow-x-auto px-1.5 md:flex-wrap md:px-0 lg:flex-nowrap lg:justify-between"
           >
             <li className="flex shrink-0 md:hidden">
               <div data-recent-box className="border-r border-border">
@@ -193,10 +224,13 @@ export default function RadsHeader({
                 </ul>
               </div>
             </li>
-            <li className="hidden shrink-0 md:block">{tabLink("", allLabel)}</li>
+            <li className="hidden shrink-0 md:block">
+              <p className={GROUP}>{listLabel}</p>
+              {tabLink("", allLabel)}
+            </li>
             {regions.map((region) => (
-              <li key={region.id} className="shrink-0 xl:border-l xl:border-border xl:pl-1.5">
-                <p className="hidden px-1.5 pt-2 text-xs leading-none text-foreground/70 xl:block">{region.name}</p>
+              <li key={region.id} className="shrink-0 md:mr-4 lg:mr-0 lg:border-l lg:border-white/25 lg:pl-1 xl:pl-2">
+                <p className={GROUP}>{region.name}</p>
                 <ul className="flex">
                   {region.tabs.map((tab) => (
                     <li key={tab.slug}>{tabLink(tab.slug, tab.name)}</li>
@@ -205,19 +239,8 @@ export default function RadsHeader({
               </li>
             ))}
           </ul>
-        </nav>
-
-        <div className="ml-auto flex items-center gap-4 md:hidden">
-          <Link
-            href={`/${lang}`}
-            className="flex min-h-11 items-center whitespace-nowrap text-sm text-foreground/70 hover:text-primary"
-          >
-            {siteLabel}
-          </Link>
-          <LocaleSwitcher lang={lang} />
         </div>
-      </div>
-    </header>
+      </nav>
     </>
   );
 }

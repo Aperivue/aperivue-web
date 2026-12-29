@@ -45,10 +45,11 @@ export default async function Home({
             <p className="mt-6 max-w-lg break-keep text-lg leading-relaxed text-foreground/80">
               {t.intro.replace("{count}", String(RADS_REGISTRY.length))}
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <RecentRads lang={lang} label={nav.radsRecent} />
+            <div className="mt-8 flex flex-wrap gap-3 in-data-rads-recent:mt-4">
               <Link
                 href={`/${lang}/rads`}
-                className="rounded-md bg-primary px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
+                className="rounded-md border border-primary bg-primary px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-dark in-data-rads-recent:border-foreground/40 in-data-rads-recent:bg-transparent in-data-rads-recent:text-foreground in-data-rads-recent:hover:bg-muted"
               >
                 {t.ctaRads}
               </Link>
@@ -59,14 +60,13 @@ export default async function Home({
                 {t.ctaSkills}
               </Link>
             </div>
-            <RecentRads lang={lang} label={nav.radsRecent} className="mt-8 max-w-lg" />
           </div>
           <Sinogram lang={loc} />
         </div>
       </section>
 
       {/* RADS calculators */}
-      <section id="tools" className="scroll-mt-16 border-t border-border bg-muted py-16">
+      <section id="tools" className="scroll-mt-16 border-t border-border bg-muted py-12">
         <div className="mx-auto max-w-6xl px-6">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 className="text-3xl font-semibold tracking-tight">{t.toolsTitle}</h2>
@@ -77,31 +77,30 @@ export default async function Home({
               {t.radsAll} &rarr;
             </Link>
           </div>
-          <p className="mt-3 max-w-2xl break-keep text-foreground/80">{t.toolsSub}</p>
-          <div className="mt-8 border-t-2 border-foreground/80">
+          <p className="mt-2 max-w-3xl break-keep text-foreground/80">{t.toolsSub}</p>
+          <div className="mt-6 border-t-2 border-foreground/80">
             {RADS_BY_REGION.map((region) => (
-              <section key={region.id} className="border-b border-border lg:grid lg:grid-cols-[8rem_1fr]">
-                <h3 className="py-3 text-sm font-semibold lg:py-4">{region.name[loc]}</h3>
+              <section key={region.id} className="border-b border-border lg:grid lg:grid-cols-[7.5rem_1fr]">
+                <h3 className="py-3 text-sm font-semibold lg:py-3.5 lg:text-base">{region.name[loc]}</h3>
                 <ul className="grid gap-px bg-border sm:grid-cols-2">
                   {region.entries.map((r) => (
                     <li key={r.slug} className="bg-surface">
                       <Link
                         href={`/${lang}/rads/${r.slug}`}
-                        className="group grid h-full min-h-12 items-center gap-x-4 px-4 py-2 sm:content-between sm:gap-y-4 sm:py-4 xl:grid-cols-[1fr_16rem]"
+                        className="group flex h-full min-h-12 flex-wrap items-center justify-between gap-x-4 px-4 py-2 sm:items-end sm:gap-y-2 sm:py-3"
                       >
-                        <span>
-                          <span className="flex items-baseline justify-between gap-4 xl:block">
-                            <span className="text-lg font-semibold group-hover:text-primary">{r.name}</span>
-                            <span className="text-right text-sm text-foreground/80 xl:block xl:text-left">
-                              {radsListing(r.slug, loc).organ[loc]}
-                            </span>
-                          </span>
-                          <span className="mt-1 hidden font-mono text-xs text-foreground/70 sm:block">
+                        <span className="flex basis-full items-baseline justify-between gap-4">
+                          <span className="whitespace-nowrap text-lg font-semibold group-hover:text-primary sm:text-xl">{r.name}</span>
+                          <span className="hidden text-right font-mono text-xs text-foreground/70 sm:block">
                             {radsListing(r.slug, loc).version}
                           </span>
+                          <span className="text-right text-sm text-foreground/80 sm:hidden">{radsListing(r.slug, loc).organ[loc]}</span>
                         </span>
                         {/* On a phone the list is names only, so that the last one is close too. */}
-                        <span className="hidden sm:block">
+                        <span className="hidden flex-1 self-center text-[15px] leading-snug text-foreground/80 sm:block">
+                          {radsListing(r.slug, loc).organ[loc]}
+                        </span>
+                        <span className="hidden w-64 sm:block">
                           <CategoryScale scale={radsListing(r.slug, loc).scale} label={t.scaleLabel} />
                         </span>
                       </Link>
