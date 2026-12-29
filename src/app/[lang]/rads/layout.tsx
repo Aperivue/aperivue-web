@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import RadsHeader from "@/components/RadsHeader";
 import RadsFooter from "@/components/RadsFooter";
-import { RADS_REGISTRY } from "@/lib/rads/registry";
+import { RADS_BY_REGION } from "@/lib/rads/registry";
 import { siteNav } from "@/lib/nav";
 import { getDictionary, hasLocale, type Locale } from "../dictionaries";
 
@@ -37,10 +37,14 @@ export default async function RadsLayout({
         label={dict.nav.rads}
         siteLabel={dict.nav.siteHome}
         siteLinks={siteNav(lang, dict.nav).filter((l) => l.href !== `/${lang}/rads`)}
-        tabs={[
-          { slug: "", name: dict.nav.radsAll },
-          ...RADS_REGISTRY.map(({ slug, name }) => ({ slug, name })),
-        ]}
+        allLabel={dict.nav.radsAll}
+        recentLabel={dict.nav.radsRecent}
+        recentShort={dict.nav.radsRecentShort}
+        regions={RADS_BY_REGION.map(({ id, name, entries }) => ({
+          id,
+          name: name[lang as Locale],
+          tabs: entries.map(({ slug, name }) => ({ slug, name })),
+        }))}
       />
       <main className="flex-1">{children}</main>
       <RadsFooter lang={lang} dict={dict} />

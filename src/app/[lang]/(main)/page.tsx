@@ -3,9 +3,10 @@ import Link from "next/link";
 import { getDictionary, hasLocale, type Locale } from "../dictionaries";
 import { notFound } from "next/navigation";
 import { buildAlternates, SKILL_COUNT } from "@/lib/seo";
-import { RADS_REGISTRY } from "@/lib/rads/registry";
+import { RADS_BY_REGION, RADS_REGISTRY } from "@/lib/rads/registry";
 import { radsListing } from "@/lib/rads/listing";
 import CategoryScale from "@/components/rads/CategoryScale";
+import RecentRads from "@/components/rads/RecentRads";
 import Sinogram from "@/components/Sinogram";
 import { getAllPosts } from "@/lib/blog";
 
@@ -26,7 +27,7 @@ export default async function Home({
 }) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const t = (await getDictionary(lang as Locale)).home;
+  const { home: t, nav } = await getDictionary(lang as Locale);
   const loc = lang === "ko" ? "ko" : "en";
   const posts = getAllPosts(lang).slice(0, 3);
 
@@ -58,6 +59,7 @@ export default async function Home({
                 {t.ctaSkills}
               </Link>
             </div>
+            <RecentRads lang={lang} label={nav.radsRecent} className="mt-8 max-w-lg" />
           </div>
           <Sinogram lang={loc} />
         </div>
@@ -76,25 +78,40 @@ export default async function Home({
             </Link>
           </div>
           <p className="mt-3 max-w-2xl break-keep text-foreground/80">{t.toolsSub}</p>
-          <div className="mt-8 grid border-l border-t border-border sm:grid-cols-2 lg:grid-cols-3">
-            {RADS_REGISTRY.map((r) => (
-              <Link
-                key={r.slug}
-                href={`/${lang}/rads/${r.slug}`}
-                className="group flex flex-col justify-between gap-5 border-b border-r border-border bg-surface p-5"
-              >
-                <span>
-                  <span className="flex items-baseline justify-between gap-4">
-                    <span className="text-lg font-semibold group-hover:text-primary">{r.name}</span>
-                    <span className="text-sm text-foreground/80">{radsListing(r.slug, loc).organ[loc]}</span>
-                  </span>
-                  <span className="mt-1 block font-mono text-xs text-foreground/70">{radsListing(r.slug, loc).version}</span>
-                </span>
-                <CategoryScale scale={radsListing(r.slug, loc).scale} label={t.scaleLabel} />
-              </Link>
+          <div className="mt-8 border-t-2 border-foreground/80">
+            {RADS_BY_REGION.map((region) => (
+              <section key={region.id} className="border-b border-border lg:grid lg:grid-cols-[8rem_1fr]">
+                <h3 className="py-3 text-sm font-semibold lg:py-4">{region.name[loc]}</h3>
+                <ul className="grid gap-px bg-border sm:grid-cols-2">
+                  {region.entries.map((r) => (
+                    <li key={r.slug} className="bg-surface">
+                      <Link
+                        href={`/${lang}/rads/${r.slug}`}
+                        className="group grid h-full min-h-12 items-center gap-x-4 px-4 py-2 sm:content-between sm:gap-y-4 sm:py-4 xl:grid-cols-[1fr_16rem]"
+                      >
+                        <span>
+                          <span className="flex items-baseline justify-between gap-4 xl:block">
+                            <span className="text-lg font-semibold group-hover:text-primary">{r.name}</span>
+                            <span className="text-right text-sm text-foreground/80 xl:block xl:text-left">
+                              {radsListing(r.slug, loc).organ[loc]}
+                            </span>
+                          </span>
+                          <span className="mt-1 hidden font-mono text-xs text-foreground/70 sm:block">
+                            {radsListing(r.slug, loc).version}
+                          </span>
+                        </span>
+                        {/* On a phone the list is names only, so that the last one is close too. */}
+                        <span className="hidden sm:block">
+                          <CategoryScale scale={radsListing(r.slug, loc).scale} label={t.scaleLabel} />
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ))}
           </div>
-          <p className="mt-4 break-keep text-xs leading-relaxed text-foreground/70">{t.scaleNote}</p>
+          <p className="mt-4 hidden break-keep text-xs leading-relaxed text-foreground/70 sm:block">{t.scaleNote}</p>
         </div>
       </section>
 
