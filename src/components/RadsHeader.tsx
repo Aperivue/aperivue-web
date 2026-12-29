@@ -25,7 +25,7 @@ export default function RadsHeader({
   const pathname = usePathname();
   const rowRef = useRef<HTMLUListElement>(null);
 
-  // On a phone the row is wider than the screen: bring the open calculator into view.
+  // On a phone the row does not wrap and is wider than the screen: bring the open calculator into view.
   useEffect(() => {
     const row = rowRef.current;
     const tab = row?.querySelector<HTMLElement>('[aria-current="page"]');
@@ -47,6 +47,9 @@ export default function RadsHeader({
             </Link>
           </li>
         ))}
+        <li className="ml-auto">
+          <LocaleSwitcher lang={lang} className="flex min-h-9 items-center hover:underline" />
+        </li>
       </ul>
     </nav>
     <header className="z-50 border-b border-border bg-surface md:sticky md:top-0">
@@ -61,7 +64,7 @@ export default function RadsHeader({
         </Link>
 
         <nav aria-label={label} className="order-last -mx-6 min-w-0 basis-[calc(100%+3rem)] md:order-none md:mx-0 md:flex-1 md:basis-0">
-          <ul ref={rowRef} className="scrollbar-hide flex gap-1 overflow-x-auto px-4 md:px-0">
+          <ul ref={rowRef} className="scrollbar-hide flex gap-1 overflow-x-auto px-4 md:flex-wrap md:gap-0 md:px-0">
             {tabs.map((tab) => {
               const href = `/${lang}/rads${tab.slug && `/${tab.slug}`}`;
               // The index tab is current only on the index itself.
@@ -71,7 +74,7 @@ export default function RadsHeader({
                   <Link
                     href={href}
                     aria-current={active ? "page" : undefined}
-                    className={`flex min-h-12 items-center whitespace-nowrap border-b-2 px-2.5 text-sm font-medium transition-colors ${
+                    className={`flex min-h-12 items-center whitespace-nowrap border-b-2 px-2.5 text-sm md:min-h-9 md:px-2 xl:min-h-12 font-medium transition-colors ${
                       active
                         ? "border-primary text-primary"
                         : "border-transparent text-foreground/70 hover:text-foreground"
@@ -85,10 +88,10 @@ export default function RadsHeader({
           </ul>
         </nav>
 
-        <div className="ml-auto flex items-center gap-4">
+        <div className="ml-auto flex items-center gap-4 md:hidden">
           <Link
             href={`/${lang}`}
-            className="flex min-h-11 items-center whitespace-nowrap text-sm text-foreground/70 hover:text-primary md:hidden"
+            className="flex min-h-11 items-center whitespace-nowrap text-sm text-foreground/70 hover:text-primary"
           >
             {siteLabel}
           </Link>

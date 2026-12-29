@@ -4,7 +4,7 @@ import { getDictionary, hasLocale, type Locale } from "../dictionaries";
 import { notFound } from "next/navigation";
 import { buildAlternates, SKILL_COUNT } from "@/lib/seo";
 import { RADS_REGISTRY } from "@/lib/rads/registry";
-import { RADS_LISTING } from "@/lib/rads/listing";
+import { radsListing } from "@/lib/rads/listing";
 import CategoryScale from "@/components/rads/CategoryScale";
 import Sinogram from "@/components/Sinogram";
 import { getAllPosts } from "@/lib/blog";
@@ -86,11 +86,11 @@ export default async function Home({
                 <span>
                   <span className="flex items-baseline justify-between gap-4">
                     <span className="text-lg font-semibold group-hover:text-primary">{r.name}</span>
-                    <span className="text-sm text-foreground/80">{RADS_LISTING[r.slug].organ[loc]}</span>
+                    <span className="text-sm text-foreground/80">{radsListing(r.slug, loc).organ[loc]}</span>
                   </span>
-                  <span className="mt-1 block font-mono text-xs text-foreground/70">{RADS_LISTING[r.slug].version}</span>
+                  <span className="mt-1 block font-mono text-xs text-foreground/70">{radsListing(r.slug, loc).version}</span>
                 </span>
-                <CategoryScale scale={RADS_LISTING[r.slug].scale} label={t.scaleLabel} />
+                <CategoryScale scale={radsListing(r.slug, loc).scale} label={t.scaleLabel} />
               </Link>
             ))}
           </div>

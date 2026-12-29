@@ -21,6 +21,12 @@ export type CriteriaContent = {
   rules: readonly string[];
 };
 
+/**
+ * On a phone the management text takes a line of its own below the category and the risk. The roles keep
+ * it a table for screen readers, which drop the table once its rows are laid out with flex.
+ */
+const ROW = "flex flex-wrap justify-between gap-x-4 border-b py-2 sm:table-row sm:py-0";
+
 export default function CriteriaSection({ content }: { content: CriteriaContent }) {
   return (
     <section className="mt-12 border-t-2 border-foreground/80 pt-5">
@@ -29,21 +35,21 @@ export default function CriteriaSection({ content }: { content: CriteriaContent 
         <p className="mt-1 text-xs text-foreground/70">{content.caption}</p>
       )}
 
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full border-collapse text-left text-sm">
-          <thead>
-            <tr className="border-b border-border text-xs text-foreground/70">
-              <th scope="col" className="py-2 pr-4 font-medium">{content.columnLabels.category}</th>
-              <th scope="col" className="py-2 pr-4 font-medium">{content.columnLabels.risk}</th>
-              <th scope="col" className="py-2 font-medium">{content.columnLabels.management}</th>
+      <div className="mt-4 sm:overflow-x-auto">
+        <table role="table" className="block w-full border-collapse text-left text-sm sm:table">
+          <thead role="rowgroup" className="block sm:table-header-group">
+            <tr role="row" className={`${ROW} border-border text-xs text-foreground/70`}>
+              <th role="columnheader" scope="col" className="font-medium sm:py-2 sm:pr-4">{content.columnLabels.category}</th>
+              <th role="columnheader" scope="col" className="font-medium sm:py-2 sm:pr-4">{content.columnLabels.risk}</th>
+              <th role="columnheader" scope="col" className="basis-full font-medium sm:py-2">{content.columnLabels.management}</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup" className="block sm:table-row-group">
             {content.categories.map((row) => (
-              <tr key={row.category} className="border-b border-border/60 align-top">
-                <th scope="row" className="py-2 pr-4 font-semibold whitespace-nowrap">{row.category}</th>
-                <td className="py-2 pr-4 text-foreground/70 whitespace-nowrap">{row.risk}</td>
-                <td className="py-2 text-foreground/70">{row.management}</td>
+              <tr key={row.category} role="row" className={`${ROW} border-border/60 align-top`}>
+                <th role="rowheader" scope="row" className="font-semibold lg:whitespace-nowrap sm:py-2 sm:pr-4">{row.category}</th>
+                <td role="cell" className="text-foreground/70 lg:whitespace-nowrap sm:py-2 sm:pr-4">{row.risk}</td>
+                <td role="cell" className="mt-1 basis-full break-keep text-foreground/70 sm:mt-0 sm:py-2">{row.management}</td>
               </tr>
             ))}
           </tbody>

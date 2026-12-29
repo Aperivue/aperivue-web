@@ -10,7 +10,10 @@ interface NavDict {
   nav: NavLabels;
 }
 
-export function LocaleSwitcher({ lang }: { lang: string }) {
+const SWITCHER =
+  "rounded-md border border-border px-2 py-1 text-xs font-medium text-foreground/60 transition-colors hover:bg-muted hover:text-foreground";
+
+export function LocaleSwitcher({ lang, className = SWITCHER }: { lang: string; className?: string }) {
   const pathname = usePathname();
   const otherLang = lang === "ko" ? "en" : "ko";
   const otherPath = pathname.replace(`/${lang}`, `/${otherLang}`);
@@ -23,7 +26,7 @@ export function LocaleSwitcher({ lang }: { lang: string }) {
     <Link
       href={otherPath}
       onClick={handleSwitch}
-      className="rounded-md border border-border px-2 py-1 text-xs font-medium text-foreground/60 transition-colors hover:bg-muted hover:text-foreground"
+      className={className}
     >
       {lang === "ko" ? "EN" : "한국어"}
     </Link>

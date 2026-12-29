@@ -3,6 +3,8 @@ export type RadsListing = {
   version: string;
   /** Categories the calculator returns: in rising order, then those outside that order. */
   scale: { ordered: string[]; other: string[] };
+  /** What the Korean pages show instead, where they put another guideline first. */
+  ko?: Pick<RadsListing, "version" | "scale">;
 };
 
 /** What each calculator covers, for the home page and the RADS index. The organ icon is /organs/{slug}.svg. */
@@ -11,6 +13,8 @@ export const RADS_LISTING: Record<string, RadsListing> = {
     organ: { ko: "갑상선 초음파", en: "Thyroid US" },
     version: "ACR 2017, K-TIRADS 2021, EU 2017",
     scale: { ordered: ["TR1", "TR2", "TR3", "TR4", "TR5"], other: [] },
+    // K-TIRADS 1 means no nodule, so the calculator never returns it.
+    ko: { version: "K-TIRADS 2021, ACR 2017, EU 2017", scale: { ordered: ["2", "3", "4", "5"], other: [] } },
   },
   lungrads: {
     organ: { ko: "폐암 검진 CT", en: "Lung screening CT" },
@@ -68,3 +72,9 @@ export const RADS_LISTING: Record<string, RadsListing> = {
     scale: { ordered: ["0", "1", "2", "3", "4"], other: ["0L", "N"] },
   },
 };
+
+/** The listing as the pages of one language show it. */
+export function radsListing(slug: string, lang: "en" | "ko"): RadsListing {
+  const listing = RADS_LISTING[slug];
+  return lang === "ko" ? { ...listing, ...listing.ko } : listing;
+}

@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { flushSync } from "react-dom";
 import { trackRadsReportCopied } from "@/lib/analytics";
 import { useRadsText } from "../useRadsText";
-import ResultPanel, { REPORT_FORMATS } from "./ResultPanel";
+import ResultPanel, { COPY_LABEL, REPORT_FORMATS } from "./ResultPanel";
 import RowField from "./RowField";
 import { useStored } from "./useStored";
 import { shortcutOf, type RadsItem, type RadsMode, type RadsReports, type RadsResultView, type RadsRow } from "./types";
@@ -180,7 +180,7 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
 
   const kbd = (key: string) =>
     keys === "on" && <kbd aria-hidden className="ml-1.5 hidden font-mono text-xs opacity-70 lg:inline">{key}</kbd>;
-  const copyButton = (className: string) => (
+  const copyButton = (label: string, className: string) => (
     <button
       type="button"
       onClick={copy}
@@ -188,15 +188,29 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
       className={`min-h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:bg-muted disabled:text-foreground/70 ${className}`}
     >
       <span aria-live="polite">
-        {copied && copied.text === text ? t(copied.ok ? "Copied" : "Copy failed") : t("Copy")}
+        {copied && copied.text === text ? t(copied.ok ? "Copied" : "Copy failed") : t(label)}
       </span>
       {kbd("C")}
     </button>
   );
 
+  const tools = (className: string) => (
+    <div className={`ml-auto items-center gap-2 ${className}`}>
+      {form.canUndo && (
+        <button type="button" onClick={form.undo} className={TOOL}>{t("Undo")}</button>
+      )}
+      <button type="button" onClick={() => restart(form.reset)} className={`${TOOL} font-medium`}>
+        {t("Next patient")}
+        {kbd("R")}
+      </button>
+    </div>
+  );
+  // With a row of lesions, a phone shows these at its end instead of on a line of their own.
+  const inItemRow = !!props.onAdd;
+
   return (
     <div ref={root}>
-      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className={`mb-3 flex-wrap items-center gap-x-4 gap-y-2 ${inItemRow && modes.length === 0 ? "hidden lg:flex" : "flex"}`}>
         {modes.map((mode) => (
           <div key={mode.label} role="group" aria-label={t(mode.label)} className="flex">
             {mode.options.map((o) => (
@@ -217,15 +231,7 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
             ))}
           </div>
         ))}
-        <div className="ml-auto flex items-center gap-2">
-          {form.canUndo && (
-            <button type="button" onClick={form.undo} className={TOOL}>{t("Undo")}</button>
-          )}
-          <button type="button" onClick={() => restart(form.reset)} className={`${TOOL} font-medium`}>
-            {t("Next patient")}
-            {kbd("R")}
-          </button>
-        </div>
+        {tools(inItemRow ? "hidden lg:flex" : "flex")}
       </div>
 
       <div className="grid rounded-xl border border-border bg-surface lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -250,6 +256,7 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
                 {t(props.addLabel ?? "+ Add")}
                 {kbd("N")}
               </button>
+              {tools("flex p-1 lg:hidden")}
             </div>
           )}
 
@@ -306,7 +313,7 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
           onFormat={setFormat}
           notice={format !== "line" && unreadItem >= 0 ? `${t("Correct this first:")} ${unreadItem + 1}. ${t(items[unreadItem].error!)}` : undefined}
           staleImpression={format !== "line" && unreadItem < 0 && form.impressionStale ? form.settleImpression : undefined}
-          copyButton={copyButton("w-full")}
+          copyButton={copyButton("Copy", "w-full")}
         />
       </div>
 
@@ -327,7 +334,7 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
             <p className="line-clamp-2 break-keep text-foreground/80">{pending}</p>
           )}
         </div>
-        {copyButton("shrink-0")}
+        {copyButton(COPY_LABEL[format], "shrink-0")}
       </div>
     </div>
   );
