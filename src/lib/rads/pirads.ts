@@ -146,6 +146,22 @@ export function scorePirads(input: PiradsInput): PiradsResult | null {
   return make(3, `TZ, T2W 3 with DWI ${dwi} → PI-RADS 3.`);
 }
 
+/**
+ * In v2.1 a sequence score of 4 is for a lesion <1.5 cm, and 5 is "same as 4 but ≥1.5 cm in greatest
+ * dimension or definite extraprostatic extension/invasive behavior". Compares the size and the
+ * extension with the dominant sequence. A reminder only: the size may come from another sequence.
+ */
+export function piradsSizeWarning(
+  { zone, t2w, dwi }: Pick<PiradsInput, "zone" | "t2w" | "dwi">, sizeMm: number | null, epe: boolean,
+): string | undefined {
+  const score = zone === "pz" ? dwi : zone === "tz" ? t2w : null;
+  if (score === 4 && (epe || (sizeMm !== null && sizeMm >= 15)))
+    return "A score of 4 is for a lesion <1.5 cm without definite extraprostatic extension. Otherwise the score is 5. Check the size and the score.";
+  if (score === 5 && !epe && sizeMm !== null && sizeMm < 15)
+    return "A score of 5 needs a lesion ≥1.5 cm, or definite extraprostatic extension or invasive behavior. Check the size and the score.";
+  return undefined;
+}
+
 function make(score: number, rationale: string): PiradsResult {
   return {
     category: `PI-RADS ${score}` as PiradsCategory,
