@@ -66,7 +66,10 @@ export function examRows(form: CradsForm, update: (patch: Partial<CradsForm>) =>
   if (form.subepithelial === "yes") rows.push(segment("subepithelialSegment", "Subepithelial lesion location"));
   rows.push({
     kind: "choice", id: "diverticular", label: "Mass-like diverticular area", options: CRADS_DIVERTICULAR, required: true, value: form.diverticular, onChange: pick("diverticular"),
-    hint: "Severe myochosis coli, muscular hypertrophy or stricture. Preserved haustra and smooth mucosa suggest a benign cause.",
+    // The C0 row of the ACR table makes an exception for a segment collapsed by suspected myochosis coli.
+    hint: form.quality === "insufflation" && (form.diverticular === "likely_benign" || form.diverticular === "uncertain")
+      ? "If this area is the only collapsed segment, select Adequate for the study quality. The category is then C2b, not C0."
+      : "Severe myochosis coli, muscular hypertrophy or stricture. Preserved haustra and smooth mucosa suggest a benign cause.",
   });
   if (form.diverticular !== "" && form.diverticular !== "none") rows.push(segment("diverticularSegment", "Diverticular area location"));
   rows.push(

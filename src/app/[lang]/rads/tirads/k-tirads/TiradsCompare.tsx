@@ -4,6 +4,8 @@ import { useState } from "react";
 import { LabeledInput } from "@/components/rads/LabeledField";
 import ResultBar from "@/components/rads/ResultBar";
 import { useRadsText } from "@/components/rads/useRadsText";
+import { useSizeCheck } from "@/components/rads/workspace/useSizeCheck";
+import { maxSize } from "@/lib/rads/measure";
 import { riskBg } from "@/lib/rads/tirads";
 import {
   EMPTY_COMPARE_INPUT,
@@ -147,8 +149,10 @@ export default function TiradsCompare({ lang }: { lang: "en" | "ko" }) {
   const set = (patch: Partial<CompareInput>) =>
     setState((s) => ({ ...s, input: { ...s.input, ...patch } }));
 
-  const parsed = parseFloat(size);
-  const sizeCm = parsed > 0 ? parsed : null;
+  // A size typed in mm would turn "no FNA" into "FNA recommended", so the unit is questioned.
+  const sizeCheck = useSizeCheck("cm", 10, undefined, 1)(size);
+  const sizeMessage = sizeCheck.error ? tr(sizeCheck.error) : sizeCheck.note;
+  const sizeCm = sizeCheck.error ? null : maxSize(size, "cm");
   const result = compareTirads(input, sizeCm);
   const needs = neededFindings(input);
   const notes = compareNotes(input);
@@ -191,6 +195,7 @@ export default function TiradsCompare({ lang }: { lang: "en" | "ko" }) {
           {t.reset}
         </button>
       </div>
+      {sizeMessage && <p role="status" className="text-sm font-medium text-red-700 dark:text-red-400">{sizeMessage}</p>}
 
       <div className="grid gap-4 md:grid-cols-2">
         <Fieldset legend={t.composition}>
