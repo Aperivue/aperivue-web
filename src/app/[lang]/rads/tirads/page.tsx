@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/JsonLd";
 import RadsPageHeader from "@/components/rads/RadsPageHeader";
 import CriteriaSection from "@/components/rads/CriteriaSection";
 import RadsPageInfo from "@/components/rads/RadsPageInfo";
+import { TIRADS_REFERENCE } from "@/lib/rads/notice";
 import { RADS_KO_META, RADS_KO_FAQ, buildFaqJsonLd } from "@/lib/rads/pageCopy";
 
 export async function generateMetadata({
@@ -40,9 +41,6 @@ const PAGE_TEXT = {
       "TI-RADS Calculator & Report Generator",
     jsonLdDescription:
       "Free thyroid ultrasound structured report generator with TIRADS scoring (ACR TI-RADS, K-TIRADS, EU-TIRADS).",
-    disclaimerLabel: "Disclaimer",
-    disclaimer:
-      "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It is not intended for clinical diagnosis or treatment decisions. It does not replace professional medical judgment. Always correlate with clinical findings and institutional protocols.",
     criteriaAcr: {
       heading: "ACR TI-RADS (2017) — point-based categories",
       caption:
@@ -123,9 +121,6 @@ const PAGE_TEXT = {
       "TI-RADS 계산기 및 갑상선 초음파 판독문 생성기",
     jsonLdDescription:
       "K-TIRADS, ACR TI-RADS, EU-TIRADS를 지원하는 무료 갑상선 초음파 구조화 판독문 생성기.",
-    disclaimerLabel: "면책 조항",
-    disclaimer:
-      "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 임상적 진단이나 치료 결정에 사용될 수 없으며, 전문적인 의학적 판단을 대체하지 않습니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
     criteriaAcr: {
       heading: "ACR TI-RADS (2017) — point-based categories",
       caption:
@@ -295,18 +290,12 @@ export default async function TiradsPage({
             <CriteriaSection key={content.heading} content={content} />
           ))}
 
-          <RadsPageInfo lang={lang} slug="tirads" faq={locale === "ko" ? buildFaqJsonLd(RADS_KO_FAQ.tirads, "ko") : faqJsonLd} />
-
-          <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
-            <p>
-              <strong>{t.disclaimerLabel}:</strong> {t.disclaimer}
-            </p>
-            <p>
-              <strong>References:</strong> ACR TI-RADS — Tessler et al., JACR
-              2017. K-TIRADS — Ha et al., Korean J Radiol 2021;22(12):2094-2123.
-              EU-TIRADS — Russ et al., Eur Thyroid J 2017.
-            </p>
-          </footer>
+          <RadsPageInfo
+            lang={lang}
+            slug="tirads"
+            faq={locale === "ko" ? buildFaqJsonLd(RADS_KO_FAQ.tirads, "ko") : faqJsonLd}
+            reference={TIRADS_REFERENCE}
+          />
         </div>
       </div>
     </main>

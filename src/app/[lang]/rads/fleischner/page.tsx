@@ -42,8 +42,6 @@ const PAGE_TEXT = {
   en: {
     title: "Fleischner 2017 Calculator & Pulmonary Nodule Report Generator",
     subtitle: "Incidental pulmonary nodules on CT · Solid and subsolid · Single or multiple · PACS-ready output",
-    disclaimer:
-      "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It is not intended for clinical diagnosis or treatment decisions. It does not replace professional medical judgment. Always correlate with clinical findings and institutional protocols.",
     reference:
       "MacMahon H, et al. Guidelines for Management of Incidental Pulmonary Nodules Detected on CT Images: From the Fleischner Society 2017. Radiology. 2017;284(1):228-243.",
     mwpName: "Fleischner 2017 Calculator & Report Generator",
@@ -109,8 +107,6 @@ const PAGE_TEXT = {
   ko: {
     title: "Fleischner 2017 Calculator",
     subtitle: "CT에서 우연히 발견된 폐결절 · Solid와 subsolid · 단일 또는 여러 결절 · PACS에 붙여 넣을 영문 판독문",
-    disclaimer:
-      "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 임상적 진단이나 치료 결정에 사용될 수 없으며, 전문적인 의학적 판단을 대체하지 않습니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
     reference:
       "MacMahon H, et al. Guidelines for Management of Incidental Pulmonary Nodules Detected on CT Images: From the Fleischner Society 2017. Radiology. 2017;284(1):228-243.",
     mwpName: "Fleischner 2017 계산기 및 리포트 생성기",
@@ -233,16 +229,12 @@ export default async function FleischnerPage({
           <CriteriaSection content={t.solid} />
           <CriteriaSection content={t.subsolid} />
 
-          <RadsPageInfo lang={lang} slug="fleischner" faq={faqJsonLd} />
-
-          <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
-            <p>
-              <strong>Disclaimer:</strong> {t.disclaimer}
-            </p>
-            <p>
-              <strong>Reference:</strong> {t.reference}
-            </p>
-          </footer>
+          <RadsPageInfo
+            lang={lang}
+            slug="fleischner"
+            faq={faqJsonLd}
+            reference={t.reference}
+          />
         </div>
       </div>
     </main>

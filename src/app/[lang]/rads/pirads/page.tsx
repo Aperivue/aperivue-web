@@ -44,8 +44,8 @@ const PAGE_TEXT = {
     badge: "Aperivue RADS",
     title: "PI-RADS Calculator & Prostate MRI Report Generator",
     subtitle: "Structured reporting with PI-RADS v2.1 · Zone-aware · Multi-lesion · PACS-ready output",
-    disclaimer:
-      "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It is not intended for clinical diagnosis or treatment decisions. It does not replace professional medical judgment. PI-RADS is a risk category; biopsy decisions are made clinically. Always correlate with clinical findings and institutional protocols.",
+    caution:
+      "PI-RADS is a risk category; biopsy decisions are made clinically.",
     reference:
       "Turkbey B, et al. Prostate Imaging Reporting and Data System Version 2.1: 2019 Update of PI-RADS Version 2. Eur Urol. 2019;76(3):340-351.",
     mwpName: "PI-RADS Calculator & Report Generator",
@@ -92,8 +92,8 @@ const PAGE_TEXT = {
     badge: "Aperivue RADS",
     title: "PI-RADS Calculator",
     subtitle: "PI-RADS v2.1 기준 · Zone별 평가 · 여러 병변 · PACS에 붙여 넣을 영문 판독문",
-    disclaimer:
-      "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 임상적 진단이나 치료 결정에 사용될 수 없으며, 전문적인 의학적 판단을 대체하지 않습니다. PI-RADS는 위험도 분류이며, 생검 결정은 임상적으로 이루어집니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
+    caution:
+      "PI-RADS는 위험도 분류이며, 생검 여부는 임상적으로 결정합니다.",
     reference:
       "Turkbey B, et al. Prostate Imaging Reporting and Data System Version 2.1: 2019 Update of PI-RADS Version 2. Eur Urol. 2019;76(3):340-351.",
     mwpName: "PI-RADS 계산기 및 리포트 생성기",
@@ -195,16 +195,13 @@ export default async function PiradsPage({
         <div className="max-w-4xl">
           <CriteriaSection content={t.criteria} />
 
-          <RadsPageInfo lang={lang} slug="pirads" faq={faqJsonLd} />
-
-          <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
-            <p>
-              <strong>Disclaimer:</strong> {t.disclaimer}
-            </p>
-            <p>
-              <strong>Reference:</strong> {t.reference}
-            </p>
-          </footer>
+          <RadsPageInfo
+            lang={lang}
+            slug="pirads"
+            faq={faqJsonLd}
+            caution={t.caution}
+            reference={t.reference}
+          />
         </div>
       </div>
     </main>

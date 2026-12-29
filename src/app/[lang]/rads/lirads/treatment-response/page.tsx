@@ -56,8 +56,6 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText> = {
       { q: "What is the difference between Equivocal and Nonprogressing?", a: "LR-TR Equivocal belongs to the nonradiation algorithm and means that masslike enhancement is uncertain. LR-TR Nonprogressing belongs to the radiation algorithm and means that masslike enhancement is stable or decreased, or that its presence or change is uncertain." },
       { q: "Is this a medical device?", a: "No. It is for educational and research purposes only, is not a regulatory-cleared medical device, and does not replace professional medical judgment." },
     ],
-    disclaimer:
-      "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It does not replace professional medical judgment. Always correlate with clinical findings and institutional protocols.",
     source:
       "American College of Radiology. LI-RADS CT/MRI Nonradiation TRA v2024 Core and LI-RADS CT/MRI Radiation TRA v2024 Core, 2024. The criteria are summarized in our own words.",
   },
@@ -109,8 +107,6 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText> = {
       { q: "Equivocal과 Nonprogressing은 어떻게 다른가요?", a: "LR-TR Equivocal은 nonradiation algorithm의 카테고리로, masslike enhancement가 불확실할 때 씁니다. LR-TR Nonprogressing은 radiation algorithm의 카테고리로, masslike enhancement에 변화가 없거나 감소했을 때, 또는 유무나 변화가 불확실할 때 씁니다." },
       { q: "의료기기인가요?", a: "아닙니다. 교육 및 연구 목적의 도구이며, 규제 인증을 받은 의료기기가 아니고, 전문적인 의학적 판단을 대체하지 않습니다." },
     ],
-    disclaimer:
-      "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 전문적인 의학적 판단을 대체하지 않습니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
     source:
       "American College of Radiology. LI-RADS CT/MRI Nonradiation TRA v2024 Core, LI-RADS CT/MRI Radiation TRA v2024 Core, 2024. 기준은 직접 요약했습니다.",
   },

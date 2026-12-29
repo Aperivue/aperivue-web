@@ -40,8 +40,8 @@ const PAGE_TEXT = {
   en: {
     title: "VI-RADS Calculator & Bladder MRI Report Generator",
     subtitle: "VI-RADS 2018 · Risk of muscle invasion · Several tumors · PACS-ready output",
-    disclaimer:
-      "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It is not intended for clinical diagnosis or treatment decisions. It does not replace professional medical judgment. Always correlate with clinical findings, pathology and institutional protocols.",
+    caution:
+      "Always correlate the VI-RADS category with pathology.",
     reference:
       "Panebianco V, et al. Multiparametric Magnetic Resonance Imaging for Bladder Cancer: Development of VI-RADS (Vesical Imaging-Reporting And Data System). Eur Urol. 2018;74(3):294-306.",
     mwpName: "VI-RADS Calculator & Report Generator",
@@ -108,8 +108,8 @@ const PAGE_TEXT = {
   ko: {
     title: "VI-RADS Calculator",
     subtitle: "VI-RADS 2018 기준 · Muscle invasion 가능성 · 여러 종양 · PACS에 붙여 넣을 영문 판독문",
-    disclaimer:
-      "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 임상적 진단이나 치료 결정에 사용될 수 없으며, 전문적인 의학적 판단을 대체하지 않습니다. 항상 임상 소견, 병리 결과 및 기관 프로토콜과 함께 판단하십시오.",
+    caution:
+      "VI-RADS 결과는 항상 병리 결과와 함께 판단하세요.",
     reference:
       "Panebianco V, et al. Multiparametric Magnetic Resonance Imaging for Bladder Cancer: Development of VI-RADS (Vesical Imaging-Reporting And Data System). Eur Urol. 2018;74(3):294-306.",
     mwpName: "VI-RADS 계산기 및 리포트 생성기",
@@ -233,16 +233,13 @@ export default async function ViradsPage({
           <CriteriaSection content={t.score} />
           <CriteriaSection content={t.sequences} />
 
-          <RadsPageInfo lang={lang} slug="virads" faq={faqJsonLd} />
-
-          <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
-            <p>
-              <strong>Disclaimer:</strong> {t.disclaimer}
-            </p>
-            <p>
-              <strong>Reference:</strong> {t.reference}
-            </p>
-          </footer>
+          <RadsPageInfo
+            lang={lang}
+            slug="virads"
+            faq={faqJsonLd}
+            caution={t.caution}
+            reference={t.reference}
+          />
         </div>
       </div>
     </main>

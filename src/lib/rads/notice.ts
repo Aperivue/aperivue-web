@@ -8,7 +8,8 @@ export type RadsNoticeEntry = {
   bodies: string[];
   /** Trademarks that a body claims on its own pages, with the symbol it uses. */
   marks: { mark: string; owner: string }[];
-  sources: { label: string; href: string }[];
+  /** `copyright` is the line printed on the original. Leave it out unless you read it there. */
+  sources: { label: string; href: string; copyright?: string }[];
 };
 
 const ACR = "American College of Radiology (ACR)";
@@ -20,8 +21,8 @@ export const RADS_NOTICE: Record<string, RadsNoticeEntry> = {
     marks: [{ mark: "TI-RADS™", owner: ACR }],
     sources: [
       { label: "ACR TI-RADS", href: `${ACR_RADS}/ti-rads` },
-      { label: "K-TIRADS 2021", href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8628155/" },
-      { label: "EU-TIRADS 2017", href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5652895/" },
+      { label: "K-TIRADS 2021", href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8628155/", copyright: "© 2021 The Korean Society of Radiology, CC BY-NC 4.0" },
+      { label: "EU-TIRADS 2017", href: "https://pmc.ncbi.nlm.nih.gov/articles/PMC5652895/", copyright: "© 2017 S. Karger AG, Basel" },
     ],
   },
   lungrads: {
@@ -65,7 +66,7 @@ export const RADS_NOTICE: Record<string, RadsNoticeEntry> = {
       "North America Society of Cardiovascular Imaging (NASCI)",
     ],
     marks: [],
-    sources: [{ label: "CAD-RADS 2.0 (2022)", href: "https://doi.org/10.1148/ryct.220183" }],
+    sources: [{ label: "CAD-RADS 2.0 (2022)", href: "https://doi.org/10.1148/ryct.220183", copyright: "© 2022 Society of Cardiovascular Computed Tomography" }],
   },
   fleischner: {
     bodies: ["Fleischner Society"],
@@ -88,7 +89,7 @@ export const RADS_NOTICE: Record<string, RadsNoticeEntry> = {
     bodies: ["Radiological Society of North America (RSNA)", "Society of Abdominal Radiology (SAR)"],
     marks: [],
     sources: [
-      { label: "Bosniak v2019 (Silverman et al.)", href: "https://doi.org/10.1148/radiol.2019182646" },
+      { label: "Bosniak v2019 (Silverman et al.)", href: "https://doi.org/10.1148/radiol.2019182646", copyright: "© RSNA, 2019" },
       { label: "Bosniak v2019 pictorial guide (Schieda et al.)", href: "https://doi.org/10.1148/rg.2021200160" },
     ],
   },
@@ -102,6 +103,10 @@ export const RADS_NOTICE: Record<string, RadsNoticeEntry> = {
   },
 };
 
+/** Citations for the two pages that score a nodule in all three systems. */
+export const TIRADS_REFERENCE =
+  "K-TIRADS — Ha EJ, et al. Korean J Radiol. 2021;22(12):2094-2123. ACR TI-RADS — Tessler FN, et al. J Am Coll Radiol. 2017;14(5):587-595. EU-TIRADS — Russ G, et al. Eur Thyroid J. 2017;6(5):225-237.";
+
 const unique = (values: string[]) => [...new Set(values)];
 
 /** The notice for one calculator, or for all of them on the index page. */
@@ -112,6 +117,9 @@ export function radsNotice(lang: string, slug?: string) {
   const owners = unique(marks.map((item) => item.owner));
   const ko = lang === "ko";
 
+  const copyright = ko
+    ? "분류 기준의 출처는 아래와 같으며, 원문의 저작권은 각 저자와 발행 기관에 있습니다."
+    : "The criteria come from the sources below. Copyright in the originals remains with their authors and publishers.";
   const independent = ko
     ? "Aperivue가 독자적으로 만든 도구입니다."
     : "This is an independent tool made by Aperivue.";
@@ -128,7 +136,7 @@ export function radsNotice(lang: string, slug?: string) {
   }
   const trademarks = owners.map((owner) => {
     const names = marks.filter((item) => item.owner === owner).map((item) => item.mark);
-    if (ko) return `${owner}의 상표: ${names.join(", ")}.`;
+    if (ko) return `${names.join(", ")}는 ${owner}의 상표입니다.`;
     return `${names.join(", ")} ${names.length > 1 ? "are trademarks" : "is a trademark"} of the ${owner}.`;
   });
   const others = ko
@@ -136,7 +144,7 @@ export function radsNotice(lang: string, slug?: string) {
     : "Other names and marks belong to their respective owners.";
 
   return {
-    text: [independent, unofficial, ...trademarks, others].filter(Boolean).join(" "),
+    text: [copyright, independent, unofficial, ...trademarks, others].filter(Boolean).join(" "),
     sources: entries.flatMap((entry) => entry.sources),
   };
 }

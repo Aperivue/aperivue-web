@@ -45,8 +45,8 @@ const PAGE_TEXT = {
     badge: "Aperivue RADS",
     title: "LI-RADS Calculator & Liver Imaging Report Generator",
     subtitle: "Structured reporting with LI-RADS CT/MRI v2018 · Multi-observation · PACS-ready output",
-    disclaimer:
-      "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It is not intended for clinical diagnosis or treatment decisions. It does not replace professional medical judgment. LI-RADS applies only to patients at high risk for HCC. Always correlate with clinical findings and institutional protocols.",
+    caution:
+      "LI-RADS applies only to patients at high risk for HCC.",
     reference:
       "ACR CT/MRI LI-RADS v2018 Core. Chernyak V, et al. Liver Imaging Reporting and Data System (LI-RADS) Version 2018. Radiology. 2018;289(3):816-830.",
     mwpName: "LI-RADS Calculator & Report Generator",
@@ -97,8 +97,8 @@ const PAGE_TEXT = {
     badge: "Aperivue RADS",
     title: "LI-RADS Calculator",
     subtitle: "LI-RADS CT/MRI v2018 기준 · 여러 observation · PACS에 붙여 넣을 영문 판독문",
-    disclaimer:
-      "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 임상적 진단이나 치료 결정에 사용될 수 없으며, 전문적인 의학적 판단을 대체하지 않습니다. LI-RADS는 간세포암 고위험군 환자에게만 적용됩니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
+    caution:
+      "LI-RADS는 간세포암(HCC) 고위험군 환자에게만 적용합니다.",
     reference:
       "ACR CT/MRI LI-RADS v2018 Core. Chernyak V, et al. Liver Imaging Reporting and Data System (LI-RADS) Version 2018. Radiology. 2018;289(3):816-830.",
     mwpName: "LI-RADS 계산기 및 리포트 생성기",
@@ -206,16 +206,13 @@ export default async function LiradsPage({
         <div className="max-w-4xl">
           <CriteriaSection content={t.criteria} />
 
-          <RadsPageInfo lang={lang} slug="lirads" faq={faqJsonLd} />
-
-          <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
-            <p>
-              <strong>Disclaimer:</strong> {t.disclaimer}
-            </p>
-            <p>
-              <strong>Reference:</strong> {t.reference}
-            </p>
-          </footer>
+          <RadsPageInfo
+            lang={lang}
+            slug="lirads"
+            faq={faqJsonLd}
+            caution={t.caution}
+            reference={t.reference}
+          />
         </div>
       </div>
     </main>
