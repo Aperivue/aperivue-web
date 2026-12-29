@@ -9,7 +9,7 @@ import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
 import { useSizeCheck } from "@/components/rads/workspace/useSizeCheck";
 import type { RadsResultView } from "@/components/rads/workspace/types";
 import { useRadsText } from "@/components/rads/useRadsText";
-import GuidelineCriteria, { type GuidelineCriteriaProps } from "./sections/GuidelineCriteria";
+import PickedCriteria, { type CriteriaBySystem } from "@/components/rads/PickedCriteria";
 import ClinicalInfoSection from "./sections/ClinicalInfoSection";
 import GlandAssessmentSection from "./sections/GlandAssessmentSection";
 import LymphNodeSection from "./sections/LymphNodeSection";
@@ -114,6 +114,10 @@ function OtherSystems({ scored, system }: { scored: ScoredNodule; system: Tirads
   );
 }
 
+function Criteria(props: CriteriaBySystem<TiradsSystem>) {
+  return <PickedCriteria picked={useReport().state.system} {...props} />;
+}
+
 export default function ThyroidReportGenerator({
   lang,
   children,
@@ -122,12 +126,12 @@ export default function ThyroidReportGenerator({
   lang: "en" | "ko";
   /** Stands between the calculator and the criteria. */
   children?: ReactNode;
-} & GuidelineCriteriaProps) {
+} & CriteriaBySystem<TiradsSystem>) {
   return (
     <ReportProvider lang={lang}>
       <ReportContent />
       {children}
-      <GuidelineCriteria {...criteria} />
+      <Criteria {...criteria} />
     </ReportProvider>
   );
 }

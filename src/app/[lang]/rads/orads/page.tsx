@@ -6,7 +6,6 @@ import { buildAlternates, ogUrl, SITE_AUTHOR, buildBreadcrumb } from "@/lib/seo"
 import { RADS_BY_SLUG, radsBreadcrumbItems, LAST_REVIEWED, DATE_MODIFIED } from "@/lib/rads/registry";
 import { JsonLd } from "@/components/JsonLd";
 import RadsPageHeader from "@/components/rads/RadsPageHeader";
-import CriteriaSection from "@/components/rads/CriteriaSection";
 import RadsPageInfo from "@/components/rads/RadsPageInfo";
 import { RADS_KO_META } from "@/lib/rads/pageCopy";
 
@@ -45,6 +44,7 @@ const PAGE_TEXT = {
   en: {
     badge: "Aperivue RADS",
     title: "O-RADS Calculator & Ovarian-Adnexal Report Generator",
+    otherSystem: "Other modality",
     subtitle: "Structured reporting with O-RADS US v2022 & MRI 2022 · Multi-lesion · PACS-ready output",
     caution:
       "O-RADS is a risk-stratification category; management is individualized and may be modified by clinical risk factors, symptoms, and professional judgement.",
@@ -117,6 +117,7 @@ const PAGE_TEXT = {
   ko: {
     badge: "Aperivue RADS",
     title: "O-RADS Calculator",
+    otherSystem: "다른 검사",
     subtitle: "O-RADS US v2022, MRI 2022 기준 · 여러 병변 · PACS에 붙여 넣을 영문 판독문",
     caution:
       "O-RADS는 위험도 분류입니다. 실제 관리는 임상 위험 인자, 증상, 전문의의 판단에 따라 환자마다 달라질 수 있습니다.",
@@ -241,12 +242,10 @@ export default async function OradsPage({
           subtitle={t.subtitle}
         />
 
-        <AdnexalReportGenerator />
+        {/* The criteria follow the system picked in the calculator. */}
+        <AdnexalReportGenerator criteria={{ us: t.criteriaUs, mri: t.criteriaMri }} othersLabel={t.otherSystem} />
 
         <div className="max-w-4xl">
-          <CriteriaSection content={t.criteriaUs} />
-          <CriteriaSection content={t.criteriaMri} />
-
           <RadsPageInfo
             lang={lang}
             slug="orads"
