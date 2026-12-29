@@ -27,6 +27,12 @@ export default function LymphNodeSection() {
           ))}
         </div>
 
+        {state.system === "ktirads" && (
+          <p className="text-xs text-foreground/70">
+            {t("K-TIRADS recommends biopsy of the most suspicious nodule regardless of size with suspected lymph node metastasis, obvious extension to adjacent structures, confirmed distant metastasis or suspected medullary thyroid cancer.")}
+          </p>
+        )}
+
         {ln.status === "abnormal" && (
           <div className="space-y-3">
             {ln.nodes.map((node) => (

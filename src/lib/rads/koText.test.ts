@@ -5,6 +5,7 @@ import { RADS_KO_ENGLISH } from "./koTextEnglish";
 import {
   ACR_FEATURES,
   KTIRADS_EXTENSION_ADVICE,
+  LYMPH_NODE_ADVICE,
   NODULE_LOCATIONS,
   scoreAcrTirads,
   scoreEutirads,
@@ -26,7 +27,7 @@ import {
   sizeConflict,
 } from "./lungrads";
 import { readSizes } from "./measure";
-import { DCE_OPTIONS, DWI_SCORES, PROSTATE_LEVELS, PROSTATE_SIDES, PROSTATE_ZONES, T2W_PZ_SCORES, T2W_TZ_SCORES, piradsSizeWarning, scorePirads } from "./pirads";
+import { DCE_OPTIONS, DWI_SCORES, PROSTATE_LEVELS, PROSTATE_SIDES, PROSTATE_ZONES, T2W_PZ_SCORES, T2W_TZ_SCORES, PIRADS_STAGING_ONLY, piradsSizeWarning, scorePirads } from "./pirads";
 import * as li from "./lirads";
 import * as or from "./orads";
 import * as bi from "./birads";
@@ -129,7 +130,7 @@ const addResult = (rationale: string | undefined, ...fixed: (string | undefined)
   addWords(...fixed);
 };
 const scores = [null, 1, 2, 3, 4, 5];
-for (const zone of ["pz", "tz"] as const) for (const t2w of scores) for (const dwi of scores)
+for (const zone of ["pz", "tz"] as const) for (const t2w of scores) for (const dwi of [...scores, "X" as const])
   for (const dce of ["", "negative", "positive", "unavailable"] as const) {
     const r = scorePirads({ zone, t2w, dwi, dce });
     addResult(r?.rationale, r?.risk, r?.clinicalNote);
@@ -283,7 +284,7 @@ for (const unit of ["mm", "cm"] as const) for (const max of [1, 2, 3])
 for (const scanType of ["stable", "slow_growing", "growing"] as const) for (const now of [4, 8]) for (const before of [4, 5, 8]) for (const priorSolidMm of [null, 3, 9])
   add(sizeConflict({ noduleType: priorSolidMm ? "part_solid" : "solid", scanType, sizeMm: now, priorSizeMm: before, solidComponentMm: 3, priorSolidMm, solidGrew: "" }));
 add(sizeConflict({ noduleType: "part_solid", scanType: "growing", sizeMm: 12, priorSizeMm: 9, solidComponentMm: 5, priorSolidMm: 5, solidGrew: "yes" }));
-add("Passed a size threshold (Note 3)", KTIRADS_EXTENSION_ADVICE);
+add("Passed a size threshold (Note 3)", KTIRADS_EXTENSION_ADVICE, LYMPH_NODE_ADVICE.ktirads.nodule, LYMPH_NODE_ADVICE.eutirads.nodule, PIRADS_STAGING_ONLY);
 for (const o of SOLID_GREW_OPTIONS) add(o.label);
 for (const dwi of [4, 5]) add(piradsSizeWarning({ zone: "pz", t2w: null, dwi }, dwi === 4 ? 20 : 10, false));
 add("Grew less than 2 mm, past a size threshold (Note 3)");

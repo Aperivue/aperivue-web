@@ -114,3 +114,49 @@ describe("TI-RADS report text", () => {
     expect(text("abnormal").match(/abnormal/gi)).toHaveLength(2);
   });
 });
+
+describe("advice that depends on the lymph nodes or on several nodules", () => {
+  const K5: CompareInput = { ...SOLID_HYPO, margin: "irregular" };
+  const withNode = (findings: CompareInput, system: TiradsSystem, size: string) => {
+    const [state] = report(findings, system, size);
+    state.lymphNodes.status = "abnormal";
+    return generateAutoImpression(state, [scoreNodule(state.nodules[0], system, true)]);
+  };
+
+  it("K-TIRADS: biopsy regardless of size with an abnormal lymph node", () => {
+    // Ha 2021, Table 5: with suspected lymph node metastasis "biopsy of the most suspicious nodule should be performed, regardless of the nodule size".
+    for (const [findings, size] of [[K5, "0.4"], [K5, "0.8"], [SOLID_HYPO, "0.8"]] as const) {
+      const text = withNode(findings, "ktirads", size);
+      expect(text).toContain("biopsy regardless of size if this is the most suspicious nodule");
+      expect(text).toContain("K-TIRADS 2021 recommends biopsy of the most suspicious nodule regardless of size.");
+    }
+    // Already above its size threshold
+    expect(withNode(K5, "ktirads", "1.2")).not.toContain("if this is the most suspicious nodule");
+    expect(generateAutoImpression(...report(K5, "ktirads", "0.4"))).not.toMatch(/regardless of size/);
+  });
+
+  it("EU-TIRADS: FNA of the node and of the most suspicious nodule (R6); ACR is unchanged", () => {
+    expect(withNode(K5, "eutirads", "0.6")).toContain("FNA of the node and of the most suspicious thyroid nodule(s)");
+    expect(withNode(K5, "eutirads", "0.6")).toContain("FNA is also advised if this is the most suspicious nodule");
+    expect(withNode(K5, "acr", "0.6")).toMatch(/Consider further evaluation\.$/);
+    expect(withNode(K5, "acr", "0.6")).not.toContain("most suspicious");
+  });
+
+  it("K-TIRADS 5 of > 0.5 to 1 cm names children", () => {
+    for (const size of ["0.6", "1.0"]) expect(generateAutoImpression(...report(K5, "ktirads", size))).toContain("should be considered in children");
+    for (const size of ["0.5", "1.1"]) expect(generateAutoImpression(...report(K5, "ktirads", size))).not.toContain("children");
+  });
+
+  it("ACR: at most two nodules for FNA and four for follow-up", () => {
+    // SOLID_HYPO is TR4: FNA from 1.5 cm, follow-up from 1.0 cm.
+    const many = (count: number, size: string, system: TiradsSystem = "acr") => {
+      const [state, [one]] = report(SOLID_HYPO, system, size);
+      return generateAutoImpression(state, Array.from({ length: count }, () => one));
+    };
+    expect(many(2, "1.6")).not.toContain("no more than");
+    expect(many(3, "1.6")).toContain("4. 3 nodules meet the FNA criteria. ACR TI-RADS recommends FNA of no more than two");
+    expect(many(4, "1.2")).not.toContain("no more than");
+    expect(many(5, "1.2")).toContain("6. 5 nodules meet the follow-up criteria. ACR TI-RADS recommends follow-up of no more than four");
+    expect(many(5, "1.6", "ktirads")).not.toContain("no more than");
+  });
+});

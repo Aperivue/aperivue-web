@@ -105,7 +105,10 @@ export function noduleRows(
     {
       kind: "choice", id: "composition", label: "Composition", options: COMPOSITIONS, required: true,
       value: f.composition ?? "", onChange: pick("composition"),
-      hint: acr && !f.composition ? "If calcification hides the composition, choose solid." : undefined,
+      hint: f.composition ? undefined
+        : acr ? "If calcification hides the composition, choose solid."
+        : usesK ? "Without a discrete nodule, extensive punctate echogenic foci in the parenchyma or a diffusely infiltrative lesion counts as K-TIRADS 4. Describe it under Other Findings."
+        : undefined,
       toggles: [
         ...(cystic
           ? [{

@@ -10,6 +10,9 @@
 //  - Transition zone (TZ): T2W is the dominant sequence. DWI upgrades a T2W
 //    score of 2 (DWI >= 4 -> PI-RADS 3) and resolves a T2W score of 3
 //    (DWI 5 -> 4, otherwise -> 3).
+//  - Without adequate DWI (score X, v2.1 p. 16): T2W sets the category in both
+//    zones and DCE resolves a T2W score of 3 (positive -> 4, negative -> 3).
+//    Without DWI and DCE there is no category, only staging for EPE.
 // ---------------------------------------------------------------------------
 
 export type PiradsCategory = "PI-RADS 1" | "PI-RADS 2" | "PI-RADS 3" | "PI-RADS 4" | "PI-RADS 5";
@@ -70,6 +73,9 @@ export const DWI_SCORES: { value: number; label: string }[] = [
   { value: 5, label: "5 — Same as 4 but ≥1.5 cm or definite extraprostatic extension" },
 ];
 
+/** Score of a sequence that was inadequate or not performed (v2.1 p. 15). */
+export const DWI_X = { value: "X", label: "X", desc: "Inadequate or absent" } as const;
+
 export const DCE_OPTIONS: { value: Exclude<DceResult, "">; label: string; desc: string }[] = [
   { value: "negative", label: "DCE negative", desc: "No early/contemporaneous focal enhancement, or enhancement not corresponding to a T2W/DWI finding." },
   { value: "positive", label: "DCE positive", desc: "Focal enhancement earlier than or contemporaneous with adjacent normal prostate, corresponding to a T2W/DWI finding." },
@@ -81,8 +87,8 @@ export const DCE_OPTIONS: { value: Exclude<DceResult, "">; label: string; desc: 
 export interface PiradsInput {
   zone: ProstateZone;
   t2w: number | null; // 1–5
-  dwi: number | null; // 1–5
-  dce: DceResult;     // PZ only, to resolve DWI = 3
+  dwi: number | "X" | null; // 1–5, X = inadequate or absent
+  dce: DceResult;     // PZ with DWI 3, and every lesion with DWI X
 }
 
 export interface PiradsResult {
@@ -116,6 +122,7 @@ const CLINICAL_NOTE: Record<number, string> = {
 export function scorePirads(input: PiradsInput): PiradsResult | null {
   const { zone, t2w, dwi, dce } = input;
   if (zone === "") return null;
+  if (dwi === "X") return scoreWithoutDwi(zone, t2w, dce);
 
   if (zone === "pz") {
     // Peripheral zone — DWI is dominant.
@@ -146,6 +153,23 @@ export function scorePirads(input: PiradsInput): PiradsResult | null {
   return make(3, `TZ, T2W 3 with DWI ${dwi} → PI-RADS 3.`);
 }
 
+/** "Assessment Without Adequate DWI", v2.1 p. 16: one table for both zones. */
+function scoreWithoutDwi(zone: "pz" | "tz", t2w: number | null, dce: DceResult): PiradsResult | null {
+  // DCE is needed for every T2W score: without it the table does not apply.
+  if (t2w === null || dce === "" || dce === "unavailable") return null;
+  const score = t2w === 3 && dce === "positive" ? 4 : t2w;
+  const resolved = t2w === 3 ? ` with ${dce} DCE` : "";
+  return make(score, `${zone.toUpperCase()}, no adequate DWI: T2W ${t2w}${resolved} → PI-RADS ${score}.`);
+}
+
+/** Why a lesion with complete input has no category. */
+export const PIRADS_STAGING_ONLY =
+  "DWI and DCE are both inadequate or absent. PI-RADS v2.1 then gives no category and limits the assessment to staging for extraprostatic extension.";
+
+export function isPiradsStagingOnly({ zone, dwi, dce }: PiradsInput): boolean {
+  return zone !== "" && dwi === "X" && dce === "unavailable";
+}
+
 /**
  * In v2.1 a sequence score of 4 is for a lesion <1.5 cm, and 5 is "same as 4 but ≥1.5 cm in greatest
  * dimension or definite extraprostatic extension/invasive behavior". Compares the size and the
@@ -154,7 +178,7 @@ export function scorePirads(input: PiradsInput): PiradsResult | null {
 export function piradsSizeWarning(
   { zone, t2w, dwi }: Pick<PiradsInput, "zone" | "t2w" | "dwi">, sizeMm: number | null, epe: boolean,
 ): string | undefined {
-  const score = zone === "pz" ? dwi : zone === "tz" ? t2w : null;
+  const score = zone === "pz" ? (dwi === "X" ? t2w : dwi) : zone === "tz" ? t2w : null;
   if (score === 4 && (epe || (sizeMm !== null && sizeMm >= 15)))
     return "A score of 4 is for a lesion <1.5 cm without definite extraprostatic extension. Otherwise the score is 5. Check the size and the score.";
   if (score === 5 && !epe && sizeMm !== null && sizeMm < 15)
@@ -178,7 +202,7 @@ export function describePiradsFeatures(input: PiradsInput): string {
   const parts: string[] = [];
   if (input.zone) parts.push(input.zone === "pz" ? "peripheral zone" : "transition zone");
   if (input.t2w !== null) parts.push(`T2W ${input.t2w}`);
-  if (input.dwi !== null) parts.push(`DWI ${input.dwi}`);
+  if (input.dwi !== null) parts.push(input.dwi === "X" ? "DWI inadequate or absent" : `DWI ${input.dwi}`);
   if (input.dce) parts.push(`DCE ${input.dce === "unavailable" ? "unavailable or inadequate" : input.dce}`);
   return parts.join(", ");
 }

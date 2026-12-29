@@ -75,6 +75,8 @@ export type ScoredNodule = {
   featureDescription: string;
   /** K-TIRADS advice on extra-thyroidal extension; "" when it does not apply. */
   extensionAdvice: string;
+  /** Advice for the nodule when an abnormal lymph node was entered; "" when it does not apply. */
+  lymphNodeAdvice: string;
   /** The same findings in all three systems. */
   allResults: CompareResult;
 };

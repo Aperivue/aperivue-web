@@ -41,7 +41,7 @@ export interface PiradsLesion {
 
   // Per-sequence scores (stored as strings for selects; "" = not scored)
   t2w: string; // "" | "1".."5"
-  dwi: string; // "" | "1".."5"
+  dwi: string; // "" | "1".."5" | "X" (inadequate or absent)
   dce: DceResult;
 }
 

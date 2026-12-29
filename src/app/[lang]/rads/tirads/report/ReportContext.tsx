@@ -11,6 +11,7 @@ import {
   describeAcrFeatures,
   describeKtiradsFeatures,
   KTIRADS_EXTENSION_ADVICE,
+  LYMPH_NODE_ADVICE,
   describeEutiradsFeatures,
   type TiradsSystem,
 } from "@/lib/rads/tirads";
@@ -147,7 +148,7 @@ function reducer(state: ReportState, action: ReportAction): ReportState {
 
 // ── Score a single nodule ─────────────────────────────────────────────────
 
-export function scoreNodule(nodule: ReportNodule, system: TiradsSystem): ScoredNodule {
+export function scoreNodule(nodule: ReportNodule, system: TiradsSystem, abnormalNode = false): ScoredNodule {
   const maxDiameter = maxSize(nodule.size, "cm");
   const allResults = compareTirads(nodule.findings, maxDiameter);
   const result = allResults[system];
@@ -158,6 +159,7 @@ export function scoreNodule(nodule: ReportNodule, system: TiradsSystem): ScoredN
     // ACR scores the extension as the margin, so its description already has it.
     featureDescription: extension && description && system !== "acr" ? `${description}, extra-thyroidal extension` : description,
     extensionAdvice: extension && system === "ktirads" && result ? KTIRADS_EXTENSION_ADVICE : "",
+    lymphNodeAdvice: abnormalNode && result && result.fna !== "FNA recommended" ? LYMPH_NODE_ADVICE[system].nodule : "",
   };
 }
 
@@ -208,8 +210,8 @@ export function ReportProvider({ lang, children }: { lang: "en" | "ko"; children
   const activeNodule = state.nodules.find((n) => n.id === state.activeNoduleId) ?? state.nodules[0];
 
   const scoredNodules = useMemo(
-    () => state.nodules.map((n) => scoreNodule(n, state.system)),
-    [state.nodules, state.system],
+    () => state.nodules.map((n) => scoreNodule(n, state.system, state.lymphNodes.status === "abnormal")),
+    [state.nodules, state.system, state.lymphNodes.status],
   );
 
   const activeScored = scoredNodules.find((s) => s.nodule.id === state.activeNoduleId) ?? scoredNodules[0];

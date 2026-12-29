@@ -78,7 +78,20 @@ export const RADS_KO_TEXT: Record<string, string> = {
   // ── Lung-RADS: other findings ──
   "Appears when every nodule has a category.": "모든 결절의 카테고리가 정해지면 나옵니다.",
 
+  "Abnormal lymph node: biopsy regardless of size if this is the most suspicious nodule (K-TIRADS 2021).":
+    "Abnormal lymph node가 있습니다. 이 결절이 가장 의심스러우면 크기와 관계없이 biopsy합니다(K-TIRADS 2021).",
+  "Abnormal lymph node: FNA is also advised if this is the most suspicious nodule (EU-TIRADS 2017).":
+    "Abnormal lymph node가 있습니다. 이 결절이 가장 의심스러우면 FNA가 권고됩니다(EU-TIRADS 2017).",
+  "Without a discrete nodule, extensive punctate echogenic foci in the parenchyma or a diffusely infiltrative lesion counts as K-TIRADS 4. Describe it under Other Findings.":
+    "뚜렷한 결절 없이 parenchyma에 punctate echogenic foci가 광범위하거나 diffusely infiltrative lesion이 있으면 K-TIRADS 4로 봅니다. Other Findings에 적어 주세요.",
+  "K-TIRADS recommends biopsy of the most suspicious nodule regardless of size with suspected lymph node metastasis, obvious extension to adjacent structures, confirmed distant metastasis or suspected medullary thyroid cancer.":
+    "Lymph node metastasis 의심, 주변 구조물의 뚜렷한 침범, 확인된 distant metastasis, medullary thyroid cancer 의심 중 하나가 있으면 K-TIRADS는 가장 의심스러운 결절을 크기와 관계없이 biopsy하도록 권고합니다.",
+
   // ── PI-RADS ──
+  "Without adequate DWI, T2W sets the category in both zones and DCE decides a T2W score of 3. Repeat DWI if the cause can be remedied.":
+    "적절한 DWI가 없으면 두 zone 모두 T2W가 카테고리를 정하고, T2W 3점은 DCE로 정합니다. 원인을 해결할 수 있으면 DWI를 다시 찍습니다.",
+  "DWI and DCE are both inadequate or absent. PI-RADS v2.1 then gives no category and limits the assessment to staging for extraprostatic extension.":
+    "DWI와 DCE가 모두 없거나 적절하지 않습니다. 이때 PI-RADS v2.1은 카테고리를 주지 않고 extraprostatic extension의 staging만 평가합니다.",
   "A score of 4 is for a lesion <1.5 cm without definite extraprostatic extension. Otherwise the score is 5. Check the size and the score.":
     "4점은 <1.5 cm이고 definite extraprostatic extension이 없는 병변의 점수입니다. 그렇지 않으면 5점입니다. 크기와 점수를 확인해 주세요.",
   "A score of 5 needs a lesion ≥1.5 cm, or definite extraprostatic extension or invasive behavior. Check the size and the score.":
@@ -539,6 +552,7 @@ const PATTERNS: [RegExp, (...groups: string[]) => string][] = [
   ],
   [/^TZ, T2W (\d) with DWI (≥?\d) → (PI-RADS \d)\.$/, (t2w, dwi, cat) => `TZ, T2W ${t2w}, DWI ${dwi} → ${cat}.`],
   [/^TZ, T2W (\d) with DWI (≥?\d) → upgraded to (PI-RADS \d)\.$/, (t2w, dwi, cat) => `TZ, T2W ${t2w}, DWI ${dwi} → 상향하여 ${cat}.`],
+  [/^(PZ|TZ), no adequate DWI: T2W (\d)(?: with (positive|negative) DCE)? → (PI-RADS \d)\.$/, (zone, t2w, dce, cat) => `${zone}, 적절한 DWI 없음: T2W ${t2w}${dce ? `, DCE ${dce}` : ""} → ${cat}.`],
   [/^Targetoid or nontargetoid malignant feature\(s\): (.+)\.$/, (list) => `Targetoid 또는 nontargetoid malignant feature: ${list}.`],
   [
     /^(\S+) mm observation with (.+?) → (LR-\d) by the CT\/MRI v2018 diagnostic table\.(?: (.+))?$/,
