@@ -45,7 +45,7 @@ export default function ResultPanel({
   return (
     <section
       aria-label={t("Result")}
-      className="flex flex-col gap-3 border-t border-border p-4 lg:sticky lg:top-20 lg:self-start xl:top-14 lg:border-t-0"
+      className="flex flex-col gap-3 border-t border-border p-4 lg:sticky lg:top-16 lg:self-start lg:border-t-0"
     >
       <div aria-live="polite">
         {result ? (

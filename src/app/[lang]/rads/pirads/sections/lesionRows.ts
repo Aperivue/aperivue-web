@@ -7,9 +7,10 @@ import {
   PROSTATE_ZONES,
   T2W_PZ_SCORES,
   T2W_TZ_SCORES,
+  piradsSizeWarning,
 } from "@/lib/rads/pirads";
 import type { SizeCheck } from "@/components/rads/workspace/useSizeCheck";
-import { needsDce } from "../report/ReportContext";
+import { needsDce, parseMm, parseScore } from "../report/ReportContext";
 import type { PiradsLesion, PiradsReportState } from "../report/types";
 
 const chosen = <T extends RadsOption>(options: readonly T[]) => options.filter((o) => o.value !== "");
@@ -38,6 +39,7 @@ export function lesionRows(
     },
     {
       kind: "text", id: "size", label: "Size (mm)", placeholder: "e.g. 12", value: l.sizeMm, ...size,
+      hint: piradsSizeWarning({ zone: l.zone, t2w: parseScore(l.t2w), dwi: parseScore(l.dwi) }, parseMm(l.sizeMm), l.epe),
       onChange: (sizeMm) => update({ sizeMm }),
       toggles: [{ label: "Extraprostatic extension (EPE)", checked: l.epe, onChange: () => update({ epe: !l.epe }) }],
     },

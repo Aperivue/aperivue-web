@@ -412,7 +412,7 @@ function ktSizeRec(cat: string, sizeCm: number | null): { fna: string; followUp:
       followUp: "If FNA is not done, US every 6 months for 1\u20132 years, then yearly.",
     };
   }
-  return { fna: "FNA not routinely indicated", followUp: "US follow-up every 6 months for 1\u20132 years." };
+  return { fna: "FNA not routinely indicated", followUp: "US follow-up every 6 months for 1\u20132 years, then yearly." };
 }
 
 // ── EU-TIRADS (Russ et al. Eur Thyroid J 2017) ────────────────────────────

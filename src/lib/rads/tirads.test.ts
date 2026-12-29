@@ -291,3 +291,12 @@ describe("EU-TIRADS golden cases", () => {
     }
   });
 });
+
+describe("K-TIRADS 5 follow-up without biopsy", () => {
+  // Ha 2021: "every 6 months for 1–2 years for K-TIRADS 5 nodules, followed by once every year".
+  it.each([null, 0.3, 0.5, 0.6, 1.0])("names both parts of the schedule at %s cm", (size) => {
+    const r = scoreKtirads("solid", "marked_hypo",
+      { punctateEchogenicFoci: true, nonparallelOrientation: false, irregularMargin: false }, false, size);
+    expect(r?.followUp).toMatch(/every 6 months for 1–2 years, then yearly\.$/);
+  });
+});

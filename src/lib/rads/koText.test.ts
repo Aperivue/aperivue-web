@@ -26,7 +26,7 @@ import {
   sizeConflict,
 } from "./lungrads";
 import { readSizes } from "./measure";
-import { DCE_OPTIONS, DWI_SCORES, PROSTATE_LEVELS, PROSTATE_SIDES, PROSTATE_ZONES, T2W_PZ_SCORES, T2W_TZ_SCORES, scorePirads } from "./pirads";
+import { DCE_OPTIONS, DWI_SCORES, PROSTATE_LEVELS, PROSTATE_SIDES, PROSTATE_ZONES, T2W_PZ_SCORES, T2W_TZ_SCORES, piradsSizeWarning, scorePirads } from "./pirads";
 import * as li from "./lirads";
 import * as or from "./orads";
 import * as bi from "./birads";
@@ -285,6 +285,7 @@ for (const scanType of ["stable", "slow_growing", "growing"] as const) for (cons
 add(sizeConflict({ noduleType: "part_solid", scanType: "growing", sizeMm: 12, priorSizeMm: 9, solidComponentMm: 5, priorSolidMm: 5, solidGrew: "yes" }));
 add("Passed a size threshold (Note 3)", KTIRADS_EXTENSION_ADVICE);
 for (const o of SOLID_GREW_OPTIONS) add(o.label);
+for (const dwi of [4, 5]) add(piradsSizeWarning({ zone: "pz", t2w: null, dwi }, dwi === 4 ? 20 : 10, false));
 add("Grew less than 2 mm, past a size threshold (Note 3)");
 add("LI-RADS does not apply to this patient, so no category is given.");
 add("Sizes are in cm. Please check the value.");
