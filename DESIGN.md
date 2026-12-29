@@ -221,9 +221,15 @@ sections.
 
 The sticky header is opaque, with a 1 px bottom border. Blur is not used.
 
-Aperivue RADS has its own header: a dark strip that links to the sections of the main site and to the
-other language, and below it the RADS name with the calculator tabs. The tabs wrap to a second line
-where one is too narrow, so that every calculator stays in view. On a phone the strip is reduced to one link home.
+Aperivue RADS has its own header. The first row holds the RADS name, the calculators used last in
+this browser, small links to the main site and the other language. The dark row below it stays on
+screen and holds every calculator, grouped by region with the group name above; in a narrow window it
+wraps to a second line and drops the group names, so that every calculator stays in view. On a phone
+that row scrolls sideways, starts with the recent calculators, and has a button that opens the whole
+list by region.
+
+The order of regions and calculators is fixed, from the top of the body to the bottom. Recent
+calculators are shown apart from the list and never reorder it.
 
 ## Elevation & Depth
 
@@ -238,7 +244,7 @@ and radio marks. Borders are always 1 px solid; dashed marks an empty or "add an
 ## Components
 
 Items of one kind share one ruled frame or list, not a card each: the home page shows the
-calculators as a table of six cells, and the RADS index, the skill catalog, the blog and the lecture
+calculators as one ruled table with a row per region, and the RADS index, the skill catalog, the blog and the lecture
 list are ruled rows. Tags are plain text, not pills. A
 2 px rule in the text colour opens a list that is the main content of a page.
 
