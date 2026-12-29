@@ -16,6 +16,14 @@ describe("RADS notice", () => {
     }
   });
 
+  it.each(["en", "ko"])("says who holds the copyright and never that permission was given (%s)", (lang) => {
+    for (const slug of [undefined, ...RADS_REGISTRY.map((r) => r.slug)]) {
+      const { text } = radsNotice(lang, slug);
+      expect(text).toMatch(lang === "ko" ? /저작권은 각 저자와 발행 기관에 있습니다/ : /Copyright in the originals remains/);
+      expect(text).not.toMatch(/with permission|permission of|licensed|허가를 받아|허락을 받/i);
+    }
+  });
+
   it("names each body once on the index and lists every source", () => {
     const { text, sources } = radsNotice("en");
     expect(text.split("European Thyroid Association")).toHaveLength(2);

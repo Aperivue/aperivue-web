@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import RadsPageInfo from "@/components/rads/RadsPageInfo";
+import { TIRADS_REFERENCE } from "@/lib/rads/notice";
 import { hasLocale } from "../../../dictionaries";
 import { SITE_AUTHOR, buildAlternates, buildBreadcrumb, ogUrl } from "@/lib/seo";
 import { DATE_MODIFIED, LAST_REVIEWED, RADS_BY_SLUG, radsBreadcrumbItems } from "@/lib/rads/registry";
@@ -48,10 +49,6 @@ const PAGE_TEXT = {
       { q: "Why can one nodule get different categories?", a: "The systems define some findings differently and weigh them differently. For example, a mildly hypoechoic nodule with a cystic part and no suspicious feature is K-TIRADS 3 but EU-TIRADS 4." },
       { q: "Is this a medical device?", a: "No. It is for educational and research purposes only, is not a regulatory-cleared medical device, and does not replace professional medical judgment." },
     ],
-    disclaimerLabel: "Disclaimer",
-    disclaimer:
-      "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It does not replace professional medical judgment. Always correlate with clinical findings and institutional protocols.",
-    references: "References",
   },
   ko: {
     title: "K-TIRADS 계산기: ACR TI-RADS·EU-TIRADS 비교",
@@ -87,10 +84,6 @@ const PAGE_TEXT = {
       { q: "같은 결절인데 카테고리가 왜 다른가요?", a: "체계마다 소견의 정의와 비중이 다릅니다. 예를 들어 suspicious feature가 없고 cystic 부분이 있는 mildly hypoechoic 결절은 K-TIRADS 3이지만 EU-TIRADS 4입니다." },
       { q: "의료기기인가요?", a: "아닙니다. 교육 및 연구 목적의 도구이며, 규제 인증을 받은 의료기기가 아니고, 전문적인 의학적 판단을 대체하지 않습니다." },
     ],
-    disclaimerLabel: "면책 조항",
-    disclaimer:
-      "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 전문적인 의학적 판단을 대체하지 않습니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
-    references: "References",
   },
 } as const;
 
@@ -177,18 +170,8 @@ export default async function KTiradsPage({ params }: Props) {
           slug="tirads"
           app={{ name: "Aperivue K-TIRADS Calculator", path: PATH }}
           faq={buildFaqJsonLd(t.faq, locale)}
+          reference={TIRADS_REFERENCE}
         />
-
-        <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
-          <p>
-            <strong>{t.disclaimerLabel}:</strong> {t.disclaimer}
-          </p>
-          <p>
-            <strong>{t.references}:</strong> K-TIRADS — Ha et al., Korean J Radiol 2021;22(12):2094-2123. ACR TI-RADS —
-            Tessler et al., J Am Coll Radiol 2017;14(5):587-595. EU-TIRADS — Russ et al., Eur Thyroid J
-            2017;6(5):225-237.
-          </p>
-        </footer>
       </div>
     </div>
   );

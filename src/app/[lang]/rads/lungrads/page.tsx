@@ -36,9 +36,6 @@ const PAGE_TEXT = {
       "Lung-RADS Calculator & Report Generator (v2026)",
     jsonLdDescription:
       "Free lung cancer screening CT structured report generator with Lung-RADS v2026 scoring for solid, part-solid, and ground-glass nodules.",
-    disclaimerLabel: "Disclaimer",
-    disclaimer:
-      "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It is not intended for clinical diagnosis or treatment decisions. It does not replace professional medical judgment. Always correlate with clinical findings and institutional protocols.",
     criteria: {
       heading: "Lung-RADS v2026 — assessment categories",
       caption:
@@ -78,9 +75,6 @@ const PAGE_TEXT = {
       "Lung-RADS 계산기 및 폐암 검진 CT 판독문 생성기 (v2026)",
     jsonLdDescription:
       "고형, 부분 고형, 간유리 결절에 Lung-RADS v2026 기준을 적용하는 무료 폐암 검진 CT 구조화 판독문 생성기.",
-    disclaimerLabel: "면책 조항",
-    disclaimer:
-      "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 임상적 진단이나 치료 결정에 사용될 수 없으며, 전문적인 의학적 판단을 대체하지 않습니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
     criteria: {
       heading: "Lung-RADS v2026 — assessment categories",
       caption:
@@ -196,18 +190,12 @@ export default async function LungRadsPage({
 
         <div className="max-w-4xl">
           <CriteriaSection content={t.criteria} />
-          <RadsPageInfo lang={lang} slug="lungrads" faq={locale === "ko" ? buildFaqJsonLd(RADS_KO_FAQ.lungrads, "ko") : faqJsonLd} />
-
-          <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
-            <p>
-              <strong>{t.disclaimerLabel}:</strong> {t.disclaimer}
-            </p>
-            <p>
-              <strong>Reference:</strong> ACR Lung-RADS v2026 — American College
-              of Radiology. Lung CT Screening Reporting &amp; Data System
-              (Lung-RADS).
-            </p>
-          </footer>
+          <RadsPageInfo
+            lang={lang}
+            slug="lungrads"
+            faq={locale === "ko" ? buildFaqJsonLd(RADS_KO_FAQ.lungrads, "ko") : faqJsonLd}
+            reference="American College of Radiology. Lung CT Screening Reporting &amp; Data System (Lung-RADS) v2026."
+          />
         </div>
       </div>
     </main>

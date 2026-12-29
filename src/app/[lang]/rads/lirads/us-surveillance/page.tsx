@@ -53,8 +53,6 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText> = {
       { q: "What happens after VIS-C?", a: "A US-3 finding or a positive AFP comes first and leads to diagnostic imaging, whatever the score. Otherwise, without a risk factor for another VIS-C, repeat US once within 3 months. With a risk factor, or if the repeat exam is VIS-C again, consider another modality." },
       { q: "Is this a medical device?", a: "No. It is for educational and research purposes only, is not a regulatory-cleared medical device, and does not replace professional medical judgment." },
     ],
-    disclaimer:
-      "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It does not replace professional medical judgment. Always correlate with clinical findings and institutional protocols.",
     source:
       "American College of Radiology. LI-RADS US Surveillance v2024 Core, 2024. The criteria are summarized in our own words.",
   },
@@ -103,8 +101,6 @@ const PAGE_TEXT: Record<"en" | "ko", ExtensionText> = {
       { q: "VIS-C가 나오면 어떻게 하나요?", a: "US-3 소견이 있거나 AFP가 positive이면 visualization score와 관계없이 진단용 영상검사가 먼저입니다. 그렇지 않은 경우, 다시 VIS-C가 나올 위험 인자가 없으면 3개월 이내에 US를 한 번 반복합니다. 위험 인자가 있거나 반복 검사도 VIS-C이면 다른 modality를 고려합니다." },
       { q: "의료기기인가요?", a: "아닙니다. 교육 및 연구 목적의 도구이며, 규제 인증을 받은 의료기기가 아니고, 전문적인 의학적 판단을 대체하지 않습니다." },
     ],
-    disclaimer:
-      "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 전문적인 의학적 판단을 대체하지 않습니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
     source:
       "American College of Radiology. LI-RADS US Surveillance v2024 Core, 2024. 기준은 직접 요약했습니다.",
   },

@@ -17,13 +17,7 @@ export type ExtensionText = {
   subtitle: string;
   criteria: readonly CriteriaContent[];
   faq: readonly { q: string; a: string }[];
-  disclaimer: string;
   source: string;
-};
-
-const TEXT = {
-  en: { disclaimer: "Disclaimer", source: "Source" },
-  ko: { disclaimer: "면책 조항", source: "출처" },
 };
 
 export function extensionMetadata(lang: string, page: LiradsExtension, text: ExtensionText): Metadata {
@@ -38,7 +32,6 @@ export default function ExtensionPage({ lang, page, text, children }: {
   text: ExtensionText;
   children: React.ReactNode;
 }) {
-  const t = TEXT[lang];
   return (
     <div className="px-4 py-5 md:px-6 md:py-6">
       <JsonLd
@@ -73,11 +66,8 @@ export default function ExtensionPage({ lang, page, text, children }: {
             slug="lirads"
             app={{ name: `Aperivue ${page.name} Calculator`, path: page.path }}
             faq={buildFaqJsonLd(text.faq, lang)}
+            reference={text.source}
           />
-          <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
-            <p><strong>{t.disclaimer}:</strong> {text.disclaimer}</p>
-            <p><strong>{t.source}:</strong> {text.source}</p>
-          </footer>
         </div>
       </div>
     </div>

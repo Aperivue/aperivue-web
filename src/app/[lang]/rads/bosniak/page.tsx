@@ -44,8 +44,6 @@ const PAGE_TEXT = {
   en: {
     title: "Bosniak Classification 2019 Calculator",
     subtitle: "Cystic renal masses · CT and MRI · Class I to IV · PACS-ready output",
-    disclaimer:
-      "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It is not intended for clinical diagnosis or treatment decisions. It does not replace professional medical judgment. Always correlate with clinical findings and institutional protocols.",
     mwpName: "Bosniak Classification 2019 Calculator & Report Generator",
     mwpDescription: "Free calculator and report generator for cystic renal masses on CT and MRI, based on the Bosniak classification, version 2019.",
     protocol: {
@@ -108,8 +106,6 @@ const PAGE_TEXT = {
   ko: {
     title: "Bosniak Classification 2019 Calculator",
     subtitle: "신장 cystic mass · CT와 MRI · Class I–IV · PACS에 붙여 넣을 영문 판독문",
-    disclaimer:
-      "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 임상적 진단이나 치료 결정에 사용될 수 없으며, 전문적인 의학적 판단을 대체하지 않습니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
     mwpName: "Bosniak 2019 계산기 및 리포트 생성기",
     mwpDescription: "Bosniak classification version 2019에 따라 신장 cystic mass의 class와 판독문을 만드는 무료 계산기.",
     protocol: {
@@ -224,16 +220,12 @@ export default async function BosniakPage({
           <CriteriaSection content={t.protocol} />
           <CriteriaSection content={t.incomplete} />
 
-          <RadsPageInfo lang={lang} slug="bosniak" faq={faqJsonLd} />
-
-          <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
-            <p>
-              <strong>Disclaimer:</strong> {t.disclaimer}
-            </p>
-            <p>
-              <strong>Reference:</strong> {REFERENCE}
-            </p>
-          </footer>
+          <RadsPageInfo
+            lang={lang}
+            slug="bosniak"
+            faq={faqJsonLd}
+            reference={REFERENCE}
+          />
         </div>
       </div>
     </main>

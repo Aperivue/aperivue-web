@@ -59,7 +59,7 @@
     "company": "Company",
     "privacy": "Privacy",
     "radsDisclaimerLabel": "Disclaimer:",
-    "radsDisclaimer": "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It is not intended for clinical diagnosis or treatment decisions. It does not replace professional medical judgment. Always correlate with clinical findings and institutional protocols."
+    "radsDisclaimer": "This is a reference tool for education and research by healthcare professionals. It is not a medical device and has not been cleared or approved by the FDA, the Korean MFDS or any other regulator. It is not intended for deciding a patient's diagnosis or treatment, and it does not replace a physician's judgment. Results may contain errors, so always check them against the original criteria, the clinical findings and your institution's protocols."
   },
   "skills": {
     "title": "Medical Research Skills for Claude Code, Codex, Cursor, and Copilot",

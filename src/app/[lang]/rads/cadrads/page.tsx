@@ -35,16 +35,12 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 }
 
 const REFERENCE =
-  "Cury RC, Leipsic J, Abbara S, et al. CAD-RADS 2.0 – 2022 Coronary Artery Disease – Reporting and Data System. Radiol Cardiothorac Imaging. 2022;4(5):e220183. doi:10.1148/ryct.220183. © 2022 Society of Cardiovascular Computed Tomography.";
+  "Cury RC, Leipsic J, Abbara S, et al. CAD-RADS 2.0 – 2022 Coronary Artery Disease – Reporting and Data System. Radiol Cardiothorac Imaging. 2022;4(5):e220183. doi:10.1148/ryct.220183.";
 
 const PAGE_TEXT = {
   en: {
     title: "CAD-RADS Calculator & Coronary CTA Report Generator",
     subtitle: "Stenosis, plaque burden P1–P4 and modifiers, with management for stable and acute chest pain",
-    disclaimerLabel: "Disclaimer",
-    disclaimer:
-      "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It does not replace professional medical judgment.",
-    referenceLabel: "Reference",
     criteria: {
       heading: "CAD-RADS 2.0 categories",
       caption: "Next test by category. Prevention also depends on plaque burden, as listed below.",
@@ -95,10 +91,6 @@ const PAGE_TEXT = {
   ko: {
     title: "CAD-RADS Calculator",
     subtitle: "Stenosis, plaque burden P1–P4, modifier와 stable 및 acute chest pain의 관리 권고",
-    disclaimerLabel: "면책 조항",
-    disclaimer:
-      "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 전문적인 의학적 판단을 대체하지 않습니다.",
-    referenceLabel: "참고문헌",
     criteria: {
       heading: "CAD-RADS 2.0 categories",
       caption: "Category별 다음 검사입니다. 예방적 치료는 아래의 plaque burden에 따라서도 달라집니다.",
@@ -177,15 +169,12 @@ export default async function CadradsPage({ params }: { params: Promise<{ lang: 
         <CadradsReportGenerator />
         <div className="max-w-4xl">
           <CriteriaSection content={t.criteria} />
-          <RadsPageInfo lang={lang} slug="cadrads" faq={buildFaqJsonLd(t.faq, lang)} />
-          <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
-            <p>
-              <strong>{t.disclaimerLabel}:</strong> {t.disclaimer}
-            </p>
-            <p>
-              <strong>{t.referenceLabel}:</strong> {REFERENCE}
-            </p>
-          </footer>
+          <RadsPageInfo
+            lang={lang}
+            slug="cadrads"
+            faq={buildFaqJsonLd(t.faq, lang)}
+            reference={REFERENCE}
+          />
         </div>
       </div>
     </main>

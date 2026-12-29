@@ -46,8 +46,8 @@ const PAGE_TEXT = {
     badge: "Aperivue RADS",
     title: "O-RADS Calculator & Ovarian-Adnexal Report Generator",
     subtitle: "Structured reporting with O-RADS US v2022 & MRI 2022 · Multi-lesion · PACS-ready output",
-    disclaimer:
-      "This tool is for educational and research purposes only. It is not a medical device and has not been cleared or approved by the FDA, KFDA/MFDS, or any regulatory authority. It is not intended for clinical diagnosis or treatment decisions. It does not replace professional medical judgment. O-RADS is a risk-stratification category; management is individualized and may be modified by clinical risk factors, symptoms, and professional judgement. Always correlate with clinical findings and institutional protocols.",
+    caution:
+      "O-RADS is a risk-stratification category; management is individualized and may be modified by clinical risk factors, symptoms, and professional judgement.",
     reference:
       "Strachowski LM, et al. O-RADS US v2022: An Update from the ACR O-RADS US Committee. Radiology. 2023;308(3):e230685. Sadowski EA, Thomassin-Naggara I, et al. O-RADS MRI Risk Stratification System. Radiology. 2022;303(1):35-47.",
     mwpName: "O-RADS Calculator & Report Generator",
@@ -118,8 +118,8 @@ const PAGE_TEXT = {
     badge: "Aperivue RADS",
     title: "O-RADS Calculator",
     subtitle: "O-RADS US v2022, MRI 2022 기준 · 여러 병변 · PACS에 붙여 넣을 영문 판독문",
-    disclaimer:
-      "이 도구는 교육 및 연구 목적으로만 사용됩니다. 의료기기가 아니며 FDA, KFDA/MFDS 또는 어떤 규제 기관의 허가도 받지 않았습니다. 임상적 진단이나 치료 결정에 사용될 수 없으며, 전문적인 의학적 판단을 대체하지 않습니다. O-RADS는 위험도 분류이며, 관리는 임상 위험 인자, 증상, 전문적 판단에 따라 개별화됩니다. 항상 임상 소견 및 기관 프로토콜과 함께 판단하십시오.",
+    caution:
+      "O-RADS는 위험도 분류입니다. 실제 관리는 임상 위험 인자, 증상, 전문의의 판단에 따라 환자마다 달라질 수 있습니다.",
     reference:
       "Strachowski LM, et al. O-RADS US v2022: An Update from the ACR O-RADS US Committee. Radiology. 2023;308(3):e230685. Sadowski EA, Thomassin-Naggara I, et al. O-RADS MRI Risk Stratification System. Radiology. 2022;303(1):35-47.",
     mwpName: "O-RADS 계산기 및 리포트 생성기",
@@ -247,16 +247,13 @@ export default async function OradsPage({
           <CriteriaSection content={t.criteriaUs} />
           <CriteriaSection content={t.criteriaMri} />
 
-          <RadsPageInfo lang={lang} slug="orads" faq={faqJsonLd} />
-
-          <footer className="mt-10 space-y-2 border-t border-border pt-5 text-xs leading-relaxed text-foreground/70">
-            <p>
-              <strong>Disclaimer:</strong> {t.disclaimer}
-            </p>
-            <p>
-              <strong>Reference:</strong> {t.reference}
-            </p>
-          </footer>
+          <RadsPageInfo
+            lang={lang}
+            slug="orads"
+            faq={faqJsonLd}
+            caution={t.caution}
+            reference={t.reference}
+          />
         </div>
       </div>
     </main>
