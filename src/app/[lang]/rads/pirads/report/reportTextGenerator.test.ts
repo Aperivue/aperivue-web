@@ -141,6 +141,17 @@ describe("PI-RADS report text — required lines", () => {
     }
   });
 
+  it("keeps the missing DWI in the technique while another lesion has no DWI answer yet", () => {
+    const text = (dwi: string) => {
+      const state = makeState({ lesions: [lesion({ t2w: "4", dwi: "X", dce: "positive" }), lesion({ id: "2", label: "Lesion 2", dwi })] });
+      return generatePiradsReportText(state, scoreAll(state));
+    };
+    expect(text("")).toContain("Diffusion-weighted imaging inadequate or absent.");
+    expect(text("")).not.toMatch(/multiparametric/i);
+    // A scored DWI on any lesion shows that the series was read.
+    expect(text("4")).toMatch(/multiparametric/i);
+  });
+
   it("asks for DCE with DWI X in both zones, and drops the answer when DWI is scored", () => {
     for (const zone of ["pz", "tz"] as const) {
       const state = makeState({ lesions: [lesion({ zone, t2w: "4", dwi: "X", dce: "positive" })] });

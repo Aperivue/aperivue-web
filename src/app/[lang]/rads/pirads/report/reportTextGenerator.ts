@@ -17,8 +17,10 @@ export function generatePiradsReportText(
     !bp &&
     scored.some((s) => s.input.dce === "unavailable") &&
     !scored.some((s) => s.input.dce === "positive" || s.input.dce === "negative");
-  // An inadequate DWI series must not be listed as if it had been read.
-  const noDwi = scored.length > 0 && scored.every((s) => s.input.dwi === "X");
+  // An inadequate DWI series must not be listed as if it had been read. A lesion without a DWI answer yet
+  // says nothing about the series.
+  const noDwi =
+    scored.some((s) => s.input.dwi === "X") && scored.every((s) => s.input.dwi === "X" || s.input.dwi === null);
   lines.push(`${noDwi ? "" : bp ? "BIPARAMETRIC " : noDce ? "" : "MULTIPARAMETRIC "}MRI OF THE PROSTATE — PI-RADS v2.1`);
   lines.push("");
   lines.push(
