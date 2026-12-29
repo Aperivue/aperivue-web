@@ -1,6 +1,6 @@
 import type { ReportState, ScoredNodule } from "./types";
 import { INDICATIONS, LN_FEATURES } from "./types";
-import { NODULE_LOCATIONS } from "@/lib/rads/tirads";
+import { LYMPH_NODE_ADVICE, NODULE_LOCATIONS, acrNoduleLimitNotes } from "@/lib/rads/tirads";
 import { parseSizes } from "@/lib/rads/measure";
 
 const SYSTEM_LABELS: Record<string, string> = {
@@ -79,13 +79,20 @@ export function generateAutoImpression(state: ReportState, scored: ScoredNodule[
     const level = sn.result.level;
     // ACR counts the extension in its points; the other two systems do not, so the impression names it.
     const extension = sn.nodule.findings.extrathyroidal && state.system !== "acr" ? "Extra-thyroidal extension" : "";
-    const advice = [extension, sn.result.fna, sn.result.followUp, sn.extensionAdvice]
+    const advice = [extension, sn.result.fna, sn.result.followUp, sn.extensionAdvice, sn.lymphNodeAdvice]
       .filter(Boolean)
       .map((s) => (s.endsWith(".") ? s : `${s}.`))
       .join(" ");
     items.push(`${num}. ${sn.nodule.label}${where ? ` (${where})` : ""}: ${cat} (${level}). ${advice}`);
     num++;
   });
+
+  if (state.system === "acr") {
+    for (const note of acrNoduleLimitNotes(scored.map((s) => s.allResults.acr))) {
+      items.push(`${num}. ${note}`);
+      num++;
+    }
+  }
 
   const g = state.glandAssessment;
   if (g.thyroiditis && g.thyroiditis !== "none") {
@@ -104,7 +111,7 @@ export function generateAutoImpression(state: ReportState, scored: ScoredNodule[
       .filter((n) => n.level)
       .map((n) => `level ${n.level}`)
       .join(", ");
-    items.push(`${num}. Abnormal cervical lymph node(s)${levels ? ` at ${levels}` : ""}. Consider further evaluation.`);
+    items.push(`${num}. Abnormal cervical lymph node(s)${levels ? ` at ${levels}` : ""}. ${LYMPH_NODE_ADVICE[state.system].node}`);
   }
 
   return items.length > 0 ? items.join("\n") : "No significant findings.";

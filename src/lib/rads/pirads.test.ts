@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { piradsSizeWarning, scorePirads, type PiradsInput, type ProstateZone, type DceResult } from "./pirads";
+import { isPiradsStagingOnly, piradsSizeWarning, scorePirads, type PiradsInput, type ProstateZone, type DceResult } from "./pirads";
 
 // ---------------------------------------------------------------------------
 // Regression / invariant harness for the PI-RADS v2.1 assessment categories.
@@ -74,6 +74,29 @@ describe("TZ — T2W is dominant (v2.1 DWI upgrade)", () => {
   });
 });
 
+// ── Without adequate DWI (v2.1 p. 16) ──────────────────────────────────────
+
+describe.each(["pz", "tz"] as const)("%s without adequate DWI", (zone) => {
+  it.each([
+    [1, "negative", 1], [1, "positive", 1], [2, "negative", 2], [2, "positive", 2], [3, "negative", 3],
+    [3, "positive", 4], [4, "negative", 4], [4, "positive", 4], [5, "negative", 5], [5, "positive", 5],
+  ] as const)("T2W %i with %s DCE → PI-RADS %i", (t2w, dce, score) => {
+    expect(cat({ zone, t2w, dwi: "X", dce })).toBe(score);
+  });
+  it("gives no category without DCE, whatever the T2W score", () => {
+    for (const t2w of [1, 2, 3, 4, 5]) {
+      expect(cat({ zone, t2w, dwi: "X", dce: "unavailable" })).toBeNull();
+      expect(cat({ zone, t2w, dwi: "X", dce: "" })).toBeNull();
+      expect(isPiradsStagingOnly(base({ zone, t2w, dwi: "X", dce: "unavailable" }))).toBe(true);
+      expect(isPiradsStagingOnly(base({ zone, t2w, dwi: "X", dce: "" }))).toBe(false);
+    }
+  });
+  it("needs the T2W score, and checks the size against it", () => {
+    expect(cat({ zone, t2w: null, dwi: "X", dce: "positive" })).toBeNull();
+    expect(piradsSizeWarning({ zone, t2w: 4, dwi: "X" }, 20, false)).toMatch(/^A score of 4/);
+  });
+});
+
 // ── Incomplete input ───────────────────────────────────────────────────────
 
 describe("incomplete input → null", () => {
@@ -104,6 +127,11 @@ function mulberry32(seed: number) {
 // Independent oracle (not the engine) — transcribes the PI-RADS v2.1 tables.
 function oracle(input: PiradsInput): number | null {
   if (input.zone === "") return null;
+  if (input.dwi === "X") {
+    // Rows of "Assessment Without Adequate DWI", p. 16. "Any" DCE still means that DCE was read.
+    if (input.t2w === null || input.dce === "" || input.dce === "unavailable") return null;
+    return { 1: [1, 1], 2: [2, 2], 3: [3, 4], 4: [4, 4], 5: [5, 5] }[input.t2w]![input.dce === "positive" ? 1 : 0];
+  }
   if (input.zone === "pz") {
     if (input.dwi === null) return null;
     if (input.dwi === 3) return input.dce === "" ? null : input.dce === "positive" ? 4 : 3;
@@ -125,13 +153,14 @@ describe("fuzz invariants (10,000 random lesions)", () => {
     const pick = <T,>(arr: readonly T[]): T => arr[Math.floor(rnd() * arr.length)];
     const zones: ProstateZone[] = ["", "pz", "tz"];
     const scores: (number | null)[] = [null, 1, 2, 3, 4, 5];
+    const dwis: PiradsInput["dwi"][] = [...scores, "X"];
     const dces: DceResult[] = ["", "negative", "positive", "unavailable"];
 
     for (let i = 0; i < 10000; i++) {
       const input: PiradsInput = {
         zone: pick(zones),
         t2w: pick(scores),
-        dwi: pick(scores),
+        dwi: pick(dwis),
         dce: pick(dces),
       };
       const res = scorePirads(input);
@@ -151,7 +180,7 @@ describe("fuzz invariants (10,000 random lesions)", () => {
 
       // C: PI-RADS 5 only when the dominant sequence is 5.
       if (res.score === 5) {
-        if (input.zone === "pz") expect(input.dwi).toBe(5);
+        if (input.zone === "pz" && input.dwi !== "X") expect(input.dwi).toBe(5);
         else expect(input.t2w).toBe(5);
       }
     }

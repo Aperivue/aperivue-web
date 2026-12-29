@@ -592,7 +592,7 @@ export const RADS_KO_ENGLISH: readonly string[] = [
   "US every 6 months for 1–2 years, then yearly.",
   "FNA may be considered (1.0–1.5 cm range)",
   "Consider clinical risk factors, location, and patient preference.",
-  "FNA recommended with high-risk features (attached to the trachea, or posteromedial along the recurrent laryngeal nerve); otherwise may be considered in adults",
+  "FNA recommended with high-risk features (attached to the trachea, or posteromedial along the recurrent laryngeal nerve); otherwise may be considered in adults and should be considered in children",
   "If FNA is not done, US every 6 months for 1–2 years, then yearly.",
   "FNA not routinely indicated",
   "US follow-up every 6 months for 1–2 years, then yearly.",

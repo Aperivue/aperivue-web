@@ -31,6 +31,10 @@ export function parseScore(val: string): number | null {
   return isNaN(n) || n < 1 || n > 5 ? null : n;
 }
 
+export function parseDwi(val: string): PiradsInput["dwi"] {
+  return val === "X" ? "X" : parseScore(val);
+}
+
 export function parseMm(val: string): number | null {
   return maxSize(val, "mm");
 }
@@ -94,16 +98,16 @@ export function reducer(state: PiradsReportState, action: PiradsReportAction): P
   }
 }
 
-/** DCE changes the category only for a DWI score of 3 in the peripheral zone. */
+/** DCE changes the category for a DWI score of 3 in the peripheral zone, and is required without adequate DWI. */
 export function needsDce(lesion: PiradsLesion): boolean {
-  return lesion.zone === "pz" && lesion.dwi === "3";
+  return (lesion.zone === "pz" && lesion.dwi === "3") || (lesion.zone !== "" && lesion.dwi === "X");
 }
 
 export function buildPiradsInput(lesion: PiradsLesion, protocol: PiradsReportState["protocol"] = "mp"): PiradsInput {
   return {
     zone: lesion.zone,
     t2w: parseScore(lesion.t2w),
-    dwi: parseScore(lesion.dwi),
+    dwi: parseDwi(lesion.dwi),
     dce: !needsDce(lesion) ? "" : protocol === "bp" ? "unavailable" : lesion.dce,
   };
 }

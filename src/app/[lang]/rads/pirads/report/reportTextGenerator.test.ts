@@ -124,4 +124,28 @@ describe("PI-RADS report text — required lines", () => {
     expect(change("", "tz").t2w).toBe("");
     expect(change("", "pz").t2w).toBe("3");
   });
+
+  it("states the missing DWI and never claims that it was read", () => {
+    const run = (o: Partial<PiradsLesion>, protocol: PiradsReportState["protocol"] = "mp") => {
+      const state = makeState({ protocol, lesions: [lesion({ dwi: "X", ...o })] });
+      return generatePiradsReportText(state, scoreAll(state));
+    };
+    const scored = run({ t2w: "3", dce: "positive" });
+    expect(scored).toContain("TECHNIQUE: MRI with T2-weighted and dynamic contrast-enhanced imaging. Diffusion-weighted imaging inadequate or absent.");
+    expect(scored).toMatch(/PI-RADS 4\. Assessed without adequate DWI, which is a substantial limitation\./);
+    expect(scored).not.toMatch(/multiparametric|biparametric/i);
+    for (const text of [run({ t2w: "4", dce: "unavailable", epe: true }), run({ t2w: "4", epe: true }, "bp")]) {
+      expect(text).toContain("Diffusion-weighted and dynamic contrast-enhanced imaging inadequate or absent.");
+      expect(text).toMatch(/1\. Lesion 1 \(.*\): Extraprostatic extension present\. Category not assigned\. DWI and DCE are both inadequate or absent/);
+      expect(text).not.toMatch(/PI-RADS [1-5]\b(?!\.1)|Complete the/);
+    }
+  });
+
+  it("asks for DCE with DWI X in both zones, and drops the answer when DWI is scored", () => {
+    for (const zone of ["pz", "tz"] as const) {
+      const state = makeState({ lesions: [lesion({ zone, t2w: "4", dwi: "X", dce: "positive" })] });
+      expect(buildPiradsInput(state.lesions[0]).dce).toBe("positive");
+      expect(reducer(state, { type: "UPDATE_LESION", id: "1", payload: { dwi: "4" } }).lesions[0].dce).toBe("");
+    }
+  });
 });

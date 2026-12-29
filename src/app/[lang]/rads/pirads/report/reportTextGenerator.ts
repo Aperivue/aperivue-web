@@ -1,6 +1,9 @@
 import type { PiradsReportState, ScoredPiradsLesion } from "./types";
 import { PIRADS_INDICATIONS } from "./types";
-import { PROSTATE_SIDES, PROSTATE_LEVELS } from "@/lib/rads/pirads";
+import { PIRADS_STAGING_ONLY, PROSTATE_SIDES, PROSTATE_LEVELS, isPiradsStagingOnly } from "@/lib/rads/pirads";
+
+/** v2.1 p. 15 asks for this limitation in the report. */
+const NO_DWI_NOTE = "Assessed without adequate DWI, which is a substantial limitation.";
 
 export function generatePiradsReportText(
   state: PiradsReportState,
@@ -14,10 +17,16 @@ export function generatePiradsReportText(
     !bp &&
     scored.some((s) => s.input.dce === "unavailable") &&
     !scored.some((s) => s.input.dce === "positive" || s.input.dce === "negative");
-  lines.push(`${bp ? "BIPARAMETRIC " : noDce ? "" : "MULTIPARAMETRIC "}MRI OF THE PROSTATE — PI-RADS v2.1`);
+  // An inadequate DWI series must not be listed as if it had been read.
+  const noDwi = scored.length > 0 && scored.every((s) => s.input.dwi === "X");
+  lines.push(`${noDwi ? "" : bp ? "BIPARAMETRIC " : noDce ? "" : "MULTIPARAMETRIC "}MRI OF THE PROSTATE — PI-RADS v2.1`);
   lines.push("");
   lines.push(
-    bp
+    noDwi
+      ? bp || noDce
+        ? "TECHNIQUE: MRI with T2-weighted imaging. Diffusion-weighted and dynamic contrast-enhanced imaging inadequate or absent."
+        : "TECHNIQUE: MRI with T2-weighted and dynamic contrast-enhanced imaging. Diffusion-weighted imaging inadequate or absent."
+      : bp
       ? "TECHNIQUE: Biparametric MRI (T2-weighted and diffusion-weighted imaging, without dynamic contrast-enhanced imaging)."
       : noDce
         ? "TECHNIQUE: MRI with T2-weighted and diffusion-weighted imaging. Dynamic contrast-enhanced imaging unavailable or inadequate."
@@ -81,17 +90,18 @@ export function generateAutoImpression(
     const r = sn.result!;
     const indexTag = i === 0 && sorted.length > 1 && significant > 0 ? " (index lesion)" : "";
     const epeTag = sn.lesion.epe ? ", EPE present" : "";
-    items.push(`${num}. ${sn.lesion.label}${where ? ` (${where}${epeTag})` : epeTag ? ` (${epeTag.slice(2)})` : ""}${indexTag}: ${r.category}. ${r.clinicalNote}`);
+    items.push(`${num}. ${sn.lesion.label}${where ? ` (${where}${epeTag})` : epeTag ? ` (${epeTag.slice(2)})` : ""}${indexTag}: ${r.category}. ${sn.input.dwi === "X" ? `${NO_DWI_NOTE} ` : ""}${r.clinicalNote}`);
     num++;
   });
 
-  if (items.length === 0) {
+  if (items.length === 0 && !scored.some((s) => isPiradsStagingOnly(s.input))) {
     return "No categorizable lesion. Complete the dominant-sequence scores to assign PI-RADS.";
   }
 
   scored.filter((s) => !s.result).forEach((sn) => {
     const where = locationText(sn);
-    items.push(`${num}. ${sn.lesion.label}${where ? ` (${where})` : ""}: Category not assigned. Complete the sequence scores.`);
+    const epe = sn.lesion.epe ? " Extraprostatic extension present." : "";
+    items.push(`${num}. ${sn.lesion.label}${where ? ` (${where})` : ""}:${epe} Category not assigned. ${isPiradsStagingOnly(sn.input) ? PIRADS_STAGING_ONLY : "Complete the sequence scores."}`);
     num++;
   });
 
@@ -141,7 +151,8 @@ function formatLesionLine(sn: ScoredPiradsLesion, num: number): string {
     parts.push(`   Rationale: ${sn.result.rationale}`);
     parts.push(`   Clinical note: ${sn.result.clinicalNote}`);
   } else {
-    parts.push("   Incomplete input — select the zone and the sequence scores it needs to categorize.");
+    if (sn.lesion.epe) parts.push("   Extraprostatic extension present.");
+    parts.push(isPiradsStagingOnly(sn.input) ? `   ${PIRADS_STAGING_ONLY}` : "   Incomplete input — select the zone and the sequence scores it needs to categorize.");
   }
   return parts.join("\n");
 }

@@ -10,7 +10,7 @@ import type { PiradsLesion, PiradsReportState } from "./report/types";
 import RadsWorkspace from "@/components/rads/workspace/RadsWorkspace";
 import { useSizeCheck } from "@/components/rads/workspace/useSizeCheck";
 import { useRadsText } from "@/components/rads/useRadsText";
-import { PROSTATE_LEVELS, PROSTATE_SIDES } from "@/lib/rads/pirads";
+import { PIRADS_STAGING_ONLY, PROSTATE_LEVELS, PROSTATE_SIDES, isPiradsStagingOnly } from "@/lib/rads/pirads";
 import { firstItem } from "@/lib/rads/reportLine";
 
 const PROTOCOLS = [
@@ -54,6 +54,7 @@ function ReportContent() {
       name={{ value: activeLesion.label, onChange: (label) => update({ label }) }}
       rows={lesionRows(activeLesion, state.protocol, update, checkSize(activeLesion.sizeMm))}
       result={result && { category: result.category, level: result.risk, advice: [result.clinicalNote], why: result.rationale }}
+      pending={isPiradsStagingOnly(activeScored.input) ? PIRADS_STAGING_ONLY : undefined}
       reports={{
         line: result ? firstItem(generateAutoImpression(state, [activeScored])) : "",
         impression: state.impressionOverride ?? generateAutoImpression(state, scoredLesions),

@@ -63,6 +63,7 @@ const PAGE_TEXT = {
         "Total points map to a category: 0 = TR1, 2 = TR2, 3 = TR3, 4–6 = TR4, and ≥ 7 = TR5.",
         "FNA versus follow-up is then decided by nodule size within the category, using the size thresholds in the table above.",
         "Higher categories carry both higher malignancy risk and lower size thresholds for biopsy.",
+        "With several nodules, FNA is recommended for no more than two and follow-up for no more than four, those with the highest point totals.",
       ],
     },
     criteriaK: {
@@ -84,7 +85,10 @@ const PAGE_TEXT = {
         "A solid hypoechoic nodule with any suspicious feature is K-TIRADS 5; a solid hypoechoic nodule without any suspicious feature is K-TIRADS 4. Solid means no obvious cystic component.",
         "A partially cystic (predominantly solid or predominantly cystic) or iso-/hyperechoic nodule is K-TIRADS 4 if any suspicious feature is present, otherwise K-TIRADS 3. This holds for a hypoechoic partially cystic nodule too.",
         "An entirely calcified nodule is classified as K-TIRADS 4.",
+        "Extensive punctate echogenic foci in the parenchyma without a discrete nodule, and diffusely infiltrative lesions, also count as K-TIRADS 4.",
         "Within each category, FNA versus follow-up is decided by nodule size using the thresholds in the table above.",
+        "The most suspicious nodule is biopsied regardless of size with suspected cervical lymph node metastasis, obvious extension to adjacent structures, confirmed distant metastasis or suspected medullary thyroid cancer.",
+        "K-TIRADS 5 nodules > 0.5 cm and ≤ 1.0 cm: biopsy is recommended with high-risk features, may be considered in adults without them, and should be considered in children.",
       ],
     },
     criteriaEu: {
@@ -106,6 +110,7 @@ const PAGE_TEXT = {
         "An isoechoic or hyperechoic nodule with no high-suspicion feature is EU-TIRADS 3 (low risk).",
         "A mildly hypoechoic nodule with no high-suspicion feature is EU-TIRADS 4 (intermediate risk). Any hypoechoic tissue in a heterogeneous nodule counts.",
         "A nodule with at least one high-suspicion feature is EU-TIRADS 5 (high risk), whatever its echogenicity.",
+        "With a suspicious lymph node of thyroid origin, FNA of the node and of the most suspicious thyroid nodule(s) is recommended.",
         "Within each category, FNA is decided by nodule size using the thresholds in the table above. The guideline gives no ultrasound follow-up interval for nodules that do not undergo FNA.",
       ],
     },
@@ -141,6 +146,7 @@ const PAGE_TEXT = {
         "총점이 카테고리로 매핑됩니다: 0 = TR1, 2 = TR2, 3 = TR3, 4–6 = TR4, ≥ 7 = TR5.",
         "이후 FNA 대 추적 여부는 카테고리 내에서 결절 크기로 결정하며, 위 표의 크기 임계값을 사용합니다.",
         "카테고리가 높을수록 악성 위험도가 높고 생검을 위한 크기 임계값이 낮아집니다.",
+        "결절이 여러 개면 총점이 높은 순서로 FNA는 두 개, 추적은 네 개까지 권고합니다.",
       ],
     },
     criteriaK: {
@@ -162,7 +168,10 @@ const PAGE_TEXT = {
         "Solid hypoechoic 결절이 suspicious feature를 하나라도 가지면 K-TIRADS 5이며, suspicious feature가 없으면 K-TIRADS 4입니다. Solid는 뚜렷한 cystic component가 없는 결절을 뜻합니다.",
         "Partially cystic(predominantly solid 또는 predominantly cystic) 또는 iso-/hyperechoic 결절은 suspicious feature가 있으면 K-TIRADS 4, 없으면 K-TIRADS 3입니다. Hypoechoic인 partially cystic 결절도 같습니다.",
         "Entirely calcified nodule은 K-TIRADS 4로 분류합니다.",
+        "뚜렷한 결절 없이 parenchyma에 punctate echogenic foci가 광범위하게 있거나 diffusely infiltrative lesion이 있으면 이것도 K-TIRADS 4로 봅니다.",
         "각 카테고리 내에서 FNA 대 추적 여부는 위 표의 임계값을 사용하여 결절 크기로 결정합니다.",
+        "Cervical lymph node metastasis 의심, 주변 구조물의 뚜렷한 침범, 확인된 distant metastasis, medullary thyroid cancer 의심 중 하나가 있으면 가장 의심스러운 결절을 크기와 관계없이 생검합니다.",
+        "> 0.5 cm, ≤ 1.0 cm인 K-TIRADS 5 결절은 high-risk feature가 있으면 생검을 권고합니다. 없으면 성인에서는 생검을 고려할 수 있고, 소아에서는 고려해야 합니다.",
       ],
     },
     criteriaEu: {
@@ -184,6 +193,7 @@ const PAGE_TEXT = {
         "High-suspicion feature가 없는 isoechoic 또는 hyperechoic 결절은 EU-TIRADS 3(low risk)입니다.",
         "High-suspicion feature가 없는 mildly hypoechoic 결절은 EU-TIRADS 4(intermediate risk)입니다. Heterogeneous 결절에 hypoechoic tissue가 조금이라도 있으면 여기에 해당합니다.",
         "High-suspicion feature가 하나라도 있으면 echogenicity와 관계없이 EU-TIRADS 5(high risk)입니다.",
+        "Thyroid 기원이 의심되는 lymph node가 있으면 그 lymph node와 가장 의심스러운 갑상선 결절의 FNA를 권고합니다.",
         "각 카테고리 내에서 FNA 여부는 위 표의 임계값을 사용하여 결절 크기로 결정합니다. 가이드라인은 FNA를 하지 않는 결절의 초음파 추적 간격을 정하지 않았습니다.",
       ],
     },

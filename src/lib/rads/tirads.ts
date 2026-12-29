@@ -408,7 +408,7 @@ function ktSizeRec(cat: string, sizeCm: number | null): { fna: string; followUp:
   if (sizeCm > 1.0) return { fna: "FNA recommended", followUp: "" };
   if (sizeCm > 0.5) {
     return {
-      fna: "FNA recommended with high-risk features (attached to the trachea, or posteromedial along the recurrent laryngeal nerve); otherwise may be considered in adults",
+      fna: "FNA recommended with high-risk features (attached to the trachea, or posteromedial along the recurrent laryngeal nerve); otherwise may be considered in adults and should be considered in children",
       followUp: "If FNA is not done, US every 6 months for 1\u20132 years, then yearly.",
     };
   }
@@ -566,3 +566,36 @@ export function categoryNumber(category: string): number {
  */
 export const KTIRADS_EXTENSION_ADVICE =
   "If extension to adjacent structures (trachea, larynx, pharynx, recurrent laryngeal nerve or perithyroidal vessels) is obvious, consider biopsy of the most suspicious nodule regardless of size (K-TIRADS 2021).";
+
+// ── Abnormal cervical lymph node ─────────────────────────────────────────
+
+/**
+ * With a suspicious lymph node both guidelines sample the most suspicious nodule even below its size
+ * threshold: K-TIRADS 2021, footnote of Table 5; EU-TIRADS 2017, Recommendation R6 and the algorithm.
+ * Which nodule that is stays the reader's judgement, so the advice is conditional on every nodule.
+ */
+export const LYMPH_NODE_ADVICE: Record<TiradsSystem, { nodule: string; node: string }> = {
+  acr: { nodule: "", node: "Consider further evaluation." },
+  ktirads: {
+    nodule: "Abnormal lymph node: biopsy regardless of size if this is the most suspicious nodule (K-TIRADS 2021).",
+    node: "Consider further evaluation. If metastasis is suspected, K-TIRADS 2021 recommends biopsy of the most suspicious nodule regardless of size.",
+  },
+  eutirads: {
+    nodule: "Abnormal lymph node: FNA is also advised if this is the most suspicious nodule (EU-TIRADS 2017).",
+    node: "If the node is suspicious and of thyroid origin, EU-TIRADS 2017 recommends FNA of the node and of the most suspicious thyroid nodule(s).",
+  },
+};
+
+// ── Several nodules in ACR TI-RADS ───────────────────────────────────────
+
+/** Tessler 2017: at most two nodules for FNA and four for follow-up, those with the highest point totals. */
+export function acrNoduleLimitNotes(results: (AcrResult | null)[]): string[] {
+  const fna = results.filter((r) => r?.fna === "FNA recommended").length;
+  const followUp = results.filter((r) => r?.followUp === "Follow-up US recommended.").length;
+  const notes: string[] = [];
+  if (fna > 2)
+    notes.push(`${fna} nodules meet the FNA criteria. ACR TI-RADS recommends FNA of no more than two, those with the highest point totals.`);
+  if (followUp > 4)
+    notes.push(`${followUp} nodules meet the follow-up criteria. ACR TI-RADS recommends follow-up of no more than four, those with the highest point totals.`);
+  return notes;
+}
