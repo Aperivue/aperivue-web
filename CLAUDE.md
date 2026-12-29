@@ -46,6 +46,14 @@ npm test
 - `npm run lastmod:refresh` reads git history and refuses a shallow clone. Run `git fetch --unshallow` first if needed.
 - `npm run skills:refresh` fetches a fresh catalog snapshot from the medsci-skills repository, or copies a local file with `--from`.
 
+## Search registration
+Do this after a pull request that adds a page is merged and the page is live on the production site.
+
+- `src/app/sitemap.ts` lists posts, lectures and skill entries by itself. Any other new page needs its path added there by hand, in the pull request that adds the page.
+- Google may not read the sitemap again for days, so request indexing for each new page in Google Search Console: property `https://aperivue.com/`, URL inspection, then the request for indexing.
+- Request the `/en` and the `/ko` address separately. A calculator and its guide post are separate pages, so a new calculator with a guide means four requests.
+- Search Console needs the owner's signed-in browser. Ask the owner before sending requests, and report which addresses were requested and which are left.
+
 ## Content rules
 - Medical accuracy comes first. A change to a scoring engine, a criteria table or the clinical text of a guide needs the owner's review as a radiologist before it merges. Say so in the pull request.
 - Clinical values on pages and in posts are copied from the scoring engines in `src/lib/rads/` or from the page's criteria text, never written from memory. A value the engine does not hold, such as a risk percentage, comes from the official source and needs the owner's confirmation. Cite a system by name, author and year, and never make up a DOI.
