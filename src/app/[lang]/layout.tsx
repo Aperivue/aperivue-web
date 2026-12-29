@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { IBM_Plex_Mono, IBM_Plex_Sans_KR } from "next/font/google";
 import { notFound } from "next/navigation";
+import RecentSync from "@/components/rads/RecentSync";
+import { recentCss, recentScript } from "@/lib/rads/recent";
+import { RADS_REGISTRY } from "@/lib/rads/registry";
 import { hasLocale } from "./dictionaries";
 import "../globals.css";
 
@@ -49,6 +52,8 @@ export const metadata: Metadata = {
   },
 };
 
+const RADS_SLUGS = RADS_REGISTRY.map((r) => r.slug);
+
 const organizationJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -78,7 +83,12 @@ export default async function RootLayout({
     <html
       lang={lang}
       className={`${plexSansKr.variable} ${plexMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: recentCss(RADS_SLUGS) }} />
+        <script dangerouslySetInnerHTML={{ __html: recentScript(RADS_SLUGS) }} />
+      </head>
       <body className="min-h-full flex flex-col font-sans">
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
@@ -98,6 +108,7 @@ export default async function RootLayout({
             __html: JSON.stringify(organizationJsonLd),
           }}
         />
+        <RecentSync slugs={RADS_SLUGS} />
         {children}
       </body>
     </html>

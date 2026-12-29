@@ -210,7 +210,7 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
 
   return (
     <div ref={root}>
-      <div className={`mb-3 flex-wrap items-center gap-x-4 gap-y-2 ${inItemRow && modes.length === 0 ? "hidden lg:flex" : "flex"}`}>
+      <div className={`mb-3 flex-wrap items-center gap-x-2 gap-y-2 sm:gap-x-4 ${inItemRow && modes.length === 0 ? "hidden lg:flex" : "flex"}`}>
         {modes.map((mode) => (
           <div key={mode.label} role="group" aria-label={t(mode.label)} className="flex">
             {mode.options.map((o) => (
@@ -219,7 +219,7 @@ export default function RadsWorkspace(props: RadsWorkspaceProps) {
                 type="button"
                 aria-pressed={o.value === mode.value}
                 onClick={() => mode.onChange(o.value)}
-                className={`-ml-px min-h-11 border px-3 text-sm font-medium first:ml-0 lg:min-h-9 ${
+                className={`-ml-px min-h-11 border px-2 text-sm font-medium first:ml-0 sm:px-3 lg:min-h-9 ${
                   o.value === mode.value
                     ? "border-primary bg-primary text-white dark:border-primary-dark dark:bg-primary-dark"
                     : "border-border hover:bg-muted"
