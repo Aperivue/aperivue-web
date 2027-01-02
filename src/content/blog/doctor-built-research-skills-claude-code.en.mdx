@@ -5,6 +5,8 @@ date: "2026-04-07"
 tags: ["claude-code", "research-automation", "medical-ai", "open-source", "systematic-review"]
 ---
 
+*This post tells how the toolkit started in April 2026, when it had 22 skills. Updated January 2, 2027: version 7.0.0 has 51 skills and covers 49 reporting guidelines and risk-of-bias tools. The install steps below are current, and the [skill list](/skills) shows what exists now.*
+
 ## The Problem — Research Is 80% Repetitive Work
 
 Running five research projects at once sounds impressive on a CV. In practice, it means downloading the same batch of PDFs from PubMed for the third time this week, reformatting the same PRISMA flow diagram in a slightly different style, and checking whether your manuscript actually reports every item on the STARD checklist — again.
@@ -33,7 +35,7 @@ Claude Code has a feature called [skills](https://docs.anthropic.com/en/docs/cla
 
 Over the following weeks, every time I caught myself repeating a research task across projects, I turned it into a skill:
 
-**Literature search** became `search-lit` — searches PubMed, Semantic Scholar, and bioRxiv, then verifies every citation against the actual database before including it. No hallucinated references.
+**Literature search** became `search-lit` — searches PubMed, Semantic Scholar, and bioRxiv, then checks each citation against the source database before including it.
 
 **Statistical analysis** became `analyze-stats` — generates reproducible Python or R code for diagnostic accuracy, inter-rater agreement, survival analysis, and meta-analysis. Outputs publication-ready tables with proper confidence intervals and effect sizes.
 
@@ -43,14 +45,14 @@ Over the following weeks, every time I caught myself repeating a research task a
 
 **Figures** became `make-figures` — generates ROC curves, forest plots, PRISMA flow diagrams, Bland-Altman plots, and confusion matrices at 300 DPI, colorblind-safe, sized for journal submission.
 
-The full list reached 22 skills:
+By April 2026 the list had reached 22 skills:
 
 | Skill | What It Does |
 |-------|-------------|
 | `search-lit` | Literature search with citation verification |
 | `analyze-stats` | Statistical analysis code generation |
 | `write-paper` | Full IMRAD manuscript pipeline |
-| `check-reporting` | Compliance audit (22 guidelines) |
+| `check-reporting` | Compliance audit (33 guidelines) |
 | `make-figures` | Publication-ready figures |
 | `meta-analysis` | Systematic review pipeline (8 phases) |
 | `design-study` | Study design and validity review |
@@ -70,6 +72,8 @@ The full list reached 22 skills:
 | `deidentify` | Clinical data de-identification CLI |
 | `add-journal` | Add journal profiles to database |
 
+In version 7.0.0, `intake-project` is part of `manage-project`. The other names are unchanged.
+
 Each skill was born from a real problem in a real project — not from a hypothetical "what if someone needed this" exercise.
 
 ## What I Actually Did (It Wasn't Coding)
@@ -78,7 +82,7 @@ I want to be clear about what my role was in building these skills, because it w
 
 I did not learn Python. I did not study software architecture. I did not read documentation about REST APIs. What I did was:
 
-**Define the problem precisely.** "I need to check if my manuscript reports all 22 items on the STARD checklist" is a better starting point than "help me with my paper." The specificity of the request determines the quality of the output.
+**Define the problem precisely.** "I need to check if my manuscript reports all 30 items on the STARD checklist" is a better starting point than "help me with my paper." The specificity of the request determines the quality of the output.
 
 **Bring domain knowledge.** Claude Code can generate a forest plot, but it does not know that diagnostic accuracy meta-analyses require a bivariate model instead of a simple random-effects model. It does not know that QUADAS-2 has four domains with separate risk-of-bias and applicability assessments. That knowledge came from me — from years of reading radiology literature and attending journal clubs.
 
@@ -94,16 +98,15 @@ After a few weeks, I had a collection of skills that worked well enough for my o
 
 The answer was obvious. Every medical researcher faces the same repetitive tasks. If a radiology resident in South Korea can automate systematic reviews with these skills, so can a cardiology fellow in Boston or a public health researcher in London.
 
-I packaged the skills into a single repository and published it on GitHub:
+I packaged the skills into a single repository and published it on GitHub. To install all of them today, with Node 18 or later and Python 3.9 or later:
 
 ```bash
-git clone https://github.com/Aperivue/medsci-skills.git
-cp -r medsci-skills/skills/* ~/.claude/skills/
+npx medsci-skills install
 ```
 
-That is the entire installation process. Clone the repository, copy the skill files, and Claude Code picks them up automatically.
+Restart your agent, and it picks up the skills. If you have never used a terminal, start with [the guide for checking a paper in the browser](/skills/paper-check).
 
-The skills are MIT-licensed — free to use, modify, and distribute. The only requirement is that you have a Claude Code subscription.
+The project is free under the MIT license, and some bundled checklists and templates keep the terms of their own source. The skills were written for Claude Code and now also run in Codex, Cursor and GitHub Copilot. You need an account for one of those.
 
 ## What Changed in My Research Workflow
 
@@ -111,7 +114,7 @@ The difference is concrete and measurable.
 
 **Systematic review PDF retrieval:** From a full afternoon of manual downloading to a 10-minute batch script that retrieves all open-access papers automatically. The remaining paywalled papers still need institutional access, but the OA portion (typically 40-50% in my field) is handled without any manual clicks.
 
-**Reporting compliance check:** From a 2-hour manual walkthrough of a 22-item STARD checklist to a 3-minute automated audit that flags missing items with specific suggestions for what to add.
+**Reporting compliance check:** From a 2-hour manual walkthrough of the 30-item STARD checklist to a 3-minute automated audit that flags missing items with specific suggestions for what to add.
 
 **Statistical analysis:** From writing R code from scratch (or more honestly, copying from a previous project and modifying) to describing the analysis in plain English and getting reproducible, documented code with publication-ready output.
 
