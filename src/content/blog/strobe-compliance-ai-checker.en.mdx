@@ -5,78 +5,88 @@ date: "2026-04-06"
 tags: ["STROBE", "reporting-guidelines", "manuscript-quality", "Claude-Code", "open-source"]
 ---
 
+*Updated January 2, 2027 for MedSci Skills 7.0.0: new install steps, the current guideline list, and sources for the reporting figures.*
+
 ## What Is the STROBE Checklist?
 
 The Strengthening the Reporting of Observational Studies in Epidemiology (STROBE) Statement was published simultaneously in Lancet, BMJ, and PLoS Medicine in 2007. It provides a checklist of 22 items that should be addressed when reporting cohort studies, case-control studies, and cross-sectional studies. Each item corresponds to a specific section of a research manuscript — from the title and abstract through the discussion.
 
 STROBE is not a quality assessment tool. It does not evaluate whether a study was well-designed or whether its conclusions are valid. Rather, it ensures that the reporting of the study is complete enough for readers to assess its strengths and limitations. This distinction matters because a well-conducted study can still be poorly reported, and poor reporting makes it impossible for clinicians and policymakers to use the evidence appropriately.
 
-The 22 items cover the following manuscript sections: title and abstract (1 item), introduction (2 items), methods (9 items), results (5 items), discussion (4 items), and other information (1 item for funding). Some items have sub-items, and three items have study-design-specific versions for cohort, case-control, and cross-sectional studies.
+The 22 items cover the following manuscript sections: title and abstract (1 item), introduction (2 items), methods (9 items), results (5 items), discussion (4 items), and other information (1 item for funding). Some items have sub-items, and four items (6, 12, 14 and 15) have study-design-specific versions for cohort, case-control, and cross-sectional studies.
 
 ## Why STROBE Compliance Matters
 
-Despite being available for nearly two decades, STROBE compliance in published observational studies remains inconsistent. A systematic review examining adherence trends found that average compliance improved from roughly 38% in 2005 to 58% by 2011, but this still means nearly half of all required items were inadequately reported or missing entirely.
+STROBE has been available since 2007, and published observational studies still leave items out. In a review of otology and audiology papers, the mean share of STROBE items met rose from 58% in 2005 to 76% in 2016 ([Swords et al., 2019](https://doi.org/10.1097/MAO.0000000000002139)). A comparison of 40 papers found a mean of 51.4% in five ear, nose and throat journals and 69.2% in five general medical journals ([Hendriksma et al., 2017](https://doi.org/10.1371/journal.pone.0169316)).
 
-More recent assessments tell a similar story. In allergy and immunology research, full compliance with individual STROBE items ranged from 41% to 47%. In surgical oncology, emergency medicine, and ophthalmology, comparable gaps have been documented repeatedly.
-
-This matters for three practical reasons. First, journals increasingly require STROBE checklists at submission. Editors and peer reviewers use them to screen manuscripts, and incomplete adherence can trigger desk rejection or major revision requests. Second, systematic reviewers rely on complete reporting to extract data and assess risk of bias. Missing information about confounders, selection criteria, or handling of missing data can lead to exclusion from meta-analyses. Third, funding agencies and institutional review boards are beginning to mandate reporting guideline adherence as a condition of grant compliance.
+This matters for two practical reasons. First, many journals ask for a completed STROBE checklist at submission, and editors and reviewers can use it to look for gaps. Second, systematic reviewers rely on complete reporting to extract data and assess risk of bias. Missing information about confounders, selection criteria or missing data makes a study harder to use in a meta-analysis.
 
 ## Common STROBE Reporting Gaps
 
-Not all 22 items are equally likely to be missed. Research examining STROBE compliance patterns has identified several items that are consistently underreported.
+Not all 22 items are equally likely to be missed. These come up repeatedly.
 
-**Bias** (Item 9) is one of the most frequently missing items, with some studies reporting compliance rates as low as 5% to 11%. Authors often fail to describe the direction and magnitude of potential biases, or they mention limitations in the discussion without addressing bias systematically in the methods section.
+**Bias** (Item 9) asks what was done to address potential sources of bias. In a review of 42 database studies of pituitary adenoma surgery, 56% discussed bias ([Khan et al., 2022](https://doi.org/10.1007/s10143-022-01888-z)). Authors often mention limitations in the Discussion without saying in the Methods what they did about bias.
 
-**Study size** (Item 10), which asks authors to explain how the study size was arrived at, is another chronically underreported item. Compliance rates for this item range from 0% to 17% across specialties. Many observational studies use convenience samples without any formal sample size calculation, and authors frequently omit this fact rather than stating it explicitly.
+**Study size** (Item 10) asks how the study size was arrived at. In a random sample of 200 observational studies from nutrition journals, 3% reported it ([Zhang et al., 2021](https://doi.org/10.6133/apjcn.202103_30%281%29.0020)). If you used every eligible patient in a period and made no sample size calculation, say so.
 
-**Missing data** (Item 12c) asks authors to explain how missing data were addressed. Compliance rates here are particularly low — often below 10%. This is especially problematic because the handling of missing data can substantially influence results and conclusions in observational research.
+**Missing data** (Item 12c) asks how missing data were addressed. In 198 manuscripts submitted to *Obstetrics & Gynecology*, missing data and study size were among the items reported poorly in accepted and rejected manuscripts alike ([Adams et al., 2018](https://doi.org/10.1097/AOG.0000000000002689)).
 
-**Quantifying the risk of bias** in the discussion (Item 19) and **generalizability** (Item 21) are also frequently incomplete. Authors may acknowledge limitations in vague terms without connecting them to specific design choices or population characteristics.
+**Limitations** (Item 19) asks for both the direction and the magnitude of any potential bias, and **generalizability** (Item 21) asks how far the results apply. A general sentence about limitations does not cover either one.
 
 ## How AI Can Help Check STROBE Compliance
 
-Manually checking a manuscript against all 22 STROBE items is tedious but not conceptually difficult. You read each checklist item, search the manuscript for the relevant information, and record whether it is present, partially addressed, or missing. The challenge is that this process takes 30 to 60 minutes per manuscript, it requires careful reading of both the checklist definitions and the manuscript text, and it is easy to miss partial compliance or misclassify items when fatigued.
+Checking a manuscript against all 22 STROBE items by hand is tedious but not conceptually difficult. You read each item, search the manuscript for the relevant information, and record whether it is present, partial or missing. It takes careful reading of both the checklist and the manuscript, and partial reporting is easy to miss when you are tired.
 
-AI-assisted compliance checking addresses these pain points. A language model can read the full manuscript text, compare it systematically against each checklist item, and produce a structured report — typically in under two minutes. The output is not a substitute for expert judgment, but it serves as a first-pass audit that catches obvious gaps before you submit to a journal or send the manuscript to co-authors for review.
-
-Several commercial tools offer this capability, including SciSpace and PeerGenius. However, these are subscription-based services that process your manuscript through third-party servers. For researchers working with sensitive data or institutional manuscripts, this raises data handling concerns.
+A language model can read the full manuscript, compare it with each checklist item, and produce a structured report. The report does not replace expert judgment. It is a first pass that points to likely gaps before you submit to a journal or send the manuscript to co-authors.
 
 ## Step-by-Step: Using the check-reporting Skill
 
-The `check-reporting` skill is a free, open-source Claude Code skill that performs STROBE compliance auditing locally on your machine. No manuscript text is uploaded to third-party services beyond the Claude API that powers Claude Code itself.
+`check-reporting` is a free, open-source skill for Claude Code, Codex, Cursor and GitHub Copilot. The skill files and checklists sit on your computer. The manuscript text goes to the provider of the AI model you use, such as Anthropic for Claude Code, so remove patient identifiers first and check your institution's rules.
 
 ### Installation
 
+If you have not used a terminal before, follow [Check a medical paper with AI before you submit](/skills/paper-check). It uses claude.ai in the browser and needs no installation on your computer.
+
+In a terminal, with Node 18 or later and Python 3.9 or later:
+
+```bash
+npx medsci-skills install
+```
+
+This installs all the skills. To install only this one for Claude Code:
+
 ```bash
 git clone https://github.com/Aperivue/medsci-skills.git
+mkdir -p ~/.claude/skills
 cp -r medsci-skills/skills/check-reporting ~/.claude/skills/
 ```
 
-After copying the skill directory, restart Claude Code. The skill is automatically discovered from `~/.claude/skills/`.
+Restart your agent afterwards so that it finds the skill.
 
 ### Running a STROBE Check
 
-Open Claude Code in the directory containing your manuscript file (Word, PDF, or plain text), and type:
+Open your agent in the folder that holds your manuscript, and type:
 
 ```
-/check-reporting
+/check-reporting STROBE
 ```
 
-Claude Code will ask you to identify the manuscript file and the target guideline. Select STROBE, and specify whether your study is a cohort, case-control, or cross-sectional design. The skill uses the appropriate study-design-specific items.
+Tell it which file is the manuscript and whether the study is a cohort, case-control or cross-sectional study. If you do not name a guideline, the skill picks one from the study type and asks you when the type is unclear.
 
 ### What Happens Behind the Scenes
 
-The skill reads your manuscript, loads the bundled STROBE checklist (Creative Commons BY license), and evaluates each of the 22 items individually. For each item, it searches the manuscript text for the required information and classifies it as:
+The skill loads the bundled STROBE checklist, reads the whole manuscript including tables and figure captions, and evaluates each of the 22 items. Each one is marked as:
 
 - **PRESENT** — The item is fully addressed in the manuscript.
 - **PARTIAL** — Some relevant information exists but is incomplete.
 - **MISSING** — The item is not addressed.
+- **N/A** — The item does not apply to this study, with the reason.
 
-Each classification includes a brief explanation citing the specific manuscript text (or lack thereof) that led to the assessment.
+Each mark comes with the place in the manuscript and a short note on what was found or what should be added.
 
 ## Interpreting Your Compliance Report
 
-The output is a structured table with all 22 items, their compliance status, and explanatory notes. A typical report might look like this:
+The report lists every item with its status and notes, followed by the items to fix. It is saved as `qc/reporting_checklist.md`. Shortened, with made-up content, it looks like this:
 
 | Item | Description | Status | Notes |
 |------|------------|--------|-------|
@@ -87,41 +97,38 @@ The output is a structured table with all 22 items, their compliance status, and
 
 Focus first on MISSING items — these are the clearest gaps that reviewers will flag. Then address PARTIAL items, which often need only a sentence or two of additional detail. PRESENT items generally need no action, but you may want to verify that the skill's assessment matches your own reading.
 
-The compliance report is a starting point for revision, not a final verdict. Some items may be classified as MISSING because the relevant information appears in a supplementary file that was not included in the check. Others may be classified as PRESENT based on superficial keyword matching when the actual content is insufficient. Always review the notes column critically.
+The report is a starting point for revision, not a final verdict. It is also not the checklist form a journal asks for. Fill in the official STROBE form yourself and do not upload this report. Some items may be classified as MISSING because the relevant information appears in a supplementary file that was not included in the check. Others may be marked PRESENT when the content is not sufficient. Read the notes column critically.
 
 ## Beyond STROBE: Other Guidelines Supported
 
-The `check-reporting` skill supports 33 reporting guidelines and risk-of-bias tools:
+As of version 7.0.0, `check-reporting` covers 49 reporting guidelines and risk-of-bias tools. These are some of them:
 
 - **STROBE** — Observational studies (cohort, case-control, cross-sectional)
-- **CONSORT** — Randomized controlled trials
-- **STARD** — Diagnostic accuracy studies
-- **TRIPOD+AI** — Prediction models including AI/ML
+- **RECORD** — Observational studies using routinely collected data
+- **CONSORT 2025** — Randomized controlled trials
+- **STARD 2015 and STARD-AI** — Diagnostic accuracy studies
+- **TRIPOD+AI and TRIPOD-LLM** — Prediction models, and studies of large language models
 - **PRISMA 2020** — Systematic reviews and meta-analyses
-- **PRISMA-DTA** — DTA systematic reviews
+- **PRISMA-DTA** — Systematic reviews of diagnostic test accuracy (DTA)
+- **PRISMA-P** — Systematic review protocols
 - **ARRIVE 2.0** — Animal research
 - **CARE** — Case reports
-- **SPIRIT** — Study protocols
-- **CLAIM** — AI in medical imaging
-- **QUADAS-2** — Risk of bias for DTA studies
+- **SPIRIT 2025** — Trial protocols
+- **CLAIM 2024** — AI in medical imaging
+- **QUADAS-3 and QUADAS-2** — Risk of bias for DTA studies
 - **RoB 2** — Risk of bias for RCTs
 - **ROBINS-I** — Risk of bias for non-randomized studies
-- **PROBAST** — Prediction model risk of bias
+- **PROBAST and PROBAST+AI** — Prediction model risk of bias
 - **NOS** — Newcastle-Ottawa Scale for observational studies
 
 The skill also includes a Results/Discussion section boundary check — flagging interpretation that leaks into Results or new data introduced in Discussion.
 
-This means the same installation covers your entire research portfolio. If you are writing a diagnostic accuracy study, switch to STARD. If you are preparing a systematic review protocol, use PRISMA. The workflow is identical — only the checklist changes.
+The workflow is the same for each of them, and only the checklist changes. For a diagnostic accuracy study, use STARD. For a systematic review protocol, use PRISMA-P.
 
-The skill is part of the [medsci-skills](https://github.com/Aperivue/medsci-skills) package, which includes 21 additional skills covering literature search, full-text retrieval, statistical analysis, publication figures, manuscript writing, study design review, and presentation preparation. All 22 skills are MIT licensed and free to use.
+The skill is part of [MedSci Skills](https://github.com/Aperivue/medsci-skills), a set of 51 skills as of version 7.0.0. The others cover literature search, reference checking, statistics, figures, manuscript writing and submission. The [skill list](/skills) describes each one. The project is free under the MIT license, and some bundled checklists and templates keep the terms of their own source.
 
 ## Getting Started
 
-Install the skill, run it against a manuscript you are currently revising, and review the output. Most researchers find that the first compliance check reveals two or three items they had not considered — particularly around bias, study size justification, and missing data handling. Addressing these items before submission strengthens the manuscript and reduces the likelihood of revision requests related to reporting completeness.
+Run the check on a manuscript you are revising now, and look first at bias, study size and missing data. Fixing those before submission gives reviewers fewer reporting gaps to raise.
 
-```bash
-git clone https://github.com/Aperivue/medsci-skills.git
-cp -r medsci-skills/skills/check-reporting ~/.claude/skills/
-```
-
-The STROBE checklist has been available since 2007. The tools to check compliance automatically have not — until now.
+New to this? Start with [the guide for checking a paper in the browser](/skills/paper-check).
